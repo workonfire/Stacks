@@ -1,26 +1,29 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Stacks\n"
-"Content-Type: text/plain; charset=UTF-8\n"
+"PO-Revision-Date: 2026-12-05 18:55+0100\n"
+"Last-Translator: Stacks Contributors\n"
+"Language-Team: Polish\n"
 "Language: pl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
+
+msgid "Stacks"
+msgstr "Stacks"
 
 msgid "Welcome to Stacks!"
 msgstr "Witamy w Stacks!"
 
+msgid "Singleplayer"
+msgstr "Gra jednoosobowa"
+
+msgid "Multiplayer"
+msgstr "Gra wieloosobowa"
+
 msgid "Configure your game settings"
 msgstr "Skonfiguruj ustawienia gry"
-
-msgid "Game Mode"
-msgstr "Tryb gry"
-
-msgid "Choose who you want to play with"
-msgstr "Wybierz, z kim chcesz grać"
-
-msgid "Player vs Player"
-msgstr "Gracz kontra gracz"
-
-msgid "Player vs Computer"
-msgstr "Gracz kontra komputer"
 
 msgid "Game Settings"
 msgstr "Ustawienia gry"
@@ -34,12 +37,6 @@ msgstr "Karty początkowe"
 msgid "How many cards to give each player upon game launch"
 msgstr "Ile kart rozdać każdemu graczowi na początku gry"
 
-msgid "Number of players"
-msgstr "Liczba graczy"
-
-msgid "How many players will participate"
-msgstr "Ilu graczy weźmie udział"
-
 msgid "Card stacking"
 msgstr "Dokładanie kart"
 
@@ -49,14 +46,65 @@ msgstr "Automatycznie zagrywaj podobne karty"
 msgid "Start New Game"
 msgstr "Rozpocznij nową grę"
 
-msgid "Settings"
-msgstr "Ustawienia"
+msgid "Start Game"
+msgstr "Rozpocznij grę"
+
+msgid "Game"
+msgstr "Gra"
+
+msgid "Game Summary"
+msgstr "Podsumowanie gry"
 
 msgid "Back to Menu"
 msgstr "Powrót do menu"
 
+msgid "Back to Lobby"
+msgstr "Powrót do lobby"
+
+msgid "Play Again"
+msgstr "Zagraj ponownie"
+
+msgid "Leave lobby"
+msgstr "Opuść lobby"
+
+msgid "Leave lobby?"
+msgstr "Opuścić lobby?"
+
+msgid "Are you sure you want to leave the lobby and disconnect from the room?"
+msgstr "Czy na pewno chcesz opuścić lobby i rozłączyć się z pokojem?"
+
+msgid "Leave game"
+msgstr "Opuść grę"
+
+msgid "Leave game?"
+msgstr "Opuścić grę?"
+
+msgid "Are you sure you want to leave the current game?"
+msgstr "Czy na pewno chcesz opuścić bieżącą grę?"
+
+msgid "Are you sure you want to leave the current game and disconnect from the room?"
+msgstr "Czy na pewno chcesz opuścić bieżącą grę i rozłączyć się z pokojem?"
+
 msgid "About"
 msgstr "O programie"
+
+msgid "Cancel"
+msgstr "Anuluj"
+
+msgid "Connect"
+msgstr "Połącz"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Error"
+msgstr "Błąd"
+
+msgid "Notification"
+msgstr "Powiadomienie"
+
+msgid "Dismiss"
+msgstr "Zamknij"
 
 msgid "You"
 msgstr "Ty"
@@ -67,8 +115,125 @@ msgstr "Komputer"
 msgid "Player {number}"
 msgstr "Gracz {number}"
 
-msgid "<b>Player:</b> {name}"
-msgstr "<b>Gracz:</b> {name}"
+msgid "Connect to Multiplayer"
+msgstr "Połącz z grą wieloosobową"
+
+msgid "Enter the multiplayer server and room details."
+msgstr "Wprowadź adres serwera i dane pokoju."
+
+msgid "Server address"
+msgstr "Adres serwera"
+
+msgid "Player name"
+msgstr "Nazwa gracza"
+
+msgid "Room name"
+msgstr "Nazwa pokoju"
+
+msgid "Server address is required."
+msgstr "Adres serwera jest wymagany."
+
+msgid "Player name is required."
+msgstr "Nazwa gracza jest wymagana."
+
+msgid "Connecting..."
+msgstr "Łączenie..."
+
+msgid "Connected"
+msgstr "Połączono"
+
+msgid "Disconnected"
+msgstr "Rozłączono"
+
+msgid "Not connected."
+msgstr "Brak połączenia."
+
+msgid "Connection error: {message}"
+msgstr "Błąd połączenia: {message}"
+
+msgid "Server sent invalid data."
+msgstr "Serwer wysłał nieprawidłowe dane."
+
+msgid "Failed to join room."
+msgstr "Nie udało się dołączyć do pokoju."
+
+msgid "Players"
+msgstr "Gracze"
+
+msgid "No players"
+msgstr "Brak graczy"
+
+msgid "Waiting for players to join..."
+msgstr "Oczekiwanie na dołączenie graczy..."
+
+msgid "Waiting for at least 2 players to start"
+msgstr "Oczekiwanie na co najmniej 2 graczy, aby rozpocząć"
+
+msgid "{count} players ready in room"
+msgstr "Gracze gotowi w pokoju: {count}"
+
+msgid "Chat"
+msgstr "Czat"
+
+msgid "Write a message..."
+msgstr "Napisz wiadomość..."
+
+msgid "Send"
+msgstr "Wyślij"
+
+msgid "Game started."
+msgstr "Gra rozpoczęta."
+
+msgid "Game ended because fewer than two players remain."
+msgstr "Gra zakończona, ponieważ zostało mniej niż dwóch graczy."
+
+msgid "{name} joined {room}."
+msgstr "{name} dołączył(a) do pokoju {room}."
+
+msgid "{name} left {room}."
+msgstr "{name} opuścił(a) pokój {room}."
+
+msgid "{name} won."
+msgstr "{name} wygrał(a)."
+
+msgid "First message must be a join action."
+msgstr "Pierwsza wiadomość musi być żądaniem dołączenia."
+
+msgid "Internal server error."
+msgstr "Wewnętrzny błąd serwera."
+
+msgid "Invalid JSON."
+msgstr "Nieprawidłowy format danych (JSON)."
+
+msgid "Game has already started."
+msgstr "Gra już się rozpoczęła."
+
+msgid "This game has already started."
+msgstr "Ta gra już się rozpoczęła."
+
+msgid "That player name is already taken in this room."
+msgstr "Ta nazwa gracza jest już zajęta w tym pokoju."
+
+msgid "At least two players are required."
+msgstr "Wymaganych jest co najmniej dwóch graczy."
+
+msgid "Chat message cannot be empty."
+msgstr "Wiadomość na czacie nie może być pusta."
+
+msgid "It is not your turn."
+msgstr "To nie jest Twoja kolejka."
+
+msgid "Wild cards require a color."
+msgstr "Karta specjalna wymaga wyboru koloru."
+
+msgid "Invalid card or color."
+msgstr "Nieprawidłowa karta lub kolor."
+
+msgid "Game has not started."
+msgstr "Gra jeszcze się nie rozpoczęła."
+
+msgid "Game is over."
+msgstr "Gra została zakończona."
 
 msgid "<b>Cards on table:</b> {count}"
 msgstr "<b>Karty na stole:</b> {count}"
@@ -79,17 +244,20 @@ msgstr "<b>Ostatnia karta:</b>"
 msgid "<b>Your cards:</b>"
 msgstr "<b>Twoje karty:</b>"
 
+msgid "Cards: {count}"
+msgstr "Karty: {count}"
+
 msgid "Thinking..."
 msgstr "Myślę..."
 
 msgid "Draw a card"
 msgstr "Dobierz kartę"
 
-msgid "Waiting for move: {name}"
-msgstr "Czekanie na ruch: {name}"
+msgid "Pass"
+msgstr "Pasuj"
 
-msgid "Cards: {count}"
-msgstr "Karty: {count}"
+msgid "Waiting for move: {name}"
+msgstr "Oczekiwanie na ruch: {name}"
 
 msgid "Choose color"
 msgstr "Wybierz kolor"
@@ -109,14 +277,72 @@ msgstr "Zielony"
 msgid "Yellow"
 msgstr "Żółty"
 
-msgid "Error"
-msgstr "Błąd"
+msgid "Wildcard"
+msgstr "Dzika karta"
 
-msgid "OK"
-msgstr "OK"
 
-msgid "An error occurred during CSS loading: {error}"
-msgstr "Wystąpił błąd podczas ładowania CSS: {error}"
+msgid "Reverse"
+msgstr "Zmiana kierunku"
+
+msgid "Skip"
+msgstr "Postój"
+
+msgid "Game started! Turn: {name}"
+msgstr "Gra rozpoczęta! Kolejka: {name}"
+
+msgid "{actor} played {card}"
+msgstr "{actor} zagrał(a): {card}"
+
+msgid "{actor} drew a card"
+msgstr "{actor} dobrał(a) kartę"
+
+msgid "{actor} passed"
+msgstr "{actor} spasował(a)"
+
+msgid "{actor} chose {color}"
+msgstr "{actor} wybrał(a) kolor: {color}"
+
+msgid "{actor} played +4 ({color}) — +{count} cards for {target}!"
+msgstr "{actor} zagrał(a) +4 ({color}) — {target} dobiera +{count}!"
+
+msgid "{actor} played +4 — +{count} cards for {target}!"
+msgstr "{actor} zagrał(a) +4 — {target} dobiera +{count}!"
+
+msgid "{actor} stacked {stacks} × +2 — +{count} cards for {target}!"
+msgstr "{actor} dołożył(a) {stacks} × +2 — {target} dobiera +{count}!"
+
+msgid "{actor} played +2 — +{count} cards for {target}!"
+msgstr "{actor} zagrał(a) +2 — {target} dobiera +{count}!"
+
+msgid "{actor} stacked {stacks} × Skip — {target} blocked!"
+msgstr "{actor} dołożył(a) {stacks} × Postój — {target} zablokowany(a)!"
+
+msgid "{actor} played Skip — {target} blocked!"
+msgstr "{actor} zagrał(a) Postój — {target} zablokowany(a)!"
+
+msgid "{actor} stacked {stacks} × Reverse — {target} blocked!"
+msgstr "{actor} dołożył(a) {stacks} × Zmiana kierunku — {target} zablokowany(a)!"
+
+msgid "{actor} reversed the turn — extra turn for {actor}!"
+msgstr "{actor} zmienił(a) kierunek — dodatkowa tura dla {actor}!"
+
+msgid "{actor} stacked {stacks} × Reverse — turn order reversed!"
+msgstr "{actor} dołożył(a) {stacks} × Zmiana kierunku — kierunek gry odwrócony!"
+
+msgid "{actor} reversed the turn order!"
+msgstr "{actor} odwrócił(a) kierunek gry!"
+
+msgid "{actor} stacked {stacks} cards ({card} ×{stacks})!"
+msgstr "{actor} dołożył(a) karty: {card} ×{stacks}!"
+
+msgid "{actor} played Wildcard and chose {color}"
+msgstr "{actor} zagrał(a) Dziką kartę i wybrał(a) kolor: {color}"
+
+msgid "{actor} played Wildcard"
+msgstr "{actor} zagrał(a) Dziką kartę"
+
+msgid "{actor} played Wildcard — choose a color"
+msgstr "{actor} zagrał(a) Dziką kartę — wybierz kolor"
 
 msgid "Error while playing card: {error}"
 msgstr "Błąd podczas zagrywania karty: {error}"
@@ -124,8 +350,62 @@ msgstr "Błąd podczas zagrywania karty: {error}"
 msgid "Error during computer move: {error}"
 msgstr "Błąd podczas ruchu komputera: {error}"
 
-msgid "Game over!"
-msgstr "Koniec gry!"
+msgid "You won!"
+msgstr "Wygrana!"
 
-msgid "{name} has won the game!"
-msgstr "{name} wygrał(a) grę!"
+msgid "You lost"
+msgstr "Przegrana"
+
+msgid "Congratulations! You cleared your hand first."
+msgstr "Gratulacje! Udało Ci się pozbyć wszystkich kart jako pierwszej osobie."
+
+msgid "{name} won the game."
+msgstr "{name} wygrał(a) grę."
+
+msgid "Duration"
+msgstr "Czas gry"
+
+msgid "Turns"
+msgstr "Tury"
+
+msgid "Cards played"
+msgstr "Zagrane karty"
+
+msgid "Standings"
+msgstr "Klasyfikacja"
+
+msgid "Winner"
+msgstr "Zwycięzca"
+
+msgid "1st"
+msgstr "1."
+
+msgid "Cards remaining: {count}"
+msgstr "Pozostałe karty: {count}"
+
+msgid "Game Statistics"
+msgstr "Statystyki gry"
+
+msgid "Cards on table"
+msgstr "Karty na stole"
+
+msgid "Cards played by you"
+msgstr "Karty zagrane przez Ciebie"
+
+msgid "Cards drawn by you"
+msgstr "Karty dobrane przez Ciebie"
+
+msgid "Card stacks"
+msgstr "Dołożenia kart"
+
+msgid "Special cards played"
+msgstr "Zagrane karty specjalne"
+
+msgid "Penalty cards dealt (+2/+4)"
+msgstr "Rozdane karty karne (+2/+4)"
+
+msgid "Launch a separate application instance"
+msgstr "Uruchom oddzielną instancję aplikacji"
+
+msgid "An error occurred during CSS loading: {error}"
+msgstr "Wystąpił błąd podczas ładowania CSS: {error}"

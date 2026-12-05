@@ -1,0 +1,499 @@
+@keyframes card-pop {
+    0% {
+        transform: scale(0.86);
+    }
+    60% {
+        transform: scale(1.06);
+    }
+    100% {
+        transform: scale(1.0);
+    }
+}
+
+@keyframes player-shake {
+    0% {
+        transform: translateX(0px);
+    }
+    20% {
+        transform: translateX(-6px);
+    }
+    40% {
+        transform: translateX(6px);
+    }
+    60% {
+        transform: translateX(-4px);
+    }
+    80% {
+        transform: translateX(4px);
+    }
+    100% {
+        transform: translateX(0px);
+    }
+}
+
+@keyframes counter-bump {
+    0% {
+        transform: scale(1.0);
+    }
+    50% {
+        transform: scale(1.22);
+    }
+    100% {
+        transform: scale(1.0);
+    }
+}
+
+@keyframes banner-pop {
+    0% {
+        transform: scale(0.96);
+        opacity: 0.7;
+    }
+    100% {
+        transform: scale(1.0);
+        opacity: 1.0;
+    }
+}
+
+@keyframes status-pulse {
+    0% {
+        opacity: 0.4;
+    }
+    50% {
+        opacity: 1.0;
+    }
+    100% {
+        opacity: 0.4;
+    }
+}
+
+.card-button,
+.card-table {
+    border-radius: 8px;
+    border: 2px solid rgba(0, 0, 0, 0.2);
+    font-weight: bold;
+    min-width: 80px;
+    min-height: 120px;
+    padding: 6px;
+}
+
+.card-button {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card-button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+}
+
+.card-button:disabled {
+    opacity: 0.5;
+}
+
+.card-played {
+    animation: card-pop 0.3s ease-out;
+}
+
+.stack-badge {
+    background-color: var(--accent-bg-color);
+    color: var(--accent-fg-color);
+    border-radius: 9999px;
+    padding: 2px 8px;
+    font-size: 12px;
+    font-weight: 800;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.card-label {
+    font-size: 26px;
+    font-weight: 800;
+}
+
+.card-label-text {
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.card-color-label {
+    font-size: 10px;
+    font-weight: 700;
+    opacity: 0.9;
+}
+
+.card-blue {
+    background-color: #3498db;
+    color: white;
+}
+
+.card-red {
+    background-color: #e74c3c;
+    color: white;
+}
+
+.card-green {
+    background-color: #2ecc71;
+    color: white;
+}
+
+.card-yellow {
+    background-color: #f39c12;
+    color: white;
+}
+
+.card-gray {
+    background-color: #95a5a6;
+    color: white;
+}
+
+.event-banner {
+    padding: 8px 16px;
+    min-height: 36px;
+    border-radius: 9999px;
+    border: 1px solid color-mix(in srgb, var(--window-fg-color) 12%, transparent);
+    background-color: var(--card-bg-color);
+    transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+
+.event-banner-pulse {
+    animation: banner-pop 0.22s ease-out;
+}
+
+.event-banner.event-stack {
+    background-color: color-mix(in srgb, var(--success-bg-color) 18%, var(--card-bg-color));
+    border-color: color-mix(in srgb, var(--success-bg-color) 55%, transparent);
+}
+
+.event-banner.event-penalty {
+    background-color: color-mix(in srgb, var(--warning-bg-color) 20%, var(--card-bg-color));
+    border-color: color-mix(in srgb, var(--warning-bg-color) 60%, transparent);
+}
+
+.event-banner.event-skip {
+    background-color: color-mix(in srgb, var(--error-bg-color) 20%, var(--card-bg-color));
+    border-color: color-mix(in srgb, var(--error-bg-color) 60%, transparent);
+}
+
+.event-banner.event-reverse,
+.event-banner.event-wild {
+    background-color: color-mix(in srgb, var(--accent-bg-color) 18%, var(--card-bg-color));
+    border-color: color-mix(in srgb, var(--accent-bg-color) 55%, transparent);
+}
+
+.player-card {
+    padding: 10px 16px;
+    min-width: 190px;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    transition: background-color 0.35s ease, border-color 0.35s ease;
+}
+
+.player-card.player-active {
+    background-color: color-mix(in srgb, var(--accent-bg-color) 15%, var(--card-bg-color));
+    border-color: var(--accent-bg-color);
+}
+
+.player-card.player-blocked {
+    background-color: color-mix(in srgb, var(--error-bg-color) 32%, var(--card-bg-color));
+    border-color: var(--error-bg-color);
+    animation: player-shake 0.42s ease;
+}
+
+.player-card.player-penalty {
+    background-color: color-mix(in srgb, var(--warning-bg-color) 26%, var(--card-bg-color));
+    border-color: var(--warning-bg-color);
+}
+
+.player-card.player-reversed {
+    background-color: color-mix(in srgb, var(--accent-bg-color) 26%, var(--card-bg-color));
+    border-color: var(--accent-bg-color);
+}
+
+.player-card.player-stacked {
+    background-color: color-mix(in srgb, var(--success-bg-color) 24%, var(--card-bg-color));
+    border-color: var(--success-bg-color);
+}
+
+.player-status-icon.status-blocked {
+    color: var(--error-color);
+}
+
+.player-status-icon.status-penalty {
+    color: var(--warning-color);
+}
+
+.player-status-icon.status-reversed {
+    color: var(--accent-color);
+}
+
+.player-status-icon.status-stacked {
+    color: var(--success-color);
+}
+
+.card-count-bump-plus {
+    color: var(--error-color);
+    font-weight: 800;
+    animation: counter-bump 0.16s ease;
+}
+
+.card-count-bump-minus {
+    color: var(--success-color);
+    font-weight: 800;
+    animation: counter-bump 0.16s ease;
+}
+
+.card-delta {
+    border-radius: 9999px;
+    padding: 1px 6px;
+    font-size: 11px;
+    font-weight: 800;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+
+.card-delta.delta-visible {
+    opacity: 1;
+}
+
+.card-delta.delta-plus {
+    background-color: color-mix(in srgb, var(--error-bg-color) 24%, transparent);
+    color: var(--error-color);
+}
+
+.card-delta.delta-minus {
+    background-color: color-mix(in srgb, var(--success-bg-color) 24%, transparent);
+    color: var(--success-color);
+}
+
+.turn-indicator {
+    min-width: 8px;
+    min-height: 8px;
+    border-radius: 9999px;
+    background-color: transparent;
+}
+
+.player-active .turn-indicator {
+    background-color: var(--accent-bg-color);
+}
+
+.hand-scroll {
+    border-radius: 12px;
+}
+
+.hand-box {
+    padding: 12px 14px;
+}
+
+.summary-hero-icon {
+    min-width: 72px;
+    min-height: 72px;
+    border-radius: 9999px;
+}
+
+.summary-hero-icon.summary-win {
+    background-color: color-mix(in srgb, var(--success-bg-color) 22%, var(--card-bg-color));
+    color: var(--success-color);
+}
+
+.summary-hero-icon.summary-lose {
+    background-color: color-mix(in srgb, var(--error-bg-color) 20%, var(--card-bg-color));
+    color: var(--error-color);
+}
+
+.summary-kpi-card {
+    padding: 14px 12px;
+    border-radius: 12px;
+}
+
+.summary-winner-pill {
+    background-color: color-mix(in srgb, var(--success-bg-color) 22%, transparent);
+    color: var(--success-color);
+    border-radius: 9999px;
+    padding: 2px 10px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.lobby-header-card {
+    padding: 14px 18px;
+    border-radius: 12px;
+}
+
+.lobby-user-pill {
+    background-color: color-mix(in srgb, var(--accent-bg-color) 16%, transparent);
+    color: var(--accent-color);
+    border-radius: 9999px;
+    padding: 2px 10px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.lobby-status-pill {
+    padding: 6px 12px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 700;
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.lobby-status-pill.status-connecting {
+    background-color: color-mix(in srgb, var(--warning-bg-color) 20%, transparent);
+    color: var(--warning-color);
+}
+
+.lobby-status-pill.status-connected {
+    background-color: color-mix(in srgb, var(--success-bg-color) 20%, transparent);
+    color: var(--success-color);
+}
+
+.lobby-status-pill.status-disconnected {
+    background-color: color-mix(in srgb, var(--error-bg-color) 20%, transparent);
+    color: var(--error-color);
+}
+
+.lobby-status-dot {
+    min-width: 8px;
+    min-height: 8px;
+    border-radius: 9999px;
+    background-color: currentColor;
+}
+
+.status-connecting .lobby-status-dot {
+    animation: status-pulse 1.2s ease-in-out infinite;
+}
+
+.lobby-count-pill {
+    background-color: color-mix(in srgb, var(--window-fg-color) 10%, transparent);
+    border-radius: 9999px;
+    padding: 1px 8px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.lobby-you-pill {
+    background-color: color-mix(in srgb, var(--accent-bg-color) 18%, transparent);
+    color: var(--accent-color);
+    border-radius: 9999px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.lobby-turn-pill {
+    background-color: var(--accent-bg-color);
+    color: var(--accent-fg-color);
+    border-radius: 9999px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.lobby-chat-card {
+    border-radius: 12px;
+}
+
+.lobby-chat-header {
+    padding: 12px 16px;
+}
+
+.lobby-chat-messages {
+    padding: 12px 14px;
+}
+
+.lobby-chat-input {
+    padding: 10px 12px;
+}
+
+.chat-bubble {
+    padding: 8px 12px;
+    border-radius: 14px;
+}
+
+.chat-bubble-own {
+    background-color: var(--accent-bg-color);
+    color: var(--accent-fg-color);
+    border-bottom-right-radius: 4px;
+}
+
+.chat-bubble-other {
+    background-color: color-mix(in srgb, var(--window-fg-color) 8%, var(--card-bg-color));
+    border-bottom-left-radius: 4px;
+}
+
+.chat-time-own {
+    font-size: 10px;
+    opacity: 0.8;
+}
+
+.chat-time-other {
+    font-size: 10px;
+    opacity: 0.6;
+}
+
+.chat-system-msg {
+    padding: 4px 12px;
+    border-radius: 9999px;
+    font-size: 12px;
+    background-color: color-mix(in srgb, var(--window-fg-color) 7%, transparent);
+}
+
+.chat-system-error {
+    background-color: color-mix(in srgb, var(--error-bg-color) 18%, transparent);
+    color: var(--error-color);
+}
+
+.chat-unread-dot {
+    min-width: 8px;
+    min-height: 8px;
+    border-radius: 9999px;
+    background-color: var(--error-bg-color);
+    border: 1.5px solid var(--headerbar-bg-color);
+    margin-top: -2px;
+    margin-right: -2px;
+}
+
+popover.chat-popover > contents {
+    padding: 0;
+}
+
+.chat-popover-header {
+    padding: 10px 14px;
+}
+
+.chat-preview-card {
+    padding: 10px 12px;
+    border-radius: 12px;
+    min-width: 240px;
+    border: 1px solid color-mix(in srgb, var(--window-fg-color) 12%, transparent);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+}
+
+.chat-preview-card.chat-preview-error {
+    border-color: color-mix(in srgb, var(--error-bg-color) 45%, transparent);
+}
+
+.chat-preview-icon-badge {
+    min-width: 30px;
+    min-height: 30px;
+    border-radius: 9999px;
+    background-color: color-mix(in srgb, var(--accent-bg-color) 18%, transparent);
+    color: var(--accent-color);
+}
+
+.chat-preview-icon-badge.chat-preview-icon-error {
+    background-color: color-mix(in srgb, var(--error-bg-color) 18%, transparent);
+    color: var(--error-color);
+}
+
+.title-1 {
+    font-size: 2.5em;
+    font-weight: bold;
+}
+
+.title-2 {
+    font-size: 1.8em;
+    font-weight: bold;
+}
+
+.title-3 {
+    font-size: 1.3em;
+    font-weight: bold;
+}

@@ -1,0 +1,754 @@
+import logging
+from typing import Any, Callable, Optional
+import gi
+
+gi.require_version('Gtk', '4.0')
+gi.require_version('Adw', '1')
+
+from gi.repository import Gtk, Adw, GLib
+from stackslib.enums import CardColor, GameEventType
+from stackslib.game import Card, Game, Player, Turn
+from .game_feedback import PlayFeedback, build_play_feedback
+from .game_stats import GameStatsTracker
+from .game_summary_view import GameStats
+from .game_widgets import CardButton, PlayerCard, create_card_face, format_color
+from .i18n import _
+from .multiplayer_game_state import MultiplayerGameState
+
+
+class GameView(Gtk.Box):
+    EVENT_CLASSES = (
+        "event-neutral",
+        "event-stack",
+        "event-penalty",
+        "event-skip",
+        "event-reverse",
+        "event-wild",
+    )
+
+    def __init__(
+        self,
+        on_game_finished: Optional[Callable[[GameStats], None]] = None,
+    ):
+        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        self.set_margin_top(12)
+        self.set_margin_bottom(12)
+        self.set_margin_start(12)
+        self.set_margin_end(12)
+
+        self.on_game_finished = on_game_finished
+        self.game: Optional[Game] = None
+        self.human_player: Optional[Player] = None
+        self.parent_window: Optional[Gtk.Window] = None
+        self.is_multiplayer = False
+        self.computer_thinking = False
+        self.player_cards: dict[Any, PlayerCard] = {}
+        self._computer_timer_id: Optional[int] = None
+        self._banner_timer_id: Optional[int] = None
+        self._last_stack_badge_count = 1
+        self._animate_table_card = False
+        self._scroll_hand_to_end = False
+
+        self.stats = GameStatsTracker()
+        self.mp_state = MultiplayerGameState()
+
+        self.content_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        scroll = Gtk.ScrolledWindow()
+        scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        scroll.set_child(self.content_box)
+        scroll.set_vexpand(True)
+        scroll.set_hexpand(True)
+        self.append(scroll)
+
+        self._build_layout()
+
+    @property
+    def is_multiplayer_active(self) -> bool:
+        return self.mp_state.active
+
+    def _build_layout(self):
+        info_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=20)
+        info_box.set_halign(Gtk.Align.CENTER)
+
+        self.cards_left_label = Gtk.Label()
+        info_box.append(self.cards_left_label)
+        self.content_box.append(info_box)
+
+        self.event_banner = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        self.event_banner.set_halign(Gtk.Align.CENTER)
+        self.event_banner.add_css_class("event-banner")
+        self.event_banner.add_css_class("event-neutral")
+
+        self.event_icon = Gtk.Image.new_from_icon_name("dialog-information-symbolic")
+        self.event_icon.set_pixel_size(16)
+        self.event_banner.append(self.event_icon)
+
+        self.event_label = Gtk.Label(label="")
+        self.event_label.add_css_class("heading")
+        self.event_banner.append(self.event_label)
+        self.content_box.append(self.event_banner)
+
+        last_card_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        last_card_box.set_halign(Gtk.Align.CENTER)
+        last_card_box.set_valign(Gtk.Align.CENTER)
+        last_card_box.set_vexpand(False)
+
+        last_card_label = Gtk.Label()
+        last_card_label.set_markup(_("<b>Last card:</b>"))
+        last_card_box.append(last_card_label)
+
+        self.table_card_overlay = Gtk.Overlay()
+        self.table_card_overlay.set_halign(Gtk.Align.CENTER)
+        self.table_card_overlay.set_valign(Gtk.Align.CENTER)
+        self.table_card_overlay.set_vexpand(False)
+
+        self.stack_badge = Gtk.Label(label="")
+        self.stack_badge.set_halign(Gtk.Align.END)
+        self.stack_badge.set_valign(Gtk.Align.START)
+        self.stack_badge.set_margin_top(4)
+        self.stack_badge.set_margin_end(4)
+        self.stack_badge.add_css_class("stack-badge")
+        self.stack_badge.set_visible(False)
+        self.table_card_overlay.add_overlay(self.stack_badge)
+
+        last_card_box.append(self.table_card_overlay)
+        self.content_box.append(last_card_box)
+
+        self.players_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        self.players_box.set_halign(Gtk.Align.CENTER)
+        self.players_box.set_homogeneous(True)
+        self.content_box.append(self.players_box)
+
+        hand_label = Gtk.Label()
+        hand_label.set_markup(_("<b>Your cards:</b>"))
+        self.content_box.append(hand_label)
+
+        self.hand_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        self.hand_box.set_halign(Gtk.Align.CENTER)
+        self.hand_box.set_hexpand(True)
+        self.hand_box.add_css_class("hand-box")
+
+        self.hand_scroll = Gtk.ScrolledWindow()
+        self.hand_scroll.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.NEVER)
+        self.hand_scroll.set_propagate_natural_height(True)
+        self.hand_scroll.set_overlay_scrolling(True)
+        self.hand_scroll.set_kinetic_scrolling(True)
+        self.hand_scroll.set_hexpand(True)
+        self.hand_scroll.set_overflow(Gtk.Overflow.HIDDEN)
+        self.hand_scroll.add_css_class("card")
+        self.hand_scroll.add_css_class("hand-scroll")
+        self.hand_scroll.set_child(self.hand_box)
+
+        scroll_controller = Gtk.EventControllerScroll.new(
+            Gtk.EventControllerScrollFlags.VERTICAL
+        )
+        scroll_controller.connect("scroll", self._on_hand_scroll, self.hand_scroll)
+        self.hand_scroll.add_controller(scroll_controller)
+        self.content_box.append(self.hand_scroll)
+
+        self.action_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        self.action_box.set_halign(Gtk.Align.CENTER)
+        self.action_box.set_margin_top(12)
+        self.content_box.append(self.action_box)
+
+    def _get_parent_window(self) -> Optional[Gtk.Window]:
+        root = self.get_root()
+        if isinstance(root, Gtk.Window):
+            self.parent_window = root
+            return root
+        return self.parent_window
+
+    def _set_parent_window(self, parent_window: Optional[Gtk.Window]):
+        if parent_window is not None:
+            self.parent_window = parent_window
+            return
+        root = self.get_root()
+        if isinstance(root, Gtk.Window):
+            self.parent_window = root
+
+    def _clear_players_box(self):
+        for child in list(self.players_box):
+            self.players_box.remove(child)
+        self.player_cards.clear()
+
+    def setup_game(
+        self,
+        game: Game,
+        human_player: Player,
+        is_multiplayer: bool = False,
+        parent_window: Optional[Gtk.Window] = None,
+    ):
+        self.stop_game()
+        self.game = game
+        self.human_player = human_player
+        self.is_multiplayer = is_multiplayer
+        self._set_parent_window(parent_window)
+        self.computer_thinking = False
+        self._last_stack_badge_count = 1
+        self._animate_table_card = False
+        self._scroll_hand_to_end = False
+        self.stats.reset()
+        self._clear_players_box()
+
+        for player in self.game.players:
+            card_widget = PlayerCard(player)
+            self.player_cards[player] = card_widget
+            self.players_box.append(card_widget)
+
+        self.hand_scroll.get_hadjustment().set_value(0.0)
+        self._set_event_banner(
+            _("Game started! Turn: {name}").format(name=self.game.turn.name),
+            icon_name="dialog-information-symbolic",
+            style="neutral",
+            pulse=False,
+        )
+        self.update_game(animate_counts=False)
+
+        if self.game.turn != self.human_player and self.game.turn.is_computer:
+            self._schedule_computer_turn(1000)
+
+    def setup_multiplayer_game(
+        self,
+        on_play: Callable[[Card, Optional[CardColor]], None],
+        on_draw: Callable[[], None],
+        on_pass: Callable[[], None],
+        parent_window: Optional[Gtk.Window] = None,
+    ):
+        self.stop_game()
+        self.is_multiplayer = True
+        self._set_parent_window(parent_window)
+        self.mp_state.start(on_play=on_play, on_draw=on_draw, on_pass=on_pass)
+        self._last_stack_badge_count = 1
+        self._animate_table_card = False
+        self._scroll_hand_to_end = False
+        self.stats.reset()
+        self._clear_players_box()
+        self.hand_scroll.get_hadjustment().set_value(0.0)
+
+    def stop_game(self):
+        if self._computer_timer_id is not None:
+            GLib.source_remove(self._computer_timer_id)
+            self._computer_timer_id = None
+        if self._banner_timer_id is not None:
+            GLib.source_remove(self._banner_timer_id)
+            self._banner_timer_id = None
+        for player_card in self.player_cards.values():
+            player_card.stop_animations()
+        self.game = None
+        self.human_player = None
+        self.computer_thinking = False
+        self.mp_state.stop()
+
+    # --- Multiplayer protocol handlers ---
+
+    def handle_multiplayer_play(self, player_name: str, card_dict: dict[str, Any]):
+        self.mp_state.record_play_message(player_name, card_dict)
+
+    def handle_multiplayer_event(self, event_dict: dict[str, Any]):
+        self.mp_state.record_event_message(event_dict)
+
+    def handle_multiplayer_info(self, message: str):
+        parsed = self.mp_state.record_info_message(message, self.stats)
+        if parsed is None:
+            return
+        if parsed.kind in ("draw", "pass"):
+            self._last_stack_badge_count = 1
+        self._set_event_banner(parsed.message, icon_name=parsed.icon_name, style=parsed.style)
+
+    def apply_multiplayer_state(self, state: dict[str, Any]):
+        if not self.mp_state.active:
+            return
+
+        result = self.mp_state.apply_state(
+            state=state,
+            stats=self.stats,
+            has_existing_cards=bool(self.player_cards),
+        )
+
+        if result.players_order_changed:
+            self._clear_players_box()
+            for p_data in result.players_data:
+                name = str(p_data.get("name", ""))
+                p_obj = Player(name)
+                p_obj.is_computer = bool(p_data.get("is_computer", False))
+                initial = result.prev_counts.get(name, int(p_data.get("cards", 0)))
+                card_widget = PlayerCard(p_obj, initial_count=initial)
+                self.player_cards[name] = card_widget
+                self.players_box.append(card_widget)
+
+        if result.first_state:
+            self._set_event_banner(
+                _("Game started! Turn: {name}").format(name=self.mp_state.turn_name),
+                icon_name="dialog-information-symbolic",
+                style="neutral",
+                pulse=False,
+            )
+        elif result.feedback is not None:
+            self._last_stack_badge_count = result.total_played
+            self._animate_table_card = True
+            self._show_play_feedback(result.feedback)
+
+        self._render_multiplayer_ui(animate_counts=not result.first_state)
+
+        if result.finished:
+            game_stats = self.stats.build_multiplayer_stats(
+                players_data=result.players_data,
+                winner_name=result.winner_name,
+                you_name=self.mp_state.you_name,
+                table_cards_count=self.mp_state.table_cards_count,
+            )
+            self.stop_game()
+            if self.on_game_finished is not None:
+                self.on_game_finished(game_stats)
+
+    # --- UI Rendering ---
+
+    def _render_multiplayer_ui(self, animate_counts: bool = True):
+        self.cards_left_label.set_markup(
+            _("<b>Cards on table:</b> {count}").format(count=self.mp_state.table_cards_count)
+        )
+        if self.mp_state.top_card is not None:
+            self._render_table_card(self.mp_state.top_card)
+
+        for name in self.mp_state.players_order:
+            player_card = self.player_cards.get(name)
+            if player_card is not None:
+                player_card.set_active(name == self.mp_state.turn_name)
+                player_card.update_count(self.mp_state.counts.get(name, 0), animate=animate_counts)
+
+        self._render_hand(
+            cards=self.mp_state.hand,
+            top_card=self.mp_state.top_card,
+            can_interact=self.mp_state.your_turn,
+        )
+        self._render_actions(
+            is_thinking=False,
+            is_your_turn=self.mp_state.your_turn,
+            waiting_name=self.mp_state.turn_name,
+        )
+
+    def update_game(self, animate_counts: bool = True):
+        if self.mp_state.active:
+            self._render_multiplayer_ui(animate_counts=animate_counts)
+            return
+        if self.game is None or self.human_player is None:
+            return
+
+        self.cards_left_label.set_markup(
+            _("<b>Cards on table:</b> {count}").format(count=len(self.game.stack))
+        )
+        self._render_table_card(self.game.last_played_card)
+
+        for player in self.game.players:
+            player_card = self.player_cards.get(player)
+            if player_card is not None:
+                player_card.set_active(player == self.game.turn)
+                player_card.update_count(len(player.hand), animate=animate_counts)
+
+        self._render_hand(
+            cards=self.human_player.hand,
+            top_card=self.game.last_played_card,
+            can_interact=(not self.computer_thinking and self.game.turn == self.human_player),
+        )
+        self._render_actions(
+            is_thinking=self.computer_thinking,
+            is_your_turn=(self.game.turn == self.human_player),
+            waiting_name=self.game.turn.name,
+        )
+
+    def _render_hand(self, cards: list[Card], top_card: Optional[Card], can_interact: bool):
+        for child in list(self.hand_box):
+            self.hand_box.remove(child)
+
+        for card in cards:
+            is_playable = top_card is not None and card.playable(top_card)
+            card_btn = CardButton(card, lambda _w, c=card: self._on_card_clicked(c))
+            if not is_playable or not can_interact:
+                card_btn.set_sensitive(False)
+            self.hand_box.append(card_btn)
+
+        if self._scroll_hand_to_end:
+            self._scroll_hand_to_end = False
+            GLib.idle_add(self._scroll_hand_right, self.hand_scroll)
+
+    def _render_actions(self, is_thinking: bool, is_your_turn: bool, waiting_name: str):
+        for child in list(self.action_box):
+            self.action_box.remove(child)
+
+        if is_thinking:
+            thinking_label = Gtk.Label(label=_("Thinking..."))
+            thinking_label.add_css_class("title-3")
+            self.action_box.append(thinking_label)
+        elif is_your_turn:
+            draw_btn = Gtk.Button(label=_("Draw a card"))
+            draw_btn.add_css_class("suggested-action")
+            draw_btn.connect("clicked", lambda _w: self._on_draw_card())
+            self.action_box.append(draw_btn)
+
+            pass_btn = Gtk.Button(label=_("Pass"))
+            pass_btn.connect("clicked", lambda _w: self._on_pass_turn())
+            self.action_box.append(pass_btn)
+        else:
+            info_label = Gtk.Label(
+                label=_("Waiting for move: {name}").format(name=waiting_name)
+            )
+            info_label.add_css_class("title-3")
+            self.action_box.append(info_label)
+
+    def _render_table_card(self, last_card: Card):
+        last_card_display = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        last_card_display.set_size_request(80, 120)
+        last_card_display.set_halign(Gtk.Align.CENTER)
+        last_card_display.set_valign(Gtk.Align.CENTER)
+        last_card_display.set_hexpand(False)
+        last_card_display.set_vexpand(False)
+        last_card_display.add_css_class("card-table")
+        last_card_display.add_css_class(
+            f"card-{last_card.color.name.lower() if last_card.color else 'gray'}"
+        )
+        if self._animate_table_card:
+            last_card_display.add_css_class("card-played")
+            self._animate_table_card = False
+
+        face_widget = create_card_face(last_card, icon_size=36)
+        face_widget.set_vexpand(True)
+        last_card_display.append(face_widget)
+
+        if last_card.color is not None:
+            color_label = Gtk.Label(label=format_color(last_card.color).upper())
+            color_label.add_css_class("card-color-label")
+            last_card_display.append(color_label)
+
+        self.table_card_overlay.set_child(last_card_display)
+        if self._last_stack_badge_count > 1:
+            self.stack_badge.set_label(f"×{self._last_stack_badge_count}")
+            self.stack_badge.set_visible(True)
+        else:
+            self.stack_badge.set_visible(False)
+
+    def _show_play_feedback(self, feedback: PlayFeedback):
+        for player_key, effect, duration_ms in feedback.effects:
+            player_card = self.player_cards.get(player_key)
+            if player_card is not None:
+                player_card.flash_effect(effect, duration_ms=duration_ms)
+        self._set_event_banner(
+            feedback.message,
+            icon_name=feedback.icon_name,
+            style=feedback.style,
+        )
+
+    def _set_event_banner(
+        self,
+        message: str,
+        icon_name: str = "dialog-information-symbolic",
+        style: str = "neutral",
+        pulse: bool = True,
+    ):
+        logging.info(f"[EVENT] {message}")
+        self.event_icon.set_from_icon_name(icon_name)
+        self.event_label.set_label(message)
+
+        for css_class in self.EVENT_CLASSES:
+            self.event_banner.remove_css_class(css_class)
+        self.event_banner.add_css_class(f"event-{style}")
+
+        if pulse:
+            if self._banner_timer_id is not None:
+                GLib.source_remove(self._banner_timer_id)
+            self.event_banner.remove_css_class("event-banner-pulse")
+            self.event_banner.add_css_class("event-banner-pulse")
+            self._banner_timer_id = GLib.timeout_add(240, self._clear_banner_pulse)
+
+    def _clear_banner_pulse(self) -> bool:
+        self._banner_timer_id = None
+        self.event_banner.remove_css_class("event-banner-pulse")
+        return False
+
+    @staticmethod
+    def _on_hand_scroll(_controller, _dx: float, dy: float, hand_scroll: Gtk.ScrolledWindow) -> bool:
+        if dy == 0:
+            return False
+        adj = hand_scroll.get_hadjustment()
+        if adj.get_upper() <= adj.get_page_size():
+            return False
+        step = adj.get_step_increment() or 40.0
+        max_value = max(adj.get_lower(), adj.get_upper() - adj.get_page_size())
+        new_value = max(adj.get_lower(), min(adj.get_value() + dy * step, max_value))
+        adj.set_value(new_value)
+        return True
+
+    @staticmethod
+    def _scroll_hand_right(hand_scroll: Gtk.ScrolledWindow) -> bool:
+        adj = hand_scroll.get_hadjustment()
+        adj.set_value(max(adj.get_lower(), adj.get_upper() - adj.get_page_size()))
+        return False
+
+    # --- Singleplayer turn & AI logic ---
+
+    def _handle_singleplayer_play_feedback(
+        self,
+        actor: Player,
+        card: Card,
+        event,
+        target_player: Player,
+        prev_counts: dict[Player, int],
+    ):
+        stacked_cards = (
+            event.payload.get("stacked_cards", [])
+            if event.type == GameEventType.STACKING_ACTIVE
+            else []
+        )
+        total_played = 1 + len(stacked_cards)
+        target_added = len(target_player.hand) - prev_counts.get(target_player, 0)
+        self._last_stack_badge_count = total_played
+        self._animate_table_card = True
+
+        self.stats.record_play(
+            actor_is_human=(actor == self.human_player),
+            target_is_human=(target_player == self.human_player),
+            card=card,
+            total_played=total_played,
+            target_added=target_added,
+        )
+
+        chosen_color: Optional[CardColor] = None
+        if event.type == GameEventType.COLOR_CHANGED:
+            chosen_color = event.payload.get("new_color")
+            if chosen_color is not None and self.game is not None:
+                self.game.last_played_card.color = chosen_color
+
+        feedback = build_play_feedback(
+            actor_key=actor,
+            actor_name=actor.name,
+            card=card,
+            total_played=total_played,
+            target_key=target_player,
+            target_name=target_player.name,
+            target_added=target_added,
+            chosen_color=chosen_color,
+            player_count=len(self.game.players) if self.game is not None else 2,
+            prompt_color_when_missing=True,
+        )
+        self._show_play_feedback(feedback)
+
+    def _schedule_computer_turn(self, delay_ms: int):
+        if self._computer_timer_id is not None:
+            GLib.source_remove(self._computer_timer_id)
+        self._computer_timer_id = GLib.timeout_add(delay_ms, self.computer_play_turn)
+
+    def _check_winner(self) -> bool:
+        if self.game is None:
+            return True
+        winner = self.game.get_winner()
+        if winner:
+            logging.debug(f"[WIN] {winner.name} won the game!")
+            self.game.win(winner)
+            game_stats = self.stats.build_singleplayer_stats(
+                self.game, self.human_player, winner, self.is_multiplayer
+            )
+            self.update_game(animate_counts=False)
+            self.stop_game()
+            if self.on_game_finished is not None:
+                self.on_game_finished(game_stats)
+            return True
+        return False
+
+    def _after_human_move(self):
+        if self._check_winner():
+            return
+        self.update_game()
+        if self.game is not None and self.game.turn != self.human_player and self.game.turn.is_computer:
+            self._schedule_computer_turn(650)
+
+    def _on_card_clicked(self, card: Card):
+        if self.mp_state.active:
+            if not self.mp_state.your_turn:
+                return
+            if card.is_wild:
+                self.mp_state.pending_wild_card = card
+                self.show_color_picker()
+            elif self.mp_state.on_play is not None:
+                self.mp_state.on_play(card, None)
+            return
+
+        if self.game is None or self.human_player is None:
+            return
+
+        prev_counts = {p: len(p.hand) for p in self.game.players}
+        target_player = self.game.players[
+            (self.game.turn_index + self.game.direction) % len(self.game.players)
+        ]
+
+        try:
+            event = self.game.play(card, self.human_player)
+        except Exception as e:
+            logging.error(_("Error while playing card: {error}").format(error=e))
+            self.show_error(str(e))
+            return
+
+        self._handle_singleplayer_play_feedback(
+            self.human_player, card, event, target_player, prev_counts
+        )
+
+        if event.type == GameEventType.AWAIT_COLOR_INPUT:
+            if self._check_winner():
+                return
+            self.update_game()
+            self.show_color_picker()
+        else:
+            self._after_human_move()
+
+    def _on_draw_card(self):
+        if self.mp_state.active:
+            if not self.mp_state.your_turn:
+                return
+            self._scroll_hand_to_end = True
+            if self.mp_state.on_draw is not None:
+                self.mp_state.on_draw()
+            return
+
+        if self.game is None or self.human_player is None:
+            return
+        self._scroll_hand_to_end = True
+        self._last_stack_badge_count = 1
+        self.stats.record_draw(is_human=True)
+        self.game.deal_card(self.human_player)
+        self._set_event_banner(
+            _("{actor} drew a card").format(actor=self.human_player.name),
+            icon_name="list-add-symbolic",
+            style="neutral",
+        )
+        self._after_human_move()
+
+    def _on_pass_turn(self):
+        if self.mp_state.active:
+            if not self.mp_state.your_turn:
+                return
+            if self.mp_state.on_pass is not None:
+                self.mp_state.on_pass()
+            return
+
+        if self.game is None or self.human_player is None:
+            return
+        if self.computer_thinking or self.game.turn != self.human_player:
+            return
+        self._last_stack_badge_count = 1
+        self.stats.record_pass()
+        self.game.set_next_turn()
+        self._set_event_banner(
+            _("{actor} passed").format(actor=self.human_player.name),
+            icon_name="dialog-information-symbolic",
+            style="neutral",
+        )
+        self._after_human_move()
+
+    def computer_play_turn(self) -> bool:
+        self._computer_timer_id = None
+        if self.game is None:
+            return False
+        self.computer_thinking = True
+        self.update_game()
+
+        self._computer_timer_id = GLib.timeout_add(550, self._execute_computer_move)
+        return False
+
+    def _execute_computer_move(self) -> bool:
+        self._computer_timer_id = None
+        if self.game is None:
+            return False
+        try:
+            actor = self.game.turn
+            prev_counts = {p: len(p.hand) for p in self.game.players}
+            target_player = self.game.players[
+                (self.game.turn_index + self.game.direction) % len(self.game.players)
+            ]
+
+            turn = Turn(self.game)
+            playable_cards = turn.playable_cards
+            logging.debug(
+                f"[COMPUTER] {actor.name} has {len(playable_cards)} playable card(s): {[repr(c) for c in playable_cards]}"
+            )
+
+            if playable_cards:
+                card_to_play = playable_cards[0]
+                event = self.game.play(card_to_play, actor)
+                self._handle_singleplayer_play_feedback(
+                    actor, card_to_play, event, target_player, prev_counts
+                )
+            else:
+                logging.debug(f"[COMPUTER] {actor.name} has no playable cards, drawing")
+                self._last_stack_badge_count = 1
+                self.stats.record_draw(is_human=False)
+                self.game.deal_card(actor)
+                self._set_event_banner(
+                    _("{actor} drew a card").format(actor=actor.name),
+                    icon_name="list-add-symbolic",
+                    style="neutral",
+                )
+
+        except Exception as e:
+            logging.error(_("Error during computer move: {error}").format(error=e))
+
+        self.computer_thinking = False
+        if self._check_winner():
+            return False
+        self.update_game()
+
+        if self.game.turn != self.human_player and self.game.turn.is_computer:
+            self._schedule_computer_turn(650)
+
+        return False
+
+    # --- Dialogs ---
+
+    def show_color_picker(self):
+        dialog = Adw.MessageDialog()
+        dialog.set_heading(_("Choose color"))
+        dialog.set_body(_("You played a wildcard. Which color do you choose?"))
+
+        for i, color_label in enumerate([_("Blue"), _("Red"), _("Green"), _("Yellow")]):
+            dialog.add_response(str(i), color_label)
+
+        parent = self._get_parent_window()
+        if parent is not None:
+            dialog.set_transient_for(parent)
+        dialog.connect("response", self._on_color_picked)
+        dialog.present()
+
+    def _on_color_picked(self, _dialog, response: str):
+        colors = [CardColor.BLUE, CardColor.RED, CardColor.GREEN, CardColor.YELLOW]
+        if response not in ("0", "1", "2", "3"):
+            self.mp_state.pending_wild_card = None
+            return
+        color = colors[int(response)]
+
+        if self.mp_state.active:
+            pending_card = self.mp_state.pending_wild_card
+            self.mp_state.pending_wild_card = None
+            if pending_card is not None and self.mp_state.on_play is not None:
+                self.mp_state.on_play(pending_card, color)
+            return
+
+        if self.game is None or self.human_player is None:
+            return
+        logging.debug(f"[COLOR] Player chose color: {color.name}")
+        self.game.last_played_card.color = color
+        self._set_event_banner(
+            _("{actor} chose {color}").format(
+                actor=self.human_player.name,
+                color=format_color(color),
+            ),
+            icon_name="color-select-symbolic",
+            style="wild",
+        )
+        self._after_human_move()
+
+    def show_error(self, message: str):
+        dialog = Adw.MessageDialog()
+        dialog.set_heading(_("Error"))
+        dialog.set_body(message)
+        dialog.add_response("ok", _("OK"))
+        parent = self._get_parent_window()
+        if parent is not None:
+            dialog.set_transient_for(parent)
+        dialog.present()

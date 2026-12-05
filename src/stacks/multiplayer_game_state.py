@@ -1,0 +1,262 @@
+from dataclasses import dataclass
+from typing import Any, Callable, Optional
+from stackslib.enums import CardColor
+from stackslib.game import Card
+from stackslib.protocol import card_from_dict
+from .game_feedback import (
+    MultiplayerInfoFeedback,
+    PlayFeedback,
+    build_play_feedback,
+    parse_multiplayer_info,
+)
+from .game_stats import GameStatsTracker
+
+
+@dataclass
+class StateUpdateResult:
+    first_state: bool
+    players_data: list[dict[str, Any]]
+    prev_counts: dict[str, int]
+    players_order_changed: bool
+    feedback: Optional[PlayFeedback] = None
+    total_played: int = 0
+    finished: bool = False
+    winner_name: Optional[str] = None
+
+
+class MultiplayerGameState:
+    """Holds multiplayer match state and computes play/turn diffs from server updates."""
+
+    def __init__(self):
+        self.active = False
+        self.you_name = ""
+        self.hand: list[Card] = []
+        self.top_card: Optional[Card] = None
+        self.turn_name = ""
+        self.your_turn = False
+        self.direction = 1
+        self.players_order: list[str] = []
+        self.counts: dict[str, int] = {}
+        self.table_cards_count = 1
+        self.pending_wild_card: Optional[Card] = None
+        self.last_play: Optional[tuple[str, Card]] = None
+        self.last_event: Optional[dict[str, Any]] = None
+        self.info_counted_move = False
+
+        self.on_play: Optional[Callable[[Card, Optional[CardColor]], None]] = None
+        self.on_draw: Optional[Callable[[], None]] = None
+        self.on_pass: Optional[Callable[[], None]] = None
+
+    def start(
+        self,
+        on_play: Callable[[Card, Optional[CardColor]], None],
+        on_draw: Callable[[], None],
+        on_pass: Callable[[], None],
+    ):
+        self.active = True
+        self.on_play = on_play
+        self.on_draw = on_draw
+        self.on_pass = on_pass
+        self.you_name = ""
+        self.hand = []
+        self.top_card = None
+        self.turn_name = ""
+        self.your_turn = False
+        self.direction = 1
+        self.players_order = []
+        self.counts = {}
+        self.table_cards_count = 1
+        self.pending_wild_card = None
+        self.last_play = None
+        self.last_event = None
+        self.info_counted_move = False
+
+    def stop(self):
+        self.active = False
+        self.pending_wild_card = None
+        self.last_play = None
+        self.last_event = None
+        self.info_counted_move = False
+
+    def record_play_message(self, player_name: str, card_dict: dict[str, Any]):
+        if not self.active:
+            return
+        try:
+            card = card_from_dict(card_dict)
+        except Exception:
+            return
+        self.last_play = (player_name, card)
+
+    def record_event_message(self, event_dict: dict[str, Any]):
+        if not self.active:
+            return
+        self.last_event = event_dict
+
+    def record_info_message(
+        self,
+        message: str,
+        stats: GameStatsTracker,
+    ) -> Optional[MultiplayerInfoFeedback]:
+        if not self.active:
+            return None
+        parsed = parse_multiplayer_info(message)
+        if parsed is None:
+            return None
+
+        if parsed.kind == "draw":
+            stats.record_draw(
+                is_human=bool(self.you_name and parsed.actor.lower() == self.you_name.lower()),
+            )
+            self.info_counted_move = True
+        elif parsed.kind == "pass":
+            stats.record_pass()
+            self.info_counted_move = True
+
+        return parsed
+
+    def apply_state(
+        self,
+        state: dict[str, Any],
+        stats: GameStatsTracker,
+        has_existing_cards: bool,
+    ) -> StateUpdateResult:
+        first_state = not has_existing_cards
+        prev_counts = dict(self.counts)
+        prev_players_order = list(self.players_order)
+        prev_turn = self.turn_name
+        prev_direction = self.direction
+
+        you_info = state.get("you") or {}
+        self.you_name = str(you_info.get("name", ""))
+        self.hand = [card_from_dict(c) for c in (you_info.get("hand") or [])]
+        top_card_data = state.get("top_card")
+        self.top_card = card_from_dict(top_card_data) if top_card_data else None
+        self.turn_name = str(state.get("turn", ""))
+        self.your_turn = bool(state.get("your_turn", False))
+        self.direction = int(state.get("direction", 1))
+
+        players_data = state.get("players") or []
+        new_order = [str(p.get("name", "")) for p in players_data]
+        new_counts = {str(p.get("name", "")): int(p.get("cards", 0)) for p in players_data}
+        players_order_changed = first_state or (new_order != self.players_order)
+
+        self.players_order = new_order
+        self.counts = new_counts
+
+        feedback: Optional[PlayFeedback] = None
+        total_played = 0
+
+        if first_state:
+            self.table_cards_count = 1
+        elif self.last_play is not None:
+            actor_name, played_card = self.last_play
+            event_dict = self.last_event
+            self.last_play = None
+            self.last_event = None
+            feedback, total_played = self._compute_play_feedback(
+                actor_name=actor_name,
+                card=played_card,
+                event_dict=event_dict,
+                prev_counts=prev_counts,
+                prev_players_order=prev_players_order,
+                prev_direction=prev_direction,
+                stats=stats,
+            )
+        else:
+            event_dict = self.last_event
+            self.last_event = None
+            if prev_turn and prev_turn in prev_counts and prev_turn in new_counts:
+                played_delta = prev_counts[prev_turn] - new_counts[prev_turn]
+                if played_delta > 0 and self.top_card is not None:
+                    feedback, total_played = self._compute_play_feedback(
+                        actor_name=prev_turn,
+                        card=self.top_card,
+                        event_dict=event_dict,
+                        prev_counts=prev_counts,
+                        prev_players_order=prev_players_order,
+                        prev_direction=prev_direction,
+                        stats=stats,
+                    )
+                elif not self.info_counted_move:
+                    drawn_delta = new_counts[prev_turn] - prev_counts[prev_turn]
+                    if drawn_delta > 0:
+                        stats.record_draw(
+                            is_human=(prev_turn.lower() == self.you_name.lower()),
+                            count=drawn_delta,
+                        )
+                    elif self.turn_name and self.turn_name != prev_turn:
+                        stats.record_pass()
+
+        self.info_counted_move = False
+
+        winner_name = state.get("winner")
+        is_active = bool(state.get("active", True))
+        return StateUpdateResult(
+            first_state=first_state,
+            players_data=players_data,
+            prev_counts=prev_counts,
+            players_order_changed=players_order_changed,
+            feedback=feedback,
+            total_played=total_played,
+            finished=(winner_name is not None or not is_active),
+            winner_name=winner_name,
+        )
+
+    def _compute_play_feedback(
+        self,
+        *,
+        actor_name: str,
+        card: Card,
+        event_dict: Optional[dict[str, Any]],
+        prev_counts: dict[str, int],
+        prev_players_order: list[str],
+        prev_direction: int,
+        stats: GameStatsTracker,
+    ) -> tuple[PlayFeedback, int]:
+        event_type = (event_dict or {}).get("type")
+        payload = (event_dict or {}).get("payload") or {}
+        stacked_cards = payload.get("stacked_cards", []) if event_type == "STACKING_ACTIVE" else []
+        lost_by_actor = max(0, prev_counts.get(actor_name, 0) - self.counts.get(actor_name, 0))
+        total_played = max(1 + len(stacked_cards), lost_by_actor)
+        self.table_cards_count += total_played
+
+        target_name = ""
+        if actor_name in prev_players_order and len(prev_players_order) > 1:
+            idx = prev_players_order.index(actor_name)
+            target_name = prev_players_order[(idx + prev_direction) % len(prev_players_order)]
+
+        target_added = (
+            max(0, self.counts.get(target_name, 0) - prev_counts.get(target_name, 0))
+            if target_name
+            else 0
+        )
+
+        stats.record_play(
+            actor_is_human=(actor_name.lower() == self.you_name.lower()),
+            target_is_human=(bool(target_name) and target_name.lower() == self.you_name.lower()),
+            card=card,
+            total_played=total_played,
+            target_added=target_added,
+        )
+
+        chosen_color: Optional[CardColor] = None
+        if event_type == "COLOR_CHANGED" and payload.get("new_color"):
+            try:
+                chosen_color = CardColor[payload["new_color"]]
+            except KeyError:
+                chosen_color = None
+        elif card.is_wild and self.top_card is not None:
+            chosen_color = self.top_card.color
+
+        feedback = build_play_feedback(
+            actor_key=actor_name,
+            actor_name=actor_name,
+            card=card,
+            total_played=total_played,
+            target_key=target_name,
+            target_name=target_name,
+            target_added=target_added,
+            chosen_color=chosen_color,
+            player_count=len(self.players_order),
+        )
+        return feedback, total_played

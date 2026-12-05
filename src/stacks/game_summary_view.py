@@ -1,0 +1,268 @@
+from dataclasses import dataclass, field
+from typing import Callable, Optional
+import gi
+
+gi.require_version('Gtk', '4.0')
+gi.require_version('Adw', '1')
+
+from gi.repository import Gtk, Adw
+from .i18n import _
+
+
+@dataclass
+class PlayerStanding:
+    name: str
+    cards_left: int
+    is_winner: bool
+    is_computer: bool = False
+
+
+@dataclass
+class GameStats:
+    winner_name: str
+    human_won: bool
+    is_multiplayer: bool
+    duration_seconds: float
+    total_turns: int
+    cards_played_by_human: int
+    cards_drawn_by_human: int
+    cards_on_table: int
+    stacks_count: int
+    special_cards_played: int
+    penalty_cards_dealt: int
+    standings: list[PlayerStanding] = field(default_factory=list)
+
+
+def format_duration(seconds: float) -> str:
+    total = max(0, int(round(seconds)))
+    minutes, secs = divmod(total, 60)
+    hours, minutes = divmod(minutes, 60)
+    if hours > 0:
+        return f"{hours}:{minutes:02d}:{secs:02d}"
+    return f"{minutes:02d}:{secs:02d}"
+
+
+class GameSummaryView(Gtk.Box):
+    def __init__(
+        self,
+        on_play_again: Optional[Callable[[], None]] = None,
+        on_back_to_menu: Optional[Callable[[], None]] = None,
+        on_back_to_lobby: Optional[Callable[[], None]] = None,
+    ):
+        super().__init__(orientation=Gtk.Orientation.VERTICAL)
+        self.on_play_again = on_play_again
+        self.on_back_to_menu = on_back_to_menu
+        self.on_back_to_lobby = on_back_to_lobby
+
+        self.content_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=20)
+        self.content_box.set_margin_top(24)
+        self.content_box.set_margin_bottom(32)
+        self.content_box.set_margin_start(16)
+        self.content_box.set_margin_end(16)
+
+        clamp = Adw.Clamp()
+        clamp.set_maximum_size(520)
+        clamp.set_tightening_threshold(400)
+        clamp.set_child(self.content_box)
+
+        scroll = Gtk.ScrolledWindow()
+        scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        scroll.set_vexpand(True)
+        scroll.set_hexpand(True)
+        scroll.set_child(clamp)
+        self.append(scroll)
+
+        self.play_again_btn: Optional[Gtk.Button] = None
+        self.back_to_menu_btn: Optional[Gtk.Button] = None
+        self.back_to_lobby_btn: Optional[Gtk.Button] = None
+
+    def set_stats(self, stats: GameStats):
+        for child in list(self.content_box):
+            self.content_box.remove(child)
+
+        self.play_again_btn = None
+        self.back_to_menu_btn = None
+        self.back_to_lobby_btn = None
+
+        # Hero header
+        hero_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        hero_box.set_halign(Gtk.Align.CENTER)
+
+        icon_badge = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+        icon_badge.set_halign(Gtk.Align.CENTER)
+        icon_badge.set_valign(Gtk.Align.CENTER)
+        icon_badge.add_css_class("summary-hero-icon")
+        icon_badge.add_css_class("summary-win" if stats.human_won else "summary-lose")
+
+        hero_icon = Gtk.Image.new_from_icon_name(
+            "starred-symbolic" if stats.human_won else "face-sad-symbolic"
+        )
+        hero_icon.set_pixel_size(36)
+        hero_icon.set_halign(Gtk.Align.CENTER)
+        hero_icon.set_valign(Gtk.Align.CENTER)
+        hero_icon.set_hexpand(True)
+        hero_icon.set_vexpand(True)
+        icon_badge.append(hero_icon)
+        hero_box.append(icon_badge)
+
+        title_label = Gtk.Label(label=_("You won!") if stats.human_won else _("You lost"))
+        title_label.add_css_class("title-1")
+        hero_box.append(title_label)
+
+        subtitle_text = (
+            _("Congratulations! You cleared your hand first.")
+            if stats.human_won
+            else _("{name} won the game.").format(name=stats.winner_name)
+        )
+        subtitle_label = Gtk.Label(label=subtitle_text)
+        subtitle_label.add_css_class("dim-label")
+        subtitle_label.set_wrap(True)
+        subtitle_label.set_justify(Gtk.Justification.CENTER)
+        hero_box.append(subtitle_label)
+
+        self.content_box.append(hero_box)
+
+        # Highlight stat cards
+        kpi_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        kpi_box.set_homogeneous(True)
+        kpi_box.append(self._create_kpi_card(format_duration(stats.duration_seconds), _("Duration")))
+        kpi_box.append(self._create_kpi_card(str(stats.total_turns), _("Turns")))
+        kpi_box.append(self._create_kpi_card(str(stats.cards_played_by_human), _("Cards played")))
+        self.content_box.append(kpi_box)
+
+        # Standings group
+        if stats.standings:
+            standings_group = Adw.PreferencesGroup()
+            standings_group.set_title(_("Standings"))
+            for rank, standing in enumerate(stats.standings, start=1):
+                row = Adw.ActionRow()
+                row.set_title(standing.name)
+                if standing.is_winner:
+                    row.set_subtitle(_("Winner"))
+                else:
+                    row.set_subtitle(_("Cards remaining: {count}").format(count=standing.cards_left))
+
+                avatar = Adw.Avatar.new(32, standing.name, not standing.is_computer)
+                if standing.is_computer:
+                    avatar.set_icon_name("computer-symbolic")
+                row.add_prefix(avatar)
+
+                if standing.is_winner:
+                    badge = Gtk.Label(label=_("1st"))
+                    badge.set_valign(Gtk.Align.CENTER)
+                    badge.add_css_class("summary-winner-pill")
+                    badge.add_css_class("numeric")
+                    row.add_suffix(badge)
+                else:
+                    rank_label = Gtk.Label(label=f"#{rank}")
+                    rank_label.set_valign(Gtk.Align.CENTER)
+                    rank_label.add_css_class("dim-label")
+                    rank_label.add_css_class("numeric")
+                    row.add_suffix(rank_label)
+
+                standings_group.add(row)
+            self.content_box.append(standings_group)
+
+        # Detailed statistics group
+        stats_group = Adw.PreferencesGroup()
+        stats_group.set_title(_("Game Statistics"))
+        stat_rows = [
+            (_("Cards on table"), str(stats.cards_on_table)),
+            (_("Cards played by you"), str(stats.cards_played_by_human)),
+            (_("Cards drawn by you"), str(stats.cards_drawn_by_human)),
+            (_("Card stacks"), str(stats.stacks_count)),
+            (_("Special cards played"), str(stats.special_cards_played)),
+            (_("Penalty cards dealt (+2/+4)"), str(stats.penalty_cards_dealt)),
+        ]
+        for label_text, value_text in stat_rows:
+            row = Adw.ActionRow()
+            row.set_title(label_text)
+            value_label = Gtk.Label(label=value_text)
+            value_label.set_valign(Gtk.Align.CENTER)
+            value_label.add_css_class("heading")
+            value_label.add_css_class("numeric")
+            row.add_suffix(value_label)
+            stats_group.add(row)
+        self.content_box.append(stats_group)
+
+        # Action buttons
+        actions_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        actions_box.set_halign(Gtk.Align.CENTER)
+        actions_box.set_margin_top(4)
+
+        if stats.is_multiplayer:
+            self.back_to_lobby_btn = self._create_action_button(
+                _("Back to Lobby"),
+                "go-previous-symbolic",
+                suggested=True,
+                callback=self._on_back_to_lobby_clicked,
+            )
+            actions_box.append(self.back_to_lobby_btn)
+        else:
+            self.play_again_btn = self._create_action_button(
+                _("Play Again"),
+                "view-refresh-symbolic",
+                suggested=True,
+                callback=self._on_play_again_clicked,
+            )
+            actions_box.append(self.play_again_btn)
+
+            self.back_to_menu_btn = self._create_action_button(
+                _("Back to Menu"),
+                "go-home-symbolic",
+                suggested=False,
+                callback=self._on_back_to_menu_clicked,
+            )
+            actions_box.append(self.back_to_menu_btn)
+
+        self.content_box.append(actions_box)
+
+    @staticmethod
+    def _create_kpi_card(value: str, caption: str) -> Gtk.Box:
+        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        card.add_css_class("card")
+        card.add_css_class("summary-kpi-card")
+        card.set_halign(Gtk.Align.FILL)
+
+        value_label = Gtk.Label(label=value)
+        value_label.add_css_class("title-2")
+        value_label.add_css_class("numeric")
+        card.append(value_label)
+
+        caption_label = Gtk.Label(label=caption)
+        caption_label.add_css_class("dim-label")
+        caption_label.add_css_class("caption")
+        card.append(caption_label)
+
+        return card
+
+    @staticmethod
+    def _create_action_button(
+        label: str,
+        icon_name: str,
+        suggested: bool,
+        callback: Callable,
+    ) -> Gtk.Button:
+        content = Adw.ButtonContent()
+        content.set_label(label)
+        content.set_icon_name(icon_name)
+
+        btn = Gtk.Button()
+        btn.set_child(content)
+        btn.add_css_class("pill")
+        if suggested:
+            btn.add_css_class("suggested-action")
+        btn.connect("clicked", callback)
+        return btn
+
+    def _on_play_again_clicked(self, _button):
+        if self.on_play_again is not None:
+            self.on_play_again()
+
+    def _on_back_to_menu_clicked(self, _button):
+        if self.on_back_to_menu is not None:
+            self.on_back_to_menu()
+
+    def _on_back_to_lobby_clicked(self, _button):
+        if self.on_back_to_lobby is not None:
+            self.on_back_to_lobby()
