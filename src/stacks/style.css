@@ -10,6 +10,96 @@
     }
 }
 
+@keyframes card-pull-out {
+    0% {
+        transform: translateY(0px) scale(1.0);
+        opacity: 1.0;
+    }
+    30% {
+        transform: translateY(-10px) scale(1.04);
+        opacity: 1.0;
+    }
+    100% {
+        transform: translateY(-26px) scale(0.9);
+        opacity: 0.0;
+    }
+}
+
+@keyframes card-auto-stack-out {
+    0% {
+        transform: translateY(-6px) scale(1.03) rotate(0deg);
+        opacity: 1.0;
+    }
+    35% {
+        transform: translateY(-14px) scale(1.05) rotate(-3deg);
+        opacity: 0.95;
+    }
+    100% {
+        transform: translateY(-28px) scale(0.88) rotate(-5deg);
+        opacity: 0.0;
+    }
+}
+
+@keyframes card-enter {
+    0% {
+        transform: translateY(10px) scale(0.92);
+        opacity: 0.0;
+    }
+    100% {
+        transform: translateY(0px) scale(1.0);
+        opacity: 1.0;
+    }
+}
+
+@keyframes card-stack-land {
+    0% {
+        transform: translateY(-10px) scale(0.88);
+    }
+    60% {
+        transform: translateY(0px) scale(1.07);
+    }
+    100% {
+        transform: translateY(0px) scale(1.0);
+    }
+}
+
+@keyframes stack-underlay-left {
+    0% {
+        transform: translate(0px, 0px) rotate(0deg) scale(0.92);
+        opacity: 0.0;
+    }
+    100% {
+        transform: translate(-9px, 3px) rotate(-6deg) scale(0.96);
+        opacity: 0.78;
+    }
+}
+
+@keyframes stack-underlay-right {
+    0% {
+        transform: translate(0px, 0px) rotate(0deg) scale(0.92);
+        opacity: 0.0;
+    }
+    100% {
+        transform: translate(9px, 4px) rotate(6deg) scale(0.96);
+        opacity: 0.72;
+    }
+}
+
+@keyframes stack-badge-pop {
+    0% {
+        transform: scale(0.6);
+        opacity: 0.0;
+    }
+    65% {
+        transform: scale(1.18);
+        opacity: 1.0;
+    }
+    100% {
+        transform: scale(1.0);
+        opacity: 1.0;
+    }
+}
+
 @keyframes player-shake {
     0% {
         transform: translateX(0px);
@@ -77,7 +167,7 @@
 }
 
 .card-button {
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
 }
 
 .card-button:hover {
@@ -89,8 +179,57 @@
     opacity: 0.5;
 }
 
+.card-button.card-pulling {
+    animation: card-pull-out 0.21s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.28);
+}
+
+.card-button.card-auto-stack-highlight {
+    transform: translateY(-6px) scale(1.03);
+    box-shadow: 0 0 0 2px var(--success-bg-color), 0 6px 12px rgba(0, 0, 0, 0.25);
+}
+
+.card-button.card-auto-stacking {
+    animation: card-auto-stack-out 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    box-shadow: 0 0 0 2px var(--success-bg-color), 0 8px 16px rgba(0, 0, 0, 0.28);
+}
+
+.card-button.card-drawn {
+    animation: card-enter 0.22s ease-out;
+}
+
 .card-played {
     animation: card-pop 0.3s ease-out;
+}
+
+.card-stacked-land {
+    animation: card-stack-land 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.table-stack-stage {
+    padding: 4px 12px 6px 12px;
+}
+
+.card-stack-underlay {
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
+}
+
+.card-stack-underlay-1 {
+    transform: translate(-9px, 3px) rotate(-6deg) scale(0.96);
+    opacity: 0.78;
+}
+
+.card-stack-underlay-2 {
+    transform: translate(9px, 4px) rotate(6deg) scale(0.96);
+    opacity: 0.72;
+}
+
+.card-stack-underlay-1-anim {
+    animation: stack-underlay-left 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.card-stack-underlay-2-anim {
+    animation: stack-underlay-right 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .stack-badge {
@@ -101,6 +240,10 @@
     font-size: 12px;
     font-weight: 800;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.stack-badge-pop {
+    animation: stack-badge-pop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .card-label {
@@ -142,6 +285,61 @@
 .card-gray {
     background-color: #95a5a6;
     color: white;
+}
+
+.color-picker-grid {
+    margin-top: 8px;
+}
+
+.color-picker-btn {
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-weight: 700;
+    transition: background-color 0.18s ease, transform 0.15s ease;
+}
+
+.color-picker-btn:hover {
+    transform: translateY(-1px);
+}
+
+.color-picker-btn.color-choice-blue:hover {
+    background-color: color-mix(in srgb, #3498db 18%, var(--card-bg-color));
+}
+
+.color-picker-btn.color-choice-red:hover {
+    background-color: color-mix(in srgb, #e74c3c 18%, var(--card-bg-color));
+}
+
+.color-picker-btn.color-choice-green:hover {
+    background-color: color-mix(in srgb, #2ecc71 18%, var(--card-bg-color));
+}
+
+.color-picker-btn.color-choice-yellow:hover {
+    background-color: color-mix(in srgb, #f39c12 18%, var(--card-bg-color));
+}
+
+.color-picker-dot {
+    min-width: 14px;
+    min-height: 14px;
+    border-radius: 9999px;
+    border: 1.5px solid rgba(0, 0, 0, 0.18);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.color-dot-blue {
+    background-color: #3498db;
+}
+
+.color-dot-red {
+    background-color: #e74c3c;
+}
+
+.color-dot-green {
+    background-color: #2ecc71;
+}
+
+.color-dot-yellow {
+    background-color: #f39c12;
 }
 
 .event-banner {
@@ -279,7 +477,7 @@
 }
 
 .hand-box {
-    padding: 12px 14px;
+    padding: 20px 14px 12px 14px;
 }
 
 .summary-hero-icon {
@@ -303,13 +501,28 @@
     border-radius: 12px;
 }
 
-.summary-winner-pill {
-    background-color: color-mix(in srgb, var(--success-bg-color) 22%, transparent);
-    color: var(--success-color);
+.summary-rank-pill {
+    background-color: color-mix(in srgb, var(--window-fg-color) 11%, transparent);
+    color: color-mix(in srgb, var(--window-fg-color) 78%, transparent);
     border-radius: 9999px;
     padding: 2px 10px;
     font-size: 12px;
     font-weight: 800;
+}
+
+.summary-rank-pill.summary-winner-pill {
+    background-color: color-mix(in srgb, var(--success-bg-color) 22%, transparent);
+    color: var(--success-color);
+}
+
+.summary-rank-pill.summary-rank-second {
+    background-color: color-mix(in srgb, var(--accent-bg-color) 16%, transparent);
+    color: var(--accent-color);
+}
+
+.summary-rank-pill.summary-rank-third {
+    background-color: color-mix(in srgb, var(--warning-bg-color) 20%, transparent);
+    color: var(--warning-color);
 }
 
 .lobby-header-card {

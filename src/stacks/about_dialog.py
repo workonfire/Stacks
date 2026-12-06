@@ -3,7 +3,7 @@ from gi.repository import Adw, Gtk
 def show_about(parent):
     about = Adw.AboutWindow(
         application_name="Stacks",
-        application_icon="pl.workonfire.Stacks",
+        application_icon="eu.wzium.Stacks",
         version="1.0-alpha",
         developer_name="workonfire",
         website="https://github.com/workonfire/Stacks",

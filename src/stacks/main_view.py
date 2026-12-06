@@ -20,7 +20,7 @@ class MainView(Gtk.Box):
         self.set_valign(Gtk.Align.CENTER)
         self.set_halign(Gtk.Align.CENTER)
 
-        icon = Gtk.Image.new_from_icon_name("pl.workonfire.Stacks")
+        icon = Gtk.Image.new_from_icon_name("eu.wzium.Stacks")
         icon.set_pixel_size(128)
         self.append(icon)
 

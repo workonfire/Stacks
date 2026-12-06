@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Stacks\n"
-"PO-Revision-Date: 2026-12-05 18:55+0100\n"
+"PO-Revision-Date: 2026-12-06 12:35+0100\n"
 "Last-Translator: Stacks Contributors\n"
 "Language-Team: Polish\n"
 "Language: pl\n"
@@ -379,6 +379,24 @@ msgstr "Zwycięzca"
 
 msgid "1st"
 msgstr "1."
+
+msgid "2nd"
+msgstr "2."
+
+msgid "3rd"
+msgstr "3."
+
+msgid "{rank}st"
+msgstr "{rank}."
+
+msgid "{rank}nd"
+msgstr "{rank}."
+
+msgid "{rank}rd"
+msgstr "{rank}."
+
+msgid "{rank}th"
+msgstr "{rank}."
 
 msgid "Cards remaining: {count}"
 msgstr "Pozostałe karty: {count}"

@@ -5,7 +5,7 @@ import gi
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 
-from gi.repository import Gtk, Adw
+from gi.repository import Gtk, Adw, GLib
 from .i18n import _
 
 
@@ -42,6 +42,23 @@ def format_duration(seconds: float) -> str:
     return f"{minutes:02d}:{secs:02d}"
 
 
+def format_rank(rank: int) -> str:
+    if rank == 1:
+        return _("1st")
+    if rank == 2:
+        return _("2nd")
+    if rank == 3:
+        return _("3rd")
+    if 10 <= (rank % 100) <= 20:
+        return _("{rank}th").format(rank=rank)
+    suffix_templates = {
+        1: _("{rank}st"),
+        2: _("{rank}nd"),
+        3: _("{rank}rd"),
+    }
+    return suffix_templates.get(rank % 10, _("{rank}th")).format(rank=rank)
+
+
 class GameSummaryView(Gtk.Box):
     def __init__(
         self,
@@ -53,6 +70,7 @@ class GameSummaryView(Gtk.Box):
         self.on_play_again = on_play_again
         self.on_back_to_menu = on_back_to_menu
         self.on_back_to_lobby = on_back_to_lobby
+        self._scroll_top_idle_id: Optional[int] = None
 
         self.content_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=20)
         self.content_box.set_margin_top(24)
@@ -65,16 +83,30 @@ class GameSummaryView(Gtk.Box):
         clamp.set_tightening_threshold(400)
         clamp.set_child(self.content_box)
 
-        scroll = Gtk.ScrolledWindow()
-        scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
-        scroll.set_vexpand(True)
-        scroll.set_hexpand(True)
-        scroll.set_child(clamp)
-        self.append(scroll)
+        self.scroll = Gtk.ScrolledWindow()
+        self.scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        self.scroll.set_vexpand(True)
+        self.scroll.set_hexpand(True)
+        self.scroll.set_child(clamp)
+        self.append(self.scroll)
 
         self.play_again_btn: Optional[Gtk.Button] = None
         self.back_to_menu_btn: Optional[Gtk.Button] = None
         self.back_to_lobby_btn: Optional[Gtk.Button] = None
+
+    def scroll_to_top(self) -> bool:
+        self._scroll_top_idle_id = None
+        adj = self.scroll.get_vadjustment()
+        adj.set_value(adj.get_lower())
+        return False
+
+    def _reset_scroll_position(self):
+        if self._scroll_top_idle_id is not None:
+            GLib.source_remove(self._scroll_top_idle_id)
+            self._scroll_top_idle_id = None
+        adj = self.scroll.get_vadjustment()
+        adj.set_value(adj.get_lower())
+        self._scroll_top_idle_id = GLib.idle_add(self.scroll_to_top)
 
     def set_stats(self, stats: GameStats):
         for child in list(self.content_box):
@@ -134,6 +166,7 @@ class GameSummaryView(Gtk.Box):
         if stats.standings:
             standings_group = Adw.PreferencesGroup()
             standings_group.set_title(_("Standings"))
+            total_players = len(stats.standings)
             for rank, standing in enumerate(stats.standings, start=1):
                 row = Adw.ActionRow()
                 row.set_title(standing.name)
@@ -147,18 +180,17 @@ class GameSummaryView(Gtk.Box):
                     avatar.set_icon_name("computer-symbolic")
                 row.add_prefix(avatar)
 
+                badge = Gtk.Label(label=format_rank(1 if standing.is_winner else rank))
+                badge.set_valign(Gtk.Align.CENTER)
+                badge.add_css_class("summary-rank-pill")
+                badge.add_css_class("numeric")
                 if standing.is_winner:
-                    badge = Gtk.Label(label=_("1st"))
-                    badge.set_valign(Gtk.Align.CENTER)
                     badge.add_css_class("summary-winner-pill")
-                    badge.add_css_class("numeric")
-                    row.add_suffix(badge)
-                else:
-                    rank_label = Gtk.Label(label=f"#{rank}")
-                    rank_label.set_valign(Gtk.Align.CENTER)
-                    rank_label.add_css_class("dim-label")
-                    rank_label.add_css_class("numeric")
-                    row.add_suffix(rank_label)
+                elif rank == 2 and total_players > 2:
+                    badge.add_css_class("summary-rank-second")
+                elif rank == 3 and total_players > 3:
+                    badge.add_css_class("summary-rank-third")
+                row.add_suffix(badge)
 
                 standings_group.add(row)
             self.content_box.append(standings_group)
@@ -216,6 +248,7 @@ class GameSummaryView(Gtk.Box):
             actions_box.append(self.back_to_menu_btn)
 
         self.content_box.append(actions_box)
+        self._reset_scroll_position()
 
     @staticmethod
     def _create_kpi_card(value: str, caption: str) -> Gtk.Box:

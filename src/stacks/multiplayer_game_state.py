@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Callable, Optional
 from stackslib.enums import CardColor
 from stackslib.game import Card
@@ -20,6 +20,7 @@ class StateUpdateResult:
     players_order_changed: bool
     feedback: Optional[PlayFeedback] = None
     total_played: int = 0
+    stacked_underlays: list[Card] = field(default_factory=list)
     finished: bool = False
     winner_name: Optional[str] = None
 
@@ -35,6 +36,7 @@ class MultiplayerGameState:
         self.turn_name = ""
         self.your_turn = False
         self.direction = 1
+        self.rules: dict[str, Any] = {}
         self.players_order: list[str] = []
         self.counts: dict[str, int] = {}
         self.table_cards_count = 1
@@ -63,6 +65,7 @@ class MultiplayerGameState:
         self.turn_name = ""
         self.your_turn = False
         self.direction = 1
+        self.rules = {}
         self.players_order = []
         self.counts = {}
         self.table_cards_count = 1
@@ -134,6 +137,8 @@ class MultiplayerGameState:
         self.turn_name = str(state.get("turn", ""))
         self.your_turn = bool(state.get("your_turn", False))
         self.direction = int(state.get("direction", 1))
+        if isinstance(state.get("rules"), dict):
+            self.rules = dict(state["rules"])
 
         players_data = state.get("players") or []
         new_order = [str(p.get("name", "")) for p in players_data]
@@ -145,6 +150,7 @@ class MultiplayerGameState:
 
         feedback: Optional[PlayFeedback] = None
         total_played = 0
+        stacked_underlays: list[Card] = []
 
         if first_state:
             self.table_cards_count = 1
@@ -153,7 +159,7 @@ class MultiplayerGameState:
             event_dict = self.last_event
             self.last_play = None
             self.last_event = None
-            feedback, total_played = self._compute_play_feedback(
+            feedback, total_played, stacked_underlays = self._compute_play_feedback(
                 actor_name=actor_name,
                 card=played_card,
                 event_dict=event_dict,
@@ -168,7 +174,7 @@ class MultiplayerGameState:
             if prev_turn and prev_turn in prev_counts and prev_turn in new_counts:
                 played_delta = prev_counts[prev_turn] - new_counts[prev_turn]
                 if played_delta > 0 and self.top_card is not None:
-                    feedback, total_played = self._compute_play_feedback(
+                    feedback, total_played, stacked_underlays = self._compute_play_feedback(
                         actor_name=prev_turn,
                         card=self.top_card,
                         event_dict=event_dict,
@@ -198,6 +204,7 @@ class MultiplayerGameState:
             players_order_changed=players_order_changed,
             feedback=feedback,
             total_played=total_played,
+            stacked_underlays=stacked_underlays,
             finished=(winner_name is not None or not is_active),
             winner_name=winner_name,
         )
@@ -212,13 +219,28 @@ class MultiplayerGameState:
         prev_players_order: list[str],
         prev_direction: int,
         stats: GameStatsTracker,
-    ) -> tuple[PlayFeedback, int]:
+    ) -> tuple[PlayFeedback, int, list[Card]]:
         event_type = (event_dict or {}).get("type")
         payload = (event_dict or {}).get("payload") or {}
-        stacked_cards = payload.get("stacked_cards", []) if event_type == "STACKING_ACTIVE" else []
+        stacked_raw = payload.get("stacked_cards", []) if event_type == "STACKING_ACTIVE" else []
+        stacked_cards: list[Card] = []
+        for item in stacked_raw:
+            if isinstance(item, dict):
+                try:
+                    stacked_cards.append(card_from_dict(item))
+                except Exception:
+                    continue
         lost_by_actor = max(0, prev_counts.get(actor_name, 0) - self.counts.get(actor_name, 0))
-        total_played = max(1 + len(stacked_cards), lost_by_actor)
+        total_played = max(1 + len(stacked_raw), lost_by_actor)
         self.table_cards_count += total_played
+
+        stacked_underlays: list[Card] = []
+        if total_played > 1:
+            all_played = [card] + stacked_cards
+            if len(all_played) > 1:
+                stacked_underlays = all_played[:-1]
+            else:
+                stacked_underlays = [card] * min(2, total_played - 1)
 
         target_name = ""
         if actor_name in prev_players_order and len(prev_players_order) > 1:
@@ -259,4 +281,4 @@ class MultiplayerGameState:
             chosen_color=chosen_color,
             player_count=len(self.players_order),
         )
-        return feedback, total_played
+        return feedback, total_played, stacked_underlays

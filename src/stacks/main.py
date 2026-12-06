@@ -11,7 +11,7 @@ from gi.repository import Gtk, Adw, Gdk, Gio, GLib
 from .i18n import _
 from .main_window import MainWindow
 
-APP_ID = "pl.workonfire.Stacks"
+APP_ID = "eu.wzium.Stacks"
 
 
 class StacksApplication(Adw.Application):
