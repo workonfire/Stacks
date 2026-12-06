@@ -15,8 +15,3 @@ StartupNotify=true
 StartupWMClass=eu.wzium.Stacks
 DBusActivatable=false
 Actions=new-instance;
-
-[Desktop Action new-instance]
-Name=New Window
-Name[pl]=Nowe okno
-Exec=stacks --new-instance
