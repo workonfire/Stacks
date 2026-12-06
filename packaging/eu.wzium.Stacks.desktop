@@ -1,0 +1,22 @@
+[Desktop Entry]
+Type=Application
+Name=Stacks
+GenericName=Card Game
+GenericName[pl]=Gra karciana
+Comment=An UNO-style card game client built for the GNOME desktop
+Comment[pl]=Klient gry karcianej w stylu UNO stworzony dla środowiska GNOME
+Exec=stacks
+Icon=eu.wzium.Stacks
+Terminal=false
+Categories=Game;CardGame;GTK;
+Keywords=uno;cards;multiplayer;gnome;
+Keywords[pl]=uno;karty;wieloosobowa;gnome;
+StartupNotify=true
+StartupWMClass=eu.wzium.Stacks
+DBusActivatable=false
+Actions=new-instance;
+
+[Desktop Action new-instance]
+Name=New Window
+Name[pl]=Nowe okno
+Exec=stacks --new-instance
