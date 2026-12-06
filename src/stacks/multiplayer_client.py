@@ -17,6 +17,44 @@ _MUST_DRAW_ERROR_RE = re.compile(
 )
 
 
+def build_server_uri(address: str, port: Optional[int] = None) -> str:
+    cleaned = address.strip()
+    if not cleaned:
+        return ""
+
+    if "://" in cleaned:
+        scheme, rest = cleaned.split("://", 1)
+        scheme = scheme.lower()
+        if scheme not in ("ws", "wss"):
+            scheme = "ws"
+    else:
+        scheme = "ws"
+        rest = cleaned
+
+    if "/" not in rest and not rest.startswith("[") and rest.count(":") >= 2:
+        rest = f"[{rest}]"
+
+    parsed = urlparse(f"{scheme}://{rest}")
+    hostname = parsed.hostname
+    if not hostname:
+        return f"{scheme}://{rest}"
+
+    try:
+        effective_port = parsed.port
+    except ValueError:
+        effective_port = None
+    if effective_port is None:
+        effective_port = port
+
+    host_part = f"[{hostname}]" if ":" in hostname else hostname
+    netloc = f"{host_part}:{effective_port}" if effective_port is not None else host_part
+
+    uri = f"{scheme}://{netloc}{parsed.path}"
+    if parsed.query:
+        uri += f"?{parsed.query}"
+    return uri
+
+
 def parse_server_uri(server_uri: str) -> tuple[str, str]:
     parsed = urlparse(server_uri)
     if parsed.hostname is None:
@@ -153,7 +191,7 @@ class MultiplayerClient:
         on_connection_error: Callable[[str], None],
         on_send_error: Callable[[str], None],
     ):
-        self.server_uri = server_uri
+        self.server_uri = build_server_uri(server_uri)
         self.player_name = player_name.lower()
         self.room_name = room_name or "main"
         self._on_join_succeeded = on_join_succeeded

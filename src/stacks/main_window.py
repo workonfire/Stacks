@@ -10,6 +10,7 @@ from stackslib.exceptions import InvalidRulesError
 from stackslib.game import Game, Player
 from stackslib.rules import DEFAULT_RULES, normalize_rules
 from .main_view import MainView, MultiplayerRulesSetupView, SingleplayerSetupView
+from .multiplayer_client import build_server_uri
 from .multiplayer_room_view import MultiplayerRoomView
 from .chat_popover import ChatPopover, ChatNotificationCard
 from .game_view import GameView
@@ -185,8 +186,17 @@ class MainWindow(Adw.ApplicationWindow):
 
         self.multiplayer_server_entry = Adw.EntryRow()
         self.multiplayer_server_entry.set_title(_("Server address"))
-        self.multiplayer_server_entry.set_text("ws://127.0.0.1:8765")
+        self.multiplayer_server_entry.set_text("127.0.0.1")
         prefs_group.add(self.multiplayer_server_entry)
+
+        self.multiplayer_port_spin = Adw.SpinRow()
+        self.multiplayer_port_spin.set_title(_("Port"))
+        self.multiplayer_port_spin.set_adjustment(
+            Gtk.Adjustment(value=8765, lower=1, upper=65535, step_increment=1, page_increment=100)
+        )
+        self.multiplayer_port_spin.set_digits(0)
+        self.multiplayer_port_spin.set_numeric(True)
+        prefs_group.add(self.multiplayer_port_spin)
 
         self.multiplayer_name_entry = Adw.EntryRow()
         self.multiplayer_name_entry.set_title(_("Player name"))
@@ -424,17 +434,20 @@ class MainWindow(Adw.ApplicationWindow):
         if response != "connect":
             return
 
-        server_uri = self.multiplayer_server_entry.get_text().strip()
+        self.multiplayer_port_spin.update()
+        server_address = self.multiplayer_server_entry.get_text().strip()
+        server_port = int(self.multiplayer_port_spin.get_value())
         player_name = self.multiplayer_name_entry.get_text().strip().lower()
         room_name = self.multiplayer_room_entry.get_text().strip() or "main"
 
-        if not server_uri:
+        if not server_address:
             self.show_error(_("Server address is required."))
             return
         if not player_name:
             self.show_error(_("Player name is required."))
             return
 
+        server_uri = build_server_uri(server_address, server_port)
         self.connect_to_multiplayer_room(server_uri, player_name, room_name)
 
     def connect_to_multiplayer_room(self, server_uri: str, player_name: str, room_name: str):

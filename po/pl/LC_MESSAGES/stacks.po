@@ -187,6 +187,9 @@ msgstr "Wprowadź adres serwera i dane pokoju."
 msgid "Server address"
 msgstr "Adres serwera"
 
+msgid "Port"
+msgstr "Port"
+
 msgid "Player name"
 msgstr "Nazwa gracza"
 
