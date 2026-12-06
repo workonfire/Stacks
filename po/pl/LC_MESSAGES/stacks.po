@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Stacks\n"
-"PO-Revision-Date: 2026-12-06 12:35+0100\n"
+"PO-Revision-Date: 2026-12-06 15:25+0100\n"
 "Last-Translator: Stacks Contributors\n"
 "Language-Team: Polish\n"
 "Language: pl\n"
@@ -31,6 +31,27 @@ msgstr "Ustawienia gry"
 msgid "Configure how the game starts"
 msgstr "Skonfiguruj rozpoczęcie gry"
 
+msgid "Create New Room"
+msgstr "Utwórz nowy pokój"
+
+msgid "Configure game rules for the new room"
+msgstr "Skonfiguruj zasady gry dla nowego pokoju"
+
+msgid "Configure game rules for #{room}"
+msgstr "Skonfiguruj zasady gry dla pokoju #{room}"
+
+msgid "Choose the rules that will apply in this room"
+msgstr "Wybierz zasady obowiązujące w tym pokoju"
+
+msgid "Create Room"
+msgstr "Utwórz pokój"
+
+msgid "Computer opponents"
+msgstr "Przeciwnicy komputerowi"
+
+msgid "Number of computer players to play against"
+msgstr "Liczba graczy komputerowych, z którymi grasz"
+
 msgid "Starting cards"
 msgstr "Karty początkowe"
 
@@ -42,6 +63,33 @@ msgstr "Dokładanie kart"
 
 msgid "Automatically play similar cards"
 msgstr "Automatycznie zagrywaj podobne karty"
+
+msgid "Automatically play matching non-draw cards"
+msgstr "Automatycznie zagrywaj pasujące zwykłe karty"
+
+msgid "Draw card stacking (+2 / +4)"
+msgstr "Dokładanie kart dobierania (+2 / +4)"
+
+msgid "Automatically play matching +2 and +4 cards together"
+msgstr "Automatycznie zagrywaj pasujące karty +2 i +4 razem"
+
+msgid "Draw card queuing"
+msgstr "Kolejkowanie kart dobierania"
+
+msgid "Chain +2 and +4 penalties onto the next player"
+msgstr "Przekazuj i kumuluj kary +2 oraz +4 na kolejnego gracza"
+
+msgid "Draw until playable"
+msgstr "Dobieranie do skutku"
+
+msgid "Keep drawing until you get a playable card instead of drawing once"
+msgstr "Dobieraj karty aż do uzyskania grywalnej zamiast dobierać tylko jedną"
+
+msgid "Allow passing"
+msgstr "Możliwość pasowania"
+
+msgid "Allow players to pass their turn"
+msgstr "Pozwól graczom pasować swoją turę"
 
 msgid "Start New Game"
 msgstr "Rozpocznij nową grę"
@@ -91,11 +139,20 @@ msgstr "O programie"
 msgid "Cancel"
 msgstr "Anuluj"
 
+msgid "Save"
+msgstr "Zapisz"
+
+msgid "Reset to Defaults"
+msgstr "Przywróć domyślne"
+
 msgid "Connect"
 msgstr "Połącz"
 
 msgid "OK"
 msgstr "OK"
+
+msgid "Add"
+msgstr "Dodaj"
 
 msgid "Error"
 msgstr "Błąd"
@@ -109,8 +166,14 @@ msgstr "Zamknij"
 msgid "You"
 msgstr "Ty"
 
+msgid "Bot"
+msgstr "Bot"
+
 msgid "Computer"
 msgstr "Komputer"
+
+msgid "Computer {number}"
+msgstr "Komputer {number}"
 
 msgid "Player {number}"
 msgstr "Gracz {number}"
@@ -157,8 +220,50 @@ msgstr "Serwer wysłał nieprawidłowe dane."
 msgid "Failed to join room."
 msgstr "Nie udało się dołączyć do pokoju."
 
+msgid "Rules"
+msgstr "Zasady"
+
+msgid "Room Rules"
+msgstr "Zasady pokoju"
+
+msgid "View room rules"
+msgstr "Zobacz zasady pokoju"
+
+msgid "View or edit room rules"
+msgstr "Zobacz lub zmień zasady pokoju"
+
+msgid "On"
+msgstr "Wł."
+
+msgid "Off"
+msgstr "Wył."
+
 msgid "Players"
 msgstr "Gracze"
+
+msgid "Add Computer"
+msgstr "Dodaj komputer"
+
+msgid "Add a computer player to the room"
+msgstr "Dodaj gracza komputerowego do pokoju"
+
+msgid "Add computer with custom name or count"
+msgstr "Dodaj komputer z własną nazwą lub liczbą"
+
+msgid "Add Computer Players"
+msgstr "Dodaj graczy komputerowych"
+
+msgid "Enter an optional custom name for one computer, or choose how many computers to add."
+msgstr "Wpisz opcjonalną nazwę dla jednego komputera albo wybierz liczbę komputerów do dodania."
+
+msgid "Custom name (optional)"
+msgstr "Własna nazwa (opcjonalnie)"
+
+msgid "Count"
+msgstr "Liczba"
+
+msgid "Remove computer"
+msgstr "Usuń komputer"
 
 msgid "No players"
 msgstr "Brak graczy"
@@ -168,6 +273,9 @@ msgstr "Oczekiwanie na dołączenie graczy..."
 
 msgid "Waiting for at least 2 players to start"
 msgstr "Oczekiwanie na co najmniej 2 graczy, aby rozpocząć"
+
+msgid "Waiting for at least 2 human players to start"
+msgstr "Oczekiwanie na co najmniej 2 prawdziwych graczy, aby rozpocząć"
 
 msgid "{count} players ready in room"
 msgstr "Gracze gotowi w pokoju: {count}"
@@ -187,11 +295,20 @@ msgstr "Gra rozpoczęta."
 msgid "Game ended because fewer than two players remain."
 msgstr "Gra zakończona, ponieważ zostało mniej niż dwóch graczy."
 
+msgid "Game ended because no human players remain."
+msgstr "Gra zakończona, ponieważ nie pozostał żaden gracz."
+
 msgid "{name} joined {room}."
 msgstr "{name} dołączył(a) do pokoju {room}."
 
 msgid "{name} left {room}."
 msgstr "{name} opuścił(a) pokój {room}."
+
+msgid "{name} updated the room rules."
+msgstr "{name} zaktualizował(a) zasady pokoju."
+
+msgid "{name} reset the room rules to server defaults."
+msgstr "{name} przywrócił(a) domyślne zasady serwera."
 
 msgid "{name} won."
 msgstr "{name} wygrał(a)."
@@ -235,8 +352,50 @@ msgstr "Gra jeszcze się nie rozpoczęła."
 msgid "Game is over."
 msgstr "Gra została zakończona."
 
+msgid "Rules are required."
+msgstr "Zasady są wymagane."
+
+msgid "Starting cards can't be lower than 2."
+msgstr "Liczba kart początkowych nie może być mniejsza niż 2."
+
+msgid "Computer count must be a positive integer."
+msgstr "Liczba komputerów musi być dodatnią liczbą całkowitą."
+
+msgid "Cannot specify a single name when adding multiple computers."
+msgstr "Nie można podać jednej nazwy podczas dodawania wielu komputerów."
+
+msgid "Computer name cannot be empty."
+msgstr "Nazwa komputera nie może być pusta."
+
+msgid "Computer player not found."
+msgstr "Nie znaleziono gracza komputerowego."
+
+msgid "Only computer players can be removed."
+msgstr "Usunąć można wyłącznie graczy komputerowych."
+
+msgid "There are no computer players in this room."
+msgstr "W tym pokoju nie ma graczy komputerowych."
+
+msgid "You already have a playable card."
+msgstr "Masz już kartę, którą możesz zagrać."
+
+msgid "You can only draw one card per turn."
+msgstr "Możesz dobrać tylko jedną kartę na turę."
+
+msgid "Passing turns is disabled by the game rules."
+msgstr "Pasowanie tury jest wyłączone w zasadach gry."
+
+msgid "You must play a draw card or draw {count} cards."
+msgstr "Musisz zagrać kartę dobierania albo dobrać karty: {count}."
+
 msgid "<b>Cards on table:</b> {count}"
 msgstr "<b>Karty na stole:</b> {count}"
+
+msgid "Queued draw: +{count}"
+msgstr "Kolejka dobierania: +{count}"
+
+msgid "Queued draw: +{count} ({card})"
+msgstr "Kolejka dobierania: +{count} ({card})"
 
 msgid "<b>Last card:</b>"
 msgstr "<b>Ostatnia karta:</b>"
@@ -252,6 +411,9 @@ msgstr "Myślę..."
 
 msgid "Draw a card"
 msgstr "Dobierz kartę"
+
+msgid "Draw {count} cards"
+msgstr "Dobierz {count} kart"
 
 msgid "Pass"
 msgstr "Pasuj"
@@ -280,7 +442,6 @@ msgstr "Żółty"
 msgid "Wildcard"
 msgstr "Dzika karta"
 
-
 msgid "Reverse"
 msgstr "Zmiana kierunku"
 
@@ -296,38 +457,65 @@ msgstr "{actor} zagrał(a): {card}"
 msgid "{actor} drew a card"
 msgstr "{actor} dobrał(a) kartę"
 
+msgid "{actor} drew {count} cards"
+msgstr "{actor} dobrał(a) karty: {count}"
+
 msgid "{actor} passed"
 msgstr "{actor} spasował(a)"
 
 msgid "{actor} chose {color}"
 msgstr "{actor} wybrał(a) kolor: {color}"
 
-msgid "{actor} played +4 ({color}) — +{count} cards for {target}!"
-msgstr "{actor} zagrał(a) +4 ({color}) — {target} dobiera +{count}!"
+msgid "{actor} played +4 ({color}) —  +{count} cards for {target}!"
+msgstr "{actor} zagrał(a) +4 ({color}) —  {target} dobiera +{count}!"
 
-msgid "{actor} played +4 — +{count} cards for {target}!"
-msgstr "{actor} zagrał(a) +4 — {target} dobiera +{count}!"
+msgid "{actor} played +4 —  +{count} cards for {target}!"
+msgstr "{actor} zagrał(a) +4 —  {target} dobiera +{count}!"
 
-msgid "{actor} stacked {stacks} × +2 — +{count} cards for {target}!"
-msgstr "{actor} dołożył(a) {stacks} × +2 — {target} dobiera +{count}!"
+msgid "{actor} stacked {stacks} × +4 ({color}) —  +{count} cards for {target}!"
+msgstr "{actor} dołożył(a) {stacks} × +4 ({color}) —  {target} dobiera +{count}!"
 
-msgid "{actor} played +2 — +{count} cards for {target}!"
-msgstr "{actor} zagrał(a) +2 — {target} dobiera +{count}!"
+msgid "{actor} stacked {stacks} × +4 —  +{count} cards for {target}!"
+msgstr "{actor} dołożył(a) {stacks} × +4 —  {target} dobiera +{count}!"
 
-msgid "{actor} stacked {stacks} × Skip — {target} blocked!"
-msgstr "{actor} dołożył(a) {stacks} × Postój — {target} zablokowany(a)!"
+msgid "{actor} played +4 ({color}) —  +{pending} queued!"
+msgstr "{actor} zagrał(a) +4 ({color}) —  w kolejce +{pending}!"
 
-msgid "{actor} played Skip — {target} blocked!"
-msgstr "{actor} zagrał(a) Postój — {target} zablokowany(a)!"
+msgid "{actor} played +4 —  +{pending} queued!"
+msgstr "{actor} zagrał(a) +4 —  w kolejce +{pending}!"
 
-msgid "{actor} stacked {stacks} × Reverse — {target} blocked!"
-msgstr "{actor} dołożył(a) {stacks} × Zmiana kierunku — {target} zablokowany(a)!"
+msgid "{actor} stacked {stacks} × +4 ({color}) —  +{pending} queued!"
+msgstr "{actor} dołożył(a) {stacks} × +4 ({color}) —  w kolejce +{pending}!"
 
-msgid "{actor} reversed the turn — extra turn for {actor}!"
-msgstr "{actor} zmienił(a) kierunek — dodatkowa tura dla {actor}!"
+msgid "{actor} stacked {stacks} × +4 —  +{pending} queued!"
+msgstr "{actor} dołożył(a) {stacks} × +4 —  w kolejce +{pending}!"
 
-msgid "{actor} stacked {stacks} × Reverse — turn order reversed!"
-msgstr "{actor} dołożył(a) {stacks} × Zmiana kierunku — kierunek gry odwrócony!"
+msgid "{actor} stacked {stacks} × +2 —  +{count} cards for {target}!"
+msgstr "{actor} dołożył(a) {stacks} × +2 —  {target} dobiera +{count}!"
+
+msgid "{actor} played +2 —  +{count} cards for {target}!"
+msgstr "{actor} zagrał(a) +2 —  {target} dobiera +{count}!"
+
+msgid "{actor} stacked {stacks} × +2 —  +{pending} queued!"
+msgstr "{actor} dołożył(a) {stacks} × +2 —  w kolejce +{pending}!"
+
+msgid "{actor} played +2 —  +{pending} queued!"
+msgstr "{actor} zagrał(a) +2 —  w kolejce +{pending}!"
+
+msgid "{actor} stacked {stacks} × Skip —  {target} blocked!"
+msgstr "{actor} dołożył(a) {stacks} × Postój —  {target} zablokowany(a)!"
+
+msgid "{actor} played Skip —  {target} blocked!"
+msgstr "{actor} zagrał(a) Postój —  {target} zablokowany(a)!"
+
+msgid "{actor} stacked {stacks} × Reverse —  {target} blocked!"
+msgstr "{actor} dołożył(a) {stacks} × Zmiana kierunku —  {target} zablokowany(a)!"
+
+msgid "{actor} reversed the turn —  extra turn for {actor}!"
+msgstr "{actor} zmienił(a) kierunek —  dodatkowa tura dla {actor}!"
+
+msgid "{actor} stacked {stacks} × Reverse —  turn order reversed!"
+msgstr "{actor} dołożył(a) {stacks} × Zmiana kierunku —  kierunek gry odwrócony!"
 
 msgid "{actor} reversed the turn order!"
 msgstr "{actor} odwrócił(a) kierunek gry!"
@@ -341,8 +529,8 @@ msgstr "{actor} zagrał(a) Dziką kartę i wybrał(a) kolor: {color}"
 msgid "{actor} played Wildcard"
 msgstr "{actor} zagrał(a) Dziką kartę"
 
-msgid "{actor} played Wildcard — choose a color"
-msgstr "{actor} zagrał(a) Dziką kartę — wybierz kolor"
+msgid "{actor} played Wildcard —  choose a color"
+msgstr "{actor} zagrał(a) Dziką kartę —  wybierz kolor"
 
 msgid "Error while playing card: {error}"
 msgstr "Błąd podczas zagrywania karty: {error}"

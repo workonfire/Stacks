@@ -6,8 +6,10 @@ gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 
 from gi.repository import Gtk, Adw, GLib
+from stackslib.exceptions import InvalidRulesError
 from stackslib.game import Game, Player
-from .main_view import MainView, SingleplayerSetupView
+from stackslib.rules import DEFAULT_RULES, normalize_rules
+from .main_view import MainView, MultiplayerRulesSetupView, SingleplayerSetupView
 from .multiplayer_room_view import MultiplayerRoomView
 from .chat_popover import ChatPopover, ChatNotificationCard
 from .game_view import GameView
@@ -25,10 +27,10 @@ class MainWindow(Adw.ApplicationWindow):
         self.set_title("Stacks")
         self.game: Optional[Game] = None
         self.human_player: Optional[Player] = None
+        self._initial_new_room_rules: dict[str, Any] = dict(DEFAULT_RULES)
         self._last_game_settings: dict[str, Any] = {
-            "cards": 7,
-            "players": 2,
-            "card_stacking": True,
+            "rules": dict(DEFAULT_RULES),
+            "opponents": 1,
             "vs_computer": True,
             "is_multiplayer": False,
         }
@@ -49,6 +51,15 @@ class MainWindow(Adw.ApplicationWindow):
         self.singleplayer_setup_view.new_game_btn.connect("clicked", self.on_new_game_clicked)
         self.singleplayer_setup_page = Adw.NavigationPage.new(self.singleplayer_setup_view, _("Singleplayer"))
         self.singleplayer_setup_page.set_tag("singleplayer_setup")
+
+        self.multiplayer_rules_setup_view = MultiplayerRulesSetupView()
+        self.multiplayer_rules_setup_view.create_room_btn.connect(
+            "clicked", self.on_create_multiplayer_room_clicked
+        )
+        self.multiplayer_rules_setup_page = Adw.NavigationPage.new(
+            self.multiplayer_rules_setup_view, _("Room Rules")
+        )
+        self.multiplayer_rules_setup_page.set_tag("multiplayer_rules_setup")
 
         self.multiplayer_room_slot = Adw.Bin()
         self.multiplayer_room_page = Adw.NavigationPage.new(self.multiplayer_room_slot, _("Multiplayer"))
@@ -150,6 +161,12 @@ class MainWindow(Adw.ApplicationWindow):
                 return True
         return False
 
+    def _has_active_multiplayer_page(self) -> bool:
+        return (
+            self._is_page_in_stack("multiplayer_room")
+            or self._is_page_in_stack("multiplayer_rules_setup")
+        )
+
     def on_close_request(self, _window) -> bool:
         self.game_view.stop_game()
         self.disconnect_multiplayer_room()
@@ -191,55 +208,76 @@ class MainWindow(Adw.ApplicationWindow):
         dialog.present()
 
     def on_new_game_clicked(self, button):
+        try:
+            rules = self.singleplayer_setup_view.get_rules()
+        except InvalidRulesError as error:
+            self.show_error(str(error))
+            return
         self.start_game(
-            cards=int(self.singleplayer_setup_view.cards_spin.get_value()),
-            players=2,
-            card_stacking=self.singleplayer_setup_view.card_stacking.get_active(),
+            rules=rules,
+            opponents=self.singleplayer_setup_view.get_opponents_count(),
             vs_computer=True,
             is_multiplayer=False,
         )
 
+    def on_create_multiplayer_room_clicked(self, _button):
+        if self.multiplayer_room_view is None:
+            return
+        try:
+            selected_rules = self.multiplayer_rules_setup_view.get_rules()
+        except InvalidRulesError as error:
+            self.show_error(str(error))
+            return
+
+        if selected_rules != self._initial_new_room_rules:
+            self.multiplayer_room_view.send_set_rules(selected_rules)
+
+        self.navigation_view.replace([self.main_page, self.multiplayer_room_page])
+
     def start_game(
         self,
-        cards: int,
-        players: int,
-        card_stacking: bool,
-        vs_computer: bool,
+        rules: dict[str, Any],
+        opponents: int = 1,
+        vs_computer: bool = True,
         is_multiplayer: bool = False,
     ):
+        try:
+            normalized_rules = normalize_rules(rules)
+        except InvalidRulesError as error:
+            self.show_error(str(error))
+            return
+
+        opponents = max(1, int(opponents))
         logging.debug(
-            f"[GAME] New game started: {players} player(s), {cards} starting cards, "
-            f"stacking={card_stacking}, vs_computer={vs_computer}, multiplayer={is_multiplayer}"
+            f"[GAME] New game started: {opponents} opponent(s), rules={normalized_rules}, "
+            f"vs_computer={vs_computer}, multiplayer={is_multiplayer}"
         )
 
         self._last_game_settings = {
-            "cards": cards,
-            "players": players,
-            "card_stacking": card_stacking,
+            "rules": dict(normalized_rules),
+            "opponents": opponents,
             "vs_computer": vs_computer,
             "is_multiplayer": is_multiplayer,
         }
 
+        human = Player(_("You"), is_computer=False)
         if vs_computer:
-            p1 = Player(_("You"))
-            p2 = Player(_("Computer"))
-            p2.is_computer = True
-            player_list = [p1, p2]
+            if opponents == 1:
+                ai_players = [Player(_("Computer"), is_computer=True)]
+            else:
+                ai_players = [
+                    Player(_("Computer {number}").format(number=i), is_computer=True)
+                    for i in range(1, opponents + 1)
+                ]
+            player_list = [human, *ai_players]
         else:
-            player_list = [
-                Player(_("Player {number}").format(number=i + 1) if i > 0 else _("You"))
-                for i in range(players)
+            player_list = [human] + [
+                Player(_("Player {number}").format(number=i + 1), is_computer=False)
+                for i in range(1, opponents + 1)
             ]
 
         self.human_player = player_list[0]
-
-        rules = {
-            'starting_cards': cards,
-            'card_stacking': card_stacking,
-            'cheats': False
-        }
-
-        self.game = Game(player_list, rules)
+        self.game = Game(player_list, normalized_rules)
 
         self.game_view.setup_game(
             self.game,
@@ -311,8 +349,9 @@ class MainWindow(Adw.ApplicationWindow):
         self.navigation_view.pop_to_tag("main")
 
     def on_page_popped(self, _navigation_view, page: Adw.NavigationPage):
-        if page.get_tag() == "multiplayer_room":
-            self.disconnect_multiplayer_room()
+        if page.get_tag() in ("multiplayer_room", "multiplayer_rules_setup"):
+            if not self._has_active_multiplayer_page():
+                self.disconnect_multiplayer_room()
 
     def on_leave_game_clicked(self, _button):
         dialog = Adw.MessageDialog()
@@ -347,7 +386,7 @@ class MainWindow(Adw.ApplicationWindow):
         visible_page_tag = navigation_view.get_visible_page_tag()
         if (
             self.multiplayer_room_view is not None
-            and not self._is_page_in_stack("multiplayer_room")
+            and not self._has_active_multiplayer_page()
         ):
             self.disconnect_multiplayer_room()
         self.current_page_tag = visible_page_tag
@@ -405,7 +444,9 @@ class MainWindow(Adw.ApplicationWindow):
             server_uri,
             player_name,
             room_name,
-            on_join_success=lambda: self._on_multiplayer_join_success(room_view),
+            on_join_success=lambda is_new, rules: self._on_multiplayer_join_success(
+                room_view, is_new, rules
+            ),
             on_join_failed=lambda msg: self._on_multiplayer_join_failed(room_view, msg),
             on_connection_error=self.show_error,
             on_connection_changed=self.on_multiplayer_connection_changed,
@@ -419,7 +460,12 @@ class MainWindow(Adw.ApplicationWindow):
         self._pending_multiplayer_room = room_view
         room_view.connect_to_server()
 
-    def _on_multiplayer_join_success(self, room_view: MultiplayerRoomView):
+    def _on_multiplayer_join_success(
+        self,
+        room_view: MultiplayerRoomView,
+        is_new_room: bool,
+        initial_rules: dict[str, Any],
+    ):
         if self._pending_multiplayer_room is not room_view:
             room_view.disconnect()
             return
@@ -434,10 +480,24 @@ class MainWindow(Adw.ApplicationWindow):
         self.chat_notification.dismiss()
 
         self.multiplayer_room_slot.set_child(room_view)
-        if self._is_page_in_stack("multiplayer_room"):
-            self.navigation_view.pop_to_tag("multiplayer_room")
+        if is_new_room:
+            try:
+                normalized_initial = normalize_rules(initial_rules)
+            except InvalidRulesError:
+                normalized_initial = dict(DEFAULT_RULES)
+            self._initial_new_room_rules = normalized_initial
+            self.multiplayer_rules_setup_view.configure(
+                room_view.room_name, normalized_initial
+            )
+            if self._is_page_in_stack("multiplayer_rules_setup"):
+                self.navigation_view.pop_to_tag("multiplayer_rules_setup")
+            else:
+                self.navigation_view.push(self.multiplayer_rules_setup_page)
         else:
-            self.navigation_view.push(self.multiplayer_room_page)
+            if self._is_page_in_stack("multiplayer_room"):
+                self.navigation_view.pop_to_tag("multiplayer_room")
+            else:
+                self.navigation_view.push(self.multiplayer_room_page)
 
     def _on_multiplayer_join_failed(self, room_view: MultiplayerRoomView, message: str):
         if self._pending_multiplayer_room is room_view:
@@ -506,7 +566,11 @@ class MainWindow(Adw.ApplicationWindow):
                     parent_window=self,
                 )
             if visible_tag != "game":
-                if self._is_page_in_stack("game"):
+                if not self._is_page_in_stack("multiplayer_room"):
+                    self.navigation_view.replace(
+                        [self.main_page, self.multiplayer_room_page, self.game_page]
+                    )
+                elif self._is_page_in_stack("game"):
                     self.navigation_view.pop_to_tag("game")
                 else:
                     self.navigation_view.push(self.game_page)

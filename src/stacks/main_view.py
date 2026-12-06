@@ -1,13 +1,20 @@
+from typing import Any
 import gi
 
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 
 from gi.repository import Gtk, Adw
+from stackslib.rules import DEFAULT_RULES, normalize_rules
 from .i18n import _
-from .multiplayer_room_view import MultiplayerRoomView
 
-__all__ = ["MainView", "SingleplayerSetupView", "MultiplayerRoomView"]
+__all__ = [
+    "MainView",
+    "RulesPreferencesGroup",
+    "SingleplayerSetupView",
+    "MultiplayerRulesSetupView",
+    "MultiplayerRoomView",
+]
 
 
 class MainView(Gtk.Box):
@@ -46,49 +53,217 @@ class MainView(Gtk.Box):
         self.append(buttons_box)
 
 
-class SingleplayerSetupView(Gtk.Box):
-    def __init__(self):
-        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=20)
-        self.set_margin_top(20)
-        self.set_margin_bottom(20)
-        self.set_margin_start(20)
-        self.set_margin_end(20)
+class RulesPreferencesGroup(Adw.PreferencesGroup):
+    def __init__(self, include_opponents: bool = False):
+        super().__init__()
+        self.opponents_spin: Adw.SpinRow | None = None
 
-        title_label = Gtk.Label(label=_("Welcome to Stacks!"))
-        title_label.add_css_class("title-1")
-        self.append(title_label)
-
-        subtitle_label = Gtk.Label(label=_("Configure your game settings"))
-        subtitle_label.add_css_class("subtitle")
-        self.append(subtitle_label)
-
-        prefs_group = Adw.PreferencesGroup()
-        prefs_group.set_title(_("Game Settings"))
-        prefs_group.set_description(_("Configure how the game starts"))
+        if include_opponents:
+            self.opponents_spin = Adw.SpinRow()
+            self.opponents_spin.set_title(_("Computer opponents"))
+            self.opponents_spin.set_subtitle(_("Number of computer players to play against"))
+            self.opponents_spin.set_adjustment(
+                Gtk.Adjustment(value=1, lower=1, upper=5, step_increment=1)
+            )
+            self.opponents_spin.set_digits(0)
+            self.add(self.opponents_spin)
 
         self.cards_spin = Adw.SpinRow()
         self.cards_spin.set_title(_("Starting cards"))
         self.cards_spin.set_subtitle(_("How many cards to give each player upon game launch"))
-        self.cards_spin.set_adjustment(Gtk.Adjustment(value=7, lower=1, upper=20, step_increment=1))
+        self.cards_spin.set_adjustment(
+            Gtk.Adjustment(
+                value=DEFAULT_RULES["starting_cards"],
+                lower=2,
+                upper=50,
+                step_increment=1,
+            )
+        )
         self.cards_spin.set_digits(0)
-        prefs_group.add(self.cards_spin)
+        self.add(self.cards_spin)
 
         self.card_stacking = Adw.SwitchRow()
         self.card_stacking.set_title(_("Card stacking"))
-        self.card_stacking.set_subtitle(_("Automatically play similar cards"))
-        self.card_stacking.set_active(True)
-        prefs_group.add(self.card_stacking)
+        self.card_stacking.set_subtitle(_("Automatically play matching non-draw cards"))
+        self.card_stacking.set_active(bool(DEFAULT_RULES["card_stacking"]))
+        self.add(self.card_stacking)
 
-        self.append(prefs_group)
+        self.draw_card_stacking = Adw.SwitchRow()
+        self.draw_card_stacking.set_title(_("Draw card stacking (+2 / +4)"))
+        self.draw_card_stacking.set_subtitle(
+            _("Automatically play matching +2 and +4 cards together")
+        )
+        self.draw_card_stacking.set_active(bool(DEFAULT_RULES["draw_card_stacking"]))
+        self.add(self.draw_card_stacking)
+
+        self.draw_card_queuing = Adw.SwitchRow()
+        self.draw_card_queuing.set_title(_("Draw card queuing"))
+        self.draw_card_queuing.set_subtitle(
+            _("Chain +2 and +4 penalties onto the next player")
+        )
+        self.draw_card_queuing.set_active(bool(DEFAULT_RULES["draw_card_queuing"]))
+        self.add(self.draw_card_queuing)
+
+        self.draw_until_playable = Adw.SwitchRow()
+        self.draw_until_playable.set_title(_("Draw until playable"))
+        self.draw_until_playable.set_subtitle(
+            _("Keep drawing until you get a playable card instead of drawing once")
+        )
+        self.draw_until_playable.set_active(bool(DEFAULT_RULES["draw_until_playable"]))
+        self.add(self.draw_until_playable)
+
+        self.allow_pass = Adw.SwitchRow()
+        self.allow_pass.set_title(_("Allow passing"))
+        self.allow_pass.set_subtitle(_("Allow players to pass their turn"))
+        self.allow_pass.set_active(bool(DEFAULT_RULES["allow_pass"]))
+        self.add(self.allow_pass)
+
+    def get_rules(self) -> dict[str, Any]:
+        return normalize_rules({
+            "starting_cards": int(self.cards_spin.get_value()),
+            "card_stacking": self.card_stacking.get_active(),
+            "draw_card_stacking": self.draw_card_stacking.get_active(),
+            "draw_card_queuing": self.draw_card_queuing.get_active(),
+            "draw_until_playable": self.draw_until_playable.get_active(),
+            "allow_pass": self.allow_pass.get_active(),
+        })
+
+    def set_rules(self, rules: dict[str, Any]):
+        normalized = normalize_rules(rules)
+        starting_cards = int(normalized["starting_cards"])
+        adj = self.cards_spin.get_adjustment()
+        if adj is not None and starting_cards > adj.get_upper():
+            adj.set_upper(starting_cards)
+        self.cards_spin.set_value(starting_cards)
+        self.card_stacking.set_active(bool(normalized["card_stacking"]))
+        self.draw_card_stacking.set_active(bool(normalized["draw_card_stacking"]))
+        self.draw_card_queuing.set_active(bool(normalized["draw_card_queuing"]))
+        self.draw_until_playable.set_active(bool(normalized["draw_until_playable"]))
+        self.allow_pass.set_active(bool(normalized["allow_pass"]))
+
+
+class SingleplayerSetupView(Gtk.Box):
+    def __init__(self):
+        super().__init__(orientation=Gtk.Orientation.VERTICAL)
+
+        content_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=20)
+        content_box.set_margin_top(20)
+        content_box.set_margin_bottom(28)
+        content_box.set_margin_start(20)
+        content_box.set_margin_end(20)
+
+        title_label = Gtk.Label(label=_("Welcome to Stacks!"))
+        title_label.add_css_class("title-1")
+        content_box.append(title_label)
+
+        subtitle_label = Gtk.Label(label=_("Configure your game settings"))
+        subtitle_label.add_css_class("subtitle")
+        subtitle_label.add_css_class("dim-label")
+        content_box.append(subtitle_label)
+
+        self.rules_group = RulesPreferencesGroup(include_opponents=True)
+        self.rules_group.set_title(_("Game Settings"))
+        self.rules_group.set_description(_("Configure how the game starts"))
+        content_box.append(self.rules_group)
+
+        self.opponents_spin = self.rules_group.opponents_spin
+        self.cards_spin = self.rules_group.cards_spin
+        self.card_stacking = self.rules_group.card_stacking
+        self.draw_card_stacking = self.rules_group.draw_card_stacking
+        self.draw_card_queuing = self.rules_group.draw_card_queuing
+        self.draw_until_playable = self.rules_group.draw_until_playable
+        self.allow_pass = self.rules_group.allow_pass
 
         buttons_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
         buttons_box.set_halign(Gtk.Align.CENTER)
-        buttons_box.set_margin_top(20)
+        buttons_box.set_margin_top(8)
 
         self.new_game_btn = Gtk.Button(label=_("Start New Game"))
-        self.new_game_btn.set_size_request(150, 50)
+        self.new_game_btn.set_size_request(160, 50)
         self.new_game_btn.add_css_class("pill")
         self.new_game_btn.add_css_class("suggested-action")
         buttons_box.append(self.new_game_btn)
 
-        self.append(buttons_box)
+        content_box.append(buttons_box)
+
+        clamp = Adw.Clamp()
+        clamp.set_maximum_size(640)
+        clamp.set_tightening_threshold(440)
+        clamp.set_child(content_box)
+
+        scroll = Gtk.ScrolledWindow()
+        scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        scroll.set_vexpand(True)
+        scroll.set_hexpand(True)
+        scroll.set_child(clamp)
+        self.append(scroll)
+
+    def get_opponents_count(self) -> int:
+        assert self.opponents_spin is not None
+        return int(self.opponents_spin.get_value())
+
+    def get_rules(self) -> dict[str, Any]:
+        return self.rules_group.get_rules()
+
+
+class MultiplayerRulesSetupView(Gtk.Box):
+    def __init__(self):
+        super().__init__(orientation=Gtk.Orientation.VERTICAL)
+
+        content_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=20)
+        content_box.set_margin_top(20)
+        content_box.set_margin_bottom(28)
+        content_box.set_margin_start(20)
+        content_box.set_margin_end(20)
+
+        self.title_label = Gtk.Label(label=_("Create New Room"))
+        self.title_label.add_css_class("title-1")
+        content_box.append(self.title_label)
+
+        self.subtitle_label = Gtk.Label(label=_("Configure game rules for the new room"))
+        self.subtitle_label.add_css_class("subtitle")
+        self.subtitle_label.add_css_class("dim-label")
+        content_box.append(self.subtitle_label)
+
+        self.rules_group = RulesPreferencesGroup(include_opponents=False)
+        self.rules_group.set_title(_("Room Rules"))
+        self.rules_group.set_description(_("Choose the rules that will apply in this room"))
+        content_box.append(self.rules_group)
+
+        buttons_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        buttons_box.set_halign(Gtk.Align.CENTER)
+        buttons_box.set_margin_top(8)
+
+        self.create_room_btn = Gtk.Button(label=_("Create Room"))
+        self.create_room_btn.set_size_request(160, 50)
+        self.create_room_btn.add_css_class("pill")
+        self.create_room_btn.add_css_class("suggested-action")
+        buttons_box.append(self.create_room_btn)
+
+        content_box.append(buttons_box)
+
+        clamp = Adw.Clamp()
+        clamp.set_maximum_size(640)
+        clamp.set_tightening_threshold(440)
+        clamp.set_child(content_box)
+
+        self.scroll = Gtk.ScrolledWindow()
+        self.scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        self.scroll.set_vexpand(True)
+        self.scroll.set_hexpand(True)
+        self.scroll.set_child(clamp)
+        self.append(self.scroll)
+
+    def configure(self, room_name: str, initial_rules: dict[str, Any]):
+        self.subtitle_label.set_label(
+            _("Configure game rules for #{room}").format(room=room_name)
+        )
+        self.rules_group.set_rules(initial_rules)
+        adj = self.scroll.get_vadjustment()
+        adj.set_value(adj.get_lower())
+
+    def get_rules(self) -> dict[str, Any]:
+        return self.rules_group.get_rules()
+
+
+from .multiplayer_room_view import MultiplayerRoomView  # noqa: E402

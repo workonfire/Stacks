@@ -1,5 +1,6 @@
 import asyncio
 import json
+import re
 import threading
 from typing import Any, Callable, Optional
 from urllib.parse import urlparse
@@ -9,6 +10,11 @@ from stackslib.enums import CardColor
 from stackslib.game import Card
 from stackslib.protocol import card_to_dict
 from .i18n import _
+
+_DREW_INFO_RE = re.compile(r"\bdrew\s+(?:a\s+card|\d+\s+cards)\b", re.IGNORECASE)
+_MUST_DRAW_ERROR_RE = re.compile(
+    r"^You must play a draw card or draw (\d+) cards\.$"
+)
 
 
 def parse_server_uri(server_uri: str) -> tuple[str, str]:
@@ -23,7 +29,7 @@ def parse_server_uri(server_uri: str) -> tuple[str, str]:
 
 def should_show_info_in_chat(message: str) -> bool:
     lower = message.strip().lower()
-    if "drew a card" in lower:
+    if _DREW_INFO_RE.search(lower):
         return False
     if lower.endswith(" passed.") or lower.endswith(" passed") or " passed " in lower:
         return False
@@ -48,6 +54,8 @@ def translate_server_info(text: str, room_name: str) -> str:
         return _("Game started.")
     if stripped == "Game ended because fewer than two players remain.":
         return _("Game ended because fewer than two players remain.")
+    if stripped == "Game ended because no human players remain.":
+        return _("Game ended because no human players remain.")
     joined_suffix = f" joined {room_name}."
     if stripped.endswith(joined_suffix):
         name = stripped[: -len(joined_suffix)].strip()
@@ -58,6 +66,14 @@ def translate_server_info(text: str, room_name: str) -> str:
         name = stripped[: -len(left_suffix)].strip()
         if name:
             return _("{name} left {room}.").format(name=name, room=room_name)
+    if stripped.endswith(" updated the room rules."):
+        name = stripped[: -len(" updated the room rules.")].strip()
+        if name:
+            return _("{name} updated the room rules.").format(name=name)
+    if stripped.endswith(" reset the room rules to server defaults."):
+        name = stripped[: -len(" reset the room rules to server defaults.")].strip()
+        if name:
+            return _("{name} reset the room rules to server defaults.").format(name=name)
     if stripped.endswith(" won."):
         name = stripped[: -len(" won.")].strip()
         if name:
@@ -66,6 +82,7 @@ def translate_server_info(text: str, room_name: str) -> str:
 
 
 def translate_server_error(text: str) -> str:
+    stripped = text.strip()
     known = {
         "First message must be a join action.": lambda: _("First message must be a join action."),
         "Player name is required.": lambda: _("Player name is required."),
@@ -83,9 +100,41 @@ def translate_server_error(text: str) -> str:
         "Invalid card or color.": lambda: _("Invalid card or color."),
         "Game has not started.": lambda: _("Game has not started."),
         "Game is over.": lambda: _("Game is over."),
+        "Rules are required.": lambda: _("Rules are required."),
+        "Starting cards can't be lower than 2.": lambda: _(
+            "Starting cards can't be lower than 2."
+        ),
+        "Computer count must be a positive integer.": lambda: _(
+            "Computer count must be a positive integer."
+        ),
+        "Cannot specify a single name when adding multiple computers.": lambda: _(
+            "Cannot specify a single name when adding multiple computers."
+        ),
+        "Computer name cannot be empty.": lambda: _("Computer name cannot be empty."),
+        "Computer player not found.": lambda: _("Computer player not found."),
+        "Only computer players can be removed.": lambda: _(
+            "Only computer players can be removed."
+        ),
+        "There are no computer players in this room.": lambda: _(
+            "There are no computer players in this room."
+        ),
+        "You already have a playable card.": lambda: _("You already have a playable card."),
+        "You can only draw one card per turn.": lambda: _(
+            "You can only draw one card per turn."
+        ),
+        "Passing turns is disabled by the game rules.": lambda: _(
+            "Passing turns is disabled by the game rules."
+        ),
     }
-    translator = known.get(text.strip())
-    return translator() if translator is not None else text
+    translator = known.get(stripped)
+    if translator is not None:
+        return translator()
+    must_draw_match = _MUST_DRAW_ERROR_RE.match(stripped)
+    if must_draw_match is not None:
+        return _("You must play a draw card or draw {count} cards.").format(
+            count=int(must_draw_match.group(1))
+        )
+    return text
 
 
 class MultiplayerClient:
@@ -97,7 +146,7 @@ class MultiplayerClient:
         player_name: str,
         room_name: str,
         *,
-        on_join_succeeded: Callable[[str], None],
+        on_join_succeeded: Callable[[list[str], bool, dict[str, Any]], None],
         on_join_failed: Callable[[str], None],
         on_raw_message: Callable[[str], None],
         on_disconnected: Callable[[], None],
@@ -136,6 +185,30 @@ class MultiplayerClient:
 
     def send_start(self):
         self.send({"action": "start"})
+
+    def send_set_rules(self, rules: dict[str, Any]):
+        self.send({"action": "set_rules", "rules": rules})
+
+    def send_reset_rules(self):
+        self.send({"action": "reset_rules"})
+
+    def send_add_computer(self, count: int = 1, name: Optional[str] = None):
+        payload: dict[str, Any] = {"action": "add_computer"}
+        if name is not None:
+            cleaned = name.strip()
+            if cleaned:
+                payload["name"] = cleaned
+        elif count != 1:
+            payload["count"] = count
+        self.send(payload)
+
+    def send_remove_computer(self, name: Optional[str] = None):
+        payload: dict[str, Any] = {"action": "remove_computer"}
+        if name is not None:
+            cleaned = name.strip()
+            if cleaned:
+                payload["name"] = cleaned
+        self.send(payload)
 
     def send_chat(self, text: str):
         cleaned = text.strip()
@@ -182,28 +255,54 @@ class MultiplayerClient:
                     "room": self.room_name,
                 })
 
-                first_raw = await websocket.recv()
-                if not self.active:
-                    return
+                initial_messages: list[str] = []
+                lobby_message: Optional[dict[str, Any]] = None
 
-                try:
-                    first_message = json.loads(first_raw)
-                except json.JSONDecodeError:
-                    first_message = {}
+                while lobby_message is None:
+                    raw_msg = await websocket.recv()
+                    if not self.active:
+                        return
+                    try:
+                        parsed = json.loads(raw_msg)
+                    except json.JSONDecodeError:
+                        parsed = {}
 
-                if first_message.get("type") == "error":
-                    join_rejected = True
-                    raw_error = str(first_message.get("message") or "")
-                    error_text = (
-                        translate_server_error(raw_error)
-                        if raw_error
-                        else _("Failed to join room.")
+                    msg_type = parsed.get("type")
+                    if msg_type == "error":
+                        join_rejected = True
+                        raw_error = str(parsed.get("message") or "")
+                        error_text = (
+                            translate_server_error(raw_error)
+                            if raw_error
+                            else _("Failed to join room.")
+                        )
+                        GLib.idle_add(self._deliver_join_failed, error_text)
+                        return
+
+                    initial_messages.append(raw_msg)
+                    if msg_type in ("lobby", "state"):
+                        lobby_message = parsed
+                        break
+
+                is_new_room = False
+                initial_rules: dict[str, Any] = {}
+                if lobby_message is not None and lobby_message.get("type") == "lobby":
+                    players = lobby_message.get("players") or []
+                    is_new_room = (
+                        len(players) == 1
+                        and str(players[0].get("name", "")).strip().lower() == self.player_name
+                        and not bool(players[0].get("is_computer", False))
                     )
-                    GLib.idle_add(self._deliver_join_failed, error_text)
-                    return
+                    if isinstance(lobby_message.get("rules"), dict):
+                        initial_rules = dict(lobby_message["rules"])
 
                 self._joined = True
-                GLib.idle_add(self._deliver_join_succeeded, first_raw)
+                GLib.idle_add(
+                    self._deliver_join_succeeded,
+                    initial_messages,
+                    is_new_room,
+                    initial_rules,
+                )
 
                 async for raw_message in websocket:
                     if not self.active:
@@ -240,9 +339,14 @@ class MultiplayerClient:
         if self.websocket is not None:
             await self.websocket.send(json.dumps(message))
 
-    def _deliver_join_succeeded(self, first_raw: str) -> bool:
+    def _deliver_join_succeeded(
+        self,
+        initial_messages: list[str],
+        is_new_room: bool,
+        initial_rules: dict[str, Any],
+    ) -> bool:
         if self.active:
-            self._on_join_succeeded(first_raw)
+            self._on_join_succeeded(initial_messages, is_new_room, initial_rules)
         return False
 
     def _deliver_join_failed(self, message: str) -> bool:

@@ -41,10 +41,12 @@ class GameStatsTracker:
             if target_is_human:
                 self.cards_drawn_by_human += target_added
 
-    def record_draw(self, *, is_human: bool, count: int = 1):
+    def record_draw(self, *, is_human: bool, count: int = 1, is_penalty: bool = False):
         self.total_turns += 1
         if is_human:
             self.cards_drawn_by_human += count
+        if is_penalty and count > 0:
+            self.penalty_cards_dealt += count
 
     def record_pass(self):
         self.total_turns += 1

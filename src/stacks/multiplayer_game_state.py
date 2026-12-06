@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
 from typing import Any, Callable, Optional
-from stackslib.enums import CardColor
+from stackslib.enums import CardColor, CardType
 from stackslib.game import Card
 from stackslib.protocol import card_from_dict
 from .game_feedback import (
@@ -36,13 +36,16 @@ class MultiplayerGameState:
         self.turn_name = ""
         self.your_turn = False
         self.direction = 1
+        self.pending_draw = 0
+        self.pending_draw_card_type: Optional[CardType] = None
+        self.has_drawn_this_turn = False
         self.rules: dict[str, Any] = {}
         self.players_order: list[str] = []
         self.counts: dict[str, int] = {}
         self.table_cards_count = 1
         self.pending_wild_card: Optional[Card] = None
         self.last_play: Optional[tuple[str, Card]] = None
-        self.last_event: Optional[dict[str, Any]] = None
+        self.pending_events: list[dict[str, Any]] = []
         self.info_counted_move = False
 
         self.on_play: Optional[Callable[[Card, Optional[CardColor]], None]] = None
@@ -65,21 +68,32 @@ class MultiplayerGameState:
         self.turn_name = ""
         self.your_turn = False
         self.direction = 1
+        self.pending_draw = 0
+        self.pending_draw_card_type = None
+        self.has_drawn_this_turn = False
         self.rules = {}
         self.players_order = []
         self.counts = {}
         self.table_cards_count = 1
         self.pending_wild_card = None
         self.last_play = None
-        self.last_event = None
+        self.pending_events = []
         self.info_counted_move = False
 
     def stop(self):
         self.active = False
+        self.pending_draw = 0
+        self.pending_draw_card_type = None
+        self.has_drawn_this_turn = False
         self.pending_wild_card = None
         self.last_play = None
-        self.last_event = None
+        self.pending_events = []
         self.info_counted_move = False
+
+    def is_card_playable(self, card: Card) -> bool:
+        if self.pending_draw > 0:
+            return card.card_type == self.pending_draw_card_type
+        return self.top_card is not None and card.playable(self.top_card)
 
     def record_play_message(self, player_name: str, card_dict: dict[str, Any]):
         if not self.active:
@@ -93,7 +107,7 @@ class MultiplayerGameState:
     def record_event_message(self, event_dict: dict[str, Any]):
         if not self.active:
             return
-        self.last_event = event_dict
+        self.pending_events.append(event_dict)
 
     def record_info_message(
         self,
@@ -107,8 +121,14 @@ class MultiplayerGameState:
             return None
 
         if parsed.kind == "draw":
+            is_penalty = self.pending_draw > 0 and parsed.count == self.pending_draw
+            parsed.is_penalty = is_penalty
+            if is_penalty:
+                parsed.style = "penalty"
             stats.record_draw(
                 is_human=bool(self.you_name and parsed.actor.lower() == self.you_name.lower()),
+                count=parsed.count,
+                is_penalty=is_penalty,
             )
             self.info_counted_move = True
         elif parsed.kind == "pass":
@@ -128,6 +148,7 @@ class MultiplayerGameState:
         prev_players_order = list(self.players_order)
         prev_turn = self.turn_name
         prev_direction = self.direction
+        prev_pending_draw = self.pending_draw
 
         you_info = state.get("you") or {}
         self.you_name = str(you_info.get("name", ""))
@@ -137,6 +158,16 @@ class MultiplayerGameState:
         self.turn_name = str(state.get("turn", ""))
         self.your_turn = bool(state.get("your_turn", False))
         self.direction = int(state.get("direction", 1))
+        self.pending_draw = int(state.get("pending_draw", 0) or 0)
+        raw_pending_type = state.get("pending_draw_card_type")
+        if raw_pending_type:
+            try:
+                self.pending_draw_card_type = CardType[str(raw_pending_type)]
+            except KeyError:
+                self.pending_draw_card_type = None
+        else:
+            self.pending_draw_card_type = None
+        self.has_drawn_this_turn = bool(state.get("has_drawn_this_turn", False))
         if isinstance(state.get("rules"), dict):
             self.rules = dict(state["rules"])
 
@@ -154,30 +185,31 @@ class MultiplayerGameState:
 
         if first_state:
             self.table_cards_count = 1
+            self.pending_events.clear()
         elif self.last_play is not None:
             actor_name, played_card = self.last_play
-            event_dict = self.last_event
+            events = list(self.pending_events)
             self.last_play = None
-            self.last_event = None
+            self.pending_events.clear()
             feedback, total_played, stacked_underlays = self._compute_play_feedback(
                 actor_name=actor_name,
                 card=played_card,
-                event_dict=event_dict,
+                events=events,
                 prev_counts=prev_counts,
                 prev_players_order=prev_players_order,
                 prev_direction=prev_direction,
                 stats=stats,
             )
         else:
-            event_dict = self.last_event
-            self.last_event = None
+            events = list(self.pending_events)
+            self.pending_events.clear()
             if prev_turn and prev_turn in prev_counts and prev_turn in new_counts:
                 played_delta = prev_counts[prev_turn] - new_counts[prev_turn]
                 if played_delta > 0 and self.top_card is not None:
                     feedback, total_played, stacked_underlays = self._compute_play_feedback(
                         actor_name=prev_turn,
                         card=self.top_card,
-                        event_dict=event_dict,
+                        events=events,
                         prev_counts=prev_counts,
                         prev_players_order=prev_players_order,
                         prev_direction=prev_direction,
@@ -186,9 +218,11 @@ class MultiplayerGameState:
                 elif not self.info_counted_move:
                     drawn_delta = new_counts[prev_turn] - prev_counts[prev_turn]
                     if drawn_delta > 0:
+                        was_penalty = prev_pending_draw > 0 and self.pending_draw == 0
                         stats.record_draw(
                             is_human=(prev_turn.lower() == self.you_name.lower()),
                             count=drawn_delta,
+                            is_penalty=was_penalty,
                         )
                     elif self.turn_name and self.turn_name != prev_turn:
                         stats.record_pass()
@@ -214,15 +248,29 @@ class MultiplayerGameState:
         *,
         actor_name: str,
         card: Card,
-        event_dict: Optional[dict[str, Any]],
+        events: list[dict[str, Any]],
         prev_counts: dict[str, int],
         prev_players_order: list[str],
         prev_direction: int,
         stats: GameStatsTracker,
     ) -> tuple[PlayFeedback, int, list[Card]]:
-        event_type = (event_dict or {}).get("type")
-        payload = (event_dict or {}).get("payload") or {}
-        stacked_raw = payload.get("stacked_cards", []) if event_type == "STACKING_ACTIVE" else []
+        stacked_raw: list[Any] = []
+        chosen_color: Optional[CardColor] = None
+
+        for event_dict in events:
+            event_type = event_dict.get("type")
+            payload = event_dict.get("payload") or {}
+            if event_type == "STACKING_ACTIVE":
+                stacked_raw.extend(payload.get("stacked_cards") or [])
+            elif event_type == "COLOR_CHANGED":
+                if payload.get("stacked_cards"):
+                    stacked_raw.extend(payload.get("stacked_cards") or [])
+                if payload.get("new_color"):
+                    try:
+                        chosen_color = CardColor[payload["new_color"]]
+                    except KeyError:
+                        chosen_color = None
+
         stacked_cards: list[Card] = []
         for item in stacked_raw:
             if isinstance(item, dict):
@@ -261,13 +309,7 @@ class MultiplayerGameState:
             target_added=target_added,
         )
 
-        chosen_color: Optional[CardColor] = None
-        if event_type == "COLOR_CHANGED" and payload.get("new_color"):
-            try:
-                chosen_color = CardColor[payload["new_color"]]
-            except KeyError:
-                chosen_color = None
-        elif card.is_wild and self.top_card is not None:
+        if chosen_color is None and card.is_wild and self.top_card is not None:
             chosen_color = self.top_card.color
 
         feedback = build_play_feedback(
@@ -280,5 +322,6 @@ class MultiplayerGameState:
             target_added=target_added,
             chosen_color=chosen_color,
             player_count=len(self.players_order),
+            pending_draw=self.pending_draw,
         )
         return feedback, total_played, stacked_underlays
