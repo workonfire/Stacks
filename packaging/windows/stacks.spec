@@ -74,6 +74,7 @@ exe = EXE(
     strip=False,
     upx=False,
     console=os.environ.get("STACKS_DEBUG_CONSOLE") == "1",
+    contents_directory=".",
     icon=str(ROOT / "src" / "stacks" / "assets" / "icons" / "eu.wzium.Stacks.ico"),
 )
 

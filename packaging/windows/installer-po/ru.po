@@ -1,0 +1,95 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: gtkwininstaller\n"
+"PO-Revision-Date: 2026-12-11 11:16+0100\n"
+"Last-Translator: Stacks Contributors\n"
+"Language-Team: Russian\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
+
+msgid "An UNO-style card game client built with GTK 4 and Libadwaita"
+msgstr "Клиент карточной игры в стиле UNO на базе GTK 4 и Libadwaita"
+
+msgid "A GTK-based Windows installer"
+msgstr "Установщик Windows на базе GTK"
+
+msgid "Next"
+msgstr "Далее"
+
+msgid "License Agreement"
+msgstr "Лицензионное соглашение"
+
+msgid "I have read and accept the license agreement"
+msgstr "Я прочитал(а) и принимаю условия лицензионного соглашения"
+
+msgid "Previous"
+msgstr "Назад"
+
+msgid "Install location:"
+msgstr "Папка установки:"
+
+msgid "Browse..."
+msgstr "Обзор..."
+
+msgid "Create desktop shortcut"
+msgstr "Создать ярлык на рабочем столе"
+
+msgid "Create Start Menu shortcut"
+msgstr "Создать ярлык в меню «Пуск»"
+
+msgid "Install"
+msgstr "Установить"
+
+msgid "Installation complete!"
+msgstr "Установка завершена!"
+
+msgid "Finish"
+msgstr "Готово"
+
+msgid "Installation failed"
+msgstr "Ошибка установки"
+
+msgid "Try again"
+msgstr "Повторить"
+
+#, c-format
+msgid "Uninstall %s?"
+msgstr "Удалить %s?"
+
+#, c-format
+msgid "%s is already installed"
+msgstr "%s уже установлен"
+
+msgid "Uninstall"
+msgstr "Удалить"
+
+msgid "Choose install folder"
+msgstr "Выберите папку установки"
+
+msgid "Installing..."
+msgstr "Установка..."
+
+#, c-format
+msgid "%s is still running"
+msgstr "%s всё ещё запущен"
+
+#, c-format
+msgid "Please close %s before uninstalling."
+msgstr "Пожалуйста, закройте %s перед удалением."
+
+msgid "Uninstalling..."
+msgstr "Удаление..."
+
+#, c-format
+msgid "%s has been uninstalled."
+msgstr "%s успешно удалён."
+
+msgid "Uninstallation failed"
+msgstr "Ошибка удаления"
+
+#, c-format
+msgid "%s is already running."
+msgstr "%s уже запущен."

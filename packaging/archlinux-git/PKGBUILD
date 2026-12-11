@@ -1,8 +1,8 @@
 # Maintainer: workonfire <kolucki62@gmail.com>
 
 _pkgname=Stacks
-pkgname=stacks-git
-pkgver=0.1.0.r16.g620276d
+pkgname=stacks-game-git
+pkgver=1.0.r19.g0f715ce
 pkgrel=1
 pkgdesc="An UNO-style card game client built for the GNOME desktop"
 arch=('any')
@@ -25,8 +25,8 @@ makedepends=(
     'python-installer'
     'python-wheel'
 )
-provides=('stacks')
-conflicts=('stacks')
+provides=('stacks-game')
+conflicts=('stacks-game')
 source=("${_pkgname}::git+${url}.git#branch=master")
 sha256sums=('SKIP')
 
@@ -35,7 +35,7 @@ pkgver() {
     if git describe --long --tags --abbrev=7 >/dev/null 2>&1; then
         git describe --long --tags --abbrev=7 | sed 's/^v//;s/\([^-]*-g\)/r\1/;s/-/./g'
     else
-        printf "0.1.0.r%s.g%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short=7 HEAD)"
+        printf "1.0.r%s.g%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short=7 HEAD)"
     fi
 }
 

@@ -8,15 +8,11 @@
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/status-alpha-orange?style=plastic" alt="Alpha status" />
     <img src="https://img.shields.io/badge/GTK-4-4a86cf?style=plastic" alt="GTK 4" />
     <img src="https://img.shields.io/badge/Python-3.10%2B-3776ab?style=plastic" alt="Python 3.10+" />
     <img src="https://img.shields.io/badge/license-MIT-2ecc71?style=plastic" alt="MIT License" />
   </p>
 </div>
-
-> [!NOTE]
-> Stacks is currently in **alpha**.
 
 ## Preview
 

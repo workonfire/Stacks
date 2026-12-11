@@ -1,0 +1,95 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: gtkwininstaller\n"
+"PO-Revision-Date: 2026-12-11 11:16+0100\n"
+"Last-Translator: Stacks Contributors\n"
+"Language-Team: Polish\n"
+"Language: pl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
+
+msgid "An UNO-style card game client built with GTK 4 and Libadwaita"
+msgstr "Klient gry karcianej w stylu UNO stworzony z GTK 4 i Libadwaita"
+
+msgid "A GTK-based Windows installer"
+msgstr "Instalator Windows oparty na GTK"
+
+msgid "Next"
+msgstr "Dalej"
+
+msgid "License Agreement"
+msgstr "Umowa licencyjna"
+
+msgid "I have read and accept the license agreement"
+msgstr "Przeczytałem(-am) i akceptuję umowę licencyjną"
+
+msgid "Previous"
+msgstr "Wstecz"
+
+msgid "Install location:"
+msgstr "Folder docelowy:"
+
+msgid "Browse..."
+msgstr "Przeglądaj..."
+
+msgid "Create desktop shortcut"
+msgstr "Utwórz skrót na pulpicie"
+
+msgid "Create Start Menu shortcut"
+msgstr "Utwórz skrót w menu Start"
+
+msgid "Install"
+msgstr "Zainstaluj"
+
+msgid "Installation complete!"
+msgstr "Instalacja zakończona!"
+
+msgid "Finish"
+msgstr "Zakończ"
+
+msgid "Installation failed"
+msgstr "Instalacja nie powiodła się"
+
+msgid "Try again"
+msgstr "Spróbuj ponownie"
+
+#, c-format
+msgid "Uninstall %s?"
+msgstr "Odinstalować %s?"
+
+#, c-format
+msgid "%s is already installed"
+msgstr "Program %s jest już zainstalowany"
+
+msgid "Uninstall"
+msgstr "Odinstaluj"
+
+msgid "Choose install folder"
+msgstr "Wybierz folder instalacji"
+
+msgid "Installing..."
+msgstr "Instalowanie..."
+
+#, c-format
+msgid "%s is still running"
+msgstr "Program %s jest nadal uruchomiony"
+
+#, c-format
+msgid "Please close %s before uninstalling."
+msgstr "Zamknij program %s przed odinstalowaniem."
+
+msgid "Uninstalling..."
+msgstr "Odinstalowywanie..."
+
+#, c-format
+msgid "%s has been uninstalled."
+msgstr "Program %s został odinstalowany."
+
+msgid "Uninstallation failed"
+msgstr "Odinstalowanie nie powiodło się"
+
+#, c-format
+msgid "%s is already running."
+msgstr "Program %s jest już uruchomiony."

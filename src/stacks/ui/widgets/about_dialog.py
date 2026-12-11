@@ -1,10 +1,12 @@
 from gi.repository import Adw, Gtk
+from ... import __version__
+
 
 def show_about(parent):
     about = Adw.AboutWindow(
         application_name="Stacks",
         application_icon="eu.wzium.Stacks",
-        version="1.0-alpha",
+        version=__version__,
         developer_name="workonfire",
         website="https://github.com/workonfire/Stacks",
         license_type=Gtk.License.MIT_X11,
