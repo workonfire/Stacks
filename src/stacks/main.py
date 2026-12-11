@@ -34,7 +34,33 @@ class StacksApplication(Adw.Application):
             _("Launch a separate application instance"),
             None,
         )
+        self.connect('startup', self.on_startup)
         self.connect('activate', self.on_activate)
+
+    def on_startup(self, _app):
+        quit_action = Gio.SimpleAction.new("quit", None)
+        quit_action.connect("activate", self.on_quit_action)
+        self.add_action(quit_action)
+
+        self.set_accels_for_action("app.quit", ["<Primary>q"])
+        self.set_accels_for_action("win.close", ["<Primary>w"])
+        self.set_accels_for_action("win.show-shortcuts", ["<Primary>question"])
+        self.set_accels_for_action("win.singleplayer", ["<Primary>1"])
+        self.set_accels_for_action("win.multiplayer", ["<Primary>2"])
+        self.set_accels_for_action(
+            "win.confirm-primary",
+            ["<Primary>Return", "<Primary>KP_Enter"],
+        )
+        self.set_accels_for_action("win.go-back", ["<Alt>Left"])
+        self.set_accels_for_action("win.leave", ["<Primary>l"])
+        self.set_accels_for_action("win.toggle-chat", ["<Primary>t"])
+        self.set_accels_for_action("win.room-rules", ["<Primary>r"])
+
+    def on_quit_action(self, _action, _param):
+        if self.win is not None:
+            self.win.close()
+        else:
+            self.quit()
 
     def on_activate(self, app):
         self.load_css()

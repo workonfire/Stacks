@@ -1,0 +1,106 @@
+.lobby-header-card {
+    padding: 14px 18px;
+    border-radius: 12px;
+}
+
+.lobby-user-pill {
+    background-color: color-mix(in srgb, var(--accent-bg-color) 16%, transparent);
+    color: var(--accent-color);
+    border-radius: 9999px;
+    padding: 2px 10px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.lobby-status-pill {
+    padding: 6px 12px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 700;
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.lobby-status-pill.status-connecting {
+    background-color: color-mix(in srgb, var(--warning-bg-color) 20%, transparent);
+    color: var(--warning-color);
+}
+
+.lobby-status-pill.status-connected {
+    background-color: color-mix(in srgb, var(--success-bg-color) 20%, transparent);
+    color: var(--success-color);
+}
+
+.lobby-status-pill.status-disconnected {
+    background-color: color-mix(in srgb, var(--error-bg-color) 20%, transparent);
+    color: var(--error-color);
+}
+
+.lobby-status-dot {
+    min-width: 8px;
+    min-height: 8px;
+    border-radius: 9999px;
+    background-color: currentColor;
+}
+
+.status-connecting .lobby-status-dot {
+    animation: status-pulse 1.2s ease-in-out infinite;
+}
+
+.lobby-count-pill {
+    background-color: color-mix(in srgb, var(--window-fg-color) 10%, transparent);
+    border-radius: 9999px;
+    padding: 1px 8px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.lobby-you-pill {
+    background-color: color-mix(in srgb, var(--accent-bg-color) 18%, transparent);
+    color: var(--accent-color);
+    border-radius: 9999px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.lobby-bot-pill {
+    background-color: color-mix(in srgb, var(--window-fg-color) 11%, transparent);
+    color: color-mix(in srgb, var(--window-fg-color) 78%, transparent);
+    border-radius: 9999px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.lobby-rules-custom,
+.lobby-rules-custom > button {
+    background-color: color-mix(in srgb, var(--accent-bg-color) 16%, transparent);
+    color: var(--accent-color);
+}
+
+.rule-status-pill {
+    background-color: color-mix(in srgb, var(--window-fg-color) 10%, transparent);
+    border-radius: 9999px;
+    padding: 2px 9px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.rule-status-pill.rule-status-on {
+    background-color: color-mix(in srgb, var(--success-bg-color) 20%, transparent);
+    color: var(--success-color);
+}
+
+.rule-status-pill.rule-status-off {
+    background-color: color-mix(in srgb, var(--window-fg-color) 10%, transparent);
+    color: color-mix(in srgb, var(--window-fg-color) 68%, transparent);
+}
+
+.lobby-turn-pill {
+    background-color: var(--accent-bg-color);
+    color: var(--accent-fg-color);
+    border-radius: 9999px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 800;
+}

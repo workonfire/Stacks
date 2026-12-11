@@ -628,3 +628,51 @@ msgstr "Iniciar una instancia independiente de la aplicación"
 
 msgid "An error occurred during CSS loading: {error}"
 msgstr "Ocurrió un error al cargar el CSS: {error}"
+
+msgid "Main Menu"
+msgstr "Menú principal"
+
+msgid "Keyboard shortcuts"
+msgstr "Atajos de teclado"
+
+msgid "General"
+msgstr "General"
+
+msgid "Open main menu"
+msgstr "Abrir el menú principal"
+
+msgid "Close window"
+msgstr "Cerrar ventana"
+
+msgid "Quit"
+msgstr "Salir"
+
+msgid "Navigation"
+msgstr "Navegación"
+
+msgid "Start game / Confirm"
+msgstr "Iniciar partida / Confirmar"
+
+msgid "Go back"
+msgstr "Volver"
+
+msgid "Leave game or lobby"
+msgstr "Salir de la partida o sala"
+
+msgid "Gameplay"
+msgstr "Jugabilidad"
+
+msgid "Play card 1–9"
+msgstr "Jugar carta 1–9"
+
+msgid "Pass turn"
+msgstr "Pasar turno"
+
+msgid "Choose wildcard color"
+msgstr "Elegir color del comodín"
+
+msgid "Toggle or focus chat"
+msgstr "Mostrar o enfocar el chat"
+
+msgid "Open room rules"
+msgstr "Abrir reglas de la sala"

@@ -633,3 +633,51 @@ msgstr "Запустить отдельный экземпляр приложе�
 
 msgid "An error occurred during CSS loading: {error}"
 msgstr "Произошла ошибка при загрузке CSS: {error}"
+
+msgid "Main Menu"
+msgstr "Главное меню"
+
+msgid "Keyboard shortcuts"
+msgstr "Сочетания клавиш"
+
+msgid "General"
+msgstr "Общие"
+
+msgid "Open main menu"
+msgstr "Открыть главное меню"
+
+msgid "Close window"
+msgstr "Закрыть окно"
+
+msgid "Quit"
+msgstr "Выйти"
+
+msgid "Navigation"
+msgstr "Навигация"
+
+msgid "Start game / Confirm"
+msgstr "Начать игру / Подтвердить"
+
+msgid "Go back"
+msgstr "Назад"
+
+msgid "Leave game or lobby"
+msgstr "Покинуть игру или лобби"
+
+msgid "Gameplay"
+msgstr "Игровой процесс"
+
+msgid "Play card 1–9"
+msgstr "Сыграть карту 1–9"
+
+msgid "Pass turn"
+msgstr "Пропустить ход"
+
+msgid "Choose wildcard color"
+msgstr "Выбрать цвет дикой карты"
+
+msgid "Toggle or focus chat"
+msgstr "Открыть или переключиться на чат"
+
+msgid "Open room rules"
+msgstr "Открыть правила комнаты"

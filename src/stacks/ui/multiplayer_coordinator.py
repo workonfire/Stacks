@@ -1,0 +1,235 @@
+from typing import Any, Callable, Optional
+import gi
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+
+from gi.repository import Adw, Gtk
+from stackslib.exceptions import InvalidRulesError
+from stackslib.rules import DEFAULT_RULES, normalize_rules
+from ..i18n import _
+from .views.game_view import GameView
+from .views.main_view import MultiplayerRulesSetupView
+from .views.multiplayer_room_view import MultiplayerRoomView
+from .widgets.chat_popover import ChatNotificationCard, ChatPopover
+
+
+class MultiplayerCoordinator:
+    """Coordinates multiplayer room lifecycle, game state routing, and in-game chat notifications."""
+
+    def __init__(
+        self,
+        *,
+        parent_window: Gtk.Window,
+        navigation_view: Adw.NavigationView,
+        main_page: Adw.NavigationPage,
+        rules_setup_view: MultiplayerRulesSetupView,
+        rules_setup_page: Adw.NavigationPage,
+        room_slot: Adw.Bin,
+        room_page: Adw.NavigationPage,
+        game_view: GameView,
+        game_page: Adw.NavigationPage,
+        chat_popover: ChatPopover,
+        chat_menu_btn: Gtk.MenuButton,
+        chat_unread_dot: Gtk.Box,
+        chat_notification: ChatNotificationCard,
+        is_page_in_stack: Callable[[str], bool],
+        show_error: Callable[[str], Any],
+    ):
+        self.parent_window = parent_window
+        self.navigation_view = navigation_view
+        self.main_page = main_page
+        self.rules_setup_view = rules_setup_view
+        self.rules_setup_page = rules_setup_page
+        self.room_slot = room_slot
+        self.room_page = room_page
+        self.game_view = game_view
+        self.game_page = game_page
+        self.chat_popover = chat_popover
+        self.chat_menu_btn = chat_menu_btn
+        self.chat_unread_dot = chat_unread_dot
+        self.chat_notification = chat_notification
+        self._is_page_in_stack = is_page_in_stack
+        self._show_error = show_error
+
+        self.room_view: Optional[MultiplayerRoomView] = None
+        self._pending_room: Optional[MultiplayerRoomView] = None
+        self._initial_new_room_rules: dict[str, Any] = dict(DEFAULT_RULES)
+
+    def connect(self, server_uri: str, player_name: str, room_name: str):
+        self.disconnect()
+
+        room_view = MultiplayerRoomView(
+            server_uri,
+            player_name,
+            room_name,
+            on_join_success=lambda is_new, rules: self._on_join_success(
+                room_view, is_new, rules
+            ),
+            on_join_failed=lambda msg: self._on_join_failed(room_view, msg),
+            on_connection_error=self._show_error,
+            on_connection_changed=self._on_connection_changed,
+            on_chat_activity=self._on_chat_activity,
+            on_game_state=self._on_game_state,
+            on_game_play=self._on_game_play,
+            on_game_event=self._on_game_event,
+            on_game_info=self._on_game_info,
+            on_game_error=self._on_game_error,
+        )
+        self._pending_room = room_view
+        room_view.connect_to_server()
+
+    def confirm_new_room_rules(self):
+        if self.room_view is None:
+            return
+        try:
+            selected_rules = self.rules_setup_view.get_rules()
+        except InvalidRulesError as error:
+            self._show_error(str(error))
+            return
+
+        if selected_rules != self._initial_new_room_rules:
+            self.room_view.send_set_rules(selected_rules)
+
+        self.navigation_view.replace([self.main_page, self.room_page])
+
+    def disconnect(self):
+        if self._pending_room is not None:
+            self._pending_room.disconnect()
+            self._pending_room = None
+        if self.room_view is not None:
+            self.room_view.disconnect()
+            self.room_view = None
+        self.chat_popover.popdown()
+        self.chat_popover.set_connected(False)
+        self.chat_menu_btn.set_visible(False)
+        self.chat_unread_dot.set_visible(False)
+        self.chat_notification.dismiss()
+
+    def _on_join_success(
+        self,
+        room_view: MultiplayerRoomView,
+        is_new_room: bool,
+        initial_rules: dict[str, Any],
+    ):
+        if self._pending_room is not room_view:
+            room_view.disconnect()
+            return
+        self._pending_room = None
+        self.room_view = room_view
+        self.chat_popover.reset(
+            room_name=room_view.room_name,
+            player_name=room_view.player_name,
+            on_send=room_view.send_chat_message,
+        )
+        self.chat_unread_dot.set_visible(False)
+        self.chat_notification.dismiss()
+
+        self.room_slot.set_child(room_view)
+        if is_new_room:
+            try:
+                normalized_initial = normalize_rules(initial_rules)
+            except InvalidRulesError:
+                normalized_initial = dict(DEFAULT_RULES)
+            self._initial_new_room_rules = normalized_initial
+            self.rules_setup_view.configure(room_view.room_name, normalized_initial)
+            if self._is_page_in_stack("multiplayer_rules_setup"):
+                self.navigation_view.pop_to_tag("multiplayer_rules_setup")
+            else:
+                self.navigation_view.push(self.rules_setup_page)
+        else:
+            if self._is_page_in_stack("multiplayer_room"):
+                self.navigation_view.pop_to_tag("multiplayer_room")
+            else:
+                self.navigation_view.push(self.room_page)
+
+    def _on_join_failed(self, room_view: MultiplayerRoomView, message: str):
+        if self._pending_room is room_view:
+            self._pending_room = None
+        self._show_error(message)
+
+    def _on_connection_changed(self, connected: bool):
+        self.chat_popover.set_connected(connected)
+
+    def _on_chat_activity(self, activity: dict[str, Any]):
+        kind = activity.get("kind")
+        text = str(activity.get("text", ""))
+        is_error = bool(activity.get("is_error", False))
+
+        if kind == "chat":
+            sender = str(activity.get("sender", ""))
+            self.chat_popover.append_chat_message(
+                sender=sender,
+                text=text,
+                timestamp=activity.get("timestamp"),
+            )
+        else:
+            self.chat_popover.append_system_message(message=text, is_error=is_error)
+
+        if not activity.get("notify", True):
+            return
+        if not self.chat_menu_btn.get_visible() or self.chat_popover.get_visible():
+            return
+        if kind == "chat" and activity.get("is_own"):
+            return
+
+        self.chat_unread_dot.set_visible(True)
+        if kind == "chat":
+            sender = str(activity.get("sender", ""))
+            self.chat_notification.show_message(
+                title=sender,
+                body=text,
+                sender=sender,
+                is_error=False,
+            )
+        else:
+            self.chat_notification.show_message(
+                title=_("Error") if is_error else _("Notification"),
+                body=text,
+                sender=None,
+                is_error=is_error,
+            )
+
+    def _on_game_state(self, state: dict[str, Any]):
+        if self.room_view is None:
+            return
+
+        is_active = bool(state.get("active", False))
+        visible_tag = self.navigation_view.get_visible_page_tag()
+
+        if is_active:
+            if not self.game_view.is_multiplayer_active:
+                self.game_view.setup_multiplayer_game(
+                    on_play=self.room_view.send_play_card,
+                    on_draw=self.room_view.send_draw_card,
+                    on_pass=self.room_view.send_pass_turn,
+                    parent_window=self.parent_window,
+                )
+            if visible_tag != "game":
+                if not self._is_page_in_stack("multiplayer_room"):
+                    self.navigation_view.replace(
+                        [self.main_page, self.room_page, self.game_page]
+                    )
+                elif self._is_page_in_stack("game"):
+                    self.navigation_view.pop_to_tag("game")
+                else:
+                    self.navigation_view.push(self.game_page)
+            self.game_view.apply_multiplayer_state(state)
+        elif self.game_view.is_multiplayer_active:
+            self.game_view.apply_multiplayer_state(state)
+
+    def _on_game_play(self, player_name: str, card_dict: dict[str, Any]):
+        if self.game_view.is_multiplayer_active:
+            self.game_view.handle_multiplayer_play(player_name, card_dict)
+
+    def _on_game_event(self, event_dict: dict[str, Any]):
+        if self.game_view.is_multiplayer_active:
+            self.game_view.handle_multiplayer_event(event_dict)
+
+    def _on_game_info(self, message: str):
+        if self.game_view.is_multiplayer_active:
+            self.game_view.handle_multiplayer_info(message)
+
+    def _on_game_error(self, message: str):
+        if self.navigation_view.get_visible_page_tag() == "game":
+            self._show_error(message)

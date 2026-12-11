@@ -1,4 +1,3 @@
-import json
 from datetime import datetime
 from typing import Any, Callable, Optional
 import gi
@@ -6,22 +5,14 @@ import gi
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 
-from gi.repository import Gtk, Adw, GLib
+from gi.repository import Gtk, Adw
 from stackslib.enums import CardColor
-from stackslib.exceptions import InvalidRulesError
 from stackslib.game import Card
-from stackslib.rules import DEFAULT_RULES
 from ...i18n import _, _n
-from ...multiplayer.client import (
-    MultiplayerClient,
-    parse_server_uri,
-    should_notify_info,
-    should_show_info_in_chat,
-    translate_server_error,
-    translate_server_info,
-)
-from ..widgets.chat_popover import create_chat_message_row, create_system_message_row
-from .main_view import RulesPreferencesGroup
+from ...multiplayer.client import MultiplayerClient, parse_server_uri
+from ...multiplayer.lobby import LobbyState
+from ..widgets.chat_popover import ChatPanel
+from ..widgets.room_dialogs import RoomRulesDialog, show_add_custom_computer_dialog
 
 
 class MultiplayerRoomView(Gtk.Box):
@@ -50,8 +41,10 @@ class MultiplayerRoomView(Gtk.Box):
         self.set_margin_end(16)
 
         self.server_uri = server_uri
-        self.player_name = player_name.lower()
-        self.room_name = room_name or "main"
+        self.lobby = LobbyState(player_name=player_name, room_name=room_name)
+        self.player_name = self.lobby.player_name
+        self.room_name = self.lobby.room_name
+
         self.on_join_success = on_join_success
         self.on_join_failed = on_join_failed
         self.on_connection_error = on_connection_error
@@ -63,13 +56,8 @@ class MultiplayerRoomView(Gtk.Box):
         self.on_game_info = on_game_info
         self.on_game_error = on_game_error
 
-        self.connected = False
-        self._game_active = False
-        self._lobby_players: list[dict[str, Any]] = []
-        self._room_rules: dict[str, Any] = dict(DEFAULT_RULES)
         self._remove_computer_buttons: list[Gtk.Button] = []
-        self._rules_dialog: Optional[Adw.Dialog] = None
-        self._rules_dialog_controls: Optional[tuple[RulesPreferencesGroup, Gtk.Button, Gtk.Button]] = None
+        self._rules_dialog: Optional[RoomRulesDialog] = None
 
         self.client = MultiplayerClient(
             server_uri=self.server_uri,
@@ -84,8 +72,12 @@ class MultiplayerRoomView(Gtk.Box):
         )
 
         self._build_layout()
-        self._update_rules(self._room_rules)
-        self._update_players([])
+        self._sync_rules_button_style()
+        self._update_players()
+
+    @property
+    def connected(self) -> bool:
+        return self.lobby.connected
 
     def _build_layout(self):
         self.append(self._build_header_card())
@@ -229,7 +221,6 @@ class MultiplayerRoomView(Gtk.Box):
         computer_controls.append(self.add_custom_computer_btn)
 
         players_panel.append(computer_controls)
-
         return players_panel
 
     def _build_chat_card(self) -> Gtk.Box:
@@ -256,36 +247,9 @@ class MultiplayerRoomView(Gtk.Box):
 
         chat_card.append(Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL))
 
-        self.chat_scroll = Gtk.ScrolledWindow()
-        self.chat_scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
-        self.chat_scroll.set_hexpand(True)
-        self.chat_scroll.set_vexpand(True)
-
-        self.chat_messages_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        self.chat_messages_box.add_css_class("lobby-chat-messages")
-        self.chat_messages_box.set_valign(Gtk.Align.END)
-        self.chat_scroll.set_child(self.chat_messages_box)
-        chat_card.append(self.chat_scroll)
-
-        chat_card.append(Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL))
-
-        chat_input_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        chat_input_box.add_css_class("lobby-chat-input")
-
-        self.chat_entry = Gtk.Entry()
-        self.chat_entry.set_placeholder_text(_("Write a message..."))
-        self.chat_entry.set_hexpand(True)
-        self.chat_entry.connect("activate", self.on_send_chat)
-        chat_input_box.append(self.chat_entry)
-
-        self.send_btn = Gtk.Button(icon_name="mail-send-symbolic")
-        self.send_btn.set_tooltip_text(_("Send"))
-        self.send_btn.add_css_class("suggested-action")
-        self.send_btn.add_css_class("circular")
-        self.send_btn.set_sensitive(False)
-        self.send_btn.connect("clicked", self.on_send_chat)
-        chat_input_box.append(self.send_btn)
-        chat_card.append(chat_input_box)
+        self.chat_panel = ChatPanel(max_width_chars=44, on_send=self.send_chat_message)
+        self.chat_entry = self.chat_panel.chat_entry
+        chat_card.append(self.chat_panel)
 
         return chat_card
 
@@ -314,9 +278,6 @@ class MultiplayerRoomView(Gtk.Box):
 
         return actions_box
 
-    def _human_players_count(self) -> int:
-        return sum(1 for player in self._lobby_players if not player.get("is_computer", False))
-
     def connect_to_server(self):
         self.client.connect()
 
@@ -328,98 +289,34 @@ class MultiplayerRoomView(Gtk.Box):
         if self._rules_dialog is not None:
             dialog = self._rules_dialog
             self._rules_dialog = None
-            self._rules_dialog_controls = None
             dialog.close()
 
     def on_rules_clicked(self, _button):
         if self._rules_dialog is not None:
             return
 
-        dialog = Adw.Dialog()
-        dialog.set_title(_("Room Rules"))
-        dialog.set_content_width(480)
-        dialog.set_follows_content_size(True)
-
-        header_bar = Adw.HeaderBar()
-        header_bar.set_show_start_title_buttons(False)
-        header_bar.set_show_end_title_buttons(False)
-
-        cancel_btn = Gtk.Button(label=_("Cancel"))
-        cancel_btn.connect("clicked", lambda _b: dialog.close())
-        header_bar.pack_start(cancel_btn)
-
-        save_btn = Gtk.Button(label=_("Save"))
-        save_btn.add_css_class("suggested-action")
-        header_bar.pack_end(save_btn)
-
-        rules_group = RulesPreferencesGroup(include_opponents=False)
-        rules_group.set_title(_("Game Settings"))
-        rules_group.set_description(_("Choose the rules that will apply in this room"))
-        rules_group.set_rules(self._room_rules)
-
-        reset_btn = Gtk.Button(label=_("Reset to Defaults"))
-        reset_btn.set_halign(Gtk.Align.CENTER)
-
-        can_edit = self.connected and not self._game_active
-        rules_group.set_sensitive(can_edit)
-        save_btn.set_sensitive(can_edit)
-        reset_btn.set_sensitive(can_edit)
-
-        def on_save(_btn):
-            if not (self.connected and not self._game_active):
-                return
-            try:
-                selected_rules = rules_group.get_rules()
-            except InvalidRulesError as error:
-                self._append_system_message(translate_server_error(str(error)), is_error=True)
-                return
-            if selected_rules != self._room_rules:
-                self.send_set_rules(selected_rules)
-            dialog.close()
-
-        def on_reset(_btn):
-            if not (self.connected and not self._game_active):
-                return
-            self.send_reset_rules()
-            dialog.close()
-
-        def on_closed(_dlg):
-            if self._rules_dialog is dialog:
-                self._rules_dialog = None
-                self._rules_dialog_controls = None
-
-        save_btn.connect("clicked", on_save)
-        reset_btn.connect("clicked", on_reset)
-        dialog.connect("closed", on_closed)
-
-        content_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
-        content_box.set_margin_top(16)
-        content_box.set_margin_bottom(20)
-        content_box.set_margin_start(16)
-        content_box.set_margin_end(16)
-        content_box.append(rules_group)
-        content_box.append(reset_btn)
-
-        scrolled = Gtk.ScrolledWindow()
-        scrolled.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
-        scrolled.set_propagate_natural_height(True)
-        scrolled.set_max_content_height(520)
-        scrolled.set_child(content_box)
-
-        toolbar_view = Adw.ToolbarView()
-        toolbar_view.add_top_bar(header_bar)
-        toolbar_view.set_content(scrolled)
-        dialog.set_child(toolbar_view)
-
-        self._rules_dialog = dialog
-        self._rules_dialog_controls = (rules_group, save_btn, reset_btn)
-
         root = self.get_root()
         parent = root if isinstance(root, Gtk.Window) else self
-        dialog.present(parent)
+
+        def _on_save(selected_rules: dict[str, Any]):
+            if selected_rules != self.lobby.rules:
+                self.send_set_rules(selected_rules)
+
+        def _on_closed():
+            self._rules_dialog = None
+
+        self._rules_dialog = RoomRulesDialog(
+            parent=parent,
+            initial_rules=self.lobby.rules,
+            can_edit=self.lobby.can_manage_lobby(),
+            on_save=_on_save,
+            on_reset=self.send_reset_rules,
+            on_error=lambda msg: self._append_system_message(msg, is_error=True),
+            on_closed=_on_closed,
+        )
 
     def on_start_game(self, _button):
-        if self._human_players_count() < 2:
+        if self.lobby.human_players_count() < 2:
             return
         self.client.send_start()
 
@@ -433,63 +330,16 @@ class MultiplayerRoomView(Gtk.Box):
         self.client.send_add_computer()
 
     def on_add_custom_computer(self, _button):
-        dialog = Adw.MessageDialog()
-        dialog.set_heading(_("Add Computer Players"))
-        dialog.set_body(_("Enter an optional custom name for one computer, or choose how many computers to add."))
-
-        prefs_group = Adw.PreferencesGroup()
-        prefs_group.set_margin_top(12)
-
-        name_entry = Adw.EntryRow()
-        name_entry.set_title(_("Custom name (optional)"))
-        prefs_group.add(name_entry)
-
-        count_spin = Adw.SpinRow()
-        count_spin.set_title(_("Count"))
-        count_spin.set_adjustment(Gtk.Adjustment(value=1, lower=1, upper=10, step_increment=1))
-        count_spin.set_digits(0)
-        prefs_group.add(count_spin)
-
-        def on_name_changed(entry):
-            has_name = bool(entry.get_text().strip())
-            count_spin.set_sensitive(not has_name)
-            if has_name:
-                count_spin.set_value(1)
-
-        name_entry.connect("changed", on_name_changed)
-
-        dialog.set_extra_child(prefs_group)
-        dialog.add_response("cancel", _("Cancel"))
-        dialog.add_response("add", _("Add"))
-        dialog.set_default_response("add")
-        dialog.set_close_response("cancel")
-        dialog.set_response_appearance("add", Adw.ResponseAppearance.SUGGESTED)
-
         root = self.get_root()
-        if isinstance(root, Gtk.Window):
-            dialog.set_transient_for(root)
-
-        def on_response(_dlg, response: str):
-            if response != "add":
-                return
-            custom_name = name_entry.get_text().strip()
-            if custom_name:
-                self.client.send_add_computer(name=custom_name)
-            else:
-                self.client.send_add_computer(count=int(count_spin.get_value()))
-
-        dialog.connect("response", on_response)
-        dialog.present()
+        parent = root if isinstance(root, Gtk.Window) else None
+        show_add_custom_computer_dialog(
+            parent=parent,
+            on_add_by_name=lambda name: self.client.send_add_computer(name=name),
+            on_add_by_count=lambda count: self.client.send_add_computer(count=count),
+        )
 
     def on_remove_computer(self, name: str):
         self.client.send_remove_computer(name=name)
-
-    def on_send_chat(self, _widget):
-        text = self.chat_entry.get_text().strip()
-        if not text:
-            return
-        self.chat_entry.set_text("")
-        self.send_chat_message(text)
 
     def send_chat_message(self, text: str):
         self.client.send_chat(text)
@@ -519,162 +369,57 @@ class MultiplayerRoomView(Gtk.Box):
         if self.on_join_failed is not None:
             self.on_join_failed(message)
 
-    def _update_rules(self, rules: dict[str, Any]):
-        prev_rules = dict(self._room_rules)
-        merged = dict(DEFAULT_RULES)
-        for key, value in rules.items():
-            if key in merged:
-                merged[key] = value
-        self._room_rules = merged
-
-        if self._rules_dialog_controls is not None:
-            rules_group, _save_btn, _reset_btn = self._rules_dialog_controls
-            try:
-                if rules_group.get_rules() == prev_rules:
-                    rules_group.set_rules(merged)
-            except InvalidRulesError:
-                pass
-
-        has_custom = any(merged[k] != DEFAULT_RULES[k] for k in DEFAULT_RULES)
-        if has_custom:
+    def _sync_rules_button_style(self):
+        if self.lobby.has_custom_rules():
             self.rules_btn.add_css_class("lobby-rules-custom")
         else:
             self.rules_btn.remove_css_class("lobby-rules-custom")
 
-    def _set_lobby_players(self, players: list[dict[str, Any]]):
-        deduped: list[dict[str, Any]] = []
-        seen: set[str] = set()
-        for player in players:
-            name = str(player.get("name", "")).strip()
-            if not name:
-                continue
-            key = name.lower()
-            if key in seen:
-                continue
-            seen.add(key)
-            deduped.append({
-                "name": name,
-                "is_computer": bool(player.get("is_computer", False)),
-            })
-        self._lobby_players = deduped
-        self._update_players(self._lobby_players)
-
-    def _merge_inactive_state_players(self, state: dict[str, Any]):
-        merged: list[dict[str, Any]] = []
-        seen: set[str] = set()
-
-        def add_player(raw_name: Any, is_computer: bool = False):
-            name = str(raw_name or "").strip()
-            if not name:
-                return
-            key = name.lower()
-            if key not in seen:
-                seen.add(key)
-                merged.append({"name": name, "is_computer": bool(is_computer)})
-
-        for player in state.get("players") or []:
-            add_player(player.get("name"), bool(player.get("is_computer", False)))
-        for player in self._lobby_players:
-            add_player(player.get("name"), bool(player.get("is_computer", False)))
-        you_info = state.get("you") or {}
-        add_player(you_info.get("name") or self.player_name, False)
-
-        self._lobby_players = merged
-        self._update_players(self._lobby_players)
-
-    def _sync_lobby_players_from_info(self, text: str):
-        stripped = text.strip()
-        joined_suffix = f" joined {self.room_name}."
-        left_suffix = f" left {self.room_name}."
-
-        if stripped.endswith(joined_suffix):
-            name = stripped[: -len(joined_suffix)].strip()
-            if name and not any(p["name"].lower() == name.lower() for p in self._lobby_players):
-                self._lobby_players.append({"name": name, "is_computer": False})
-                self._update_players(self._lobby_players)
-        elif stripped.endswith(left_suffix):
-            name = stripped[: -len(left_suffix)].strip()
-            if name:
-                new_players = [
-                    p for p in self._lobby_players if p["name"].lower() != name.lower()
-                ]
-                if len(new_players) != len(self._lobby_players):
-                    self._lobby_players = new_players
-                    self._update_players(self._lobby_players)
-
     def _handle_message(self, raw_message: str):
-        try:
-            message = json.loads(raw_message)
-        except json.JSONDecodeError:
-            self._append_system_message(_("Server sent invalid data."), is_error=True)
-            return
+        outcome = self.lobby.handle_raw_message(raw_message)
 
-        message_type = message.get("type")
-        if message_type == "lobby":
-            self._game_active = False
-            if isinstance(message.get("rules"), dict):
-                self._update_rules(message["rules"])
-            self._set_lobby_players(message.get("players", []))
-        elif message_type == "state":
-            state = message.get("state", {})
-            if isinstance(state.get("rules"), dict):
-                self._update_rules(state["rules"])
-            is_active = bool(state.get("active"))
-            if is_active:
-                self._game_active = True
-                self._close_rules_dialog()
-                self._set_lobby_players(state.get("players", []))
-            else:
-                self._game_active = False
-                self._merge_inactive_state_players(state)
-            if self.on_game_state is not None:
-                self.on_game_state(state)
-        elif message_type == "play":
-            if self.on_game_play is not None:
-                self.on_game_play(
-                    str(message.get("player", "")),
-                    message.get("card") or {},
-                )
-        elif message_type == "event":
-            if self.on_game_event is not None:
-                self.on_game_event(message.get("event") or {})
-        elif message_type == "chat":
-            self._append_chat_message(
-                sender=str(message.get("player", "")),
-                text=str(message.get("message", "")),
-            )
-        elif message_type == "info":
-            text = str(message.get("message", ""))
-            self._sync_lobby_players_from_info(text)
-            if should_show_info_in_chat(text):
-                self._append_system_message(
-                    translate_server_info(text, self.room_name),
-                    notify=should_notify_info(text),
-                )
-            if self.on_game_info is not None:
-                self.on_game_info(text)
-        elif message_type == "error":
-            text = translate_server_error(str(message.get("message", "")))
-            self._append_system_message(text, is_error=True)
-            if self.on_game_error is not None:
-                self.on_game_error(text)
+        if outcome.rules_update is not None:
+            prev_rules, new_rules = outcome.rules_update
+            if self._rules_dialog is not None:
+                self._rules_dialog.sync_rules(prev_rules, new_rules)
+            self._sync_rules_button_style()
+
+        if outcome.close_rules_dialog:
+            self._close_rules_dialog()
+
+        if outcome.players_changed:
+            self._update_players()
+
+        if outcome.game_state is not None and self.on_game_state is not None:
+            self.on_game_state(outcome.game_state)
+        if outcome.game_play is not None and self.on_game_play is not None:
+            self.on_game_play(*outcome.game_play)
+        if outcome.game_event is not None and self.on_game_event is not None:
+            self.on_game_event(outcome.game_event)
+        if outcome.chat_message is not None:
+            self._append_chat_message(*outcome.chat_message)
+        if outcome.system_message is not None:
+            text, is_error, notify = outcome.system_message
+            self._append_system_message(text, is_error=is_error, notify=notify)
+        if outcome.game_info is not None and self.on_game_info is not None:
+            self.on_game_info(outcome.game_info)
+        if outcome.game_error is not None and self.on_game_error is not None:
+            self.on_game_error(outcome.game_error)
 
     def _refresh_controls(self):
-        can_manage_lobby = self.connected and not self._game_active
-        has_enough_humans = self._human_players_count() >= 2
-        self.send_btn.set_sensitive(self.connected)
+        can_manage_lobby = self.lobby.can_manage_lobby()
+        has_enough_humans = self.lobby.human_players_count() >= 2
+        self.chat_panel.set_connected(self.lobby.connected)
         self.add_computer_btn.set_sensitive(can_manage_lobby)
         self.add_custom_computer_btn.set_sensitive(can_manage_lobby)
         self.start_game_btn.set_sensitive(can_manage_lobby and has_enough_humans)
         for btn in self._remove_computer_buttons:
             btn.set_sensitive(can_manage_lobby)
-        if self._rules_dialog_controls is not None:
-            rules_group, save_btn, reset_btn = self._rules_dialog_controls
-            rules_group.set_sensitive(can_manage_lobby)
-            save_btn.set_sensitive(can_manage_lobby)
-            reset_btn.set_sensitive(can_manage_lobby)
+        if self._rules_dialog is not None:
+            self._rules_dialog.set_editable(can_manage_lobby)
 
-    def _update_players(self, players: list[dict[str, Any]]):
+    def _update_players(self):
+        players = self.lobby.players
         row = self.players_list.get_first_child()
         while row is not None:
             next_row = row.get_next_sibling()
@@ -694,7 +439,7 @@ class MultiplayerRoomView(Gtk.Box):
             self._refresh_controls()
             return
 
-        if self._human_players_count() < 2:
+        if self.lobby.human_players_count() < 2:
             self.footer_hint_label.set_label(_("Waiting for at least 2 human players to start"))
         else:
             player_count = len(players)
@@ -754,15 +499,12 @@ class MultiplayerRoomView(Gtk.Box):
         is_own = sender.lower() == self.player_name
         timestamp = datetime.now().strftime("%H:%M")
 
-        row_box = create_chat_message_row(
+        self.chat_panel.append_chat_message(
             sender=sender,
             text=text,
             is_own=is_own,
             timestamp=timestamp,
-            max_width_chars=44,
         )
-        self.chat_messages_box.append(row_box)
-        GLib.idle_add(self._scroll_chat_bottom)
         if self.on_chat_activity is not None:
             self.on_chat_activity({
                 "kind": "chat",
@@ -775,9 +517,7 @@ class MultiplayerRoomView(Gtk.Box):
             })
 
     def _append_system_message(self, message: str, is_error: bool = False, notify: bool = True):
-        pill = create_system_message_row(message=message, is_error=is_error)
-        self.chat_messages_box.append(pill)
-        GLib.idle_add(self._scroll_chat_bottom)
+        self.chat_panel.append_system_message(message=message, is_error=is_error)
         if self.on_chat_activity is not None:
             self.on_chat_activity({
                 "kind": "system",
@@ -789,13 +529,8 @@ class MultiplayerRoomView(Gtk.Box):
                 "timestamp": datetime.now().strftime("%H:%M"),
             })
 
-    def _scroll_chat_bottom(self) -> bool:
-        adj = self.chat_scroll.get_vadjustment()
-        adj.set_value(max(adj.get_lower(), adj.get_upper() - adj.get_page_size()))
-        return False
-
     def _set_connected(self, connected: bool):
-        self.connected = connected
+        self.lobby.connected = connected
         for css_class in self.STATUS_CLASSES:
             self.status_pill.remove_css_class(css_class)
         if connected:

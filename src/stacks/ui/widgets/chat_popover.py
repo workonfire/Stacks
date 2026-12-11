@@ -73,6 +73,105 @@ def create_system_message_row(message: str, is_error: bool = False) -> Gtk.Box:
     return pill
 
 
+class ChatPanel(Gtk.Box):
+    """Reusable scrollable chat feed + message input bar."""
+
+    def __init__(
+        self,
+        max_width_chars: int = 44,
+        on_send: Optional[Callable[[str], None]] = None,
+    ):
+        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+        self.set_hexpand(True)
+        self.set_vexpand(True)
+
+        self._max_width_chars = max_width_chars
+        self._on_send = on_send
+        self._connected = False
+
+        self.chat_scroll = Gtk.ScrolledWindow()
+        self.chat_scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        self.chat_scroll.set_hexpand(True)
+        self.chat_scroll.set_vexpand(True)
+
+        self.messages_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        self.messages_box.add_css_class("lobby-chat-messages")
+        self.messages_box.set_valign(Gtk.Align.END)
+        self.chat_scroll.set_child(self.messages_box)
+        self.append(self.chat_scroll)
+
+        self.append(Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL))
+
+        input_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        input_box.add_css_class("lobby-chat-input")
+
+        self.chat_entry = Gtk.Entry()
+        self.chat_entry.set_placeholder_text(_("Write a message..."))
+        self.chat_entry.set_hexpand(True)
+        self.chat_entry.connect("activate", self._on_send_triggered)
+        input_box.append(self.chat_entry)
+
+        self.send_btn = Gtk.Button(icon_name="mail-send-symbolic")
+        self.send_btn.set_tooltip_text(_("Send"))
+        self.send_btn.add_css_class("suggested-action")
+        self.send_btn.add_css_class("circular")
+        self.send_btn.set_sensitive(False)
+        self.send_btn.connect("clicked", self._on_send_triggered)
+        input_box.append(self.send_btn)
+        self.append(input_box)
+
+    def set_on_send(self, on_send: Optional[Callable[[str], None]]):
+        self._on_send = on_send
+
+    def set_connected(self, connected: bool):
+        self._connected = connected
+        self.send_btn.set_sensitive(connected)
+
+    def clear(self):
+        self.chat_entry.set_text("")
+        child = self.messages_box.get_first_child()
+        while child is not None:
+            next_child = child.get_next_sibling()
+            self.messages_box.remove(child)
+            child = next_child
+
+    def append_chat_message(
+        self,
+        sender: str,
+        text: str,
+        is_own: bool,
+        timestamp: Optional[str] = None,
+    ):
+        row = create_chat_message_row(
+            sender=sender,
+            text=text,
+            is_own=is_own,
+            timestamp=timestamp,
+            max_width_chars=self._max_width_chars,
+        )
+        self.messages_box.append(row)
+        GLib.idle_add(self.scroll_to_bottom)
+
+    def append_system_message(self, message: str, is_error: bool = False):
+        row = create_system_message_row(message=message, is_error=is_error)
+        self.messages_box.append(row)
+        GLib.idle_add(self.scroll_to_bottom)
+
+    def scroll_to_bottom(self) -> bool:
+        adj = self.chat_scroll.get_vadjustment()
+        adj.set_value(max(adj.get_lower(), adj.get_upper() - adj.get_page_size()))
+        return False
+
+    def _on_send_triggered(self, _widget):
+        if not self._connected or self._on_send is None:
+            return
+        text = self.chat_entry.get_text().strip()
+        if not text:
+            return
+        self.chat_entry.set_text("")
+        self._on_send(text)
+
+
 class ChatPopover(Gtk.Popover):
     def __init__(self):
         super().__init__()
@@ -82,8 +181,6 @@ class ChatPopover(Gtk.Popover):
 
         self.player_name = ""
         self.room_name = ""
-        self._on_send: Optional[Callable[[str], None]] = None
-        self._connected = False
 
         container = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
         container.set_size_request(340, 380)
@@ -110,36 +207,9 @@ class ChatPopover(Gtk.Popover):
 
         container.append(Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL))
 
-        self.chat_scroll = Gtk.ScrolledWindow()
-        self.chat_scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
-        self.chat_scroll.set_hexpand(True)
-        self.chat_scroll.set_vexpand(True)
-
-        self.messages_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        self.messages_box.add_css_class("lobby-chat-messages")
-        self.messages_box.set_valign(Gtk.Align.END)
-        self.chat_scroll.set_child(self.messages_box)
-        container.append(self.chat_scroll)
-
-        container.append(Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL))
-
-        input_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        input_box.add_css_class("lobby-chat-input")
-
-        self.chat_entry = Gtk.Entry()
-        self.chat_entry.set_placeholder_text(_("Write a message..."))
-        self.chat_entry.set_hexpand(True)
-        self.chat_entry.connect("activate", self._on_send_triggered)
-        input_box.append(self.chat_entry)
-
-        self.send_btn = Gtk.Button(icon_name="mail-send-symbolic")
-        self.send_btn.set_tooltip_text(_("Send"))
-        self.send_btn.add_css_class("suggested-action")
-        self.send_btn.add_css_class("circular")
-        self.send_btn.set_sensitive(False)
-        self.send_btn.connect("clicked", self._on_send_triggered)
-        input_box.append(self.send_btn)
-        container.append(input_box)
+        self.panel = ChatPanel(max_width_chars=28)
+        self.chat_entry = self.panel.chat_entry
+        container.append(self.panel)
 
         self.set_child(container)
 
@@ -151,51 +221,28 @@ class ChatPopover(Gtk.Popover):
     ):
         self.room_name = room_name
         self.player_name = player_name.lower()
-        self._on_send = on_send
         self.room_pill.set_label(f"#{room_name}" if room_name else "")
         self.room_pill.set_visible(bool(room_name))
-        self.chat_entry.set_text("")
-
-        child = self.messages_box.get_first_child()
-        while child is not None:
-            next_child = child.get_next_sibling()
-            self.messages_box.remove(child)
-            child = next_child
+        self.panel.set_on_send(on_send)
+        self.panel.clear()
 
     def set_connected(self, connected: bool):
-        self._connected = connected
-        self.send_btn.set_sensitive(connected)
+        self.panel.set_connected(connected)
 
     def append_chat_message(self, sender: str, text: str, timestamp: Optional[str] = None):
         is_own = sender.lower() == self.player_name
-        row = create_chat_message_row(
+        self.panel.append_chat_message(
             sender=sender,
             text=text,
             is_own=is_own,
             timestamp=timestamp,
-            max_width_chars=28,
         )
-        self.messages_box.append(row)
-        GLib.idle_add(self.scroll_to_bottom)
 
     def append_system_message(self, message: str, is_error: bool = False):
-        row = create_system_message_row(message=message, is_error=is_error)
-        self.messages_box.append(row)
-        GLib.idle_add(self.scroll_to_bottom)
+        self.panel.append_system_message(message=message, is_error=is_error)
 
     def scroll_to_bottom(self) -> bool:
-        adj = self.chat_scroll.get_vadjustment()
-        adj.set_value(max(adj.get_lower(), adj.get_upper() - adj.get_page_size()))
-        return False
-
-    def _on_send_triggered(self, _widget):
-        if not self._connected or self._on_send is None:
-            return
-        text = self.chat_entry.get_text().strip()
-        if not text:
-            return
-        self.chat_entry.set_text("")
-        self._on_send(text)
+        return self.panel.scroll_to_bottom()
 
 
 class ChatNotificationCard(Gtk.Revealer):

@@ -1,0 +1,157 @@
+@keyframes card-pop {
+    0% {
+        transform: scale(0.86);
+    }
+    60% {
+        transform: scale(1.06);
+    }
+    100% {
+        transform: scale(1.0);
+    }
+}
+
+@keyframes card-pull-out {
+    0% {
+        transform: translateY(0px) scale(1.0);
+        opacity: 1.0;
+    }
+    30% {
+        transform: translateY(-10px) scale(1.04);
+        opacity: 1.0;
+    }
+    100% {
+        transform: translateY(-26px) scale(0.9);
+        opacity: 0.0;
+    }
+}
+
+@keyframes card-auto-stack-out {
+    0% {
+        transform: translateY(-6px) scale(1.03) rotate(0deg);
+        opacity: 1.0;
+    }
+    35% {
+        transform: translateY(-14px) scale(1.05) rotate(-3deg);
+        opacity: 0.95;
+    }
+    100% {
+        transform: translateY(-28px) scale(0.88) rotate(-5deg);
+        opacity: 0.0;
+    }
+}
+
+@keyframes card-enter {
+    0% {
+        transform: translateY(10px) scale(0.92);
+        opacity: 0.0;
+    }
+    100% {
+        transform: translateY(0px) scale(1.0);
+        opacity: 1.0;
+    }
+}
+
+@keyframes card-stack-land {
+    0% {
+        transform: translateY(-10px) scale(0.88);
+    }
+    60% {
+        transform: translateY(0px) scale(1.07);
+    }
+    100% {
+        transform: translateY(0px) scale(1.0);
+    }
+}
+
+@keyframes stack-underlay-left {
+    0% {
+        transform: translate(0px, 0px) rotate(0deg) scale(0.92);
+        opacity: 0.0;
+    }
+    100% {
+        transform: translate(-9px, 3px) rotate(-6deg) scale(0.96);
+        opacity: 0.78;
+    }
+}
+
+@keyframes stack-underlay-right {
+    0% {
+        transform: translate(0px, 0px) rotate(0deg) scale(0.92);
+        opacity: 0.0;
+    }
+    100% {
+        transform: translate(9px, 4px) rotate(6deg) scale(0.96);
+        opacity: 0.72;
+    }
+}
+
+@keyframes stack-badge-pop {
+    0% {
+        transform: scale(0.6);
+        opacity: 0.0;
+    }
+    65% {
+        transform: scale(1.18);
+        opacity: 1.0;
+    }
+    100% {
+        transform: scale(1.0);
+        opacity: 1.0;
+    }
+}
+
+@keyframes player-shake {
+    0% {
+        transform: translateX(0px);
+    }
+    20% {
+        transform: translateX(-6px);
+    }
+    40% {
+        transform: translateX(6px);
+    }
+    60% {
+        transform: translateX(-4px);
+    }
+    80% {
+        transform: translateX(4px);
+    }
+    100% {
+        transform: translateX(0px);
+    }
+}
+
+@keyframes counter-bump {
+    0% {
+        transform: scale(1.0);
+    }
+    50% {
+        transform: scale(1.22);
+    }
+    100% {
+        transform: scale(1.0);
+    }
+}
+
+@keyframes banner-pop {
+    0% {
+        transform: scale(0.96);
+        opacity: 0.7;
+    }
+    100% {
+        transform: scale(1.0);
+        opacity: 1.0;
+    }
+}
+
+@keyframes status-pulse {
+    0% {
+        opacity: 0.4;
+    }
+    50% {
+        opacity: 1.0;
+    }
+    100% {
+        opacity: 0.4;
+    }
+}

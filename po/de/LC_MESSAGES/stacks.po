@@ -628,3 +628,51 @@ msgstr "Eine separate Anwendungsinstanz starten"
 
 msgid "An error occurred during CSS loading: {error}"
 msgstr "Beim Laden des CSS ist ein Fehler aufgetreten: {error}"
+
+msgid "Main Menu"
+msgstr "Hauptmenü"
+
+msgid "Keyboard shortcuts"
+msgstr "Tastenkürzel"
+
+msgid "General"
+msgstr "Allgemein"
+
+msgid "Open main menu"
+msgstr "Hauptmenü öffnen"
+
+msgid "Close window"
+msgstr "Fenster schließen"
+
+msgid "Quit"
+msgstr "Beenden"
+
+msgid "Navigation"
+msgstr "Navigation"
+
+msgid "Start game / Confirm"
+msgstr "Spiel starten / Bestätigen"
+
+msgid "Go back"
+msgstr "Zurück"
+
+msgid "Leave game or lobby"
+msgstr "Spiel oder Lobby verlassen"
+
+msgid "Gameplay"
+msgstr "Spielverlauf"
+
+msgid "Play card 1–9"
+msgstr "Karte 1–9 spielen"
+
+msgid "Pass turn"
+msgstr "Zug aussetzen"
+
+msgid "Choose wildcard color"
+msgstr "Farbe der Jokerkarte wählen"
+
+msgid "Toggle or focus chat"
+msgstr "Chat umschalten oder fokussieren"
+
+msgid "Open room rules"
+msgstr "Raumregeln öffnen"

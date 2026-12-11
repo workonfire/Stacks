@@ -1,3 +1,4 @@
+import logging
 from typing import Callable, Optional
 import gi
 
@@ -5,9 +6,9 @@ gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 
 from gi.repository import Gtk, Adw, GLib
-from stackslib.enums import CardColor, CardType
+from stackslib.enums import CardType
 from stackslib.game import Card, Player
-from ...game.cards import CARD_LABELS
+from ...game.cards import CARD_LABELS, format_color
 from ...i18n import _
 
 
@@ -57,6 +58,191 @@ class CardButton(Gtk.Button):
         self.add_css_class("card-button")
 
         self.connect("clicked", on_clicked)
+
+
+class EventBanner(Gtk.Box):
+    EVENT_CLASSES = (
+        "event-neutral",
+        "event-stack",
+        "event-penalty",
+        "event-skip",
+        "event-reverse",
+        "event-wild",
+    )
+
+    def __init__(self):
+        super().__init__(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        self._pulse_timer_id: Optional[int] = None
+
+        self.set_halign(Gtk.Align.CENTER)
+        self.add_css_class("event-banner")
+        self.add_css_class("event-neutral")
+
+        self.event_icon = Gtk.Image.new_from_icon_name("dialog-information-symbolic")
+        self.event_icon.set_pixel_size(16)
+        self.append(self.event_icon)
+
+        self.event_label = Gtk.Label(label="")
+        self.event_label.add_css_class("heading")
+        self.append(self.event_label)
+
+    def set_event(
+        self,
+        message: str,
+        icon_name: str = "dialog-information-symbolic",
+        style: str = "neutral",
+        pulse: bool = True,
+    ):
+        logging.info(f"[EVENT] {message}")
+        self.event_icon.set_from_icon_name(icon_name)
+        self.event_label.set_label(message)
+
+        for css_class in self.EVENT_CLASSES:
+            self.remove_css_class(css_class)
+        self.add_css_class(f"event-{style}")
+
+        if pulse:
+            self.stop_animations()
+            self.remove_css_class("event-banner-pulse")
+            self.add_css_class("event-banner-pulse")
+            self._pulse_timer_id = GLib.timeout_add(240, self._clear_pulse)
+
+    def _clear_pulse(self) -> bool:
+        self._pulse_timer_id = None
+        self.remove_css_class("event-banner-pulse")
+        return False
+
+    def stop_animations(self):
+        if self._pulse_timer_id is not None:
+            GLib.source_remove(self._pulse_timer_id)
+            self._pulse_timer_id = None
+
+
+class TableCardView(Gtk.Box):
+    def __init__(self):
+        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        self._badge_timer_id: Optional[int] = None
+
+        self.set_halign(Gtk.Align.CENTER)
+        self.set_valign(Gtk.Align.CENTER)
+        self.set_vexpand(False)
+
+        last_card_label = Gtk.Label()
+        last_card_label.set_markup(_("<b>Last card:</b>"))
+        self.append(last_card_label)
+
+        self.table_card_overlay = Gtk.Overlay()
+        self.table_card_overlay.set_halign(Gtk.Align.CENTER)
+        self.table_card_overlay.set_valign(Gtk.Align.CENTER)
+        self.table_card_overlay.set_vexpand(False)
+
+        self.stack_badge = Gtk.Label(label="")
+        self.stack_badge.set_halign(Gtk.Align.END)
+        self.stack_badge.set_valign(Gtk.Align.START)
+        self.stack_badge.set_margin_top(4)
+        self.stack_badge.set_margin_end(4)
+        self.stack_badge.add_css_class("stack-badge")
+        self.stack_badge.set_visible(False)
+        self.table_card_overlay.add_overlay(self.stack_badge)
+
+        self.append(self.table_card_overlay)
+
+    @staticmethod
+    def _build_card_underlay(card: Card, slot: int, animate: bool) -> Gtk.Box:
+        underlay = Gtk.Box()
+        underlay.set_size_request(80, 120)
+        underlay.set_halign(Gtk.Align.CENTER)
+        underlay.set_valign(Gtk.Align.CENTER)
+        underlay.set_hexpand(False)
+        underlay.set_vexpand(False)
+        underlay.set_can_target(False)
+        underlay.add_css_class("card-table")
+        underlay.add_css_class("card-stack-underlay")
+        underlay.add_css_class(f"card-stack-underlay-{slot}")
+        underlay.add_css_class(
+            f"card-{card.color.name.lower() if card.color else 'gray'}"
+        )
+        if animate:
+            underlay.add_css_class(f"card-stack-underlay-{slot}-anim")
+        return underlay
+
+    def render(
+        self,
+        last_card: Card,
+        stack_count: int = 1,
+        stacked_underlays: Optional[list[Card]] = None,
+        animate: bool = False,
+    ):
+        last_card_display = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        last_card_display.set_size_request(80, 120)
+        last_card_display.set_halign(Gtk.Align.CENTER)
+        last_card_display.set_valign(Gtk.Align.CENTER)
+        last_card_display.set_hexpand(False)
+        last_card_display.set_vexpand(False)
+        last_card_display.add_css_class("card-table")
+        last_card_display.add_css_class(
+            f"card-{last_card.color.name.lower() if last_card.color else 'gray'}"
+        )
+        if animate:
+            last_card_display.add_css_class(
+                "card-stacked-land" if stack_count > 1 else "card-played"
+            )
+
+        face_widget = create_card_face(last_card, icon_size=36)
+        face_widget.set_vexpand(True)
+        last_card_display.append(face_widget)
+
+        if last_card.color is not None:
+            color_label = Gtk.Label(label=format_color(last_card.color).upper())
+            color_label.add_css_class("card-color-label")
+            last_card_display.append(color_label)
+
+        if stack_count > 1:
+            underlays = (
+                stacked_underlays[-2:]
+                if stacked_underlays
+                else [last_card] * min(2, stack_count - 1)
+            )
+            stack_stage = Gtk.Overlay()
+            stack_stage.set_halign(Gtk.Align.CENTER)
+            stack_stage.set_valign(Gtk.Align.CENTER)
+            stack_stage.add_css_class("table-stack-stage")
+
+            stack_stage.set_child(
+                self._build_card_underlay(underlays[0], slot=1, animate=animate)
+            )
+            if len(underlays) >= 2:
+                stack_stage.add_overlay(
+                    self._build_card_underlay(underlays[1], slot=2, animate=animate)
+                )
+            stack_stage.add_overlay(last_card_display)
+            stack_stage.set_measure_overlay(last_card_display, True)
+
+            self.table_card_overlay.set_child(stack_stage)
+            self.stack_badge.set_label(f"×{stack_count}")
+            self.stack_badge.set_visible(True)
+            if animate:
+                self._pulse_stack_badge()
+        else:
+            self.table_card_overlay.set_child(last_card_display)
+            self.stack_badge.set_visible(False)
+
+    def _pulse_stack_badge(self):
+        self.stop_animations()
+        self.stack_badge.remove_css_class("stack-badge-pop")
+        self.stack_badge.add_css_class("stack-badge-pop")
+        self._badge_timer_id = GLib.timeout_add(300, self._clear_badge_pop)
+
+    def _clear_badge_pop(self) -> bool:
+        self._badge_timer_id = None
+        self.stack_badge.remove_css_class("stack-badge-pop")
+        return False
+
+    def stop_animations(self):
+        if self._badge_timer_id is not None:
+            GLib.source_remove(self._badge_timer_id)
+            self._badge_timer_id = None
+            self.stack_badge.remove_css_class("stack-badge-pop")
 
 
 class PlayerCard(Gtk.Box):
