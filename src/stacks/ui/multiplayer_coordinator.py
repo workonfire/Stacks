@@ -7,6 +7,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gtk
 from stackslib.exceptions import InvalidRulesError
 from stackslib.rules import DEFAULT_RULES, normalize_rules
+from ..game.feedback import parse_multiplayer_info
 from ..i18n import _
 from .views.game_view import GameView
 from .views.main_view import MultiplayerRulesSetupView
@@ -55,6 +56,8 @@ class MultiplayerCoordinator:
         self.room_view: Optional[MultiplayerRoomView] = None
         self._pending_room: Optional[MultiplayerRoomView] = None
         self._initial_new_room_rules: dict[str, Any] = dict(DEFAULT_RULES)
+        self._awaiting_game_end_reason = False
+        self._game_ended_reason_shown = False
 
     def connect(self, server_uri: str, player_name: str, room_name: str):
         self.disconnect()
@@ -100,11 +103,19 @@ class MultiplayerCoordinator:
         if self.room_view is not None:
             self.room_view.disconnect()
             self.room_view = None
+        self._awaiting_game_end_reason = False
+        self._game_ended_reason_shown = False
         self.chat_popover.popdown()
         self.chat_popover.set_connected(False)
         self.chat_menu_btn.set_visible(False)
         self.chat_unread_dot.set_visible(False)
         self.chat_notification.dismiss()
+
+    def _return_to_lobby(self):
+        if self._is_page_in_stack("multiplayer_room"):
+            self.navigation_view.pop_to_tag("multiplayer_room")
+        else:
+            self.navigation_view.replace([self.main_page, self.room_page])
 
     def _on_join_success(
         self,
@@ -198,6 +209,8 @@ class MultiplayerCoordinator:
         visible_tag = self.navigation_view.get_visible_page_tag()
 
         if is_active:
+            self._awaiting_game_end_reason = False
+            self._game_ended_reason_shown = False
             if not self.game_view.is_multiplayer_active:
                 self.game_view.setup_multiplayer_game(
                     on_play=self.room_view.send_play_card,
@@ -217,6 +230,10 @@ class MultiplayerCoordinator:
             self.game_view.apply_multiplayer_state(state)
         elif self.game_view.is_multiplayer_active:
             self.game_view.apply_multiplayer_state(state)
+            if not state.get("winner"):
+                self._awaiting_game_end_reason = True
+                if self.navigation_view.get_visible_page_tag() == "game":
+                    self._return_to_lobby()
 
     def _on_game_play(self, player_name: str, card_dict: dict[str, Any]):
         if self.game_view.is_multiplayer_active:
@@ -227,6 +244,19 @@ class MultiplayerCoordinator:
             self.game_view.handle_multiplayer_event(event_dict)
 
     def _on_game_info(self, message: str):
+        parsed = parse_multiplayer_info(message)
+        if parsed is not None and parsed.kind == "ended":
+            if self.game_view.is_multiplayer_active or self._awaiting_game_end_reason:
+                self._awaiting_game_end_reason = False
+                if self.game_view.is_multiplayer_active:
+                    self.game_view.stop_game()
+                if self.navigation_view.get_visible_page_tag() == "game":
+                    self._return_to_lobby()
+                if not self._game_ended_reason_shown:
+                    self._game_ended_reason_shown = True
+                    self._show_error(parsed.message)
+            return
+
         if self.game_view.is_multiplayer_active:
             self.game_view.handle_multiplayer_info(message)
 
