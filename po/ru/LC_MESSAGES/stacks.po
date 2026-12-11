@@ -1,0 +1,620 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Stacks\n"
+"PO-Revision-Date: 2026-12-11 09:58+0100\n"
+"Last-Translator: Stacks Contributors\n"
+"Language-Team: Russian\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
+
+msgid "Stacks"
+msgstr "Stacks"
+
+msgid "Welcome to Stacks!"
+msgstr "Добро пожаловать в Stacks!"
+
+msgid "Singleplayer"
+msgstr "Одиночная игра"
+
+msgid "Multiplayer"
+msgstr "Сетевая игра"
+
+msgid "Configure your game settings"
+msgstr "Настройте параметры игры"
+
+msgid "Game Settings"
+msgstr "Настройки игры"
+
+msgid "Configure how the game starts"
+msgstr "Настройте параметры начала игры"
+
+msgid "Create New Room"
+msgstr "Создать новую комнату"
+
+msgid "Configure game rules for the new room"
+msgstr "Настройте правила игры для новой комнаты"
+
+msgid "Configure game rules for #{room}"
+msgstr "Настройте правила игры для комнаты #{room}"
+
+msgid "Choose the rules that will apply in this room"
+msgstr "Выберите правила, которые будут действовать в этой комнате"
+
+msgid "Create Room"
+msgstr "Создать комнату"
+
+msgid "Computer opponents"
+msgstr "Компьютерные соперники"
+
+msgid "Number of computer players to play against"
+msgstr "Количество компьютерных игроков, против которых вы играете"
+
+msgid "Starting cards"
+msgstr "Начальные карты"
+
+msgid "How many cards to give each player upon game launch"
+msgstr "Сколько карт выдать каждому игроку в начале игры"
+
+msgid "Card stacking"
+msgstr "Складывание карт"
+
+msgid "Automatically play similar cards"
+msgstr "Автоматически разыгрывать похожие карты"
+
+msgid "Automatically play matching non-draw cards"
+msgstr "Автоматически разыгрывать подходящие обычные карты"
+
+msgid "Draw card stacking (+2 / +4)"
+msgstr "Складывание карт добора (+2 / +4)"
+
+msgid "Automatically play matching +2 and +4 cards together"
+msgstr "Автоматически разыгрывать подходящие карты +2 и +4 вместе"
+
+msgid "Draw card queuing"
+msgstr "Накопление карт добора"
+
+msgid "Chain +2 and +4 penalties onto the next player"
+msgstr "Передавать и накапливать штрафы +2 и +4 на следующего игрока"
+
+msgid "Draw until playable"
+msgstr "Добор до играбельной"
+
+msgid "Keep drawing until you get a playable card instead of drawing once"
+msgstr "Брать карты, пока не попадётся подходящая, вместо добора одной карты"
+
+msgid "Allow passing"
+msgstr "Разрешить пас"
+
+msgid "Allow players to pass their turn"
+msgstr "Разрешить игрокам пропускать свой ход"
+
+msgid "Start New Game"
+msgstr "Начать новую игру"
+
+msgid "Start Game"
+msgstr "Начать игру"
+
+msgid "Game"
+msgstr "Игра"
+
+msgid "Game Summary"
+msgstr "Итоги игры"
+
+msgid "Back to Menu"
+msgstr "Назад в меню"
+
+msgid "Back to Lobby"
+msgstr "Назад в лобби"
+
+msgid "Play Again"
+msgstr "Сыграть снова"
+
+msgid "Leave lobby"
+msgstr "Покинуть лобби"
+
+msgid "Leave lobby?"
+msgstr "Покинуть лобби?"
+
+msgid "Are you sure you want to leave the lobby and disconnect from the room?"
+msgstr "Вы уверены, что хотите покинуть лобби и отключиться от комнаты?"
+
+msgid "Leave game"
+msgstr "Выйти из игры"
+
+msgid "Leave game?"
+msgstr "Выйти из игры?"
+
+msgid "Are you sure you want to leave the current game?"
+msgstr "Вы уверены, что хотите покинуть текущую игру?"
+
+msgid "Are you sure you want to leave the current game and disconnect from the room?"
+msgstr "Вы уверены, что хотите покинуть текущую игру и отключиться от комнаты?"
+
+msgid "About"
+msgstr "О программе"
+
+msgid "Cancel"
+msgstr "Отмена"
+
+msgid "Save"
+msgstr "Сохранить"
+
+msgid "Reset to Defaults"
+msgstr "Сбросить по умолчанию"
+
+msgid "Connect"
+msgstr "Подключиться"
+
+msgid "OK"
+msgstr "ОК"
+
+msgid "Add"
+msgstr "Добавить"
+
+msgid "Error"
+msgstr "Ошибка"
+
+msgid "Notification"
+msgstr "Уведомление"
+
+msgid "Dismiss"
+msgstr "Закрыть"
+
+msgid "You"
+msgstr "Вы"
+
+msgid "Bot"
+msgstr "Бот"
+
+msgid "Computer"
+msgstr "Компьютер"
+
+msgid "Computer {number}"
+msgstr "Компьютер {number}"
+
+msgid "Player {number}"
+msgstr "Игрок {number}"
+
+msgid "Connect to Multiplayer"
+msgstr "Подключиться к сетевой игре"
+
+msgid "Enter the multiplayer server and room details."
+msgstr "Введите адрес сервера и данные комнаты."
+
+msgid "Server address"
+msgstr "Адрес сервера"
+
+msgid "Port"
+msgstr "Порт"
+
+msgid "Player name"
+msgstr "Имя игрока"
+
+msgid "Room name"
+msgstr "Название комнаты"
+
+msgid "Server address is required."
+msgstr "Необходимо указать адрес сервера."
+
+msgid "Player name is required."
+msgstr "Необходимо указать имя игрока."
+
+msgid "Connecting..."
+msgstr "Подключение..."
+
+msgid "Connected"
+msgstr "Подключено"
+
+msgid "Disconnected"
+msgstr "Отключено"
+
+msgid "Not connected."
+msgstr "Нет подключения."
+
+msgid "Connection error: {message}"
+msgstr "Ошибка подключения: {message}"
+
+msgid "Server sent invalid data."
+msgstr "Сервер отправил некорректные данные."
+
+msgid "Failed to join room."
+msgstr "Не удалось войти в комнату."
+
+msgid "Rules"
+msgstr "Правила"
+
+msgid "Room Rules"
+msgstr "Правила комнаты"
+
+msgid "View room rules"
+msgstr "Просмотреть правила комнаты"
+
+msgid "View or edit room rules"
+msgstr "Просмотреть или изменить правила комнаты"
+
+msgid "On"
+msgstr "Вкл."
+
+msgid "Off"
+msgstr "Выкл."
+
+msgid "Players"
+msgstr "Игроки"
+
+msgid "Add Computer"
+msgstr "Добавить компьютер"
+
+msgid "Add a computer player to the room"
+msgstr "Добавить компьютерного игрока в комнату"
+
+msgid "Add computer with custom name or count"
+msgstr "Добавить компьютер с собственным именем или количеством"
+
+msgid "Add Computer Players"
+msgstr "Добавить компьютерных игроков"
+
+msgid "Enter an optional custom name for one computer, or choose how many computers to add."
+msgstr "Введите необязательное имя для одного компьютера или выберите, сколько компьютеров добавить."
+
+msgid "Custom name (optional)"
+msgstr "Своё имя (необязательно)"
+
+msgid "Count"
+msgstr "Количество"
+
+msgid "Remove computer"
+msgstr "Удалить компьютер"
+
+msgid "No players"
+msgstr "Нет игроков"
+
+msgid "Waiting for players to join..."
+msgstr "Ожидание подключения игроков..."
+
+msgid "Waiting for at least 2 players to start"
+msgstr "Для начала требуется минимум 2 игрока"
+
+msgid "Waiting for at least 2 human players to start"
+msgstr "Для начала требуется минимум 2 живых игрока"
+
+msgid "{count} players ready in room"
+msgstr "Игроков готово в комнате: {count}"
+
+msgid "Chat"
+msgstr "Чат"
+
+msgid "Write a message..."
+msgstr "Напишите сообщение..."
+
+msgid "Send"
+msgstr "Отправить"
+
+msgid "Game started."
+msgstr "Игра началась."
+
+msgid "Game ended because fewer than two players remain."
+msgstr "Игра завершена, так как осталось меньше двух игроков."
+
+msgid "Game ended because no human players remain."
+msgstr "Игра завершена, так как не осталось живых игроков."
+
+msgid "{name} joined {room}."
+msgstr "{name} присоединяется к комнате {room}."
+
+msgid "{name} left {room}."
+msgstr "{name} покидает комнату {room}."
+
+msgid "{name} updated the room rules."
+msgstr "{name} обновляет правила комнаты."
+
+msgid "{name} reset the room rules to server defaults."
+msgstr "{name} сбрасывает правила комнаты к настройкам сервера."
+
+msgid "{name} won."
+msgstr "{name} побеждает."
+
+msgid "First message must be a join action."
+msgstr "Первым сообщением должно быть действие входа."
+
+msgid "Internal server error."
+msgstr "Внутренняя ошибка сервера."
+
+msgid "Invalid JSON."
+msgstr "Некорректный JSON."
+
+msgid "Game has already started."
+msgstr "Игра уже началась."
+
+msgid "This game has already started."
+msgstr "Эта игра уже началась."
+
+msgid "That player name is already taken in this room."
+msgstr "Это имя игрока уже занято в данной комнате."
+
+msgid "At least two players are required."
+msgstr "Требуется не менее двух игроков."
+
+msgid "Chat message cannot be empty."
+msgstr "Сообщение в чате не может быть пустым."
+
+msgid "It is not your turn."
+msgstr "Сейчас не ваш ход."
+
+msgid "Wild cards require a color."
+msgstr "Для дикой карты необходимо выбрать цвет."
+
+msgid "Invalid card or color."
+msgstr "Недопустимая карта или цвет."
+
+msgid "Game has not started."
+msgstr "Игра ещё не началась."
+
+msgid "Game is over."
+msgstr "Игра окончена."
+
+msgid "Rules are required."
+msgstr "Необходимо указать правила."
+
+msgid "Starting cards can't be lower than 2."
+msgstr "Количество начальных карт не может быть меньше 2."
+
+msgid "Computer count must be a positive integer."
+msgstr "Количество компьютеров должно быть положительным целым числом."
+
+msgid "Cannot specify a single name when adding multiple computers."
+msgstr "Нельзя указать одно имя при добавлении нескольких компьютеров."
+
+msgid "Computer name cannot be empty."
+msgstr "Имя компьютера не может быть пустым."
+
+msgid "Computer player not found."
+msgstr "Компьютерный игрок не найден."
+
+msgid "Only computer players can be removed."
+msgstr "Удалять можно только компьютерных игроков."
+
+msgid "There are no computer players in this room."
+msgstr "В этой комнате нет компьютерных игроков."
+
+msgid "You already have a playable card."
+msgstr "У вас уже есть карта, которой можно походить."
+
+msgid "You can only draw one card per turn."
+msgstr "За один ход можно взять только одну карту."
+
+msgid "Passing turns is disabled by the game rules."
+msgstr "Пропуск хода отключён правилами игры."
+
+msgid "You must play a draw card or draw {count} cards."
+msgstr "Нужно сыграть карту добора или взять карт: {count}."
+
+msgid "<b>Cards on table:</b> {count}"
+msgstr "<b>Карт на столе:</b> {count}"
+
+msgid "Queued draw: +{count}"
+msgstr "Очередь добора: +{count}"
+
+msgid "Queued draw: +{count} ({card})"
+msgstr "Очередь добора: +{count} ({card})"
+
+msgid "<b>Last card:</b>"
+msgstr "<b>Последняя карта:</b>"
+
+msgid "<b>Your cards:</b>"
+msgstr "<b>Ваши карты:</b>"
+
+msgid "Cards: {count}"
+msgstr "Карт: {count}"
+
+msgid "Thinking..."
+msgstr "Думает..."
+
+msgid "Draw a card"
+msgstr "Взять карту"
+
+msgid "Draw {count} cards"
+msgstr "Взять карт: {count}"
+
+msgid "Pass"
+msgstr "Пас"
+
+msgid "Waiting for move: {name}"
+msgstr "Ожидание хода: {name}"
+
+msgid "Choose color"
+msgstr "Выберите цвет"
+
+msgid "You played a wildcard. Which color do you choose?"
+msgstr "Вы сыграли дикую карту. Какой цвет выбираете?"
+
+msgid "Blue"
+msgstr "Синий"
+
+msgid "Red"
+msgstr "Красный"
+
+msgid "Green"
+msgstr "Зелёный"
+
+msgid "Yellow"
+msgstr "Жёлтый"
+
+msgid "Wildcard"
+msgstr "Дикая карта"
+
+msgid "Reverse"
+msgstr "Смена направления"
+
+msgid "Skip"
+msgstr "Пропуск хода"
+
+msgid "Game started! Turn: {name}"
+msgstr "Игра началась! Ход: {name}"
+
+msgid "{actor} played {card}"
+msgstr "{actor}: сыграна карта {card}"
+
+msgid "{actor} drew a card"
+msgstr "{actor}: взята карта"
+
+msgid "{actor} drew {count} cards"
+msgstr "{actor}: взято карт — {count}"
+
+msgid "{actor} passed"
+msgstr "{actor}: пас"
+
+msgid "{actor} chose {color}"
+msgstr "{actor}: выбран цвет — {color}"
+
+msgid "{actor} played +4 ({color}) —  +{count} cards for {target}!"
+msgstr "{actor}: +4 ({color}) —  +{count} карт ({target})!"
+
+msgid "{actor} played +4 —  +{count} cards for {target}!"
+msgstr "{actor}: +4 —  +{count} карт ({target})!"
+
+msgid "{actor} stacked {stacks} × +4 ({color}) —  +{count} cards for {target}!"
+msgstr "{actor}: сложено {stacks} × +4 ({color}) —  +{count} карт ({target})!"
+
+msgid "{actor} stacked {stacks} × +4 —  +{count} cards for {target}!"
+msgstr "{actor}: сложено {stacks} × +4 —  +{count} карт ({target})!"
+
+msgid "{actor} played +4 ({color}) —  +{pending} queued!"
+msgstr "{actor}: +4 ({color}) —  в очереди +{pending}!"
+
+msgid "{actor} played +4 —  +{pending} queued!"
+msgstr "{actor}: +4 —  в очереди +{pending}!"
+
+msgid "{actor} stacked {stacks} × +4 ({color}) —  +{pending} queued!"
+msgstr "{actor}: сложено {stacks} × +4 ({color}) —  в очереди +{pending}!"
+
+msgid "{actor} stacked {stacks} × +4 —  +{pending} queued!"
+msgstr "{actor}: сложено {stacks} × +4 —  в очереди +{pending}!"
+
+msgid "{actor} stacked {stacks} × +2 —  +{count} cards for {target}!"
+msgstr "{actor}: сложено {stacks} × +2 —  +{count} карт ({target})!"
+
+msgid "{actor} played +2 —  +{count} cards for {target}!"
+msgstr "{actor}: +2 —  +{count} карт ({target})!"
+
+msgid "{actor} stacked {stacks} × +2 —  +{pending} queued!"
+msgstr "{actor}: сложено {stacks} × +2 —  в очереди +{pending}!"
+
+msgid "{actor} played +2 —  +{pending} queued!"
+msgstr "{actor}: +2 —  в очереди +{pending}!"
+
+msgid "{actor} stacked {stacks} × Skip —  {target} blocked!"
+msgstr "{actor}: сложено {stacks} × Пропуск хода —  блокировка ({target})!"
+
+msgid "{actor} played Skip —  {target} blocked!"
+msgstr "{actor}: Пропуск хода —  блокировка ({target})!"
+
+msgid "{actor} stacked {stacks} × Reverse —  {target} blocked!"
+msgstr "{actor}: сложено {stacks} × Смена направления —  блокировка ({target})!"
+
+msgid "{actor} reversed the turn —  extra turn for {actor}!"
+msgstr "{actor}: Смена направления —  доп. ход ({actor})!"
+
+msgid "{actor} stacked {stacks} × Reverse —  turn order reversed!"
+msgstr "{actor}: сложено {stacks} × Смена направления —  порядок ходов изменён!"
+
+msgid "{actor} reversed the turn order!"
+msgstr "{actor}: направление игры изменено!"
+
+msgid "{actor} stacked {stacks} cards ({card} ×{stacks})!"
+msgstr "{actor}: сложено карт — {stacks} ({card} ×{stacks})!"
+
+msgid "{actor} played Wildcard and chose {color}"
+msgstr "{actor}: Дикая карта — выбран цвет {color}"
+
+msgid "{actor} played Wildcard"
+msgstr "{actor}: Дикая карта"
+
+msgid "{actor} played Wildcard —  choose a color"
+msgstr "{actor}: Дикая карта —  выберите цвет"
+
+msgid "Error while playing card: {error}"
+msgstr "Ошибка при розыгрыше карты: {error}"
+
+msgid "Error during computer move: {error}"
+msgstr "Ошибка во время хода компьютера: {error}"
+
+msgid "You won!"
+msgstr "Победа!"
+
+msgid "You lost"
+msgstr "Поражение"
+
+msgid "Congratulations! You cleared your hand first."
+msgstr "Поздравляем! Вы первыми сбросили все карты."
+
+msgid "{name} won the game."
+msgstr "{name} побеждает в игре."
+
+msgid "Duration"
+msgstr "Длительность"
+
+msgid "Turns"
+msgstr "Ходы"
+
+msgid "Cards played"
+msgstr "Сыграно карт"
+
+msgid "Standings"
+msgstr "Результаты"
+
+msgid "Winner"
+msgstr "Победитель"
+
+msgid "1st"
+msgstr "1-е"
+
+msgid "2nd"
+msgstr "2-е"
+
+msgid "3rd"
+msgstr "3-е"
+
+msgid "{rank}st"
+msgstr "{rank}-е"
+
+msgid "{rank}nd"
+msgstr "{rank}-е"
+
+msgid "{rank}rd"
+msgstr "{rank}-е"
+
+msgid "{rank}th"
+msgstr "{rank}-е"
+
+msgid "Cards remaining: {count}"
+msgstr "Осталось карт: {count}"
+
+msgid "Game Statistics"
+msgstr "Статистика игры"
+
+msgid "Cards on table"
+msgstr "Карт на столе"
+
+msgid "Cards played by you"
+msgstr "Сыграно вами карт"
+
+msgid "Cards drawn by you"
+msgstr "Взято вами карт"
+
+msgid "Card stacks"
+msgstr "Складывания карт"
+
+msgid "Special cards played"
+msgstr "Сыграно особых карт"
+
+msgid "Penalty cards dealt (+2/+4)"
+msgstr "Выдано штрафных карт (+2/+4)"
+
+msgid "Launch a separate application instance"
+msgstr "Запустить отдельный экземпляр приложения"
+
+msgid "An error occurred during CSS loading: {error}"
+msgstr "Произошла ошибка при загрузке CSS: {error}"

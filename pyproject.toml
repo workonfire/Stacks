@@ -11,6 +11,7 @@ authors = [
 ]
 dependencies = [
     "PyGObject>=3.42.0",
+    "websockets>=10.0",
     "stackslib @ git+https://github.com/workonfire/stackslib.git",
 ]
 requires-python = ">=3.10"
@@ -25,4 +26,7 @@ allow-direct-references = true
 packages = ["src/stacks"]
 
 [tool.hatch.build.targets.wheel.force-include]
+"po/de/LC_MESSAGES/stacks.mo" = "stacks/locale/de/LC_MESSAGES/stacks.mo"
+"po/es/LC_MESSAGES/stacks.mo" = "stacks/locale/es/LC_MESSAGES/stacks.mo"
 "po/pl/LC_MESSAGES/stacks.mo" = "stacks/locale/pl/LC_MESSAGES/stacks.mo"
+"po/ru/LC_MESSAGES/stacks.mo" = "stacks/locale/ru/LC_MESSAGES/stacks.mo"
