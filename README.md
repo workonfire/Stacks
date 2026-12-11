@@ -62,6 +62,137 @@ Or via Python module execution:
 python -m stacks
 ```
 
+## Building
+
+<details>
+<summary><strong>Linux</strong></summary>
+
+### Python wheel
+
+Ensure `gettext` (optional, only if you edited `.po` files) and `build` (`pip install build`) are installed:
+
+```bash
+# Optional: recompile translations
+for po in po/*/LC_MESSAGES/stacks.po; do
+  msgfmt -o "${po%.po}.mo" "$po"
+done
+
+python -m build --wheel
+```
+
+The resulting wheel is written to `dist/stacks-*.whl` and can be installed with `pip install dist/stacks-*.whl`.
+
+### Arch Linux (`PKGBUILD`)
+
+Build and install the release package (`stacks-game`):
+
+```bash
+cd packaging/archlinux
+makepkg -si
+```
+
+Or build from the latest Git commit (`stacks-game-git`):
+
+```bash
+cd packaging/archlinux-git
+makepkg -si
+```
+
+</details>
+
+<details>
+<summary><strong>Windows (without installer — standalone build)</strong></summary>
+
+Run the following commands inside an **MSYS2 UCRT64** shell:
+
+1. **Install required MSYS2 packages:**
+
+   ```bash
+   pacman -S --needed \
+     mingw-w64-ucrt-x86_64-python \
+     mingw-w64-ucrt-x86_64-python-pip \
+     mingw-w64-ucrt-x86_64-python-gobject \
+     mingw-w64-ucrt-x86_64-gtk4 \
+     mingw-w64-ucrt-x86_64-libadwaita \
+     mingw-w64-ucrt-x86_64-librsvg \
+     git
+   ```
+
+2. **Create a virtual environment and install Stacks with PyInstaller:**
+
+   ```bash
+   python -m venv --system-site-packages venv
+   source venv/bin/activate
+   pip install -e . pyinstaller
+   ```
+
+3. **Build the standalone directory:**
+
+   ```bash
+   pyinstaller --clean packaging/windows/stacks.spec
+   ```
+
+The built application is placed in `dist/Stacks/Stacks.exe` together with its bundled GTK 4 / Libadwaita runtime. Set `STACKS_DEBUG_CONSOLE=1` before running `pyinstaller` if you want a debug console window attached.
+
+</details>
+
+<details>
+<summary><strong>Windows (with installer — GTKwinInstaller)</strong></summary>
+
+The Windows installer is built using [`GTKwinInstaller`](https://github.com/oliwierwk/GTKwinInstaller), included as a Git submodule at `packaging/windows/installer`. Run the following commands inside an **MSYS2 UCRT64** shell:
+
+1. **Clone with submodules** (or initialize them in an existing clone):
+
+   ```bash
+   git clone --recurse-submodules https://github.com/workonfire/Stacks.git
+   cd Stacks
+   ```
+
+   If you already cloned the repository without submodules:
+
+   ```bash
+   git submodule update --init --recursive
+   ```
+
+2. **Install required MSYS2 packages** (Python, GTK 4 / Libadwaita, Rust GNU toolchain, build tools):
+
+   ```bash
+   pacman -S --needed \
+     mingw-w64-ucrt-x86_64-python \
+     mingw-w64-ucrt-x86_64-python-pip \
+     mingw-w64-ucrt-x86_64-python-gobject \
+     mingw-w64-ucrt-x86_64-gtk4 \
+     mingw-w64-ucrt-x86_64-libadwaita \
+     mingw-w64-ucrt-x86_64-librsvg \
+     mingw-w64-ucrt-x86_64-pkgconf \
+     mingw-w64-ucrt-x86_64-gcc \
+     mingw-w64-ucrt-x86_64-vulkan-loader \
+     mingw-w64-ucrt-x86_64-gettext-tools \
+     mingw-w64-ucrt-x86_64-rust \
+     zip make git
+   ```
+
+3. **Create a virtual environment and install Stacks with PyInstaller:**
+
+   ```bash
+   python -m venv --system-site-packages venv
+   source venv/bin/activate
+   pip install -e . pyinstaller
+   ```
+
+4. **Build the app and package the installer:**
+
+   ```bash
+   make -C packaging/windows/installer package-windows INSTALLER_ENV=../installer.env
+   ```
+
+Outputs are generated in `packaging/windows/installer/dist/`:
+
+- `gtkwininstaller-setup.exe` — self-extracting Windows installer
+- `gtkwininstaller-windows.zip` — portable ZIP archive
+
+</details>
+
 ## Multiplayer Server
 
 Stacks connects to any compatible `stackslib` WebSocket server (default address: `ws://127.0.0.1:8765`). To host a local server for testing:
