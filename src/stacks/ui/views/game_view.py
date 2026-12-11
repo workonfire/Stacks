@@ -12,7 +12,7 @@ from stackslib.game import Card, Game, Player, Turn
 from ...game.cards import format_card_type, format_color
 from ...game.feedback import PlayFeedback, build_play_feedback
 from ...game.stats import GameStats, GameStatsTracker
-from ...i18n import _
+from ...i18n import _, _n
 from ...multiplayer.client import translate_server_error
 from ...multiplayer.state import MultiplayerGameState
 from ..widgets.game_widgets import CardButton, PlayerCard, create_card_face
@@ -560,11 +560,11 @@ class GameView(Gtk.Box):
             has_playable = any(self._is_card_playable(card) for card in hand)
 
             if pending_draw > 0:
-                draw_label = (
-                    _("Draw a card")
-                    if pending_draw == 1
-                    else _("Draw {count} cards").format(count=pending_draw)
-                )
+                draw_label = _n(
+                    "Draw {count} card",
+                    "Draw {count} cards",
+                    pending_draw,
+                ).format(count=pending_draw)
                 draw_btn = Gtk.Button(label=draw_label)
                 draw_btn.add_css_class("destructive-action")
             else:
@@ -585,9 +585,11 @@ class GameView(Gtk.Box):
                 if pending_draw > 0:
                     pass_btn.set_sensitive(False)
                     pass_btn.set_tooltip_text(
-                        _("You must play a draw card or draw {count} cards.").format(
-                            count=pending_draw
-                        )
+                        _n(
+                            "You must play a draw card or draw {count} card.",
+                            "You must play a draw card or draw {count} cards.",
+                            pending_draw,
+                        ).format(count=pending_draw)
                     )
                 pass_btn.connect("clicked", lambda _w: self._on_pass_turn())
                 self.action_box.append(pass_btn)
@@ -975,7 +977,11 @@ class GameView(Gtk.Box):
         if count == 1:
             banner_msg = _("{actor} drew a card").format(actor=self.human_player.name)
         else:
-            banner_msg = _("{actor} drew {count} cards").format(
+            banner_msg = _n(
+                "{actor} drew {count} card",
+                "{actor} drew {count} cards",
+                count,
+            ).format(
                 actor=self.human_player.name,
                 count=count,
             )
@@ -1064,7 +1070,11 @@ class GameView(Gtk.Box):
                 if count == 1:
                     banner_msg = _("{actor} drew a card").format(actor=actor.name)
                 else:
-                    banner_msg = _("{actor} drew {count} cards").format(
+                    banner_msg = _n(
+                        "{actor} drew {count} card",
+                        "{actor} drew {count} cards",
+                        count,
+                    ).format(
                         actor=actor.name,
                         count=count,
                     )

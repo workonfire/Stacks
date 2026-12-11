@@ -11,7 +11,7 @@ from stackslib.enums import CardColor
 from stackslib.exceptions import InvalidRulesError
 from stackslib.game import Card
 from stackslib.rules import DEFAULT_RULES
-from ...i18n import _
+from ...i18n import _, _n
 from ...multiplayer.client import (
     MultiplayerClient,
     parse_server_uri,
@@ -697,8 +697,13 @@ class MultiplayerRoomView(Gtk.Box):
         if self._human_players_count() < 2:
             self.footer_hint_label.set_label(_("Waiting for at least 2 human players to start"))
         else:
+            player_count = len(players)
             self.footer_hint_label.set_label(
-                _("{count} players ready in room").format(count=len(players))
+                _n(
+                    "{count} player ready in room",
+                    "{count} players ready in room",
+                    player_count,
+                ).format(count=player_count)
             )
 
         for player in players:

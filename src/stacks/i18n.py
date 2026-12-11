@@ -48,3 +48,4 @@ def setup_translations(
 
 _translation = setup_translations()
 _ = _translation.gettext
+_n = _translation.ngettext

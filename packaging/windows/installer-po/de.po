@@ -10,8 +10,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgid "An UNO-style card game client built with GTK 4 and Libadwaita"
-msgstr "Ein Kartenspiel-Client im UNO-Stil, entwickelt mit GTK 4 und Libadwaita"
+msgid "An UNO-style card game"
+msgstr "Ein Kartenspiel im UNO-Stil"
 
 msgid "A GTK-based Windows installer"
 msgstr "Ein GTK-basiertes Windows-Installationsprogramm"

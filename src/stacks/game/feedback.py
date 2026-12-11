@@ -4,7 +4,7 @@ from typing import Any, Optional
 from stackslib.enums import CardColor, CardType
 from stackslib.game import Card
 from .cards import format_card, format_card_type, format_color
-from ..i18n import _
+from ..i18n import _, _n
 
 _DREW_MULTIPLE_RE = re.compile(r"^(.+?)\s+drew\s+(\d+)\s+cards$", re.IGNORECASE)
 
@@ -54,33 +54,33 @@ def build_play_feedback(
         if is_queued:
             if total_played > 1:
                 if chosen_color is not None:
-                    msg = _("{actor} stacked {stacks} × +4 ({color}) —  +{pending} queued!").format(
+                    msg = _("{actor} stacked {stacks} × +4 ({color}) — +{pending} queued!").format(
                         actor=actor_name,
                         stacks=total_played,
                         color=format_color(chosen_color),
                         pending=pending_draw,
                     )
                 else:
-                    msg = _("{actor} stacked {stacks} × +4 —  +{pending} queued!").format(
+                    msg = _("{actor} stacked {stacks} × +4 — +{pending} queued!").format(
                         actor=actor_name,
                         stacks=total_played,
                         pending=pending_draw,
                     )
             else:
                 if chosen_color is not None:
-                    msg = _("{actor} played +4 ({color}) —  +{pending} queued!").format(
+                    msg = _("{actor} played +4 ({color}) — +{pending} queued!").format(
                         actor=actor_name,
                         color=format_color(chosen_color),
                         pending=pending_draw,
                     )
                 else:
-                    msg = _("{actor} played +4 —  +{pending} queued!").format(
+                    msg = _("{actor} played +4 — +{pending} queued!").format(
                         actor=actor_name,
                         pending=pending_draw,
                     )
         elif total_played > 1:
             if chosen_color is not None:
-                msg = _("{actor} stacked {stacks} × +4 ({color}) —  +{count} cards for {target}!").format(
+                msg = _("{actor} stacked {stacks} × +4 ({color}) — +{count} cards for {target}!").format(
                     actor=actor_name,
                     stacks=total_played,
                     color=format_color(chosen_color),
@@ -88,7 +88,7 @@ def build_play_feedback(
                     count=target_added or (4 * total_played),
                 )
             else:
-                msg = _("{actor} stacked {stacks} × +4 —  +{count} cards for {target}!").format(
+                msg = _("{actor} stacked {stacks} × +4 — +{count} cards for {target}!").format(
                     actor=actor_name,
                     stacks=total_played,
                     target=target_name,
@@ -96,14 +96,14 @@ def build_play_feedback(
                 )
         else:
             if chosen_color is not None:
-                msg = _("{actor} played +4 ({color}) —  +{count} cards for {target}!").format(
+                msg = _("{actor} played +4 ({color}) — +{count} cards for {target}!").format(
                     actor=actor_name,
                     color=format_color(chosen_color),
                     target=target_name,
                     count=target_added or 4,
                 )
             else:
-                msg = _("{actor} played +4 —  +{count} cards for {target}!").format(
+                msg = _("{actor} played +4 — +{count} cards for {target}!").format(
                     actor=actor_name,
                     target=target_name,
                     count=target_added or 4,
@@ -119,25 +119,25 @@ def build_play_feedback(
 
         if is_queued:
             if total_played > 1:
-                msg = _("{actor} stacked {stacks} × +2 —  +{pending} queued!").format(
+                msg = _("{actor} stacked {stacks} × +2 — +{pending} queued!").format(
                     actor=actor_name,
                     stacks=total_played,
                     pending=pending_draw,
                 )
             else:
-                msg = _("{actor} played +2 —  +{pending} queued!").format(
+                msg = _("{actor} played +2 — +{pending} queued!").format(
                     actor=actor_name,
                     pending=pending_draw,
                 )
         elif total_played > 1:
-            msg = _("{actor} stacked {stacks} × +2 —  +{count} cards for {target}!").format(
+            msg = _("{actor} stacked {stacks} × +2 — +{count} cards for {target}!").format(
                 actor=actor_name,
                 stacks=total_played,
                 target=target_name,
                 count=target_added or (2 * total_played),
             )
         else:
-            msg = _("{actor} played +2 —  +{count} cards for {target}!").format(
+            msg = _("{actor} played +2 — +{count} cards for {target}!").format(
                 actor=actor_name,
                 target=target_name,
                 count=target_added or 2,
@@ -149,13 +149,13 @@ def build_play_feedback(
             effects.append((target_key, "blocked", 1000))
         if total_played > 1:
             effects.append((actor_key, "stacked", 1000))
-            msg = _("{actor} stacked {stacks} × Skip —  {target} blocked!").format(
+            msg = _("{actor} stacked {stacks} × Skip — {target} blocked!").format(
                 actor=actor_name,
                 stacks=total_played,
                 target=target_name,
             )
         else:
-            msg = _("{actor} played Skip —  {target} blocked!").format(
+            msg = _("{actor} played Skip — {target} blocked!").format(
                 actor=actor_name,
                 target=target_name,
             )
@@ -166,18 +166,18 @@ def build_play_feedback(
         if player_count == 2 and target_key:
             effects.append((target_key, "blocked", 1000))
             if total_played > 1:
-                msg = _("{actor} stacked {stacks} × Reverse —  {target} blocked!").format(
+                msg = _("{actor} stacked {stacks} × Reverse — {target} blocked!").format(
                     actor=actor_name,
                     stacks=total_played,
                     target=target_name,
                 )
             else:
-                msg = _("{actor} reversed the turn —  extra turn for {actor}!").format(
+                msg = _("{actor} reversed the turn — extra turn for {actor}!").format(
                     actor=actor_name,
                 )
         else:
             if total_played > 1:
-                msg = _("{actor} stacked {stacks} × Reverse —  turn order reversed!").format(
+                msg = _("{actor} stacked {stacks} × Reverse — turn order reversed!").format(
                     actor=actor_name,
                     stacks=total_played,
                 )
@@ -187,7 +187,11 @@ def build_play_feedback(
 
     if total_played > 1:
         effects.append((actor_key, "stacked", 1000))
-        msg = _("{actor} stacked {stacks} cards ({card} ×{stacks})!").format(
+        msg = _n(
+            "{actor} stacked {stacks} card ({card} ×{stacks})!",
+            "{actor} stacked {stacks} cards ({card} ×{stacks})!",
+            total_played,
+        ).format(
             actor=actor_name,
             stacks=total_played,
             card=format_card_type(card.card_type),
@@ -201,7 +205,7 @@ def build_play_feedback(
                 color=format_color(chosen_color),
             )
         elif prompt_color_when_missing:
-            msg = _("{actor} played Wildcard —  choose a color").format(actor=actor_name)
+            msg = _("{actor} played Wildcard — choose a color").format(actor=actor_name)
         else:
             msg = _("{actor} played Wildcard").format(actor=actor_name)
         return PlayFeedback(msg, "color-select-symbolic", "wild", effects)
@@ -227,7 +231,11 @@ def parse_multiplayer_info(message: str) -> Optional[MultiplayerInfoFeedback]:
     if drew_multi is not None:
         actor = drew_multi.group(1).strip()
         count = int(drew_multi.group(2))
-        banner = _("{actor} drew {count} cards").format(actor=actor, count=count)
+        banner = _n(
+            "{actor} drew {count} card",
+            "{actor} drew {count} cards",
+            count,
+        ).format(actor=actor, count=count)
         return MultiplayerInfoFeedback("draw", banner, "list-add-symbolic", "neutral", actor, count=count)
 
     if lower.endswith(" passed"):

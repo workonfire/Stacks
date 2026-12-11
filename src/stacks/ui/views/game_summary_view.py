@@ -142,7 +142,6 @@ class GameSummaryView(Gtk.Box):
         if stats.standings:
             standings_group = Adw.PreferencesGroup()
             standings_group.set_title(_("Standings"))
-            total_players = len(stats.standings)
             for rank, standing in enumerate(stats.standings, start=1):
                 row = Adw.ActionRow()
                 row.set_title(standing.name)
@@ -160,11 +159,11 @@ class GameSummaryView(Gtk.Box):
                 badge.set_valign(Gtk.Align.CENTER)
                 badge.add_css_class("summary-rank-pill")
                 badge.add_css_class("numeric")
-                if standing.is_winner:
+                if standing.is_winner or rank == 1:
                     badge.add_css_class("summary-winner-pill")
-                elif rank == 2 and total_players > 2:
+                elif rank == 2:
                     badge.add_css_class("summary-rank-second")
-                elif rank == 3 and total_players > 3:
+                elif rank == 3:
                     badge.add_css_class("summary-rank-third")
                 row.add_suffix(badge)
 

@@ -9,11 +9,11 @@ from gi.repository import GLib
 from stackslib.enums import CardColor
 from stackslib.game import Card
 from stackslib.protocol import card_to_dict
-from ..i18n import _
+from ..i18n import _, _n
 
 _DREW_INFO_RE = re.compile(r"\bdrew\s+(?:a\s+card|\d+\s+cards)\b", re.IGNORECASE)
 _MUST_DRAW_ERROR_RE = re.compile(
-    r"^You must play a draw card or draw (\d+) cards\.$"
+    r"^You must play a draw card or draw (\d+) cards?\.$"
 )
 
 
@@ -169,9 +169,12 @@ def translate_server_error(text: str) -> str:
         return translator()
     must_draw_match = _MUST_DRAW_ERROR_RE.match(stripped)
     if must_draw_match is not None:
-        return _("You must play a draw card or draw {count} cards.").format(
-            count=int(must_draw_match.group(1))
-        )
+        count = int(must_draw_match.group(1))
+        return _n(
+            "You must play a draw card or draw {count} card.",
+            "You must play a draw card or draw {count} cards.",
+            count,
+        ).format(count=count)
     return text
 
 
