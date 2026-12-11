@@ -6,14 +6,13 @@ gi.require_version('Adw', '1')
 
 from gi.repository import Gtk, Adw
 from stackslib.rules import DEFAULT_RULES, normalize_rules
-from .i18n import _
+from ...i18n import _
 
 __all__ = [
     "MainView",
     "RulesPreferencesGroup",
     "SingleplayerSetupView",
     "MultiplayerRulesSetupView",
-    "MultiplayerRoomView",
 ]
 
 
@@ -264,6 +263,3 @@ class MultiplayerRulesSetupView(Gtk.Box):
 
     def get_rules(self) -> dict[str, Any]:
         return self.rules_group.get_rules()
-
-
-from .multiplayer_room_view import MultiplayerRoomView  # noqa: E402

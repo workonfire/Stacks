@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="src/stacks/icons/hicolor/scalable/apps/eu.wzium.Stacks.svg" alt="Stacks icon" width="128" height="128" />
+  <img src="src/stacks/assets/icons/hicolor/scalable/apps/eu.wzium.Stacks.svg" alt="Stacks icon" width="128" height="128" />
 
   <h1>Stacks</h1>
 

@@ -3,13 +3,13 @@ from typing import Any, Callable, Optional
 from stackslib.enums import CardColor, CardType
 from stackslib.game import Card
 from stackslib.protocol import card_from_dict
-from .game_feedback import (
+from ..game.feedback import (
     MultiplayerInfoFeedback,
     PlayFeedback,
     build_play_feedback,
     parse_multiplayer_info,
 )
-from .game_stats import GameStatsTracker
+from ..game.stats import GameStatsTracker
 
 
 @dataclass

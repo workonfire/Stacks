@@ -9,13 +9,13 @@ from gi.repository import Gtk, Adw, GLib
 from stackslib.enums import CardColor, CardType, GameEventType
 from stackslib.exceptions import DrawNotAllowedError, TurnPassNotAllowedError
 from stackslib.game import Card, Game, Player, Turn
-from .game_feedback import PlayFeedback, build_play_feedback
-from .game_stats import GameStatsTracker
-from .game_summary_view import GameStats
-from .game_widgets import CardButton, PlayerCard, create_card_face, format_card_type, format_color
-from .i18n import _
-from .multiplayer_client import translate_server_error
-from .multiplayer_game_state import MultiplayerGameState
+from ...game.cards import format_card_type, format_color
+from ...game.feedback import PlayFeedback, build_play_feedback
+from ...game.stats import GameStats, GameStatsTracker
+from ...i18n import _
+from ...multiplayer.client import translate_server_error
+from ...multiplayer.state import MultiplayerGameState
+from ..widgets.game_widgets import CardButton, PlayerCard, create_card_face
 
 
 class GameView(Gtk.Box):

@@ -9,7 +9,7 @@ from gi.repository import GLib
 from stackslib.enums import CardColor
 from stackslib.game import Card
 from stackslib.protocol import card_to_dict
-from .i18n import _
+from ..i18n import _
 
 _DREW_INFO_RE = re.compile(r"\bdrew\s+(?:a\s+card|\d+\s+cards)\b", re.IGNORECASE)
 _MUST_DRAW_ERROR_RE = re.compile(

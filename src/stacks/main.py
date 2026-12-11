@@ -9,9 +9,10 @@ gi.require_version('Gdk', '4.0')
 
 from gi.repository import Gtk, Adw, Gdk, Gio, GLib
 from .i18n import _
-from .main_window import MainWindow
+from .ui.main_window import MainWindow
 
 APP_ID = "eu.wzium.Stacks"
+ASSETS_DIR = Path(__file__).resolve().parent / "assets"
 
 
 class StacksApplication(Adw.Application):
@@ -48,14 +49,14 @@ class StacksApplication(Adw.Application):
     def load_icons():
         display = Gdk.Display.get_default()
         icon_theme = Gtk.IconTheme.get_for_display(display)
-        icons_path = Path(__file__).resolve().parent / "icons"
+        icons_path = ASSETS_DIR / "icons"
         icon_theme.add_search_path(str(icons_path))
 
     @staticmethod
     def load_css():
         css_provider = Gtk.CssProvider()
         try:
-            css_path = Path(__file__).resolve().parent / "style.css"
+            css_path = ASSETS_DIR / "style.css"
             css_provider.load_from_path(str(css_path))
             display = Gdk.Display.get_default()
             Gtk.StyleContext.add_provider_for_display(

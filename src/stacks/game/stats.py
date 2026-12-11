@@ -1,8 +1,32 @@
+from dataclasses import dataclass, field
 import time
 from typing import Any, Optional
 from stackslib.game import Card, Game, Player
-from .game_summary_view import GameStats, PlayerStanding
-from .game_widgets import SPECIAL_CARD_TYPES
+from .cards import SPECIAL_CARD_TYPES
+
+
+@dataclass
+class PlayerStanding:
+    name: str
+    cards_left: int
+    is_winner: bool
+    is_computer: bool = False
+
+
+@dataclass
+class GameStats:
+    winner_name: str
+    human_won: bool
+    is_multiplayer: bool
+    duration_seconds: float
+    total_turns: int
+    cards_played_by_human: int
+    cards_drawn_by_human: int
+    cards_on_table: int
+    stacks_count: int
+    special_cards_played: int
+    penalty_cards_dealt: int
+    standings: list[PlayerStanding] = field(default_factory=list)
 
 
 class GameStatsTracker:

@@ -50,9 +50,9 @@ build() {
 package() {
     cd "$srcdir/$_pkgname"
     python -m installer --destdir="$pkgdir" dist/*.whl
-    install -Dm644 eu.wzium.Stacks.desktop \
+    install -Dm644 packaging/eu.wzium.Stacks.desktop \
         "$pkgdir/usr/share/applications/eu.wzium.Stacks.desktop"
-    install -Dm644 src/stacks/icons/hicolor/scalable/apps/eu.wzium.Stacks.svg \
+    install -Dm644 src/stacks/assets/icons/hicolor/scalable/apps/eu.wzium.Stacks.svg \
         "$pkgdir/usr/share/icons/hicolor/scalable/apps/eu.wzium.Stacks.svg"
     for mo in po/*/LC_MESSAGES/stacks.mo; do
         [[ -f "$mo" ]] || continue

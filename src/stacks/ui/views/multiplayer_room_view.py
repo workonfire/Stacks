@@ -11,10 +11,8 @@ from stackslib.enums import CardColor
 from stackslib.exceptions import InvalidRulesError
 from stackslib.game import Card
 from stackslib.rules import DEFAULT_RULES
-from .chat_popover import create_chat_message_row, create_system_message_row
-from .i18n import _
-from .main_view import RulesPreferencesGroup
-from .multiplayer_client import (
+from ...i18n import _
+from ...multiplayer.client import (
     MultiplayerClient,
     parse_server_uri,
     should_notify_info,
@@ -22,6 +20,8 @@ from .multiplayer_client import (
     translate_server_error,
     translate_server_info,
 )
+from ..widgets.chat_popover import create_chat_message_row, create_system_message_row
+from .main_view import RulesPreferencesGroup
 
 
 class MultiplayerRoomView(Gtk.Box):

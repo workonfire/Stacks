@@ -3,8 +3,8 @@ from dataclasses import dataclass, field
 from typing import Any, Optional
 from stackslib.enums import CardColor, CardType
 from stackslib.game import Card
-from .game_widgets import format_card, format_card_type, format_color
-from .i18n import _
+from .cards import format_card, format_card_type, format_color
+from ..i18n import _
 
 _DREW_MULTIPLE_RE = re.compile(r"^(.+?)\s+drew\s+(\d+)\s+cards$", re.IGNORECASE)
 

@@ -1,4 +1,3 @@
-from dataclasses import dataclass, field
 from typing import Callable, Optional
 import gi
 
@@ -6,31 +5,8 @@ gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 
 from gi.repository import Gtk, Adw, GLib
-from .i18n import _
-
-
-@dataclass
-class PlayerStanding:
-    name: str
-    cards_left: int
-    is_winner: bool
-    is_computer: bool = False
-
-
-@dataclass
-class GameStats:
-    winner_name: str
-    human_won: bool
-    is_multiplayer: bool
-    duration_seconds: float
-    total_turns: int
-    cards_played_by_human: int
-    cards_drawn_by_human: int
-    cards_on_table: int
-    stacks_count: int
-    special_cards_played: int
-    penalty_cards_dealt: int
-    standings: list[PlayerStanding] = field(default_factory=list)
+from ...game.stats import GameStats, PlayerStanding
+from ...i18n import _
 
 
 def format_duration(seconds: float) -> str:

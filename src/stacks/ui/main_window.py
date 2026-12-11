@@ -9,14 +9,15 @@ from gi.repository import Gtk, Adw, GLib
 from stackslib.exceptions import InvalidRulesError
 from stackslib.game import Game, Player
 from stackslib.rules import DEFAULT_RULES, normalize_rules
-from .main_view import MainView, MultiplayerRulesSetupView, SingleplayerSetupView
-from .multiplayer_client import build_server_uri
-from .multiplayer_room_view import MultiplayerRoomView
-from .chat_popover import ChatPopover, ChatNotificationCard
-from .game_view import GameView
-from .game_summary_view import GameStats, GameSummaryView
-from .about_dialog import show_about
-from .i18n import _
+from ..game.stats import GameStats
+from ..i18n import _
+from ..multiplayer.client import build_server_uri
+from .views.game_summary_view import GameSummaryView
+from .views.game_view import GameView
+from .views.main_view import MainView, MultiplayerRulesSetupView, SingleplayerSetupView
+from .views.multiplayer_room_view import MultiplayerRoomView
+from .widgets.about_dialog import show_about
+from .widgets.chat_popover import ChatNotificationCard, ChatPopover
 
 logging.basicConfig(level=logging.DEBUG)
 
