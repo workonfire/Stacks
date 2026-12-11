@@ -9,6 +9,7 @@ from stackslib.exceptions import InvalidRulesError
 from ...i18n import _
 from ...multiplayer.client import translate_server_error
 from ..views.main_view import RulesPreferencesGroup
+from .dialogs import _attach_spin_row_enter_submit
 
 
 class RoomRulesDialog:
@@ -157,9 +158,21 @@ def show_add_custom_computer_dialog(
     if parent is not None:
         dialog.set_transient_for(parent)
 
+    def _submit(*_args):
+        default_btn = dialog.get_default_widget()
+        if isinstance(default_btn, Gtk.Button):
+            default_btn.emit("clicked")
+        else:
+            dialog.response("add")
+            dialog.close()
+
+    name_entry.connect("entry-activated", _submit)
+    _attach_spin_row_enter_submit(count_spin, _submit)
+
     def _on_response(_dlg, response: str):
         if response != "add":
             return
+        count_spin.update()
         custom_name = name_entry.get_text().strip()
         if custom_name:
             on_add_by_name(custom_name)

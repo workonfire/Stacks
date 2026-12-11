@@ -676,3 +676,99 @@ msgstr "Chat umschalten oder fokussieren"
 
 msgid "Open room rules"
 msgstr "Raumregeln öffnen"
+
+msgid "Check for Updates"
+msgstr "Nach Updates suchen"
+
+msgid "Automatic Update Checks"
+msgstr "Automatisch nach Updates suchen"
+
+msgid "Update"
+msgstr "Aktualisieren"
+
+msgid "Software Update"
+msgstr "Software-Update"
+
+msgid "Update Available"
+msgstr "Update verfügbar"
+
+msgid "Stacks {version} is available"
+msgstr "Stacks {version} ist verfügbar"
+
+msgid "Stacks {new_version} is available (you have {current_version})."
+msgstr "Stacks {new_version} ist verfügbar (installiert: {current_version})."
+
+msgid "What's New"
+msgstr "Neuigkeiten"
+
+msgid "Automatic installation is only available for installed Windows builds. Open the release page to download the update manually."
+msgstr "Die automatische Installation ist nur für installierte Windows-Versionen verfügbar. Öffnen Sie die Release-Seite, um das Update manuell herunterzuladen."
+
+msgid "Skip This Version"
+msgstr "Diese Version überspringen"
+
+msgid "Later"
+msgstr "Später"
+
+msgid "Download and Install"
+msgstr "Herunterladen und installieren"
+
+msgid "Open Release Page"
+msgstr "Release-Seite öffnen"
+
+msgid "Downloading update..."
+msgstr "Update wird heruntergeladen..."
+
+msgid "Downloading update... {downloaded} / {total}"
+msgstr "Update wird heruntergeladen... {downloaded} / {total}"
+
+msgid "Cancelling download..."
+msgstr "Download wird abgebrochen..."
+
+msgid "Download cancelled."
+msgstr "Download abgebrochen."
+
+msgid "Starting installer..."
+msgstr "Installationsprogramm wird gestartet..."
+
+msgid "No Updates Available"
+msgstr "Keine Updates verfügbar"
+
+msgid "You are already running the latest version of Stacks ({version})."
+msgstr "Sie verwenden bereits die neueste Version von Stacks ({version})."
+
+msgid "Update Check Failed"
+msgstr "Update-Prüfung fehlgeschlagen"
+
+msgid "Could not check for updates."
+msgstr "Konnte nicht nach Updates suchen."
+
+msgid "Could not check for updates: {error}"
+msgstr "Konnte nicht nach Updates suchen: {error}"
+
+msgid "GitHub API rate limit exceeded. Please try again later."
+msgstr "GitHub-API-Ratenlimit überschritten. Bitte versuchen Sie es später erneut."
+
+msgid "Update server returned HTTP {code}."
+msgstr "Der Update-Server hat HTTP {code} zurückgegeben."
+
+msgid "Update server returned invalid data."
+msgstr "Der Update-Server hat ungültige Daten zurückgegeben."
+
+msgid "No Windows installer was found for this release."
+msgstr "Für diese Version wurde kein Windows-Installationsprogramm gefunden."
+
+msgid "Refusing to download update from an untrusted address."
+msgstr "Download des Updates von einer nicht vertrauenswürdigen Adresse verweigert."
+
+msgid "Update download redirected to an untrusted address."
+msgstr "Der Update-Download wurde an eine nicht vertrauenswürdige Adresse weitergeleitet."
+
+msgid "Downloaded file checksum does not match. The update was aborted."
+msgstr "Die Prüfsumme der heruntergeladenen Datei stimmt nicht überein. Das Update wurde abgebrochen."
+
+msgid "Downloaded installer file could not be found."
+msgstr "Die heruntergeladene Installationsdatei wurde nicht gefunden."
+
+msgid "Failed to launch the installer: {error}"
+msgstr "Installationsprogramm konnte nicht gestartet werden: {error}"

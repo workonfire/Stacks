@@ -1,0 +1,109 @@
+name: Release Windows
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version override (defaults to APP_VERSION from installer.env)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+
+    steps:
+      - name: Checkout repository with submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Setup MSYS2 UCRT64
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-python
+            mingw-w64-ucrt-x86_64-python-pip
+            mingw-w64-ucrt-x86_64-python-gobject
+            mingw-w64-ucrt-x86_64-gtk4
+            mingw-w64-ucrt-x86_64-libadwaita
+            mingw-w64-ucrt-x86_64-librsvg
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-vulkan-loader
+            mingw-w64-ucrt-x86_64-gettext-tools
+            mingw-w64-ucrt-x86_64-rust
+            zip
+            make
+            git
+
+      - name: Determine release version
+        id: version
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          elif [[ -n "${{ inputs.version }}" ]]; then
+            VERSION="${{ inputs.version }}"
+            VERSION="${VERSION#v}"
+          else
+            VERSION="$(grep -E '^APP_VERSION=' packaging/windows/installer.env | cut -d= -f2- | tr -d '\r')"
+          fi
+          echo "Resolved version: ${VERSION}"
+          echo "value=${VERSION}" >> "${GITHUB_OUTPUT}"
+          sed -i "s/^APP_VERSION=.*/APP_VERSION=${VERSION}/" packaging/windows/installer.env
+
+      - name: Compile gettext translations
+        run: |
+          for po in po/*/LC_MESSAGES/stacks.po; do
+            msgfmt -o "${po%.po}.mo" "${po}"
+          done
+
+      - name: Install Python dependencies and PyInstaller
+        run: |
+          python -m venv --system-site-packages venv
+          source venv/bin/activate
+          pip install --no-cache-dir -e . pyinstaller
+
+      - name: Build Windows installer and portable ZIP
+        run: |
+          source venv/bin/activate
+          make -C packaging/windows/installer package-windows INSTALLER_ENV=../installer.env
+
+      - name: Prepare release artifacts and SHA256SUMS.txt
+        run: |
+          VERSION="${{ steps.version.outputs.value }}"
+          mkdir -p release-artifacts
+          cp packaging/windows/installer/dist/gtkwininstaller-setup.exe "release-artifacts/Stacks-${VERSION}-setup.exe"
+          cp packaging/windows/installer/dist/gtkwininstaller-windows.zip "release-artifacts/Stacks-${VERSION}-windows.zip"
+          (
+            cd release-artifacts
+            sha256sum "Stacks-${VERSION}-setup.exe" "Stacks-${VERSION}-windows.zip" > SHA256SUMS.txt
+          )
+          cat release-artifacts/SHA256SUMS.txt
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: stacks-windows-${{ steps.version.outputs.value }}
+          path: release-artifacts/*
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            release-artifacts/Stacks-${{ steps.version.outputs.value }}-setup.exe
+            release-artifacts/Stacks-${{ steps.version.outputs.value }}-windows.zip
+            release-artifacts/SHA256SUMS.txt

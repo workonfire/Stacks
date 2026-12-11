@@ -681,3 +681,99 @@ msgstr "Открыть или переключиться на чат"
 
 msgid "Open room rules"
 msgstr "Открыть правила комнаты"
+
+msgid "Check for Updates"
+msgstr "Проверить обновления"
+
+msgid "Automatic Update Checks"
+msgstr "Автоматическая проверка обновлений"
+
+msgid "Update"
+msgstr "Обновить"
+
+msgid "Software Update"
+msgstr "Обновление программы"
+
+msgid "Update Available"
+msgstr "Доступно обновление"
+
+msgid "Stacks {version} is available"
+msgstr "Доступна версия Stacks {version}"
+
+msgid "Stacks {new_version} is available (you have {current_version})."
+msgstr "Доступна версия Stacks {new_version} (у вас {current_version})."
+
+msgid "What's New"
+msgstr "Что нового"
+
+msgid "Automatic installation is only available for installed Windows builds. Open the release page to download the update manually."
+msgstr "Автоматическая установка доступна только для установленной версии Windows. Откройте страницу релиза, чтобы скачать обновление вручную."
+
+msgid "Skip This Version"
+msgstr "Пропустить эту версию"
+
+msgid "Later"
+msgstr "Позже"
+
+msgid "Download and Install"
+msgstr "Скачать и установить"
+
+msgid "Open Release Page"
+msgstr "Открыть страницу релиза"
+
+msgid "Downloading update..."
+msgstr "Загрузка обновления..."
+
+msgid "Downloading update... {downloaded} / {total}"
+msgstr "Загрузка обновления... {downloaded} / {total}"
+
+msgid "Cancelling download..."
+msgstr "Отмена загрузки..."
+
+msgid "Download cancelled."
+msgstr "Загрузка отменена."
+
+msgid "Starting installer..."
+msgstr "Запуск установщика..."
+
+msgid "No Updates Available"
+msgstr "Обновлений нет"
+
+msgid "You are already running the latest version of Stacks ({version})."
+msgstr "У вас уже установлена последняя версия Stacks ({version})."
+
+msgid "Update Check Failed"
+msgstr "Ошибка проверки обновлений"
+
+msgid "Could not check for updates."
+msgstr "Не удалось проверить наличие обновлений."
+
+msgid "Could not check for updates: {error}"
+msgstr "Не удалось проверить наличие обновлений: {error}"
+
+msgid "GitHub API rate limit exceeded. Please try again later."
+msgstr "Превышен лимит запросов GitHub API. Попробуйте позже."
+
+msgid "Update server returned HTTP {code}."
+msgstr "Сервер обновлений вернул HTTP {code}."
+
+msgid "Update server returned invalid data."
+msgstr "Сервер обновлений вернул некорректные данные."
+
+msgid "No Windows installer was found for this release."
+msgstr "Для этого релиза не найден установщик Windows."
+
+msgid "Refusing to download update from an untrusted address."
+msgstr "Загрузка обновления с недоверенного адреса отклонена."
+
+msgid "Update download redirected to an untrusted address."
+msgstr "Загрузка обновления перенаправлена на недоверенный адрес."
+
+msgid "Downloaded file checksum does not match. The update was aborted."
+msgstr "Контрольная сумма загруженного файла не совпадает. Обновление прервано."
+
+msgid "Downloaded installer file could not be found."
+msgstr "Не удалось найти загруженный файл установщика."
+
+msgid "Failed to launch the installer: {error}"
+msgstr "Не удалось запустить установщик: {error}"

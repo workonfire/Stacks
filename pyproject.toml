@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "Stacks"
-version = "1.0"
+version = "1.0.0"
 description = "An UNO-style card game client built for the GNOME desktop"
 authors = [
     {name = "workonfire", email = "kolucki62@gmail.com"},

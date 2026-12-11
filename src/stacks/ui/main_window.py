@@ -13,6 +13,7 @@ from stackslib.rules import DEFAULT_RULES, normalize_rules
 from ..game.stats import GameStats
 from ..i18n import _
 from .multiplayer_coordinator import MultiplayerCoordinator
+from .update_controller import UpdateController
 from .views.game_summary_view import GameSummaryView
 from .views.game_view import GameView
 from .views.main_view import MainView, MultiplayerRulesSetupView, SingleplayerSetupView
@@ -46,6 +47,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.setup_ui()
         self.setup_actions()
         self.setup_shortcuts()
+        self.updater.start()
 
     @property
     def multiplayer_room_view(self) -> Optional[MultiplayerRoomView]:
@@ -96,6 +98,12 @@ class MainWindow(Adw.ApplicationWindow):
 
         self.current_page_tag = "main"
 
+        self.updater = UpdateController(
+            parent_window=self,
+            get_visible_page_tag=self.navigation_view.get_visible_page_tag,
+            on_install_started=self.on_update_install_started,
+        )
+
         self.back_btn = Gtk.Button()
         self.back_btn.set_child(Gtk.Image.new_from_icon_name("go-previous-symbolic"))
         self.back_btn.set_valign(Gtk.Align.CENTER)
@@ -136,8 +144,19 @@ class MainWindow(Adw.ApplicationWindow):
         self.chat_menu_btn.set_visible(False)
 
         menu = Gio.Menu()
-        menu.append(_("Keyboard shortcuts"), "win.show-shortcuts")
-        menu.append(_("About"), "win.about")
+        if self.updater.supported:
+            update_section = Gio.Menu()
+            update_section.append(_("Check for Updates"), "win.check-updates")
+            update_section.append(_("Automatic Update Checks"), "win.auto-check-updates")
+            menu.append_section(None, update_section)
+
+            info_section = Gio.Menu()
+            info_section.append(_("Keyboard shortcuts"), "win.show-shortcuts")
+            info_section.append(_("About"), "win.about")
+            menu.append_section(None, info_section)
+        else:
+            menu.append(_("Keyboard shortcuts"), "win.show-shortcuts")
+            menu.append(_("About"), "win.about")
 
         self.menu_btn = Gtk.MenuButton()
         self.menu_btn.set_icon_name("open-menu-symbolic")
@@ -183,6 +202,7 @@ class MainWindow(Adw.ApplicationWindow):
 
         toolbar_view = Adw.ToolbarView()
         toolbar_view.add_top_bar(self.header_bar)
+        toolbar_view.add_top_bar(self.updater.banner)
         toolbar_view.set_content(content_overlay)
         self.set_content(toolbar_view)
 
@@ -203,6 +223,20 @@ class MainWindow(Adw.ApplicationWindow):
             action = Gio.SimpleAction.new(name, None)
             action.connect("activate", callback)
             self.add_action(action)
+
+        if self.updater.supported:
+            check_action = Gio.SimpleAction.new("check-updates", None)
+            check_action.connect("activate", self.on_check_updates_action)
+            self.add_action(check_action)
+            self.updater.bind_check_action(check_action)
+
+            auto_check_action = Gio.SimpleAction.new_stateful(
+                "auto-check-updates",
+                None,
+                GLib.Variant.new_boolean(self.updater.auto_check_enabled),
+            )
+            auto_check_action.connect("change-state", self.on_auto_check_updates_changed)
+            self.add_action(auto_check_action)
 
     def setup_shortcuts(self):
         key_controller = Gtk.EventControllerKey()
@@ -228,6 +262,24 @@ class MainWindow(Adw.ApplicationWindow):
 
     def on_about_action(self, _action, _param):
         show_about(self)
+
+    def on_check_updates_action(self, _action, _param):
+        self.updater.check_for_updates(manual=True)
+
+    def on_auto_check_updates_changed(self, action: Gio.SimpleAction, value: GLib.Variant):
+        enabled = bool(value.get_boolean())
+        action.set_state(GLib.Variant.new_boolean(enabled))
+        self.updater.set_auto_check(enabled)
+
+    def on_update_install_started(self):
+        self.updater.shutdown()
+        self.game_view.stop_game()
+        self.disconnect_multiplayer_room()
+        app = self.get_application()
+        if app is not None:
+            app.quit()
+        else:
+            self.close()
 
     def on_close_action(self, _action, _param):
         self.close()
@@ -358,6 +410,7 @@ class MainWindow(Adw.ApplicationWindow):
         )
 
     def on_close_request(self, _window) -> bool:
+        self.updater.shutdown()
         self.game_view.stop_game()
         self.disconnect_multiplayer_room()
         return False
@@ -540,6 +593,7 @@ class MainWindow(Adw.ApplicationWindow):
         )
         self.leave_lobby_btn.set_visible(visible_page_tag == "multiplayer_room")
         self.leave_game_btn.set_visible(visible_page_tag == "game")
+        self.updater.on_visible_page_changed(visible_page_tag)
 
         show_chat_btn = (
             self.multiplayer_room_view is not None

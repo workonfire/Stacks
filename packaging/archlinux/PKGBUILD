@@ -2,7 +2,7 @@
 
 _pkgname=Stacks
 pkgname=stacks-game
-pkgver=1.0
+pkgver=1.0.0
 pkgrel=1
 pkgdesc="An UNO-style card game client built for the GNOME desktop"
 arch=('any')
