@@ -1071,3 +1071,120 @@ msgstr "Aktualizacje"
 
 msgid "Automatically check for new versions on startup"
 msgstr "Automatycznie sprawdzaj dostępność nowych wersji przy uruchomieniu"
+
+msgid "How to play"
+msgstr "Jak grać"
+
+msgid "How to Play"
+msgstr "Jak grać"
+
+msgid "Objective"
+msgstr "Cel gry"
+
+msgid "Be the first player to play all the cards from your hand. Each player starts with 7 cards by default. On your turn, play a matching card onto the pile or draw from the deck."
+msgstr "Pozbądź się wszystkich kart z ręki jako pierwszy. Domyślnie każdy gracz zaczyna z 7 kartami. W swojej turze zagraj pasującą kartę na stos lub dobierz kartę z talii."
+
+msgid "Examples"
+msgstr "Przykłady"
+
+msgid "Matching Color or Number"
+msgstr "Dopasowanie koloru lub liczby"
+
+msgid "On the table"
+msgstr "Na stole"
+
+msgid "Playable cards"
+msgstr "Karty do zagrania"
+
+msgid "Same color"
+msgstr "Ten sam kolor"
+
+msgid "Same number"
+msgstr "Ta sama liczba"
+
+msgid "Anytime"
+msgstr "Zawsze"
+
+msgid "Match the top card's color or value, or play a Wildcard. If you have no playable card, draw from the deck."
+msgstr "Dopasuj kolor lub wartość wierzchniej karty albo zagraj dziką kartę. Jeśli nie masz pasującej karty, dobierz z talii."
+
+msgid "Stacking Identical Values"
+msgstr "Stosowanie takich samych wartości"
+
+msgid "In your hand"
+msgstr "W Twojej ręce"
+
+msgid "Played together"
+msgstr "Zagrane razem"
+
+msgid "With Card stacking enabled (on by default), playing one card automatically drops all other cards of the same value from your hand at once."
+msgstr "Gdy stosowanie kart jest włączone (domyślnie tak), zagranie jednej karty automatycznie rzuca naraz wszystkie pozostałe karty o tej samej wartości z Twojej ręki."
+
+msgid "Chaining Draw Penalties"
+msgstr "Łączenie kar dobierania"
+
+msgid "Next player draws 4"
+msgstr "Następny gracz dobiera 4"
+
+msgid "When Draw card queuing is enabled in Game Settings, you can pass a +2 or +4 penalty to the next player by playing a matching draw card instead of drawing."
+msgstr "Gdy w ustawieniach gry włączone jest kolejkowanie kart dobierania, możesz przekazać karę +2 lub +4 następnemu graczowi, zagrywając pasującą kartę dobierania zamiast dobierać."
+
+msgid "Cards"
+msgstr "Karty"
+
+msgid "Number Cards (0–9)"
+msgstr "Karty liczbowe (0–9)"
+
+msgid "Standard cards in four colors. Play one matching the active color or number."
+msgstr "Standardowe karty w czterech kolorach. Zagraj kartę pasującą do aktywnego koloru lub liczby."
+
+msgid "Skips the next player's turn. With Skip card queuing enabled, players can chain Skip cards onto the next player instead of being blocked immediately."
+msgstr "Pomija turę następnego gracza. Gdy włączone jest kolejkowanie kart postoju, gracze mogą dokładać kolejne karty postoju zamiast natychmiastowej blokady."
+
+msgid "Reverses the direction of play. In a two-player game, it acts like a Skip and gives you another turn immediately."
+msgstr "Odwraca kierunek gry. W grze dwuosobowej działa jak postój i od razu daje Ci kolejną turę."
+
+msgid "Draw Two (+2)"
+msgstr "Weź dwie (+2)"
+
+msgid "Forces the next player to draw 2 cards. Can also be stacked or chained when enabled in Game Settings."
+msgstr "Zmusza następnego gracza do dobrania 2 kart. Może być też stosowana lub łączona w łańcuchy, jeśli włączono te zasady w ustawieniach gry."
+
+msgid "Can be played on any card. Lets you choose the next active color."
+msgstr "Można ją zagrać na dowolną kartę. Pozwala wybrać nowy aktywny kolor."
+
+msgid "Wild Draw Four (+4)"
+msgstr "Dzika +4"
+
+msgid "Can be played on any card. Forces the next player to draw 4 cards and lets you choose the next active color."
+msgstr "Można ją zagrać na dowolną kartę. Zmusza następnego gracza do dobrania 4 kart i pozwala wybrać nowy aktywny kolor."
+
+msgid "Tips & Controls"
+msgstr "Wskazówki i sterowanie"
+
+msgid "Customizable Rules"
+msgstr "Konfigurowalne zasady"
+
+msgid "Before starting a match or creating a room, customize starting cards, stacking, draw and skip queuing, drawing until playable, and passing."
+msgstr "Przed rozpoczęciem gry lub utworzeniem pokoju możesz dostosować liczbę kart początkowych, stosowanie, kolejkowanie kar i postojów, dobieranie do skutku oraz pasowanie."
+
+msgid "Keyboard Shortcuts"
+msgstr "Skróty klawiszowe"
+
+msgid "Press 1–9 to play a card, D to draw, P to pass, and 1–4 to pick a wildcard color. Press Ctrl+? anytime to view all shortcuts."
+msgstr "Naciśnij 1–9, aby zagrać kartę, D, aby dobrać, P, aby spasować, oraz 1–4, aby wybrać kolor dzikiej karty. Naciśnij Ctrl+? w dowolnym momencie, aby zobaczyć wszystkie skróty."
+
+msgid "Game rules"
+msgstr "Zasady gry"
+
+msgid "Customize stacking, penalties, skips, and drawing"
+msgstr "Dostosuj stosowanie, kary, postoje i dobieranie"
+
+msgid "Turn direction: clockwise (left to right)"
+msgstr "Kierunek gry: zgodnie z ruchem wskazówek zegara (od lewej do prawej)"
+
+msgid "Turn direction: counter-clockwise (right to left)"
+msgstr "Kierunek gry: przeciwnie do ruchu wskazówek zegara (od prawej do lewej)"
+
+msgid "Last card!"
+msgstr "Ostatnia karta!"

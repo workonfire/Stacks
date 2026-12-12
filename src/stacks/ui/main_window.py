@@ -26,6 +26,7 @@ from .widgets.dialogs import (
     show_error_dialog,
     show_multiplayer_connect_dialog,
 )
+from .widgets.how_to_play_dialog import show_how_to_play_dialog
 from .widgets.preferences_dialog import show_preferences_dialog
 from .widgets.shortcuts_dialog import show_shortcuts
 
@@ -127,6 +128,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.main_view = MainView()
         self.main_view.singleplayer_btn.connect("clicked", self.on_singleplayer_clicked)
         self.main_view.multiplayer_btn.connect("clicked", self.on_multiplayer_clicked)
+        self.main_view.how_to_play_btn.connect("clicked", self.on_how_to_play_clicked)
         self.main_page = _make_nav_page(self.main_view, _("Stacks"), "main")
         self.navigation_view.add(self.main_page)
 
@@ -454,6 +456,13 @@ class MainWindow(Adw.ApplicationWindow):
             on_connect=self.multiplayer.connect,
             on_error=self.show_error,
         )
+
+    def on_how_to_play_clicked(self, _button):
+        if not self._has_open_dialog():
+            show_how_to_play_dialog(
+                parent=self,
+                colorblind_mode=self.preferences.colorblind_mode,
+            )
 
     def on_new_game_clicked(self, _button):
         try:

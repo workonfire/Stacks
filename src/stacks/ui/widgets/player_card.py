@@ -63,6 +63,21 @@ class PlayerCard(Gtk.Box):
         indicator_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         indicator_box.set_valign(Gtk.Align.CENTER)
 
+        self.last_card_pill = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=3)
+        self.last_card_pill.set_valign(Gtk.Align.CENTER)
+        self.last_card_pill.add_css_class("player-last-card-pill")
+        self.last_card_pill.set_tooltip_text(_("Last card!"))
+        self.last_card_pill.set_visible(False)
+
+        last_card_icon = Gtk.Image.new_from_icon_name("emblem-important-symbolic")
+        last_card_icon.set_pixel_size(12)
+        self.last_card_pill.append(last_card_icon)
+
+        last_card_label = Gtk.Label(label="1!")
+        last_card_label.add_css_class("numeric")
+        self.last_card_pill.append(last_card_label)
+        indicator_box.append(self.last_card_pill)
+
         self.skipped_pill = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
         self.skipped_pill.set_valign(Gtk.Align.CENTER)
         self.skipped_pill.add_css_class("player-skipped-pill")
@@ -89,6 +104,7 @@ class PlayerCard(Gtk.Box):
         indicator_box.append(self.turn_indicator)
 
         self.append(indicator_box)
+        self._sync_last_card_indicator()
 
     def set_active(self, active: bool):
         if active:
@@ -154,6 +170,15 @@ class PlayerCard(Gtk.Box):
         self.cards_count_label.set_label(
             _("Cards: {count}").format(count=self.displayed_count)
         )
+        self._sync_last_card_indicator()
+
+    def _sync_last_card_indicator(self):
+        has_last_card = self.displayed_count == 1
+        self.last_card_pill.set_visible(has_last_card)
+        if has_last_card:
+            self.add_css_class("player-last-card")
+        else:
+            self.remove_css_class("player-last-card")
 
     def _trigger_count_bump(self, adding: bool):
         self._cancel_timer("bump")

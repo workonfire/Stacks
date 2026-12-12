@@ -24,22 +24,27 @@ __all__ = [
 
 class MainView(Gtk.Box):
     def __init__(self):
-        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=24)
-        self.set_margin_top(48)
-        self.set_margin_bottom(48)
-        self.set_margin_start(32)
-        self.set_margin_end(32)
-        self.set_valign(Gtk.Align.CENTER)
-        self.set_halign(Gtk.Align.CENTER)
+        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+        self.set_vexpand(True)
+        self.set_hexpand(True)
+
+        hero_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=24)
+        hero_box.set_margin_top(48)
+        hero_box.set_margin_bottom(24)
+        hero_box.set_margin_start(32)
+        hero_box.set_margin_end(32)
+        hero_box.set_valign(Gtk.Align.CENTER)
+        hero_box.set_halign(Gtk.Align.CENTER)
+        hero_box.set_vexpand(True)
 
         icon = Gtk.Image.new_from_icon_name("eu.wzium.Stacks")
         icon.set_pixel_size(128)
-        self.append(icon)
+        hero_box.append(icon)
 
         title_label = Gtk.Label(label=_("Welcome to Stacks!"))
         title_label.add_css_class("title-1")
         title_label.set_justify(Gtk.Justification.CENTER)
-        self.append(title_label)
+        hero_box.append(title_label)
 
         buttons_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         buttons_box.set_halign(Gtk.Align.CENTER)
@@ -55,11 +60,30 @@ class MainView(Gtk.Box):
         self.multiplayer_btn.add_css_class("pill")
         buttons_box.append(self.multiplayer_btn)
 
-        self.append(buttons_box)
+        hero_box.append(buttons_box)
+        self.append(hero_box)
+
+        how_to_play_content = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        how_to_play_content.set_halign(Gtk.Align.CENTER)
+        how_to_play_content.set_valign(Gtk.Align.CENTER)
+
+        how_to_play_icon = Gtk.Image.new_from_icon_name("help-about-symbolic")
+        how_to_play_icon.set_pixel_size(15)
+        how_to_play_content.append(how_to_play_icon)
+        how_to_play_content.append(Gtk.Label(label=_("How to play")))
+
+        self.how_to_play_btn = Gtk.Button()
+        self.how_to_play_btn.set_child(how_to_play_content)
+        self.how_to_play_btn.set_halign(Gtk.Align.CENTER)
+        self.how_to_play_btn.set_margin_bottom(20)
+        self.how_to_play_btn.add_css_class("flat")
+        self.how_to_play_btn.add_css_class("how-to-play-link")
+        self.how_to_play_btn.set_cursor_from_name("pointer")
+        self.append(self.how_to_play_btn)
 
 
 class RulesPreferencesGroup(Adw.PreferencesGroup):
-    def __init__(self, include_opponents: bool = False):
+    def __init__(self, include_opponents: bool = False, *, rules_expanded: bool = False):
         super().__init__()
         self.opponents_spin: Adw.SpinRow | None = None
 
@@ -87,11 +111,19 @@ class RulesPreferencesGroup(Adw.PreferencesGroup):
         self.cards_spin.set_digits(0)
         self.add(self.cards_spin)
 
+        self.rules_expander = Adw.ExpanderRow()
+        self.rules_expander.set_title(_("Game rules"))
+        self.rules_expander.set_subtitle(
+            _("Customize stacking, penalties, skips, and drawing")
+        )
+        self.rules_expander.set_expanded(rules_expanded)
+        self.add(self.rules_expander)
+
         self.card_stacking = Adw.SwitchRow()
         self.card_stacking.set_title(_("Card stacking"))
         self.card_stacking.set_subtitle(_("Automatically play matching non-draw cards"))
         self.card_stacking.set_active(bool(DEFAULT_RULES["card_stacking"]))
-        self.add(self.card_stacking)
+        self.rules_expander.add_row(self.card_stacking)
 
         self.draw_card_stacking = Adw.SwitchRow()
         self.draw_card_stacking.set_title(_("Draw card stacking (+2 / +4)"))
@@ -99,7 +131,7 @@ class RulesPreferencesGroup(Adw.PreferencesGroup):
             _("Automatically play matching +2 and +4 cards together")
         )
         self.draw_card_stacking.set_active(bool(DEFAULT_RULES["draw_card_stacking"]))
-        self.add(self.draw_card_stacking)
+        self.rules_expander.add_row(self.draw_card_stacking)
 
         self.draw_card_queuing = Adw.SwitchRow()
         self.draw_card_queuing.set_title(_("Draw card queuing"))
@@ -107,7 +139,7 @@ class RulesPreferencesGroup(Adw.PreferencesGroup):
             _("Chain +2 and +4 penalties onto the next player")
         )
         self.draw_card_queuing.set_active(bool(DEFAULT_RULES["draw_card_queuing"]))
-        self.add(self.draw_card_queuing)
+        self.rules_expander.add_row(self.draw_card_queuing)
 
         self.keep_turn_after_draw_penalty = Adw.SwitchRow()
         self.keep_turn_after_draw_penalty.set_title(_("Keep turn after draw penalty"))
@@ -117,7 +149,7 @@ class RulesPreferencesGroup(Adw.PreferencesGroup):
         self.keep_turn_after_draw_penalty.set_active(
             bool(DEFAULT_RULES.get("keep_turn_after_draw_penalty", False))
         )
-        self.add(self.keep_turn_after_draw_penalty)
+        self.rules_expander.add_row(self.keep_turn_after_draw_penalty)
 
         self.skip_card_queuing = Adw.SwitchRow()
         self.skip_card_queuing.set_title(_("Skip card queuing"))
@@ -127,7 +159,7 @@ class RulesPreferencesGroup(Adw.PreferencesGroup):
         self.skip_card_queuing.set_active(
             bool(DEFAULT_RULES.get("skip_card_queuing", False))
         )
-        self.add(self.skip_card_queuing)
+        self.rules_expander.add_row(self.skip_card_queuing)
 
         self._syncing_exclusive_rules = False
 
@@ -142,7 +174,7 @@ class RulesPreferencesGroup(Adw.PreferencesGroup):
         self.skip_multiple_turns.connect(
             "notify::active", self._on_skip_multiple_turns_toggled
         )
-        self.add(self.skip_multiple_turns)
+        self.rules_expander.add_row(self.skip_multiple_turns)
 
         self.skip_multiple_players = Adw.SwitchRow()
         self.skip_multiple_players.set_title(_("Stack skips across players"))
@@ -155,7 +187,7 @@ class RulesPreferencesGroup(Adw.PreferencesGroup):
         self.skip_multiple_players.connect(
             "notify::active", self._on_skip_multiple_players_toggled
         )
-        self.add(self.skip_multiple_players)
+        self.rules_expander.add_row(self.skip_multiple_players)
 
         self.draw_until_playable = Adw.SwitchRow()
         self.draw_until_playable.set_title(_("Draw until playable"))
@@ -163,13 +195,16 @@ class RulesPreferencesGroup(Adw.PreferencesGroup):
             _("Keep drawing until you get a playable card instead of drawing once")
         )
         self.draw_until_playable.set_active(bool(DEFAULT_RULES["draw_until_playable"]))
-        self.add(self.draw_until_playable)
+        self.rules_expander.add_row(self.draw_until_playable)
 
         self.allow_pass = Adw.SwitchRow()
         self.allow_pass.set_title(_("Allow passing"))
         self.allow_pass.set_subtitle(_("Allow players to pass their turn"))
         self.allow_pass.set_active(bool(DEFAULT_RULES["allow_pass"]))
-        self.add(self.allow_pass)
+        self.rules_expander.add_row(self.allow_pass)
+
+    def set_expanded(self, expanded: bool):
+        self.rules_expander.set_expanded(expanded)
 
     def _on_skip_multiple_turns_toggled(self, row: Adw.SwitchRow, _param):
         if self._syncing_exclusive_rules or not row.get_active():
@@ -401,6 +436,7 @@ class MultiplayerRulesSetupView(Gtk.Box):
             _("Configure game rules for #{room}").format(room=room_name)
         )
         self.rules_group.set_rules(initial_rules)
+        self.rules_group.set_expanded(False)
         adj = self.scroll.get_vadjustment()
         adj.set_value(adj.get_lower())
 

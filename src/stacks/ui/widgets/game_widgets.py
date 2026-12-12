@@ -17,6 +17,7 @@ __all__ = [
     "CARD_HEIGHT",
     "CARD_ICON_NAMES",
     "create_card_face",
+    "create_card_preview",
     "create_flying_card",
     "CardButton",
     "EventBanner",
@@ -73,11 +74,11 @@ def create_card_face(card: Card, icon_size: int = 36) -> Gtk.Widget:
     return label
 
 
-def _create_card_corner(card: Card) -> Gtk.Widget:
+def _create_card_corner(card: Card, icon_size: int = 12) -> Gtk.Widget:
     icon_name = _card_icon_name(card)
     if icon_name is not None:
         icon = Gtk.Image.new_from_icon_name(icon_name)
-        icon.set_pixel_size(12)
+        icon.set_pixel_size(icon_size)
         icon.add_css_class("card-corner-icon")
         return icon
 
@@ -90,6 +91,7 @@ def _build_card_content(
     card: Card,
     *,
     icon_size: int = 40,
+    corner_icon_size: int = 12,
     colorblind_mode: bool = False,
 ) -> Gtk.Overlay:
     overlay = Gtk.Overlay()
@@ -107,7 +109,7 @@ def _build_card_content(
         face_widget.set_margin_bottom(10)
     overlay.set_child(face_widget)
 
-    top_corner = _create_card_corner(card)
+    top_corner = _create_card_corner(card, icon_size=corner_icon_size)
     top_corner.set_halign(Gtk.Align.START)
     top_corner.set_valign(Gtk.Align.START)
     top_corner.add_css_class("card-corner-top")
@@ -134,7 +136,7 @@ def _build_card_content(
         overlay.add_overlay(color_label)
         overlay.set_measure_overlay(color_label, False)
     else:
-        bottom_corner = _create_card_corner(card)
+        bottom_corner = _create_card_corner(card, icon_size=corner_icon_size)
         bottom_corner.set_halign(Gtk.Align.END)
         bottom_corner.set_valign(Gtk.Align.END)
         bottom_corner.add_css_class("card-corner-bottom")
@@ -150,9 +152,13 @@ def _build_card_box(
     align: Gtk.Align = Gtk.Align.CENTER,
     colorblind_mode: bool = False,
     extra_classes: tuple[str, ...] = (),
+    width: int = CARD_WIDTH,
+    height: int = CARD_HEIGHT,
+    icon_size: int = 40,
+    corner_icon_size: int = 12,
 ) -> Gtk.Box:
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-    box.set_size_request(CARD_WIDTH, CARD_HEIGHT)
+    box.set_size_request(width, height)
     box.set_halign(align)
     box.set_valign(align)
     box.set_hexpand(False)
@@ -162,11 +168,44 @@ def _build_card_box(
     for css_class in extra_classes:
         box.add_css_class(css_class)
 
-    content = _build_card_content(card, icon_size=40, colorblind_mode=colorblind_mode)
+    content = _build_card_content(
+        card,
+        icon_size=icon_size,
+        corner_icon_size=corner_icon_size,
+        colorblind_mode=colorblind_mode,
+    )
     content.set_hexpand(True)
     content.set_vexpand(True)
     box.append(content)
     return box
+
+
+def create_card_preview(
+    card: Card,
+    *,
+    colorblind_mode: bool = False,
+    compact: bool = False,
+) -> Gtk.Box:
+    if compact:
+        widget = _build_card_box(
+            card,
+            align=Gtk.Align.CENTER,
+            colorblind_mode=colorblind_mode,
+            extra_classes=("card-preview",),
+            width=60,
+            height=88,
+            icon_size=26,
+            corner_icon_size=10,
+        )
+    else:
+        widget = _build_card_box(
+            card,
+            align=Gtk.Align.CENTER,
+            colorblind_mode=colorblind_mode,
+        )
+    widget.set_can_target(False)
+    widget.set_focusable(False)
+    return widget
 
 
 def create_flying_card(

@@ -1050,3 +1050,120 @@ msgstr "Actualizaciones"
 
 msgid "Automatically check for new versions on startup"
 msgstr "Buscar automáticamente nuevas versiones al iniciar"
+
+msgid "How to play"
+msgstr "Cómo jugar"
+
+msgid "How to Play"
+msgstr "Cómo jugar"
+
+msgid "Objective"
+msgstr "Objetivo"
+
+msgid "Be the first player to play all the cards from your hand. Each player starts with 7 cards by default. On your turn, play a matching card onto the pile or draw from the deck."
+msgstr "Sé el primer jugador en quedarte sin cartas en la mano. Por defecto cada jugador empieza con 7 cartas. En tu turno, juega una carta compatible sobre la pila o roba del mazo."
+
+msgid "Examples"
+msgstr "Ejemplos"
+
+msgid "Matching Color or Number"
+msgstr "Coincidir en color o número"
+
+msgid "On the table"
+msgstr "En la mesa"
+
+msgid "Playable cards"
+msgstr "Cartas jugables"
+
+msgid "Same color"
+msgstr "Mismo color"
+
+msgid "Same number"
+msgstr "Mismo número"
+
+msgid "Anytime"
+msgstr "En cualquier momento"
+
+msgid "Match the top card's color or value, or play a Wildcard. If you have no playable card, draw from the deck."
+msgstr "Iguala el color o el valor de la carta superior, o juega un Comodín. Si no tienes ninguna carta jugable, roba del mazo."
+
+msgid "Stacking Identical Values"
+msgstr "Apilar valores idénticos"
+
+msgid "In your hand"
+msgstr "En tu mano"
+
+msgid "Played together"
+msgstr "Jugadas a la vez"
+
+msgid "With Card stacking enabled (on by default), playing one card automatically drops all other cards of the same value from your hand at once."
+msgstr "Con el apilamiento de cartas activado (activado por defecto), jugar una carta descarta automáticamente todas las demás cartas del mismo valor de tu mano a la vez."
+
+msgid "Chaining Draw Penalties"
+msgstr "Encadenar penalizaciones de robo"
+
+msgid "Next player draws 4"
+msgstr "El siguiente jugador roba 4"
+
+msgid "When Draw card queuing is enabled in Game Settings, you can pass a +2 or +4 penalty to the next player by playing a matching draw card instead of drawing."
+msgstr "Cuando la cola de cartas de robo está activada en los ajustes del juego, puedes pasar una penalización de +2 o +4 al siguiente jugador jugando una carta de robo compatible en lugar de robar."
+
+msgid "Cards"
+msgstr "Cartas"
+
+msgid "Number Cards (0–9)"
+msgstr "Cartas numéricas (0–9)"
+
+msgid "Standard cards in four colors. Play one matching the active color or number."
+msgstr "Cartas estándar en cuatro colores. Juega una que coincida con el color activo o el número."
+
+msgid "Skips the next player's turn. With Skip card queuing enabled, players can chain Skip cards onto the next player instead of being blocked immediately."
+msgstr "Salta el turno del siguiente jugador. Con la cola de saltos activada, los jugadores pueden encadenar cartas de salto hacia el siguiente jugador en lugar de quedar bloqueados de inmediato."
+
+msgid "Reverses the direction of play. In a two-player game, it acts like a Skip and gives you another turn immediately."
+msgstr "Invierte el sentido del juego. En partidas de dos jugadores, actúa como un Salto y te da otro turno de inmediato."
+
+msgid "Draw Two (+2)"
+msgstr "Roba dos (+2)"
+
+msgid "Forces the next player to draw 2 cards. Can also be stacked or chained when enabled in Game Settings."
+msgstr "Obliga al siguiente jugador a robar 2 cartas. También se puede apilar o encadenar si está activado en los ajustes del juego."
+
+msgid "Can be played on any card. Lets you choose the next active color."
+msgstr "Se puede jugar sobre cualquier carta. Te permite elegir el siguiente color activo."
+
+msgid "Wild Draw Four (+4)"
+msgstr "Comodín +4"
+
+msgid "Can be played on any card. Forces the next player to draw 4 cards and lets you choose the next active color."
+msgstr "Se puede jugar sobre cualquier carta. Obliga al siguiente jugador a robar 4 cartas y te permite elegir el siguiente color activo."
+
+msgid "Tips & Controls"
+msgstr "Consejos y controles"
+
+msgid "Customizable Rules"
+msgstr "Reglas personalizables"
+
+msgid "Before starting a match or creating a room, customize starting cards, stacking, draw and skip queuing, drawing until playable, and passing."
+msgstr "Antes de empezar una partida o crear una sala, personaliza las cartas iniciales, el apilamiento, el encadenamiento de robos y saltos, robar hasta poder jugar y pasar turno."
+
+msgid "Keyboard Shortcuts"
+msgstr "Atajos de teclado"
+
+msgid "Press 1–9 to play a card, D to draw, P to pass, and 1–4 to pick a wildcard color. Press Ctrl+? anytime to view all shortcuts."
+msgstr "Pulsa 1–9 para jugar una carta, D para robar, P para pasar y 1–4 para elegir el color de un comodín. Pulsa Ctrl+? en cualquier momento para ver todos los atajos."
+
+msgid "Game rules"
+msgstr "Reglas del juego"
+
+msgid "Customize stacking, penalties, skips, and drawing"
+msgstr "Personaliza el apilamiento, las penalizaciones, los saltos y el robo"
+
+msgid "Turn direction: clockwise (left to right)"
+msgstr "Sentido del turno: horario (de izquierda a derecha)"
+
+msgid "Turn direction: counter-clockwise (right to left)"
+msgstr "Sentido del turno: antihorario (de derecha a izquierda)"
+
+msgid "Last card!"
+msgstr "¡Última carta!"
