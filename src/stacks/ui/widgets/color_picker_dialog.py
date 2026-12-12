@@ -39,20 +39,39 @@ COLOR_KEY_MAP = {
 
 def show_color_picker_dialog(
     parent: Optional[Gtk.Window],
-    allow_cancel: bool,
     on_color_selected: Callable[[CardColor], None],
-    on_cancelled: Optional[Callable[[], None]] = None,
     colorblind_mode: bool = False,
-) -> Adw.MessageDialog:
-    dialog = Adw.MessageDialog()
+) -> Adw.Dialog:
+    dialog = Adw.Dialog()
+    dialog.set_title(_("Choose color"))
+    dialog.set_content_width(400)
+    dialog.set_follows_content_size(True)
+    dialog.set_can_close(False)
+    if hasattr(Adw, "DialogPresentationMode"):
+        dialog.set_presentation_mode(Adw.DialogPresentationMode.BOTTOM_SHEET)
     if colorblind_mode:
         dialog.add_css_class("colorblind-mode")
-    dialog.set_heading(_("Choose color"))
-    dialog.set_body(_("You played a wildcard. Which color do you choose?"))
+
+    header_bar = Adw.HeaderBar()
+    header_bar.set_show_start_title_buttons(False)
+    header_bar.set_show_end_title_buttons(False)
+
+    content_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+    content_box.set_margin_top(8)
+    content_box.set_margin_bottom(24)
+    content_box.set_margin_start(20)
+    content_box.set_margin_end(20)
+
+    body_label = Gtk.Label(label=_("You played a wildcard. Which color do you choose?"))
+    body_label.add_css_class("dim-label")
+    body_label.set_wrap(True)
+    body_label.set_justify(Gtk.Justification.CENTER)
+    body_label.set_halign(Gtk.Align.CENTER)
+    content_box.append(body_label)
 
     grid = Gtk.Grid()
-    grid.set_row_spacing(8)
-    grid.set_column_spacing(8)
+    grid.set_row_spacing(10)
+    grid.set_column_spacing(10)
     grid.set_row_homogeneous(True)
     grid.set_column_homogeneous(True)
     grid.add_css_class("color-picker-grid")
@@ -64,7 +83,7 @@ def show_color_picker_dialog(
         if handled:
             return
         handled = True
-        dialog.destroy()
+        dialog.force_close()
         on_color_selected(color)
 
     for idx, (card_color, css_key, label_fn) in enumerate(COLOR_CHOICES):
@@ -95,26 +114,12 @@ def show_color_picker_dialog(
         btn.connect("clicked", lambda _b, c=card_color: choose_color(c))
         grid.attach(btn, idx % 2, idx // 2, 1, 1)
 
-    dialog.set_extra_child(grid)
+    content_box.append(grid)
 
-    if allow_cancel:
-        dialog.add_response("cancel", _("Cancel"))
-        dialog.set_close_response("cancel")
-
-        def _on_response(_dlg, _resp: str):
-            nonlocal handled
-            if handled:
-                return
-            handled = True
-            if on_cancelled is not None:
-                on_cancelled()
-
-        dialog.connect("response", _on_response)
-    else:
-        dialog.connect("close-request", lambda _dlg: True)
-
-    if parent is not None:
-        dialog.set_transient_for(parent)
+    toolbar_view = Adw.ToolbarView()
+    toolbar_view.add_top_bar(header_bar)
+    toolbar_view.set_content(content_box)
+    dialog.set_child(toolbar_view)
 
     def _on_key_pressed(
         _ctrl: Gtk.EventControllerKey,
@@ -137,8 +142,9 @@ def show_color_picker_dialog(
         return True
 
     key_controller = Gtk.EventControllerKey()
+    key_controller.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
     key_controller.connect("key-pressed", _on_key_pressed)
     dialog.add_controller(key_controller)
 
-    dialog.present()
+    dialog.present(parent)
     return dialog

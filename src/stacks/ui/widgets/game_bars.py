@@ -183,7 +183,7 @@ class GameActionBar(Gtk.Box):
         on_draw: Callable[[], None],
         on_pass: Callable[[], None],
     ):
-        super().__init__(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        super().__init__(orientation=Gtk.Orientation.HORIZONTAL, spacing=0)
         self.set_halign(Gtk.Align.CENTER)
         self.set_margin_top(4)
         self._on_draw = on_draw
@@ -191,11 +191,43 @@ class GameActionBar(Gtk.Box):
         self.draw_btn: Optional[Gtk.Button] = None
         self.pass_btn: Optional[Gtk.Button] = None
 
+        self._stack = Gtk.Stack()
+        self._stack.set_vhomogeneous(True)
+        self._stack.set_hhomogeneous(False)
+        self._stack.set_transition_type(Gtk.StackTransitionType.NONE)
+        self._stack.set_halign(Gtk.Align.CENTER)
+
+        self._status_label = Gtk.Label(label="")
+        self._status_label.add_css_class("title-3")
+        self._status_label.set_valign(Gtk.Align.CENTER)
+        self._status_label.set_halign(Gtk.Align.CENTER)
+        self._stack.add_named(self._status_label, "status")
+
+        self._buttons_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        self._buttons_box.set_halign(Gtk.Align.CENTER)
+        self._buttons_box.set_valign(Gtk.Align.CENTER)
+        self._stack.add_named(self._buttons_box, "actions")
+
+        self.append(self._stack)
+        self._ensure_button_height_baseline()
+
+    def _clear_buttons_box(self):
+        for child in list(self._buttons_box):
+            self._buttons_box.remove(child)
+
+    def _ensure_button_height_baseline(self):
+        if self._buttons_box.get_first_child() is None:
+            placeholder = Gtk.Button(label=_("Draw a card"))
+            placeholder.set_sensitive(False)
+            self._buttons_box.append(placeholder)
+
     def clear(self):
-        for child in list(self):
-            self.remove(child)
+        self._status_label.set_label("")
+        self._clear_buttons_box()
+        self._ensure_button_height_baseline()
         self.draw_btn = None
         self.pass_btn = None
+        self._stack.set_visible_child_name("status")
 
     def render(
         self,
@@ -209,19 +241,24 @@ class GameActionBar(Gtk.Box):
         has_drawn: bool,
         has_playable: bool,
     ):
-        self.clear()
+        self.draw_btn = None
+        self.pass_btn = None
 
         if is_thinking:
-            label = Gtk.Label(label=_("Thinking..."))
-            label.add_css_class("title-3")
-            self.append(label)
+            self._status_label.set_label(_("Thinking..."))
+            self._ensure_button_height_baseline()
+            self._stack.set_visible_child_name("status")
             return
 
         if not is_your_turn:
-            label = Gtk.Label(label=_("Waiting for move: {name}").format(name=waiting_name))
-            label.add_css_class("title-3")
-            self.append(label)
+            self._status_label.set_label(
+                _("Waiting for move: {name}").format(name=waiting_name)
+            )
+            self._ensure_button_height_baseline()
+            self._stack.set_visible_child_name("status")
             return
+
+        self._clear_buttons_box()
 
         draw_until_playable = bool(rules.get("draw_until_playable", True))
         allow_pass = bool(rules.get("allow_pass", True))
@@ -252,7 +289,7 @@ class GameActionBar(Gtk.Box):
 
         draw_btn.connect("clicked", lambda _w: self._on_draw())
         self.draw_btn = draw_btn
-        self.append(draw_btn)
+        self._buttons_box.append(draw_btn)
 
         if pending_skips > 0:
             skip_multiple_turns = bool(rules.get("skip_multiple_turns", False))
@@ -268,7 +305,7 @@ class GameActionBar(Gtk.Box):
             pass_btn.add_css_class("destructive-action")
             pass_btn.connect("clicked", lambda _w: self._on_pass())
             self.pass_btn = pass_btn
-            self.append(pass_btn)
+            self._buttons_box.append(pass_btn)
         elif allow_pass:
             pass_btn = Gtk.Button(label=_("Pass"))
             if pending_draw > 0:
@@ -282,7 +319,9 @@ class GameActionBar(Gtk.Box):
                 )
             pass_btn.connect("clicked", lambda _w: self._on_pass())
             self.pass_btn = pass_btn
-            self.append(pass_btn)
+            self._buttons_box.append(pass_btn)
+
+        self._stack.set_visible_child_name("actions")
 
 
 class HandView(Gtk.ScrolledWindow):

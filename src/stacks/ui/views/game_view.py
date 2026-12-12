@@ -45,7 +45,7 @@ class GameView(Gtk.Box):
         self._players_scroll_idle_id: Optional[int] = None
         self._last_scrolled_active_card: Optional[PlayerCard] = None
         self._pending_wild_button: Optional[CardButton] = None
-        self._active_color_dialog: Optional[Adw.MessageDialog] = None
+        self._active_color_dialog: Optional[Adw.Dialog] = None
         self._last_stack_badge_count = 1
         self._last_stacked_cards: list[Card] = []
         self._animate_table_card = False
@@ -56,9 +56,20 @@ class GameView(Gtk.Box):
         self.mp_state = MultiplayerGameState()
 
         self.content_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        self.content_box.set_valign(Gtk.Align.CENTER)
+        self.content_box.set_hexpand(True)
+
+        content_clamp = Adw.Clamp()
+        content_clamp.set_maximum_size(1160)
+        content_clamp.set_tightening_threshold(900)
+        content_clamp.set_valign(Gtk.Align.CENTER)
+        content_clamp.set_vexpand(True)
+        content_clamp.set_hexpand(True)
+        content_clamp.set_child(self.content_box)
+
         self.main_scroll = Gtk.ScrolledWindow()
         self.main_scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
-        self.main_scroll.set_child(self.content_box)
+        self.main_scroll.set_child(content_clamp)
         self.main_scroll.set_vexpand(True)
         self.main_scroll.set_hexpand(True)
 
@@ -351,7 +362,7 @@ class GameView(Gtk.Box):
         if self._active_color_dialog is not None:
             dialog = self._active_color_dialog
             self._active_color_dialog = None
-            dialog.destroy()
+            dialog.force_close()
         for player_card in self.player_cards.values():
             player_card.stop_animations()
         self.sp_session.stop()
@@ -795,21 +806,14 @@ class GameView(Gtk.Box):
 
     def show_color_picker(self):
         if self._active_color_dialog is not None:
-            self._active_color_dialog.destroy()
+            self._active_color_dialog.force_close()
             self._active_color_dialog = None
 
         self._active_color_dialog = show_color_picker_dialog(
             parent=self._get_parent_window(),
-            allow_cancel=self.mp_state.active,
             on_color_selected=self._on_color_selected,
-            on_cancelled=self._on_color_cancelled,
             colorblind_mode=self.preferences.colorblind_mode,
         )
-
-    def _on_color_cancelled(self):
-        self._active_color_dialog = None
-        self.mp_state.pending_wild_card = None
-        self._pending_wild_button = None
 
     def _on_color_selected(self, color: CardColor):
         self._active_color_dialog = None

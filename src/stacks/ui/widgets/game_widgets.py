@@ -408,7 +408,12 @@ class TableCardView(Gtk.Box):
             if animate:
                 self._pulse_stack_badge()
         else:
-            self.table_card_overlay.set_child(last_card_display)
+            single_stage = Gtk.Box()
+            single_stage.set_halign(Gtk.Align.CENTER)
+            single_stage.set_valign(Gtk.Align.CENTER)
+            single_stage.add_css_class("table-stack-stage")
+            single_stage.append(last_card_display)
+            self.table_card_overlay.set_child(single_stage)
             self.stack_badge.set_visible(False)
 
     def _pulse_stack_badge(self):
