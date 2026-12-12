@@ -249,10 +249,14 @@
     background-color: var(--accent-bg-color);
 }
 
+.players-box {
+    padding: 4px 10px 8px 10px;
+}
+
 .hand-scroll {
     border-radius: 12px;
 }
 
 .hand-box {
-    padding: 20px 14px 12px 14px;
+    padding: 16px 14px 10px 14px;
 }

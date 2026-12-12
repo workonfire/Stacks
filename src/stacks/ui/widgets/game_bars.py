@@ -119,7 +119,7 @@ class GameActionBar(Gtk.Box):
     ):
         super().__init__(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
         self.set_halign(Gtk.Align.CENTER)
-        self.set_margin_top(12)
+        self.set_margin_top(4)
         self._on_draw = on_draw
         self._on_pass = on_pass
         self.draw_btn: Optional[Gtk.Button] = None

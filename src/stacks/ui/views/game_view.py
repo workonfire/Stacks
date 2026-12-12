@@ -41,6 +41,9 @@ class GameView(Gtk.Box):
         self.is_multiplayer = False
         self.player_cards: dict[Any, PlayerCard] = {}
         self._computer_timer_id: Optional[int] = None
+        self._players_scroll_anim: Optional[Adw.TimedAnimation] = None
+        self._players_scroll_idle_id: Optional[int] = None
+        self._last_scrolled_active_card: Optional[PlayerCard] = None
         self._pending_wild_button: Optional[CardButton] = None
         self._active_color_dialog: Optional[Adw.MessageDialog] = None
         self._last_stack_badge_count = 1
@@ -51,7 +54,7 @@ class GameView(Gtk.Box):
         self.sp_session = SingleplayerSession(self.stats)
         self.mp_state = MultiplayerGameState()
 
-        self.content_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        self.content_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         self.main_scroll = Gtk.ScrolledWindow()
         self.main_scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
         self.main_scroll.set_child(self.content_box)
@@ -125,6 +128,7 @@ class GameView(Gtk.Box):
         self.players_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
         self.players_box.set_halign(Gtk.Align.CENTER)
         self.players_box.set_homogeneous(True)
+        self.players_box.add_css_class("players-box")
 
         self.players_scroll = Gtk.ScrolledWindow()
         self.players_scroll.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.NEVER)
@@ -133,6 +137,12 @@ class GameView(Gtk.Box):
         self.players_scroll.set_kinetic_scrolling(True)
         self.players_scroll.set_hexpand(True)
         self.players_scroll.set_child(self.players_box)
+
+        players_wheel = Gtk.EventControllerScroll.new(
+            Gtk.EventControllerScrollFlags.VERTICAL
+        )
+        players_wheel.connect("scroll", self._on_players_wheel_scroll)
+        self.players_scroll.add_controller(players_wheel)
         self.content_box.append(self.players_scroll)
 
         hand_label = Gtk.Label()
@@ -163,7 +173,86 @@ class GameView(Gtk.Box):
         if isinstance(root, Gtk.Window):
             self.parent_window = root
 
+    def _cancel_players_scroll(self):
+        if self._players_scroll_idle_id is not None:
+            GLib.source_remove(self._players_scroll_idle_id)
+            self._players_scroll_idle_id = None
+        if self._players_scroll_anim is not None:
+            self._players_scroll_anim.pause()
+            self._players_scroll_anim = None
+
+    def _on_players_wheel_scroll(self, _controller, _dx: float, dy: float) -> bool:
+        if dy == 0:
+            return False
+        adj = self.players_scroll.get_hadjustment()
+        if adj.get_upper() <= adj.get_page_size():
+            return False
+        self._cancel_players_scroll()
+        step = adj.get_step_increment() or 40.0
+        max_value = max(adj.get_lower(), adj.get_upper() - adj.get_page_size())
+        adj.set_value(max(adj.get_lower(), min(adj.get_value() + dy * step, max_value)))
+        return True
+
+    def _schedule_scroll_active_player(self, card_widget: PlayerCard):
+        self._cancel_players_scroll()
+        self._players_scroll_idle_id = GLib.idle_add(
+            self._scroll_active_player_into_view,
+            card_widget,
+        )
+
+    def _scroll_active_player_into_view(self, card_widget: PlayerCard) -> bool:
+        self._players_scroll_idle_id = None
+        if (
+            card_widget.get_parent() is not self.players_box
+            or not self.players_scroll.get_mapped()
+        ):
+            return False
+
+        adj = self.players_scroll.get_hadjustment()
+        page_size = adj.get_page_size()
+        lower = adj.get_lower()
+        upper = adj.get_upper()
+        max_scroll = max(lower, upper - page_size)
+        if max_scroll <= lower:
+            return False
+
+        ok, bounds = card_widget.compute_bounds(self.players_box)
+        if not ok or bounds.get_width() <= 0:
+            return False
+
+        card_center_x = bounds.get_x() + bounds.get_width() / 2.0
+        target_value = max(lower, min(card_center_x - page_size / 2.0, max_scroll))
+        current_value = adj.get_value()
+        if abs(target_value - current_value) < 1.0:
+            return False
+
+        gtk_settings = Gtk.Settings.get_default()
+        animations_enabled = (
+            gtk_settings is None
+            or bool(gtk_settings.get_property("gtk-enable-animations"))
+        )
+        if not animations_enabled or (
+            not self.mp_state.active and self.preferences.computer_speed == "instant"
+        ):
+            adj.set_value(target_value)
+            return False
+
+        target = Adw.CallbackAnimationTarget.new(adj.set_value)
+        anim = Adw.TimedAnimation.new(
+            self.players_scroll,
+            current_value,
+            target_value,
+            220,
+            target,
+        )
+        anim.set_easing(Adw.Easing.EASE_OUT_CUBIC)
+        self._players_scroll_anim = anim
+        anim.play()
+        return False
+
     def _clear_players_box(self):
+        self._cancel_players_scroll()
+        self._last_scrolled_active_card = None
         for child in list(self.players_box):
             self.players_box.remove(child)
         self.player_cards.clear()
@@ -253,6 +342,8 @@ class GameView(Gtk.Box):
         self.event_banner.stop_animations()
         self.table_card_view.stop_animations()
         self.flight_animator.cancel()
+        self._cancel_players_scroll()
+        self._last_scrolled_active_card = None
         self._pending_wild_button = None
         self.action_bar.clear()
         if self._active_color_dialog is not None:
@@ -448,10 +539,17 @@ class GameView(Gtk.Box):
         if top_card is not None:
             self._render_table_card(top_card)
 
+        active_card: Optional[PlayerCard] = None
         for card_widget, is_active, skipped_turns, card_count in player_rows:
             card_widget.set_active(is_active)
             card_widget.set_skipped_turns(skipped_turns)
             card_widget.update_count(card_count, animate=animate_counts)
+            if is_active:
+                active_card = card_widget
+
+        if active_card is not None and active_card is not self._last_scrolled_active_card:
+            self._last_scrolled_active_card = active_card
+            self._schedule_scroll_active_player(active_card)
 
         self.flight_animator.clear_hidden_hand_buttons()
         self.hand_view.render(
