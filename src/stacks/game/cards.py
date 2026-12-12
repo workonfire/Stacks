@@ -24,6 +24,38 @@ COLOR_NAMES = {
     CardColor.YELLOW: lambda: _("Yellow"),
 }
 
+COLOR_SYMBOLS = {
+    CardColor.BLUE: "●",
+    CardColor.RED: "▲",
+    CardColor.GREEN: "■",
+    CardColor.YELLOW: "◆",
+}
+
+_COLOR_SORT_ORDER = {
+    CardColor.BLUE: 0,
+    CardColor.RED: 1,
+    CardColor.GREEN: 2,
+    CardColor.YELLOW: 3,
+}
+
+_TYPE_SORT_ORDER = {
+    CardType.CARD_0: 0,
+    CardType.CARD_1: 1,
+    CardType.CARD_2: 2,
+    CardType.CARD_3: 3,
+    CardType.CARD_4: 4,
+    CardType.CARD_5: 5,
+    CardType.CARD_6: 6,
+    CardType.CARD_7: 7,
+    CardType.CARD_8: 8,
+    CardType.CARD_9: 9,
+    CardType.CARD_SKIP: 10,
+    CardType.CARD_REVERSE: 11,
+    CardType.CARD_PLUS_2: 12,
+    CardType.CARD_WILDCARD: 13,
+    CardType.CARD_PLUS_4: 14,
+}
+
 
 def format_card_type(card_type: Optional[CardType]) -> str:
     if card_type is None or card_type == CardType.CARD_WILDCARD:
@@ -42,6 +74,33 @@ def format_color(color: Optional[CardColor]) -> str:
         return _("Wildcard")
     formatter = COLOR_NAMES.get(color)
     return formatter() if formatter is not None else color.name
+
+
+def format_color_symbol(color: Optional[CardColor]) -> str:
+    if color is None:
+        return ""
+    return COLOR_SYMBOLS.get(color, "")
+
+
+def format_color_badge(color: Optional[CardColor], *, colorblind: bool = False) -> str:
+    if color is None:
+        return ""
+    name = format_color(color).upper()
+    if colorblind:
+        symbol = format_color_symbol(color)
+        if symbol:
+            return f"{symbol} {name}"
+    return name
+
+
+def sort_hand_cards(cards: list[Card]) -> list[Card]:
+    return sorted(
+        cards,
+        key=lambda card: (
+            4 if (card.is_wild or card.color is None) else _COLOR_SORT_ORDER.get(card.color, 4),
+            _TYPE_SORT_ORDER.get(card.card_type, 99) if card.card_type is not None else 13,
+        ),
+    )
 
 
 def format_card(card: Card) -> str:

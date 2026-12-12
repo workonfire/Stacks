@@ -894,3 +894,168 @@ msgstr "Nie znaleziono pobranego pliku instalatora."
 
 msgid "Failed to launch the installer: {error}"
 msgstr "Nie udało się uruchomić instalatora: {error}"
+
+msgid "Keep turn after draw penalty"
+msgstr "Zachowaj turę po karze dobierania"
+
+msgid "Allow playing a card right after being forced to draw +2 or +4"
+msgstr "Pozwól zagrać kartę od razu po wymuszonym dobraniu +2 lub +4"
+
+msgid "Skip card queuing"
+msgstr "Kolejkowanie kart Postój"
+
+msgid "Chain Skip cards onto the next player instead of blocking immediately"
+msgstr "Przekazuj i kumuluj karty Postój na kolejnego gracza zamiast od razu blokować"
+
+msgid "Stack skips on one player"
+msgstr "Kumulacja postojów na jednym graczu"
+
+msgid "Block the target player for multiple turns when Skip cards are stacked or queued"
+msgstr "Blokuj kolejnego gracza na wiele tur po dołożeniu lub zakolejkowaniu kart Postój"
+
+msgid "Stack skips across players"
+msgstr "Kumulacja postojów na kolejnych graczach"
+
+msgid "Skip multiple consecutive players for one turn each when Skip cards are stacked or queued"
+msgstr "Blokuj wielu kolejnych graczy po jednej turze po dołożeniu lub zakolejkowaniu kart Postój"
+
+msgid "You must play a skip card or pass to accept the skip."
+msgstr "Musisz zagrać kartę Postój albo spasować, aby przyjąć blokadę."
+
+msgid "Rules 'skip_multiple_turns' and 'skip_multiple_players' cannot both be enabled."
+msgstr "Zasady kumulacji postojów na jednym graczu i na kolejnych graczach nie mogą być włączone jednocześnie."
+
+msgid "Queued skip: {count} turn"
+msgid_plural "Queued skips: {count} turns"
+msgstr[0] "Kolejka postojów: {count} tura"
+msgstr[1] "Kolejka postojów: {count} tury"
+msgstr[2] "Kolejka postojów: {count} tur"
+
+msgid "Accept skip"
+msgstr "Przyjmij postój"
+
+msgid "Accept skip ({count} turn)"
+msgid_plural "Accept skip ({count} turns)"
+msgstr[0] "Przyjmij postój ({count} tura)"
+msgstr[1] "Przyjmij postój ({count} tury)"
+msgstr[2] "Przyjmij postój ({count} tur)"
+
+msgid "Blocked for {count} turn"
+msgid_plural "Blocked for {count} turns"
+msgstr[0] "Zablokowany(a) na {count} turę"
+msgstr[1] "Zablokowany(a) na {count} tury"
+msgstr[2] "Zablokowany(a) na {count} tur"
+
+msgid "You were skipped"
+msgstr "Zostałeś(aś) zablokowany(a)"
+
+msgid "{actor} was skipped"
+msgstr "{actor} został(a) zablokowany(a)"
+
+msgid "You were skipped for {count} turn"
+msgid_plural "You were skipped for {count} turns"
+msgstr[0] "Zostałeś(aś) zablokowany(a) na {count} turę"
+msgstr[1] "Zostałeś(aś) zablokowany(a) na {count} tury"
+msgstr[2] "Zostałeś(aś) zablokowany(a) na {count} tur"
+
+msgid "{actor} was skipped for {count} turn"
+msgid_plural "{actor} was skipped for {count} turns"
+msgstr[0] "{actor} został(a) zablokowany(a) na {count} turę"
+msgstr[1] "{actor} został(a) zablokowany(a) na {count} tury"
+msgstr[2] "{actor} został(a) zablokowany(a) na {count} tur"
+
+msgid "{count} turn was skipped starting with you"
+msgid_plural "{count} turns were skipped starting with you"
+msgstr[0] "Pominięto {count} turę, zaczynając od Ciebie"
+msgstr[1] "Pominięto {count} tury, zaczynając od Ciebie"
+msgstr[2] "Pominięto {count} tur, zaczynając od Ciebie"
+
+msgid "{count} turn was skipped starting with {actor}"
+msgid_plural "{count} turns were skipped starting with {actor}"
+msgstr[0] "Pominięto {count} turę, zaczynając od {actor}"
+msgstr[1] "Pominięto {count} tury, zaczynając od {actor}"
+msgstr[2] "Pominięto {count} tur, zaczynając od {actor}"
+
+msgid "You stacked {stacks} × Skip — {pending} queued!"
+msgstr "Dołożyłeś(aś) {stacks} × Postój — w kolejce {pending}!"
+
+msgid "{actor} stacked {stacks} × Skip — {pending} queued!"
+msgstr "{actor} dołożył(a) {stacks} × Postój — w kolejce {pending}!"
+
+msgid "You played Skip — {pending} queued!"
+msgstr "Zagrałeś(aś) Postój — w kolejce {pending}!"
+
+msgid "{actor} played Skip — {pending} queued!"
+msgstr "{actor} zagrał(a) Postój — w kolejce {pending}!"
+
+msgid "You stacked {stacks} × Skip — {target} blocked for {turns} turn!"
+msgid_plural "You stacked {stacks} × Skip — {target} blocked for {turns} turns!"
+msgstr[0] "Dołożyłeś(aś) {stacks} × Postój — {target} zablokowany(a) na {turns} turę!"
+msgstr[1] "Dołożyłeś(aś) {stacks} × Postój — {target} zablokowany(a) na {turns} tury!"
+msgstr[2] "Dołożyłeś(aś) {stacks} × Postój — {target} zablokowany(a) na {turns} tur!"
+
+msgid "{actor} stacked {stacks} × Skip — you are blocked for {turns} turn!"
+msgid_plural "{actor} stacked {stacks} × Skip — you are blocked for {turns} turns!"
+msgstr[0] "{actor} dołożył(a) {stacks} × Postój — zostałeś(aś) zablokowany(a) na {turns} turę!"
+msgstr[1] "{actor} dołożył(a) {stacks} × Postój — zostałeś(aś) zablokowany(a) na {turns} tury!"
+msgstr[2] "{actor} dołożył(a) {stacks} × Postój — zostałeś(aś) zablokowany(a) na {turns} tur!"
+
+msgid "{actor} stacked {stacks} × Skip — {target} blocked for {turns} turn!"
+msgid_plural "{actor} stacked {stacks} × Skip — {target} blocked for {turns} turns!"
+msgstr[0] "{actor} dołożył(a) {stacks} × Postój — {target} zablokowany(a) na {turns} turę!"
+msgstr[1] "{actor} dołożył(a) {stacks} × Postój — {target} zablokowany(a) na {turns} tury!"
+msgstr[2] "{actor} dołożył(a) {stacks} × Postój — {target} zablokowany(a) na {turns} tur!"
+
+msgid "You stacked {stacks} × Skip — {turns} turn skipped!"
+msgid_plural "You stacked {stacks} × Skip — {turns} turns skipped!"
+msgstr[0] "Dołożyłeś(aś) {stacks} × Postój — pominięto {turns} turę!"
+msgstr[1] "Dołożyłeś(aś) {stacks} × Postój — pominięto {turns} tury!"
+msgstr[2] "Dołożyłeś(aś) {stacks} × Postój — pominięto {turns} tur!"
+
+msgid "{actor} stacked {stacks} × Skip — {turns} turn skipped!"
+msgid_plural "{actor} stacked {stacks} × Skip — {turns} turns skipped!"
+msgstr[0] "{actor} dołożył(a) {stacks} × Postój — pominięto {turns} turę!"
+msgstr[1] "{actor} dołożył(a) {stacks} × Postój — pominięto {turns} tury!"
+msgstr[2] "{actor} dołożył(a) {stacks} × Postój — pominięto {turns} tur!"
+
+msgid "Preferences"
+msgstr "Ustawienia"
+
+msgid "Slow"
+msgstr "Wolno"
+
+msgid "Normal"
+msgstr "Normalnie"
+
+msgid "Fast"
+msgstr "Szybko"
+
+msgid "Instant"
+msgstr "Natychmiast"
+
+msgid "Computer turn speed"
+msgstr "Szybkość ruchów komputera"
+
+msgid "Delay between computer moves in singleplayer"
+msgstr "Opóźnienie między ruchami komputera w trybie jednoosobowym"
+
+msgid "Sort cards in hand"
+msgstr "Sortuj karty w ręce"
+
+msgid "Automatically sort your cards by color and value"
+msgstr "Automatycznie porządkuj karty według koloru i wartości"
+
+msgid "Accessibility"
+msgstr "Dostępność"
+
+msgid "Colorblind mode"
+msgstr "Tryb dla daltonistów"
+
+msgid "Use a colorblind-friendly palette and show color symbols and names on cards"
+msgstr "Użyj palety przyjaznej daltonistom oraz pokazuj symbole i nazwy kolorów na kartach"
+
+msgid "Updates"
+msgstr "Aktualizacje"
+
+msgid "Automatically check for new versions on startup"
+msgstr "Automatycznie sprawdzaj dostępność nowych wersji przy uruchomieniu"

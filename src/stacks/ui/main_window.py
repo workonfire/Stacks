@@ -12,6 +12,7 @@ from stackslib.game import Game, Player
 from stackslib.rules import DEFAULT_RULES, normalize_rules
 from ..game.stats import GameStats
 from ..i18n import _
+from ..settings import AppPreferences, load_app_preferences
 from .multiplayer_coordinator import MultiplayerCoordinator
 from .update_controller import UpdateController
 from .views.game_summary_view import GameSummaryView
@@ -25,6 +26,7 @@ from .widgets.dialogs import (
     show_error_dialog,
     show_multiplayer_connect_dialog,
 )
+from .widgets.preferences_dialog import show_preferences_dialog
 from .widgets.shortcuts_dialog import show_shortcuts
 
 logging.basicConfig(level=logging.DEBUG)
@@ -37,6 +39,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.set_title("Stacks")
         self.game: Optional[Game] = None
         self.human_player: Optional[Player] = None
+        self.preferences = load_app_preferences()
         self._last_game_settings: dict[str, Any] = {
             "rules": dict(DEFAULT_RULES),
             "opponents": 1,
@@ -45,6 +48,7 @@ class MainWindow(Adw.ApplicationWindow):
         }
         self.connect("close-request", self.on_close_request)
         self.setup_ui()
+        self.apply_preferences(self.preferences)
         self.setup_actions()
         self.setup_shortcuts()
         self.updater.start()
@@ -82,7 +86,10 @@ class MainWindow(Adw.ApplicationWindow):
         self.multiplayer_room_page.set_tag("multiplayer_room")
         self.multiplayer_room_page.set_can_pop(False)
 
-        self.game_view = GameView(on_game_finished=self.show_game_summary)
+        self.game_view = GameView(
+            on_game_finished=self.show_game_summary,
+            preferences=self.preferences,
+        )
         self.game_page = Adw.NavigationPage.new(self.game_view, _("Game"))
         self.game_page.set_tag("game")
         self.game_page.set_can_pop(False)
@@ -144,19 +151,16 @@ class MainWindow(Adw.ApplicationWindow):
         self.chat_menu_btn.set_visible(False)
 
         menu = Gio.Menu()
+        prefs_section = Gio.Menu()
+        prefs_section.append(_("Preferences"), "win.preferences")
         if self.updater.supported:
-            update_section = Gio.Menu()
-            update_section.append(_("Check for Updates"), "win.check-updates")
-            update_section.append(_("Automatic Update Checks"), "win.auto-check-updates")
-            menu.append_section(None, update_section)
+            prefs_section.append(_("Check for Updates"), "win.check-updates")
+        menu.append_section(None, prefs_section)
 
-            info_section = Gio.Menu()
-            info_section.append(_("Keyboard shortcuts"), "win.show-shortcuts")
-            info_section.append(_("About"), "win.about")
-            menu.append_section(None, info_section)
-        else:
-            menu.append(_("Keyboard shortcuts"), "win.show-shortcuts")
-            menu.append(_("About"), "win.about")
+        info_section = Gio.Menu()
+        info_section.append(_("Keyboard shortcuts"), "win.show-shortcuts")
+        info_section.append(_("About"), "win.about")
+        menu.append_section(None, info_section)
 
         self.menu_btn = Gtk.MenuButton()
         self.menu_btn.set_icon_name("open-menu-symbolic")
@@ -208,6 +212,7 @@ class MainWindow(Adw.ApplicationWindow):
 
     def setup_actions(self):
         actions = (
+            ("preferences", self.on_preferences_action),
             ("show-shortcuts", self.on_show_shortcuts_action),
             ("about", self.on_about_action),
             ("close", self.on_close_action),
@@ -230,14 +235,6 @@ class MainWindow(Adw.ApplicationWindow):
             self.add_action(check_action)
             self.updater.bind_check_action(check_action)
 
-            auto_check_action = Gio.SimpleAction.new_stateful(
-                "auto-check-updates",
-                None,
-                GLib.Variant.new_boolean(self.updater.auto_check_enabled),
-            )
-            auto_check_action.connect("change-state", self.on_auto_check_updates_changed)
-            self.add_action(auto_check_action)
-
     def setup_shortcuts(self):
         key_controller = Gtk.EventControllerKey()
         key_controller.connect("key-pressed", self.on_key_pressed)
@@ -256,6 +253,23 @@ class MainWindow(Adw.ApplicationWindow):
             return True
         return focus.get_ancestor(Gtk.Editable) is not None
 
+    def apply_preferences(self, preferences: AppPreferences):
+        self.preferences = preferences
+        if preferences.colorblind_mode:
+            self.add_css_class("colorblind-mode")
+        else:
+            self.remove_css_class("colorblind-mode")
+        self.game_view.set_preferences(preferences)
+
+    def on_preferences_action(self, _action, _param):
+        if not self._has_open_dialog():
+            show_preferences_dialog(
+                parent=self,
+                preferences=self.preferences,
+                on_preferences_changed=self.apply_preferences,
+                updater=self.updater,
+            )
+
     def on_show_shortcuts_action(self, _action, _param):
         if not self._has_open_dialog():
             show_shortcuts(self)
@@ -265,11 +279,6 @@ class MainWindow(Adw.ApplicationWindow):
 
     def on_check_updates_action(self, _action, _param):
         self.updater.check_for_updates(manual=True)
-
-    def on_auto_check_updates_changed(self, action: Gio.SimpleAction, value: GLib.Variant):
-        enabled = bool(value.get_boolean())
-        action.set_state(GLib.Variant.new_boolean(enabled))
-        self.updater.set_auto_check(enabled)
 
     def on_update_install_started(self):
         self.updater.shutdown()

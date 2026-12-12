@@ -7,6 +7,11 @@ from .cards import format_card, format_card_type, format_color
 from ..i18n import _, _n
 
 _DREW_MULTIPLE_RE = re.compile(r"^(.+?)\s+drew\s+(\d+)\s+cards$", re.IGNORECASE)
+_SKIPPED_TURNS_RE = re.compile(r"^(.+?)\s+was skipped for (\d+) turns?$", re.IGNORECASE)
+_SKIPPED_PLAYERS_RE = re.compile(
+    r"^(\d+)\s+turns? were skipped starting with (.+?)$",
+    re.IGNORECASE,
+)
 
 
 @dataclass
@@ -19,7 +24,7 @@ class PlayFeedback:
 
 @dataclass
 class MultiplayerInfoFeedback:
-    kind: str  # "draw", "pass", "ended", "left"
+    kind: str  # "draw", "pass", "skip", "ended", "left"
     message: str
     icon_name: str
     style: str
@@ -63,6 +68,43 @@ def format_color_choice_message(
     return _("{actor} chose {color}").format(actor=actor_name, color=color_text)
 
 
+def format_skip_accepted_message(
+    actor_name: str,
+    skipped_count: int,
+    *,
+    skip_multiple_turns: bool = False,
+    skip_multiple_players: bool = False,
+    is_you: bool = False,
+) -> str:
+    if skip_multiple_turns and skipped_count > 1:
+        if is_you:
+            return _n(
+                "You were skipped for {count} turn",
+                "You were skipped for {count} turns",
+                skipped_count,
+            ).format(count=skipped_count)
+        return _n(
+            "{actor} was skipped for {count} turn",
+            "{actor} was skipped for {count} turns",
+            skipped_count,
+        ).format(actor=actor_name, count=skipped_count)
+    if skip_multiple_players and skipped_count > 1:
+        if is_you:
+            return _n(
+                "{count} turn was skipped starting with you",
+                "{count} turns were skipped starting with you",
+                skipped_count,
+            ).format(count=skipped_count)
+        return _n(
+            "{count} turn was skipped starting with {actor}",
+            "{count} turns were skipped starting with {actor}",
+            skipped_count,
+        ).format(actor=actor_name, count=skipped_count)
+    if is_you:
+        return _("You were skipped")
+    return _("{actor} was skipped").format(actor=actor_name)
+
+
 def build_play_feedback(
     *,
     actor_key: Any,
@@ -76,6 +118,10 @@ def build_play_feedback(
     player_count: int,
     prompt_color_when_missing: bool = False,
     pending_draw: int = 0,
+    pending_skips: int = 0,
+    skip_multiple_turns: bool = False,
+    skip_multiple_players: bool = False,
+    skipped_targets: Optional[list[Any]] = None,
     actor_is_you: bool = False,
     target_is_you: bool = False,
 ) -> PlayFeedback:
@@ -304,6 +350,100 @@ def build_play_feedback(
         return PlayFeedback(msg, "list-add-symbolic", "penalty", effects)
 
     if card.card_type == CardType.CARD_SKIP:
+        if pending_skips > 0:
+            if total_played > 1:
+                effects.append((actor_key, "stacked", 1000))
+                msg = (
+                    _("You stacked {stacks} × Skip — {pending} queued!").format(
+                        stacks=total_played,
+                        pending=pending_skips,
+                    )
+                    if actor_is_you
+                    else _("{actor} stacked {stacks} × Skip — {pending} queued!").format(
+                        actor=actor_name,
+                        stacks=total_played,
+                        pending=pending_skips,
+                    )
+                )
+            else:
+                msg = (
+                    _("You played Skip — {pending} queued!").format(
+                        pending=pending_skips,
+                    )
+                    if actor_is_you
+                    else _("{actor} played Skip — {pending} queued!").format(
+                        actor=actor_name,
+                        pending=pending_skips,
+                    )
+                )
+            return PlayFeedback(msg, "cross-symbolic", "skip", effects)
+
+        if total_played > 1 and skip_multiple_turns:
+            if target_key:
+                effects.append((target_key, "blocked", 1000))
+            effects.append((actor_key, "stacked", 1000))
+            if actor_is_you:
+                msg = _n(
+                    "You stacked {stacks} × Skip — {target} blocked for {turns} turn!",
+                    "You stacked {stacks} × Skip — {target} blocked for {turns} turns!",
+                    total_played,
+                ).format(
+                    stacks=total_played,
+                    target=target_name,
+                    turns=total_played,
+                )
+            elif target_is_you:
+                msg = _n(
+                    "{actor} stacked {stacks} × Skip — you are blocked for {turns} turn!",
+                    "{actor} stacked {stacks} × Skip — you are blocked for {turns} turns!",
+                    total_played,
+                ).format(
+                    actor=actor_name,
+                    stacks=total_played,
+                    turns=total_played,
+                )
+            else:
+                msg = _n(
+                    "{actor} stacked {stacks} × Skip — {target} blocked for {turns} turn!",
+                    "{actor} stacked {stacks} × Skip — {target} blocked for {turns} turns!",
+                    total_played,
+                ).format(
+                    actor=actor_name,
+                    stacks=total_played,
+                    target=target_name,
+                    turns=total_played,
+                )
+            return PlayFeedback(msg, "cross-symbolic", "skip", effects)
+
+        if total_played > 1 and skip_multiple_players:
+            effects.append((actor_key, "stacked", 1000))
+            blocked_keys = skipped_targets if skipped_targets else ([target_key] if target_key else [])
+            seen_blocked: list[Any] = []
+            for key in blocked_keys:
+                if key not in seen_blocked:
+                    seen_blocked.append(key)
+                    effects.append((key, "blocked", 1000))
+            if actor_is_you:
+                msg = _n(
+                    "You stacked {stacks} × Skip — {turns} turn skipped!",
+                    "You stacked {stacks} × Skip — {turns} turns skipped!",
+                    total_played,
+                ).format(
+                    stacks=total_played,
+                    turns=total_played,
+                )
+            else:
+                msg = _n(
+                    "{actor} stacked {stacks} × Skip — {turns} turn skipped!",
+                    "{actor} stacked {stacks} × Skip — {turns} turns skipped!",
+                    total_played,
+                ).format(
+                    actor=actor_name,
+                    stacks=total_played,
+                    turns=total_played,
+                )
+            return PlayFeedback(msg, "cross-symbolic", "skip", effects)
+
         if target_key:
             effects.append((target_key, "blocked", 1000))
         if total_played > 1:
@@ -479,6 +619,38 @@ def parse_multiplayer_info(
         is_you = bool(you_key and actor and actor.lower() == you_key)
         banner = format_pass_message(actor, is_you=is_you) if actor else message
         return MultiplayerInfoFeedback("pass", banner, "dialog-information-symbolic", "neutral", actor)
+
+    skipped_turns_match = _SKIPPED_TURNS_RE.match(stripped)
+    if skipped_turns_match is not None:
+        actor = skipped_turns_match.group(1).strip()
+        count = int(skipped_turns_match.group(2))
+        is_you = bool(you_key and actor and actor.lower() == you_key)
+        banner = format_skip_accepted_message(
+            actor,
+            count,
+            skip_multiple_turns=True,
+            is_you=is_you,
+        )
+        return MultiplayerInfoFeedback("skip", banner, "cross-symbolic", "skip", actor, count=count)
+
+    skipped_players_match = _SKIPPED_PLAYERS_RE.match(stripped)
+    if skipped_players_match is not None:
+        count = int(skipped_players_match.group(1))
+        actor = skipped_players_match.group(2).strip()
+        is_you = bool(you_key and actor and actor.lower() == you_key)
+        banner = format_skip_accepted_message(
+            actor,
+            count,
+            skip_multiple_players=True,
+            is_you=is_you,
+        )
+        return MultiplayerInfoFeedback("skip", banner, "cross-symbolic", "skip", actor, count=count)
+
+    if lower.endswith(" was skipped"):
+        actor = stripped[: -len(" was skipped")].strip()
+        is_you = bool(you_key and actor and actor.lower() == you_key)
+        banner = format_skip_accepted_message(actor, 1, is_you=is_you) if actor else message
+        return MultiplayerInfoFeedback("skip", banner, "cross-symbolic", "skip", actor, count=1)
 
     if stripped == "Game ended because fewer than two players remain":
         return MultiplayerInfoFeedback(

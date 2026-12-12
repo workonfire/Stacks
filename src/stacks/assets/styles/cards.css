@@ -3,8 +3,8 @@
     border-radius: 8px;
     border: 2px solid rgba(0, 0, 0, 0.2);
     font-weight: bold;
-    min-width: 80px;
-    min-height: 120px;
+    min-width: 84px;
+    min-height: 124px;
     padding: 6px;
 }
 
@@ -93,19 +93,32 @@
 }
 
 .card-label {
-    font-size: 26px;
+    font-size: 32px;
     font-weight: 800;
 }
 
 .card-label-text {
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 800;
 }
 
 .card-color-label {
-    font-size: 10px;
+    font-size: 10.5px;
     font-weight: 700;
-    opacity: 0.9;
+    opacity: 0.92;
+}
+
+.card-color-label-cb {
+    font-size: 12px;
+    font-weight: 800;
+    opacity: 1.0;
+}
+
+.card-color-symbol {
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1;
+    opacity: 0.95;
 }
 
 .card-blue {
@@ -130,5 +143,30 @@
 
 .card-gray {
     background-color: #95a5a6;
+    color: white;
+}
+
+.colorblind-mode .card-blue {
+    background-color: #0072b2;
+    color: white;
+}
+
+.colorblind-mode .card-red {
+    background-color: #cc5200;
+    color: white;
+}
+
+.colorblind-mode .card-green {
+    background-color: #008763;
+    color: white;
+}
+
+.colorblind-mode .card-yellow {
+    background-color: #e69f00;
+    color: #1a1a1a;
+}
+
+.colorblind-mode .card-gray {
+    background-color: #5c6670;
     color: white;
 }

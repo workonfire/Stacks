@@ -12,6 +12,7 @@ from .feedback import (
     format_color_choice_message,
     format_draw_message,
     format_pass_message,
+    format_skip_accepted_message,
 )
 from .stats import GameStats, GameStatsTracker
 
@@ -63,6 +64,42 @@ class SingleplayerSession:
         if self.game is None:
             return 0, None
         return self.game.pending_draw, self.game.pending_draw_card_type
+
+    @property
+    def pending_skips(self) -> int:
+        if self.game is None:
+            return 0
+        return int(getattr(self.game, "pending_skips", 0) or 0)
+
+    def get_skipped_turns(self, player: Player) -> int:
+        if self.game is None:
+            return 0
+        if hasattr(self.game, "get_skipped_turns"):
+            return int(self.game.get_skipped_turns(player))
+        return 0
+
+    def _collect_skipped_players(
+        self,
+        start_player: Player,
+        count: int,
+        *,
+        include_start: bool,
+    ) -> list[Player]:
+        if self.game is None or not self.game.players or count <= 0:
+            return []
+        try:
+            idx = self.game.players.index(start_player)
+        except ValueError:
+            return [start_player] if include_start else []
+        direction = int(getattr(self.game, "direction", 1) or 1)
+        total_players = len(self.game.players)
+        offset_start = 0 if include_start else 1
+        targets: list[Player] = []
+        for step in range(offset_start, offset_start + count):
+            player = self.game.players[(idx + direction * step) % total_players]
+            if player not in targets:
+                targets.append(player)
+        return targets
 
     @property
     def has_drawn_this_turn(self) -> bool:
@@ -149,6 +186,22 @@ class SingleplayerSession:
             if chosen_color is not None:
                 self.set_top_card_color(chosen_color)
 
+        skip_multiple_turns = bool(self.rules.get("skip_multiple_turns", False))
+        skip_multiple_players = bool(self.rules.get("skip_multiple_players", False))
+        pending_skips = self.pending_skips
+        skipped_targets: Optional[list[Player]] = None
+        if (
+            card.card_type == CardType.CARD_SKIP
+            and pending_skips == 0
+            and skip_multiple_players
+            and total_played > 1
+        ):
+            skipped_targets = self._collect_skipped_players(
+                actor,
+                total_played,
+                include_start=False,
+            )
+
         feedback = build_play_feedback(
             actor_key=actor,
             actor_name=actor.name,
@@ -161,6 +214,10 @@ class SingleplayerSession:
             player_count=len(self.game.players) if self.game is not None else 2,
             prompt_color_when_missing=True,
             pending_draw=self.game.pending_draw if self.game is not None else 0,
+            pending_skips=pending_skips,
+            skip_multiple_turns=skip_multiple_turns,
+            skip_multiple_players=skip_multiple_players,
+            skipped_targets=skipped_targets,
             actor_is_you=(actor == self.human_player),
             target_is_you=(target_player == self.human_player),
         )
@@ -284,6 +341,19 @@ class SingleplayerSession:
         if self.computer_thinking or self.game.turn != self.human_player:
             return SingleplayerActionResult(ok=False)
 
+        pending_skips = self.pending_skips
+        skip_multiple_turns = bool(self.rules.get("skip_multiple_turns", False))
+        skip_multiple_players = bool(self.rules.get("skip_multiple_players", False))
+        skipped_targets = (
+            self._collect_skipped_players(
+                self.human_player,
+                pending_skips if skip_multiple_players else 1,
+                include_start=True,
+            )
+            if pending_skips > 0
+            else []
+        )
+
         try:
             self.game.pass_turn(self.human_player)
         except TurnPassNotAllowedError as error:
@@ -293,15 +363,31 @@ class SingleplayerSession:
             )
 
         self.stats.record_pass()
-        banner = BannerFeedback(
-            message=format_pass_message(self.human_player.name, is_you=True),
-            icon_name="dialog-information-symbolic",
-            style="neutral",
-        )
+        flash_effects: list[tuple[Player, str, int]] = []
+        if pending_skips > 0:
+            flash_effects = [(player, "blocked", 1000) for player in skipped_targets]
+            banner = BannerFeedback(
+                message=format_skip_accepted_message(
+                    self.human_player.name,
+                    pending_skips,
+                    skip_multiple_turns=skip_multiple_turns,
+                    skip_multiple_players=skip_multiple_players,
+                    is_you=True,
+                ),
+                icon_name="cross-symbolic",
+                style="skip",
+            )
+        else:
+            banner = BannerFeedback(
+                message=format_pass_message(self.human_player.name, is_you=True),
+                icon_name="dialog-information-symbolic",
+                style="neutral",
+            )
         finished = self.check_winner()
         return SingleplayerActionResult(
             ok=True,
             banner=banner,
+            flash_effects=flash_effects,
             stack_count=1,
             stacked_underlays=[],
             finished_stats=finished,
@@ -339,6 +425,32 @@ class SingleplayerSession:
                 result.stack_count = total_played
                 result.stacked_underlays = underlays
                 result.animate_table_card = True
+            elif self.pending_skips > 0:
+                pending_skips = self.pending_skips
+                skip_multiple_turns = bool(self.rules.get("skip_multiple_turns", False))
+                skip_multiple_players = bool(self.rules.get("skip_multiple_players", False))
+                skipped_targets = self._collect_skipped_players(
+                    actor,
+                    pending_skips if skip_multiple_players else 1,
+                    include_start=True,
+                )
+                logging.debug(
+                    f"[COMPUTER] {actor.name} has no skip card, accepting {pending_skips} queued skip(s)"
+                )
+                self.game.pass_turn(actor)
+                self.stats.record_pass()
+                result.flash_effects = [(player, "blocked", 1000) for player in skipped_targets]
+                result.banner = BannerFeedback(
+                    message=format_skip_accepted_message(
+                        actor.name,
+                        pending_skips,
+                        skip_multiple_turns=skip_multiple_turns,
+                        skip_multiple_players=skip_multiple_players,
+                        is_you=False,
+                    ),
+                    icon_name="cross-symbolic",
+                    style="skip",
+                )
             else:
                 was_pending = self.game.pending_draw > 0
                 logging.debug(

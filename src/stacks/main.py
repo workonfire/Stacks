@@ -44,6 +44,7 @@ class StacksApplication(Adw.Application):
 
         self.set_accels_for_action("app.quit", ["<Primary>q"])
         self.set_accels_for_action("win.close", ["<Primary>w"])
+        self.set_accels_for_action("win.preferences", ["<Primary>comma"])
         self.set_accels_for_action("win.show-shortcuts", ["<Primary>question"])
         self.set_accels_for_action("win.singleplayer", ["<Primary>1"])
         self.set_accels_for_action("win.multiplayer", ["<Primary>2"])

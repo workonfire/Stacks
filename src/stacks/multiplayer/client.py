@@ -71,6 +71,8 @@ def should_show_info_in_chat(message: str) -> bool:
         return False
     if lower.endswith(" passed.") or lower.endswith(" passed") or " passed " in lower:
         return False
+    if " was skipped" in lower or "turns were skipped" in lower or "turn was skipped" in lower:
+        return False
     if "use /chat" in lower:
         return False
     return True
@@ -162,6 +164,12 @@ def translate_server_error(text: str) -> str:
         ),
         "Passing turns is disabled by the game rules.": lambda: _(
             "Passing turns is disabled by the game rules."
+        ),
+        "You must play a skip card or pass to accept the skip.": lambda: _(
+            "You must play a skip card or pass to accept the skip."
+        ),
+        "Rules 'skip_multiple_turns' and 'skip_multiple_players' cannot both be enabled.": lambda: _(
+            "Rules 'skip_multiple_turns' and 'skip_multiple_players' cannot both be enabled."
         ),
     }
     translator = known.get(stripped)

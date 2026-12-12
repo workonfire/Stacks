@@ -109,6 +109,54 @@ class RulesPreferencesGroup(Adw.PreferencesGroup):
         self.draw_card_queuing.set_active(bool(DEFAULT_RULES["draw_card_queuing"]))
         self.add(self.draw_card_queuing)
 
+        self.keep_turn_after_draw_penalty = Adw.SwitchRow()
+        self.keep_turn_after_draw_penalty.set_title(_("Keep turn after draw penalty"))
+        self.keep_turn_after_draw_penalty.set_subtitle(
+            _("Allow playing a card right after being forced to draw +2 or +4")
+        )
+        self.keep_turn_after_draw_penalty.set_active(
+            bool(DEFAULT_RULES.get("keep_turn_after_draw_penalty", False))
+        )
+        self.add(self.keep_turn_after_draw_penalty)
+
+        self.skip_card_queuing = Adw.SwitchRow()
+        self.skip_card_queuing.set_title(_("Skip card queuing"))
+        self.skip_card_queuing.set_subtitle(
+            _("Chain Skip cards onto the next player instead of blocking immediately")
+        )
+        self.skip_card_queuing.set_active(
+            bool(DEFAULT_RULES.get("skip_card_queuing", False))
+        )
+        self.add(self.skip_card_queuing)
+
+        self._syncing_exclusive_rules = False
+
+        self.skip_multiple_turns = Adw.SwitchRow()
+        self.skip_multiple_turns.set_title(_("Stack skips on one player"))
+        self.skip_multiple_turns.set_subtitle(
+            _("Block the target player for multiple turns when Skip cards are stacked or queued")
+        )
+        self.skip_multiple_turns.set_active(
+            bool(DEFAULT_RULES.get("skip_multiple_turns", False))
+        )
+        self.skip_multiple_turns.connect(
+            "notify::active", self._on_skip_multiple_turns_toggled
+        )
+        self.add(self.skip_multiple_turns)
+
+        self.skip_multiple_players = Adw.SwitchRow()
+        self.skip_multiple_players.set_title(_("Stack skips across players"))
+        self.skip_multiple_players.set_subtitle(
+            _("Skip multiple consecutive players for one turn each when Skip cards are stacked or queued")
+        )
+        self.skip_multiple_players.set_active(
+            bool(DEFAULT_RULES.get("skip_multiple_players", False))
+        )
+        self.skip_multiple_players.connect(
+            "notify::active", self._on_skip_multiple_players_toggled
+        )
+        self.add(self.skip_multiple_players)
+
         self.draw_until_playable = Adw.SwitchRow()
         self.draw_until_playable.set_title(_("Draw until playable"))
         self.draw_until_playable.set_subtitle(
@@ -123,12 +171,36 @@ class RulesPreferencesGroup(Adw.PreferencesGroup):
         self.allow_pass.set_active(bool(DEFAULT_RULES["allow_pass"]))
         self.add(self.allow_pass)
 
+    def _on_skip_multiple_turns_toggled(self, row: Adw.SwitchRow, _param):
+        if self._syncing_exclusive_rules or not row.get_active():
+            return
+        if self.skip_multiple_players.get_active():
+            self._syncing_exclusive_rules = True
+            try:
+                self.skip_multiple_players.set_active(False)
+            finally:
+                self._syncing_exclusive_rules = False
+
+    def _on_skip_multiple_players_toggled(self, row: Adw.SwitchRow, _param):
+        if self._syncing_exclusive_rules or not row.get_active():
+            return
+        if self.skip_multiple_turns.get_active():
+            self._syncing_exclusive_rules = True
+            try:
+                self.skip_multiple_turns.set_active(False)
+            finally:
+                self._syncing_exclusive_rules = False
+
     def get_rules(self) -> dict[str, Any]:
         return normalize_rules({
             "starting_cards": int(self.cards_spin.get_value()),
             "card_stacking": self.card_stacking.get_active(),
             "draw_card_stacking": self.draw_card_stacking.get_active(),
             "draw_card_queuing": self.draw_card_queuing.get_active(),
+            "keep_turn_after_draw_penalty": self.keep_turn_after_draw_penalty.get_active(),
+            "skip_card_queuing": self.skip_card_queuing.get_active(),
+            "skip_multiple_turns": self.skip_multiple_turns.get_active(),
+            "skip_multiple_players": self.skip_multiple_players.get_active(),
             "draw_until_playable": self.draw_until_playable.get_active(),
             "allow_pass": self.allow_pass.get_active(),
         })
@@ -139,12 +211,28 @@ class RulesPreferencesGroup(Adw.PreferencesGroup):
         adj = self.cards_spin.get_adjustment()
         if adj is not None and starting_cards > adj.get_upper():
             adj.set_upper(starting_cards)
-        self.cards_spin.set_value(starting_cards)
-        self.card_stacking.set_active(bool(normalized["card_stacking"]))
-        self.draw_card_stacking.set_active(bool(normalized["draw_card_stacking"]))
-        self.draw_card_queuing.set_active(bool(normalized["draw_card_queuing"]))
-        self.draw_until_playable.set_active(bool(normalized["draw_until_playable"]))
-        self.allow_pass.set_active(bool(normalized["allow_pass"]))
+        self._syncing_exclusive_rules = True
+        try:
+            self.cards_spin.set_value(starting_cards)
+            self.card_stacking.set_active(bool(normalized["card_stacking"]))
+            self.draw_card_stacking.set_active(bool(normalized["draw_card_stacking"]))
+            self.draw_card_queuing.set_active(bool(normalized["draw_card_queuing"]))
+            self.keep_turn_after_draw_penalty.set_active(
+                bool(normalized.get("keep_turn_after_draw_penalty", False))
+            )
+            self.skip_card_queuing.set_active(
+                bool(normalized.get("skip_card_queuing", False))
+            )
+            self.skip_multiple_turns.set_active(
+                bool(normalized.get("skip_multiple_turns", False))
+            )
+            self.skip_multiple_players.set_active(
+                bool(normalized.get("skip_multiple_players", False))
+            )
+            self.draw_until_playable.set_active(bool(normalized["draw_until_playable"]))
+            self.allow_pass.set_active(bool(normalized["allow_pass"]))
+        finally:
+            self._syncing_exclusive_rules = False
 
 
 class SingleplayerSetupView(Gtk.Box):
@@ -176,6 +264,10 @@ class SingleplayerSetupView(Gtk.Box):
         self.card_stacking = self.rules_group.card_stacking
         self.draw_card_stacking = self.rules_group.draw_card_stacking
         self.draw_card_queuing = self.rules_group.draw_card_queuing
+        self.keep_turn_after_draw_penalty = self.rules_group.keep_turn_after_draw_penalty
+        self.skip_card_queuing = self.rules_group.skip_card_queuing
+        self.skip_multiple_turns = self.rules_group.skip_multiple_turns
+        self.skip_multiple_players = self.rules_group.skip_multiple_players
         self.draw_until_playable = self.rules_group.draw_until_playable
         self.allow_pass = self.rules_group.allow_pass
 
@@ -224,6 +316,10 @@ class SingleplayerSetupView(Gtk.Box):
         self.card_stacking.connect("notify::active", self._on_setting_changed)
         self.draw_card_stacking.connect("notify::active", self._on_setting_changed)
         self.draw_card_queuing.connect("notify::active", self._on_setting_changed)
+        self.keep_turn_after_draw_penalty.connect("notify::active", self._on_setting_changed)
+        self.skip_card_queuing.connect("notify::active", self._on_setting_changed)
+        self.skip_multiple_turns.connect("notify::active", self._on_setting_changed)
+        self.skip_multiple_players.connect("notify::active", self._on_setting_changed)
         self.draw_until_playable.connect("notify::active", self._on_setting_changed)
         self.allow_pass.connect("notify::active", self._on_setting_changed)
 

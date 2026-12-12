@@ -53,6 +53,38 @@
     background-color: #f39c12;
 }
 
+.colorblind-mode .color-picker-btn.color-choice-blue:hover {
+    background-color: color-mix(in srgb, #0072b2 20%, var(--card-bg-color));
+}
+
+.colorblind-mode .color-picker-btn.color-choice-red:hover {
+    background-color: color-mix(in srgb, #cc5200 20%, var(--card-bg-color));
+}
+
+.colorblind-mode .color-picker-btn.color-choice-green:hover {
+    background-color: color-mix(in srgb, #008763 20%, var(--card-bg-color));
+}
+
+.colorblind-mode .color-picker-btn.color-choice-yellow:hover {
+    background-color: color-mix(in srgb, #e69f00 22%, var(--card-bg-color));
+}
+
+.colorblind-mode .color-dot-blue {
+    background-color: #0072b2;
+}
+
+.colorblind-mode .color-dot-red {
+    background-color: #cc5200;
+}
+
+.colorblind-mode .color-dot-green {
+    background-color: #008763;
+}
+
+.colorblind-mode .color-dot-yellow {
+    background-color: #e69f00;
+}
+
 .pending-draw-pill {
     padding: 4px 12px;
     border-radius: 9999px;
@@ -61,6 +93,16 @@
     background-color: color-mix(in srgb, var(--warning-bg-color) 24%, var(--card-bg-color));
     color: var(--warning-color);
     border: 1px solid color-mix(in srgb, var(--warning-bg-color) 65%, transparent);
+}
+
+.pending-skip-pill {
+    padding: 4px 12px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 800;
+    background-color: color-mix(in srgb, var(--error-bg-color) 22%, var(--card-bg-color));
+    color: var(--error-color);
+    border: 1px solid color-mix(in srgb, var(--error-bg-color) 60%, transparent);
 }
 
 .event-banner {
@@ -129,6 +171,20 @@
 .player-card.player-stacked {
     background-color: color-mix(in srgb, var(--success-bg-color) 24%, var(--card-bg-color));
     border-color: var(--success-bg-color);
+}
+
+.player-card.player-skipped {
+    background-color: color-mix(in srgb, var(--error-bg-color) 12%, var(--card-bg-color));
+    border-color: color-mix(in srgb, var(--error-bg-color) 45%, transparent);
+}
+
+.player-skipped-pill {
+    padding: 2px 7px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 800;
+    background-color: color-mix(in srgb, var(--error-bg-color) 22%, transparent);
+    color: var(--error-color);
 }
 
 .player-status-icon.status-blocked {

@@ -887,3 +887,156 @@ msgstr "No se pudo encontrar el archivo del instalador descargado."
 
 msgid "Failed to launch the installer: {error}"
 msgstr "No se pudo iniciar el instalador: {error}"
+
+msgid "Keep turn after draw penalty"
+msgstr "Mantener turno tras penalización de robo"
+
+msgid "Allow playing a card right after being forced to draw +2 or +4"
+msgstr "Permite jugar una carta inmediatamente después de robar +2 o +4"
+
+msgid "Skip card queuing"
+msgstr "Encadenar cartas de Salto"
+
+msgid "Chain Skip cards onto the next player instead of blocking immediately"
+msgstr "Pasa y acumula cartas de Salto al siguiente jugador en lugar de bloquear de inmediato"
+
+msgid "Stack skips on one player"
+msgstr "Acumular saltos en un jugador"
+
+msgid "Block the target player for multiple turns when Skip cards are stacked or queued"
+msgstr "Bloquea al jugador objetivo durante varios turnos al apilar o encadenar cartas de Salto"
+
+msgid "Stack skips across players"
+msgstr "Repartir saltos entre jugadores"
+
+msgid "Skip multiple consecutive players for one turn each when Skip cards are stacked or queued"
+msgstr "Salta a varios jugadores consecutivos un turno cada uno al apilar o encadenar cartas de Salto"
+
+msgid "You must play a skip card or pass to accept the skip."
+msgstr "Debes jugar una carta de Salto o pasar para aceptar el bloqueo."
+
+msgid "Rules 'skip_multiple_turns' and 'skip_multiple_players' cannot both be enabled."
+msgstr "Las reglas de acumular saltos en un jugador y repartirlos entre jugadores no pueden estar activas a la vez."
+
+msgid "Queued skip: {count} turn"
+msgid_plural "Queued skips: {count} turns"
+msgstr[0] "Salto acumulado: {count} turno"
+msgstr[1] "Saltos acumulados: {count} turnos"
+
+msgid "Accept skip"
+msgstr "Aceptar bloqueo"
+
+msgid "Accept skip ({count} turn)"
+msgid_plural "Accept skip ({count} turns)"
+msgstr[0] "Aceptar bloqueo ({count} turno)"
+msgstr[1] "Aceptar bloqueo ({count} turnos)"
+
+msgid "Blocked for {count} turn"
+msgid_plural "Blocked for {count} turns"
+msgstr[0] "Bloqueado por {count} turno"
+msgstr[1] "Bloqueado por {count} turnos"
+
+msgid "You were skipped"
+msgstr "Perdiste el turno"
+
+msgid "{actor} was skipped"
+msgstr "{actor} perdió el turno"
+
+msgid "You were skipped for {count} turn"
+msgid_plural "You were skipped for {count} turns"
+msgstr[0] "Quedaste bloqueado por {count} turno"
+msgstr[1] "Quedaste bloqueado por {count} turnos"
+
+msgid "{actor} was skipped for {count} turn"
+msgid_plural "{actor} was skipped for {count} turns"
+msgstr[0] "{actor} quedó bloqueado por {count} turno"
+msgstr[1] "{actor} quedó bloqueado por {count} turnos"
+
+msgid "{count} turn was skipped starting with you"
+msgid_plural "{count} turns were skipped starting with you"
+msgstr[0] "Se saltó {count} turno empezando por ti"
+msgstr[1] "Se saltaron {count} turnos empezando por ti"
+
+msgid "{count} turn was skipped starting with {actor}"
+msgid_plural "{count} turns were skipped starting with {actor}"
+msgstr[0] "Se saltó {count} turno empezando por {actor}"
+msgstr[1] "Se saltaron {count} turnos empezando por {actor}"
+
+msgid "You stacked {stacks} × Skip — {pending} queued!"
+msgstr "Apilaste {stacks} × Salto — ¡{pending} acumulados!"
+
+msgid "{actor} stacked {stacks} × Skip — {pending} queued!"
+msgstr "{actor}: {stacks} × Salto apiladas — ¡{pending} acumulados!"
+
+msgid "You played Skip — {pending} queued!"
+msgstr "Jugaste Salto — ¡{pending} acumulado!"
+
+msgid "{actor} played Skip — {pending} queued!"
+msgstr "{actor}: Salto — ¡{pending} acumulado!"
+
+msgid "You stacked {stacks} × Skip — {target} blocked for {turns} turn!"
+msgid_plural "You stacked {stacks} × Skip — {target} blocked for {turns} turns!"
+msgstr[0] "Apilaste {stacks} × Salto — ¡{target} bloqueado por {turns} turno!"
+msgstr[1] "Apilaste {stacks} × Salto — ¡{target} bloqueado por {turns} turnos!"
+
+msgid "{actor} stacked {stacks} × Skip — you are blocked for {turns} turn!"
+msgid_plural "{actor} stacked {stacks} × Skip — you are blocked for {turns} turns!"
+msgstr[0] "{actor}: {stacks} × Salto apiladas — ¡bloqueado por {turns} turno!"
+msgstr[1] "{actor}: {stacks} × Salto apiladas — ¡bloqueado por {turns} turnos!"
+
+msgid "{actor} stacked {stacks} × Skip — {target} blocked for {turns} turn!"
+msgid_plural "{actor} stacked {stacks} × Skip — {target} blocked for {turns} turns!"
+msgstr[0] "{actor}: {stacks} × Salto apiladas — ¡{target} bloqueado por {turns} turno!"
+msgstr[1] "{actor}: {stacks} × Salto apiladas — ¡{target} bloqueado por {turns} turnos!"
+
+msgid "You stacked {stacks} × Skip — {turns} turn skipped!"
+msgid_plural "You stacked {stacks} × Skip — {turns} turns skipped!"
+msgstr[0] "Apilaste {stacks} × Salto — ¡{turns} turno saltado!"
+msgstr[1] "Apilaste {stacks} × Salto — ¡{turns} turnos saltados!"
+
+msgid "{actor} stacked {stacks} × Skip — {turns} turn skipped!"
+msgid_plural "{actor} stacked {stacks} × Skip — {turns} turns skipped!"
+msgstr[0] "{actor}: {stacks} × Salto apiladas — ¡{turns} turno saltado!"
+msgstr[1] "{actor}: {stacks} × Salto apiladas — ¡{turns} turnos saltados!"
+
+msgid "Preferences"
+msgstr "Preferencias"
+
+msgid "Slow"
+msgstr "Lento"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Fast"
+msgstr "Rápido"
+
+msgid "Instant"
+msgstr "Instantáneo"
+
+msgid "Computer turn speed"
+msgstr "Velocidad de la computadora"
+
+msgid "Delay between computer moves in singleplayer"
+msgstr "Retraso entre movimientos de la computadora en un jugador"
+
+msgid "Sort cards in hand"
+msgstr "Ordenar cartas en la mano"
+
+msgid "Automatically sort your cards by color and value"
+msgstr "Ordena automáticamente tus cartas por color y valor"
+
+msgid "Accessibility"
+msgstr "Accesibilidad"
+
+msgid "Colorblind mode"
+msgstr "Modo para daltónicos"
+
+msgid "Use a colorblind-friendly palette and show color symbols and names on cards"
+msgstr "Usa una paleta apta para daltónicos y muestra símbolos y nombres de color en las cartas"
+
+msgid "Updates"
+msgstr "Actualizaciones"
+
+msgid "Automatically check for new versions on startup"
+msgstr "Buscar automáticamente nuevas versiones al iniciar"

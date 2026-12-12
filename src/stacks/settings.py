@@ -11,6 +11,22 @@ from stackslib.rules import DEFAULT_RULES, normalize_rules
 
 SETTINGS_FILENAME = "settings.json"
 
+COMPUTER_SPEED_OPTIONS = ("slow", "normal", "fast", "instant")
+COMPUTER_SPEED_DELAYS_MS: dict[str, tuple[int, int, int]] = {
+    # (initial_delay_ms, between_turns_ms, thinking_ms)
+    "slow": (1200, 1000, 900),
+    "normal": (1000, 650, 550),
+    "fast": (450, 260, 220),
+    "instant": (0, 0, 0),
+}
+
+
+@dataclass
+class AppPreferences:
+    computer_speed: str = "normal"
+    sort_hand: bool = False
+    colorblind_mode: bool = False
+
 
 @dataclass
 class UpdateSettings:
@@ -167,5 +183,47 @@ def save_singleplayer_settings(
     data["singleplayer"] = {
         "opponents": max(1, min(5, int(settings.opponents))),
         "rules": normalized_rules,
+    }
+    _write_settings_dict(data, path)
+
+
+def load_app_preferences(path: Optional[Path] = None) -> AppPreferences:
+    raw = _read_settings_dict(path)
+    section = raw.get("preferences")
+    if not isinstance(section, dict):
+        return AppPreferences()
+
+    raw_speed = section.get("computer_speed")
+    computer_speed = (
+        raw_speed if isinstance(raw_speed, str) and raw_speed in COMPUTER_SPEED_DELAYS_MS else "normal"
+    )
+
+    raw_sort = section.get("sort_hand")
+    sort_hand = raw_sort if isinstance(raw_sort, bool) else False
+
+    raw_colorblind = section.get("colorblind_mode")
+    colorblind_mode = raw_colorblind if isinstance(raw_colorblind, bool) else False
+
+    return AppPreferences(
+        computer_speed=computer_speed,
+        sort_hand=sort_hand,
+        colorblind_mode=colorblind_mode,
+    )
+
+
+def save_app_preferences(
+    preferences: AppPreferences,
+    path: Optional[Path] = None,
+) -> None:
+    speed = (
+        preferences.computer_speed
+        if preferences.computer_speed in COMPUTER_SPEED_DELAYS_MS
+        else "normal"
+    )
+    data = _read_settings_dict(path)
+    data["preferences"] = {
+        "computer_speed": speed,
+        "sort_hand": bool(preferences.sort_hand),
+        "colorblind_mode": bool(preferences.colorblind_mode),
     }
     _write_settings_dict(data, path)

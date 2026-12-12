@@ -5,11 +5,14 @@ import gi
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 
-from gi.repository import Gtk, Adw, GLib
+from gi.repository import Gtk, Adw, GLib, Pango
 from stackslib.enums import CardType
 from stackslib.game import Card, Player
-from ...game.cards import CARD_LABELS, format_color
-from ...i18n import _
+from ...game.cards import CARD_LABELS, format_card, format_color, format_color_symbol
+from ...i18n import _, _n
+
+CARD_WIDTH = 84
+CARD_HEIGHT = 124
 
 
 CARD_ICON_NAMES = {
@@ -46,12 +49,74 @@ def create_card_face(card: Card, icon_size: int = 36) -> Gtk.Widget:
     return label
 
 
+def _build_card_content(
+    card: Card,
+    *,
+    icon_size: int = 40,
+    show_color_label: bool = False,
+    colorblind_mode: bool = False,
+) -> Gtk.Overlay:
+    overlay = Gtk.Overlay()
+    overlay.set_halign(Gtk.Align.FILL)
+    overlay.set_valign(Gtk.Align.FILL)
+    overlay.set_hexpand(False)
+    overlay.set_vexpand(False)
+
+    face_widget = create_card_face(card, icon_size=icon_size)
+    face_widget.set_halign(Gtk.Align.CENTER)
+    face_widget.set_valign(Gtk.Align.CENTER)
+    overlay.set_child(face_widget)
+
+    if colorblind_mode and card.color is not None:
+        symbol = format_color_symbol(card.color)
+        if symbol:
+            symbol_label = Gtk.Label(label=symbol)
+            symbol_label.set_halign(Gtk.Align.START)
+            symbol_label.set_valign(Gtk.Align.START)
+            symbol_label.add_css_class("card-color-symbol")
+            overlay.add_overlay(symbol_label)
+            overlay.set_measure_overlay(symbol_label, False)
+
+    if (show_color_label or colorblind_mode) and card.color is not None:
+        color_label = Gtk.Label(label=format_color(card.color).upper())
+        color_label.set_halign(Gtk.Align.CENTER)
+        color_label.set_valign(Gtk.Align.END)
+        color_label.set_ellipsize(Pango.EllipsizeMode.END)
+        color_label.add_css_class("card-color-label")
+        if colorblind_mode:
+            color_label.add_css_class("card-color-label-cb")
+        overlay.add_overlay(color_label)
+        overlay.set_measure_overlay(color_label, False)
+
+    return overlay
+
+
 class CardButton(Gtk.Button):
-    def __init__(self, card: Card, on_clicked: Callable):
+    def __init__(
+        self,
+        card: Card,
+        on_clicked: Callable,
+        *,
+        colorblind_mode: bool = False,
+    ):
         super().__init__()
         self.card = card
-        self.set_size_request(80, 120)
-        self.set_child(create_card_face(card, icon_size=36))
+        self.set_size_request(CARD_WIDTH, CARD_HEIGHT)
+        self.set_halign(Gtk.Align.CENTER)
+        self.set_valign(Gtk.Align.CENTER)
+        self.set_hexpand(False)
+        self.set_vexpand(False)
+
+        self.set_child(
+            _build_card_content(
+                card,
+                icon_size=40,
+                show_color_label=False,
+                colorblind_mode=colorblind_mode,
+            )
+        )
+        if colorblind_mode:
+            self.set_tooltip_text(format_card(card))
 
         color_name = card.color.name.lower() if card.color else "gray"
         self.add_css_class(f"card-{color_name}")
@@ -150,7 +215,7 @@ class TableCardView(Gtk.Box):
     @staticmethod
     def _build_card_underlay(card: Card, slot: int, animate: bool) -> Gtk.Box:
         underlay = Gtk.Box()
-        underlay.set_size_request(80, 120)
+        underlay.set_size_request(CARD_WIDTH, CARD_HEIGHT)
         underlay.set_halign(Gtk.Align.CENTER)
         underlay.set_valign(Gtk.Align.CENTER)
         underlay.set_hexpand(False)
@@ -172,9 +237,10 @@ class TableCardView(Gtk.Box):
         stack_count: int = 1,
         stacked_underlays: Optional[list[Card]] = None,
         animate: bool = False,
+        colorblind_mode: bool = False,
     ):
-        last_card_display = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-        last_card_display.set_size_request(80, 120)
+        last_card_display = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        last_card_display.set_size_request(CARD_WIDTH, CARD_HEIGHT)
         last_card_display.set_halign(Gtk.Align.CENTER)
         last_card_display.set_valign(Gtk.Align.CENTER)
         last_card_display.set_hexpand(False)
@@ -188,14 +254,15 @@ class TableCardView(Gtk.Box):
                 "card-stacked-land" if stack_count > 1 else "card-played"
             )
 
-        face_widget = create_card_face(last_card, icon_size=36)
-        face_widget.set_vexpand(True)
-        last_card_display.append(face_widget)
-
-        if last_card.color is not None:
-            color_label = Gtk.Label(label=format_color(last_card.color).upper())
-            color_label.add_css_class("card-color-label")
-            last_card_display.append(color_label)
+        content = _build_card_content(
+            last_card,
+            icon_size=40,
+            show_color_label=True,
+            colorblind_mode=colorblind_mode,
+        )
+        content.set_hexpand(True)
+        content.set_vexpand(True)
+        last_card_display.append(content)
 
         if stack_count > 1:
             underlays = (
@@ -300,8 +367,22 @@ class PlayerCard(Gtk.Box):
         info_box.append(count_row)
         self.append(info_box)
 
-        indicator_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+        indicator_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         indicator_box.set_valign(Gtk.Align.CENTER)
+
+        self.skipped_pill = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
+        self.skipped_pill.set_valign(Gtk.Align.CENTER)
+        self.skipped_pill.add_css_class("player-skipped-pill")
+        self.skipped_pill.set_visible(False)
+
+        skipped_icon = Gtk.Image.new_from_icon_name("cross-symbolic")
+        skipped_icon.set_pixel_size(12)
+        self.skipped_pill.append(skipped_icon)
+
+        self.skipped_label = Gtk.Label(label="")
+        self.skipped_label.add_css_class("numeric")
+        self.skipped_pill.append(self.skipped_label)
+        indicator_box.append(self.skipped_pill)
 
         self.status_icon = Gtk.Image()
         self.status_icon.set_pixel_size(16)
@@ -321,6 +402,23 @@ class PlayerCard(Gtk.Box):
             self.add_css_class("player-active")
         else:
             self.remove_css_class("player-active")
+
+    def set_skipped_turns(self, turns: int):
+        turns = max(0, int(turns))
+        if turns > 0:
+            self.skipped_label.set_label(str(turns))
+            self.skipped_pill.set_tooltip_text(
+                _n(
+                    "Blocked for {count} turn",
+                    "Blocked for {count} turns",
+                    turns,
+                ).format(count=turns)
+            )
+            self.skipped_pill.set_visible(True)
+            self.add_css_class("player-skipped")
+        else:
+            self.skipped_pill.set_visible(False)
+            self.remove_css_class("player-skipped")
 
     def update_count(self, target_count: int, animate: bool = True):
         if target_count == self._target_count and self._count_timer_id is None:

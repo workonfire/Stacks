@@ -1,3 +1,4 @@
+from collections import Counter
 from typing import Any, Callable, Optional
 import gi
 
@@ -7,12 +8,13 @@ gi.require_version('Adw', '1')
 from gi.repository import Gtk, Adw, GLib
 from stackslib.enums import CardColor, CardType
 from stackslib.game import Card, Game, Player
-from ...game.cards import format_card_type
+from ...game.cards import format_card_type, sort_hand_cards
 from ...game.feedback import PlayFeedback
 from ...game.singleplayer import SingleplayerActionResult, SingleplayerSession
 from ...game.stats import GameStats, GameStatsTracker
 from ...i18n import _, _n
 from ...multiplayer.state import MultiplayerGameState
+from ...settings import COMPUTER_SPEED_DELAYS_MS, AppPreferences
 from ..widgets.color_picker_dialog import show_color_picker_dialog
 from ..widgets.dialogs import show_error_dialog
 from ..widgets.game_widgets import CardButton, EventBanner, PlayerCard, TableCardView
@@ -22,6 +24,7 @@ class GameView(Gtk.Box):
     def __init__(
         self,
         on_game_finished: Optional[Callable[[GameStats], None]] = None,
+        preferences: Optional[AppPreferences] = None,
     ):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         self.set_margin_top(12)
@@ -30,6 +33,7 @@ class GameView(Gtk.Box):
         self.set_margin_end(12)
 
         self.on_game_finished = on_game_finished
+        self.preferences = preferences or AppPreferences()
         self.parent_window: Optional[Gtk.Window] = None
         self.is_multiplayer = False
         self.player_cards: dict[Any, PlayerCard] = {}
@@ -47,6 +51,7 @@ class GameView(Gtk.Box):
         self._scroll_hand_to_end = False
         self._animate_drawn_cards = False
         self._prev_human_hand_len = 0
+        self._prev_human_hand_counts: Counter[tuple[Optional[CardType], Optional[CardColor]]] = Counter()
 
         self.stats = GameStatsTracker()
         self.sp_session = SingleplayerSession(self.stats)
@@ -126,6 +131,21 @@ class GameView(Gtk.Box):
         self.pending_draw_pill.append(self.pending_draw_label)
 
         info_box.append(self.pending_draw_pill)
+
+        self.pending_skip_pill = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        self.pending_skip_pill.set_valign(Gtk.Align.CENTER)
+        self.pending_skip_pill.add_css_class("pending-skip-pill")
+        self.pending_skip_pill.set_visible(False)
+
+        pending_skip_icon = Gtk.Image.new_from_icon_name("cross-symbolic")
+        pending_skip_icon.set_pixel_size(14)
+        self.pending_skip_pill.append(pending_skip_icon)
+
+        self.pending_skip_label = Gtk.Label(label="")
+        self.pending_skip_label.add_css_class("numeric")
+        self.pending_skip_pill.append(self.pending_skip_label)
+
+        info_box.append(self.pending_skip_pill)
         self.content_box.append(info_box)
 
         self.event_banner = EventBanner()
@@ -153,7 +173,9 @@ class GameView(Gtk.Box):
 
         self.hand_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         self.hand_box.set_halign(Gtk.Align.CENTER)
+        self.hand_box.set_valign(Gtk.Align.CENTER)
         self.hand_box.set_hexpand(True)
+        self.hand_box.set_vexpand(False)
         self.hand_box.add_css_class("hand-box")
 
         self.hand_scroll = Gtk.ScrolledWindow()
@@ -162,6 +184,7 @@ class GameView(Gtk.Box):
         self.hand_scroll.set_overlay_scrolling(True)
         self.hand_scroll.set_kinetic_scrolling(True)
         self.hand_scroll.set_hexpand(True)
+        self.hand_scroll.set_vexpand(False)
         self.hand_scroll.set_overflow(Gtk.Overflow.HIDDEN)
         self.hand_scroll.add_css_class("card")
         self.hand_scroll.add_css_class("hand-scroll")
@@ -216,6 +239,11 @@ class GameView(Gtk.Box):
             return self.mp_state.pending_draw, self.mp_state.pending_draw_card_type
         return self.sp_session.pending_draw
 
+    def _get_pending_skips(self) -> int:
+        if self.mp_state.active:
+            return self.mp_state.pending_skips
+        return self.sp_session.pending_skips
+
     def _has_drawn_this_turn(self) -> bool:
         if self.mp_state.active:
             return self.mp_state.has_drawn_this_turn
@@ -252,16 +280,47 @@ class GameView(Gtk.Box):
         else:
             self.pending_draw_pill.set_visible(False)
 
-    def _reset_view_state(self, prev_hand_len: int = 0):
+    def _update_pending_skip_pill(self, pending_skips: int):
+        if pending_skips > 0:
+            label = _n(
+                "Queued skip: {count} turn",
+                "Queued skips: {count} turns",
+                pending_skips,
+            ).format(count=pending_skips)
+            self.pending_skip_label.set_label(label)
+            self.pending_skip_pill.set_visible(True)
+        else:
+            self.pending_skip_pill.set_visible(False)
+
+    def set_preferences(self, preferences: AppPreferences):
+        self.preferences = preferences
+        if self.mp_state.active or self.sp_session.active:
+            self.update_game(animate_counts=False)
+
+    def _get_computer_delays(self) -> tuple[int, int, int]:
+        return COMPUTER_SPEED_DELAYS_MS.get(
+            self.preferences.computer_speed,
+            COMPUTER_SPEED_DELAYS_MS["normal"],
+        )
+
+    def _reset_view_state(
+        self,
+        prev_hand_len: int = 0,
+        prev_hand_cards: Optional[list[Card]] = None,
+    ):
         self._last_stack_badge_count = 1
         self._last_stacked_cards = []
         self._animate_table_card = False
         self._scroll_hand_to_end = False
         self._animate_drawn_cards = False
         self._prev_human_hand_len = prev_hand_len
+        self._prev_human_hand_counts = Counter(
+            (card.card_type, card.color) for card in (prev_hand_cards or [])
+        )
         self.stats.reset()
         self._clear_players_box()
         self._update_pending_draw_pill(0, None)
+        self._update_pending_skip_pill(0)
         self.main_scroll.get_vadjustment().set_value(0.0)
         self.hand_scroll.get_hadjustment().set_value(0.0)
 
@@ -276,7 +335,10 @@ class GameView(Gtk.Box):
         self.is_multiplayer = is_multiplayer
         self._set_parent_window(parent_window)
         self.sp_session.start(game, human_player, is_multiplayer=is_multiplayer)
-        self._reset_view_state(prev_hand_len=len(human_player.hand))
+        self._reset_view_state(
+            prev_hand_len=len(human_player.hand),
+            prev_hand_cards=human_player.hand,
+        )
 
         for player in game.players:
             card_widget = PlayerCard(player)
@@ -295,7 +357,7 @@ class GameView(Gtk.Box):
         self._animate_drawn_cards = True
 
         if self.sp_session.should_schedule_computer:
-            self._schedule_computer_turn(1000)
+            self._schedule_computer_turn(initial=True)
 
     def setup_multiplayer_game(
         self,
@@ -329,6 +391,7 @@ class GameView(Gtk.Box):
         self.sp_session.stop()
         self._last_stacked_cards = []
         self.pending_draw_pill.set_visible(False)
+        self.pending_skip_pill.set_visible(False)
         self.mp_state.stop()
 
     # --- Multiplayer protocol handlers ---
@@ -343,13 +406,17 @@ class GameView(Gtk.Box):
         parsed = self.mp_state.record_info_message(message, self.stats)
         if parsed is None:
             return
-        if parsed.kind in ("draw", "pass"):
+        if parsed.kind in ("draw", "pass", "skip"):
             self._last_stack_badge_count = 1
             self._last_stacked_cards = []
         if parsed.kind == "draw" and parsed.is_penalty and parsed.actor:
             player_card = self.player_cards.get(parsed.actor)
             if player_card is not None:
                 player_card.flash_effect("penalty", duration_ms=1100)
+        elif parsed.kind == "skip" and parsed.actor:
+            player_card = self.player_cards.get(parsed.actor)
+            if player_card is not None:
+                player_card.flash_effect("blocked", duration_ms=1000)
         self.event_banner.set_event(
             parsed.message,
             icon_name=parsed.icon_name,
@@ -413,6 +480,9 @@ class GameView(Gtk.Box):
 
         if result.first_state:
             self._prev_human_hand_len = len(self.mp_state.hand)
+            self._prev_human_hand_counts = Counter(
+                (card.card_type, card.color) for card in self.mp_state.hand
+            )
         self._render_multiplayer_ui(animate_counts=not result.first_state)
         self._animate_drawn_cards = True
 
@@ -426,6 +496,7 @@ class GameView(Gtk.Box):
             stack_count=self._last_stack_badge_count,
             stacked_underlays=self._last_stacked_cards,
             animate=should_animate,
+            colorblind_mode=self.preferences.colorblind_mode,
         )
 
     def _render_multiplayer_ui(self, animate_counts: bool = True):
@@ -436,12 +507,14 @@ class GameView(Gtk.Box):
             self.mp_state.pending_draw,
             self.mp_state.pending_draw_card_type,
         )
+        self._update_pending_skip_pill(self.mp_state.pending_skips)
 
         if self.mp_state.top_card is not None:
             self._render_table_card(self.mp_state.top_card)
 
         for name, card_widget in self.player_cards.items():
             card_widget.set_active(name == self.mp_state.turn_name)
+            card_widget.set_skipped_turns(self.mp_state.skipped_turns.get(name, 0))
             card_widget.update_count(self.mp_state.counts.get(name, 0), animate=animate_counts)
 
         self._render_hand(
@@ -469,12 +542,14 @@ class GameView(Gtk.Box):
             _("<b>Cards on table:</b> {count}").format(count=len(game.stack))
         )
         self._update_pending_draw_pill(game.pending_draw, game.pending_draw_card_type)
+        self._update_pending_skip_pill(self.sp_session.pending_skips)
         self._render_table_card(game.last_played_card)
 
         for player in game.players:
             player_card = self.player_cards.get(player)
             if player_card is not None:
                 player_card.set_active(player == game.turn)
+                player_card.set_skipped_turns(self.sp_session.get_skipped_turns(player))
                 player_card.update_count(len(player.hand), animate=animate_counts)
 
         self._render_hand(
@@ -497,22 +572,43 @@ class GameView(Gtk.Box):
             if self._animate_drawn_cards and len(cards) > self._prev_human_hand_len
             else 0
         )
+        cur_counts = Counter((card.card_type, card.color) for card in cards)
+        sort_enabled = self.preferences.sort_hand
+        displayed_cards = sort_hand_cards(cards) if sort_enabled else cards
+        colorblind = self.preferences.colorblind_mode
+
+        added_counts = (
+            cur_counts - self._prev_human_hand_counts
+            if sort_enabled and newly_added > 0
+            else Counter()
+        )
         animate_from_index = len(cards) - newly_added if newly_added > 0 else len(cards)
 
-        for index, card in enumerate(cards):
+        for index, card in enumerate(displayed_cards):
             is_playable = self._is_card_playable(card)
-            card_btn = CardButton(card, lambda btn, c=card: self._on_card_clicked(c, btn))
+            card_btn = CardButton(
+                card,
+                lambda btn, c=card: self._on_card_clicked(c, btn),
+                colorblind_mode=colorblind,
+            )
             if not is_playable or not can_interact:
                 card_btn.set_sensitive(False)
-            if index >= animate_from_index:
+            if sort_enabled:
+                card_key = (card.card_type, card.color)
+                if added_counts[card_key] > 0:
+                    card_btn.add_css_class("card-drawn")
+                    added_counts[card_key] -= 1
+            elif index >= animate_from_index:
                 card_btn.add_css_class("card-drawn")
             self.hand_box.append(card_btn)
 
         self._prev_human_hand_len = len(cards)
+        self._prev_human_hand_counts = cur_counts
 
         if self._scroll_hand_to_end:
             self._scroll_hand_to_end = False
-            GLib.idle_add(self._scroll_hand_right, self.hand_scroll)
+            if not sort_enabled:
+                GLib.idle_add(self._scroll_hand_right, self.hand_scroll)
 
     def _render_actions(
         self,
@@ -533,6 +629,7 @@ class GameView(Gtk.Box):
         elif is_your_turn:
             rules = self._get_active_rules()
             pending_draw, _pending_type = self._get_pending_draw()
+            pending_skips = self._get_pending_skips()
             has_drawn = self._has_drawn_this_turn()
             draw_until_playable = bool(rules.get("draw_until_playable", True))
             allow_pass = bool(rules.get("allow_pass", True))
@@ -546,6 +643,12 @@ class GameView(Gtk.Box):
                 ).format(count=pending_draw)
                 draw_btn = Gtk.Button(label=draw_label)
                 draw_btn.add_css_class("destructive-action")
+            elif pending_skips > 0:
+                draw_btn = Gtk.Button(label=_("Draw a card"))
+                draw_btn.set_sensitive(False)
+                draw_btn.set_tooltip_text(
+                    _("You must play a skip card or pass to accept the skip.")
+                )
             else:
                 draw_btn = Gtk.Button(label=_("Draw a card"))
                 draw_btn.add_css_class("suggested-action")
@@ -560,7 +663,21 @@ class GameView(Gtk.Box):
             self._draw_btn = draw_btn
             self.action_box.append(draw_btn)
 
-            if allow_pass:
+            if pending_skips > 0:
+                if pending_skips == 1:
+                    skip_label = _("Accept skip")
+                else:
+                    skip_label = _n(
+                        "Accept skip ({count} turn)",
+                        "Accept skip ({count} turns)",
+                        pending_skips,
+                    ).format(count=pending_skips)
+                pass_btn = Gtk.Button(label=skip_label)
+                pass_btn.add_css_class("destructive-action")
+                pass_btn.connect("clicked", lambda _w: self._on_pass_turn())
+                self._pass_btn = pass_btn
+                self.action_box.append(pass_btn)
+            elif allow_pass:
                 pass_btn = Gtk.Button(label=_("Pass"))
                 if pending_draw > 0:
                     pass_btn.set_sensitive(False)
@@ -674,10 +791,16 @@ class GameView(Gtk.Box):
 
     # --- Player & AI actions ---
 
-    def _schedule_computer_turn(self, delay_ms: int):
+    def _schedule_computer_turn(self, *, initial: bool = False):
         if self._computer_timer_id is not None:
             GLib.source_remove(self._computer_timer_id)
-        self._computer_timer_id = GLib.timeout_add(delay_ms, self.computer_play_turn)
+            self._computer_timer_id = None
+        initial_ms, between_ms, thinking_ms = self._get_computer_delays()
+        delay_ms = initial_ms if initial else between_ms
+        if delay_ms <= 0 and thinking_ms <= 0:
+            self._computer_timer_id = GLib.idle_add(self._execute_computer_move)
+        else:
+            self._computer_timer_id = GLib.timeout_add(max(1, delay_ms), self.computer_play_turn)
 
     def _apply_singleplayer_result(self, result: SingleplayerActionResult):
         if not result.ok:
@@ -717,7 +840,7 @@ class GameView(Gtk.Box):
         if result.await_color:
             self.show_color_picker()
         elif result.schedule_computer:
-            self._schedule_computer_turn(650)
+            self._schedule_computer_turn(initial=False)
 
     def _on_card_clicked(self, card: Card, card_btn: Optional[CardButton] = None):
         if self._is_animating_play:
@@ -781,9 +904,13 @@ class GameView(Gtk.Box):
         self._computer_timer_id = None
         if not self.sp_session.active:
             return False
+        _initial_ms, _between_ms, thinking_ms = self._get_computer_delays()
+        if thinking_ms <= 0:
+            self._execute_computer_move()
+            return False
         self.sp_session.computer_thinking = True
         self.update_game()
-        self._computer_timer_id = GLib.timeout_add(550, self._execute_computer_move)
+        self._computer_timer_id = GLib.timeout_add(thinking_ms, self._execute_computer_move)
         return False
 
     def _execute_computer_move(self) -> bool:
@@ -805,6 +932,7 @@ class GameView(Gtk.Box):
             allow_cancel=self.mp_state.active,
             on_color_selected=self._on_color_selected,
             on_cancelled=self._on_color_cancelled,
+            colorblind_mode=self.preferences.colorblind_mode,
         )
 
     def _on_color_cancelled(self):

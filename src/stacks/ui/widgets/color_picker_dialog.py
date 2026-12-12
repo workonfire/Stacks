@@ -7,6 +7,7 @@ gi.require_version("Gdk", "4.0")
 
 from gi.repository import Adw, Gdk, Gtk
 from stackslib.enums import CardColor
+from ...game.cards import format_color_symbol
 from ...i18n import _
 
 COLOR_CHOICES = (
@@ -41,8 +42,11 @@ def show_color_picker_dialog(
     allow_cancel: bool,
     on_color_selected: Callable[[CardColor], None],
     on_cancelled: Optional[Callable[[], None]] = None,
+    colorblind_mode: bool = False,
 ) -> Adw.MessageDialog:
     dialog = Adw.MessageDialog()
+    if colorblind_mode:
+        dialog.add_css_class("colorblind-mode")
     dialog.set_heading(_("Choose color"))
     dialog.set_body(_("You played a wildcard. Which color do you choose?"))
 
@@ -78,7 +82,12 @@ def show_color_picker_dialog(
         dot.add_css_class(f"color-dot-{css_key}")
         content.append(dot)
 
-        label = Gtk.Label(label=label_fn())
+        text = label_fn()
+        if colorblind_mode:
+            symbol = format_color_symbol(card_color)
+            if symbol:
+                text = f"{symbol} {text}"
+        label = Gtk.Label(label=text)
         label.set_valign(Gtk.Align.CENTER)
         content.append(label)
 

@@ -12,6 +12,7 @@ def _get_shortcut_sections() -> list[tuple[str, list[tuple[str, str]]]]:
         (
             _("General"),
             [
+                (_("Preferences"), "<Control>comma"),
                 (_("Keyboard shortcuts"), "<Control>question"),
                 (_("Open main menu"), "F10"),
                 (_("Close window"), "<Control>w"),

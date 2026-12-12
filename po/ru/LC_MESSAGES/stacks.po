@@ -894,3 +894,168 @@ msgstr "Не удалось найти загруженный файл уста�
 
 msgid "Failed to launch the installer: {error}"
 msgstr "Не удалось запустить установщик: {error}"
+
+msgid "Keep turn after draw penalty"
+msgstr "Сохранять ход после штрафного добора"
+
+msgid "Allow playing a card right after being forced to draw +2 or +4"
+msgstr "Разрешить сразу сыграть карту после вынужденного добора +2 или +4"
+
+msgid "Skip card queuing"
+msgstr "Очередь карт пропуска хода"
+
+msgid "Chain Skip cards onto the next player instead of blocking immediately"
+msgstr "Передавать и накапливать карты «Пропуск хода» на следующего игрока вместо мгновенной блокировки"
+
+msgid "Stack skips on one player"
+msgstr "Накопление пропусков на одном игроке"
+
+msgid "Block the target player for multiple turns when Skip cards are stacked or queued"
+msgstr "Блокировать следующего игрока на несколько ходов при сложении или накоплении карт пропуска"
+
+msgid "Stack skips across players"
+msgstr "Распределение пропусков между игроками"
+
+msgid "Skip multiple consecutive players for one turn each when Skip cards are stacked or queued"
+msgstr "Пропускать нескольких следующих игроков по одному ходу при сложении или накоплении карт пропуска"
+
+msgid "You must play a skip card or pass to accept the skip."
+msgstr "Нужно сыграть карту пропуска хода или пропустить ход, чтобы принять блокировку."
+
+msgid "Rules 'skip_multiple_turns' and 'skip_multiple_players' cannot both be enabled."
+msgstr "Правила накопления пропусков на одном игроке и распределения между игроками нельзя включить одновременно."
+
+msgid "Queued skip: {count} turn"
+msgid_plural "Queued skips: {count} turns"
+msgstr[0] "Очередь пропусков: {count} ход"
+msgstr[1] "Очередь пропусков: {count} хода"
+msgstr[2] "Очередь пропусков: {count} ходов"
+
+msgid "Accept skip"
+msgstr "Принять пропуск"
+
+msgid "Accept skip ({count} turn)"
+msgid_plural "Accept skip ({count} turns)"
+msgstr[0] "Принять пропуск ({count} ход)"
+msgstr[1] "Принять пропуск ({count} хода)"
+msgstr[2] "Принять пропуск ({count} ходов)"
+
+msgid "Blocked for {count} turn"
+msgid_plural "Blocked for {count} turns"
+msgstr[0] "Блокировка на {count} ход"
+msgstr[1] "Блокировка на {count} хода"
+msgstr[2] "Блокировка на {count} ходов"
+
+msgid "You were skipped"
+msgstr "Вы пропустили ход"
+
+msgid "{actor} was skipped"
+msgstr "{actor} пропускает ход"
+
+msgid "You were skipped for {count} turn"
+msgid_plural "You were skipped for {count} turns"
+msgstr[0] "Вы заблокированы на {count} ход"
+msgstr[1] "Вы заблокированы на {count} хода"
+msgstr[2] "Вы заблокированы на {count} ходов"
+
+msgid "{actor} was skipped for {count} turn"
+msgid_plural "{actor} was skipped for {count} turns"
+msgstr[0] "{actor}: блокировка на {count} ход"
+msgstr[1] "{actor}: блокировка на {count} хода"
+msgstr[2] "{actor}: блокировка на {count} ходов"
+
+msgid "{count} turn was skipped starting with you"
+msgid_plural "{count} turns were skipped starting with you"
+msgstr[0] "Пропущен {count} ход, начиная с вас"
+msgstr[1] "Пропущено {count} хода, начиная с вас"
+msgstr[2] "Пропущено {count} ходов, начиная с вас"
+
+msgid "{count} turn was skipped starting with {actor}"
+msgid_plural "{count} turns were skipped starting with {actor}"
+msgstr[0] "Пропущен {count} ход, начиная с {actor}"
+msgstr[1] "Пропущено {count} хода, начиная с {actor}"
+msgstr[2] "Пропущено {count} ходов, начиная с {actor}"
+
+msgid "You stacked {stacks} × Skip — {pending} queued!"
+msgstr "Вы сложили {stacks} × Пропуск хода — в очереди {pending}!"
+
+msgid "{actor} stacked {stacks} × Skip — {pending} queued!"
+msgstr "{actor}: сложено {stacks} × Пропуск хода — в очереди {pending}!"
+
+msgid "You played Skip — {pending} queued!"
+msgstr "Вы сыграли Пропуск хода — в очереди {pending}!"
+
+msgid "{actor} played Skip — {pending} queued!"
+msgstr "{actor}: Пропуск хода — в очереди {pending}!"
+
+msgid "You stacked {stacks} × Skip — {target} blocked for {turns} turn!"
+msgid_plural "You stacked {stacks} × Skip — {target} blocked for {turns} turns!"
+msgstr[0] "Вы сложили {stacks} × Пропуск хода — {target} заблокирован(а) на {turns} ход!"
+msgstr[1] "Вы сложили {stacks} × Пропуск хода — {target} заблокирован(а) на {turns} хода!"
+msgstr[2] "Вы сложили {stacks} × Пропуск хода — {target} заблокирован(а) на {turns} ходов!"
+
+msgid "{actor} stacked {stacks} × Skip — you are blocked for {turns} turn!"
+msgid_plural "{actor} stacked {stacks} × Skip — you are blocked for {turns} turns!"
+msgstr[0] "{actor}: сложено {stacks} × Пропуск хода — вы заблокированы на {turns} ход!"
+msgstr[1] "{actor}: сложено {stacks} × Пропуск хода — вы заблокированы на {turns} хода!"
+msgstr[2] "{actor}: сложено {stacks} × Пропуск хода — вы заблокированы на {turns} ходов!"
+
+msgid "{actor} stacked {stacks} × Skip — {target} blocked for {turns} turn!"
+msgid_plural "{actor} stacked {stacks} × Skip — {target} blocked for {turns} turns!"
+msgstr[0] "{actor}: сложено {stacks} × Пропуск хода — {target} заблокирован(а) на {turns} ход!"
+msgstr[1] "{actor}: сложено {stacks} × Пропуск хода — {target} заблокирован(а) на {turns} хода!"
+msgstr[2] "{actor}: сложено {stacks} × Пропуск хода — {target} заблокирован(а) на {turns} ходов!"
+
+msgid "You stacked {stacks} × Skip — {turns} turn skipped!"
+msgid_plural "You stacked {stacks} × Skip — {turns} turns skipped!"
+msgstr[0] "Вы сложили {stacks} × Пропуск хода — пропущен {turns} ход!"
+msgstr[1] "Вы сложили {stacks} × Пропуск хода — пропущено {turns} хода!"
+msgstr[2] "Вы сложили {stacks} × Пропуск хода — пропущено {turns} ходов!"
+
+msgid "{actor} stacked {stacks} × Skip — {turns} turn skipped!"
+msgid_plural "{actor} stacked {stacks} × Skip — {turns} turns skipped!"
+msgstr[0] "{actor}: сложено {stacks} × Пропуск хода — пропущен {turns} ход!"
+msgstr[1] "{actor}: сложено {stacks} × Пропуск хода — пропущено {turns} хода!"
+msgstr[2] "{actor}: сложено {stacks} × Пропуск хода — пропущено {turns} ходов!"
+
+msgid "Preferences"
+msgstr "Настройки"
+
+msgid "Slow"
+msgstr "Медленно"
+
+msgid "Normal"
+msgstr "Обычно"
+
+msgid "Fast"
+msgstr "Быстро"
+
+msgid "Instant"
+msgstr "Мгновенно"
+
+msgid "Computer turn speed"
+msgstr "Скорость ходов компьютера"
+
+msgid "Delay between computer moves in singleplayer"
+msgstr "Задержка между ходами компьютера в одиночной игре"
+
+msgid "Sort cards in hand"
+msgstr "Сортировать карты в руке"
+
+msgid "Automatically sort your cards by color and value"
+msgstr "Автоматически упорядочивать ваши карты по цвету и значению"
+
+msgid "Accessibility"
+msgstr "Специальные возможности"
+
+msgid "Colorblind mode"
+msgstr "Режим для дальтоников"
+
+msgid "Use a colorblind-friendly palette and show color symbols and names on cards"
+msgstr "Использовать палитру для дальтоников и показывать символы и названия цветов на картах"
+
+msgid "Updates"
+msgstr "Обновления"
+
+msgid "Automatically check for new versions on startup"
+msgstr "Автоматически проверять наличие новых версий при запуске"

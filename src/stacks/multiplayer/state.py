@@ -38,6 +38,8 @@ class MultiplayerGameState:
         self.direction = 1
         self.pending_draw = 0
         self.pending_draw_card_type: Optional[CardType] = None
+        self.pending_skips = 0
+        self.skipped_turns: dict[str, int] = {}
         self.has_drawn_this_turn = False
         self.rules: dict[str, Any] = {}
         self.players_order: list[str] = []
@@ -70,6 +72,8 @@ class MultiplayerGameState:
         self.direction = 1
         self.pending_draw = 0
         self.pending_draw_card_type = None
+        self.pending_skips = 0
+        self.skipped_turns = {}
         self.has_drawn_this_turn = False
         self.rules = {}
         self.players_order = []
@@ -84,6 +88,8 @@ class MultiplayerGameState:
         self.active = False
         self.pending_draw = 0
         self.pending_draw_card_type = None
+        self.pending_skips = 0
+        self.skipped_turns = {}
         self.has_drawn_this_turn = False
         self.pending_wild_card = None
         self.last_play = None
@@ -93,6 +99,8 @@ class MultiplayerGameState:
     def is_card_playable(self, card: Card) -> bool:
         if self.pending_draw > 0:
             return card.card_type == self.pending_draw_card_type
+        if self.pending_skips > 0:
+            return card.card_type == CardType.CARD_SKIP
         return self.top_card is not None and card.playable(self.top_card)
 
     def record_play_message(self, player_name: str, card_dict: dict[str, Any]):
@@ -131,7 +139,7 @@ class MultiplayerGameState:
                 is_penalty=is_penalty,
             )
             self.info_counted_move = True
-        elif parsed.kind == "pass":
+        elif parsed.kind in ("pass", "skip"):
             stats.record_pass()
             self.info_counted_move = True
 
@@ -167,6 +175,16 @@ class MultiplayerGameState:
                 self.pending_draw_card_type = None
         else:
             self.pending_draw_card_type = None
+        self.pending_skips = int(state.get("pending_skips", 0) or 0)
+        raw_skipped_turns = state.get("skipped_turns")
+        if isinstance(raw_skipped_turns, dict):
+            self.skipped_turns = {
+                str(name): int(turns)
+                for name, turns in raw_skipped_turns.items()
+                if int(turns or 0) > 0
+            }
+        else:
+            self.skipped_turns = {}
         self.has_drawn_this_turn = bool(state.get("has_drawn_this_turn", False))
         if isinstance(state.get("rules"), dict):
             self.rules = dict(state["rules"])
@@ -316,6 +334,24 @@ class MultiplayerGameState:
         if chosen_color is None and card.is_wild and self.top_card is not None:
             chosen_color = self.top_card.color
 
+        skip_multiple_turns = bool(self.rules.get("skip_multiple_turns", False))
+        skip_multiple_players = bool(self.rules.get("skip_multiple_players", False))
+        skipped_targets: Optional[list[str]] = None
+        if (
+            card.card_type == CardType.CARD_SKIP
+            and self.pending_skips == 0
+            and skip_multiple_players
+            and total_played > 1
+            and actor_name in prev_players_order
+            and len(prev_players_order) > 1
+        ):
+            idx = prev_players_order.index(actor_name)
+            total_players = len(prev_players_order)
+            skipped_targets = [
+                prev_players_order[(idx + prev_direction * step) % total_players]
+                for step in range(1, total_played + 1)
+            ]
+
         feedback = build_play_feedback(
             actor_key=actor_name,
             actor_name=actor_name,
@@ -327,6 +363,10 @@ class MultiplayerGameState:
             chosen_color=chosen_color,
             player_count=len(self.players_order),
             pending_draw=self.pending_draw,
+            pending_skips=self.pending_skips,
+            skip_multiple_turns=skip_multiple_turns,
+            skip_multiple_players=skip_multiple_players,
+            skipped_targets=skipped_targets,
             actor_is_you=actor_is_you,
             target_is_you=target_is_you,
         )

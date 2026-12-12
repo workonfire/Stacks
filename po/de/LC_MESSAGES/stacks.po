@@ -887,3 +887,156 @@ msgstr "Die heruntergeladene Installationsdatei wurde nicht gefunden."
 
 msgid "Failed to launch the installer: {error}"
 msgstr "Installationsprogramm konnte nicht gestartet werden: {error}"
+
+msgid "Keep turn after draw penalty"
+msgstr "Zug nach Strafziehen behalten"
+
+msgid "Allow playing a card right after being forced to draw +2 or +4"
+msgstr "Erlaubt das sofortige Ausspielen einer Karte nach erzwungenem +2- oder +4-Ziehen"
+
+msgid "Skip card queuing"
+msgstr "Aussetzen-Karten aufstauen"
+
+msgid "Chain Skip cards onto the next player instead of blocking immediately"
+msgstr "Aussetzen-Karten an den nächsten Spieler weitergeben, statt sofort zu blockieren"
+
+msgid "Stack skips on one player"
+msgstr "Aussetzen auf einen Spieler stapeln"
+
+msgid "Block the target player for multiple turns when Skip cards are stacked or queued"
+msgstr "Blockiert den nächsten Spieler für mehrere Züge, wenn Aussetzen-Karten gestapelt oder aufgestaut werden"
+
+msgid "Stack skips across players"
+msgstr "Aussetzen auf mehrere Spieler verteilen"
+
+msgid "Skip multiple consecutive players for one turn each when Skip cards are stacked or queued"
+msgstr "Überspringt mehrere aufeinanderfolgende Spieler für je einen Zug, wenn Aussetzen-Karten gestapelt oder aufgestaut werden"
+
+msgid "You must play a skip card or pass to accept the skip."
+msgstr "Du musst eine Aussetzen-Karte spielen oder passen, um auszusetzen."
+
+msgid "Rules 'skip_multiple_turns' and 'skip_multiple_players' cannot both be enabled."
+msgstr "Die Regeln für mehrfaches Aussetzen auf einen Spieler und auf mehrere Spieler können nicht gleichzeitig aktiviert sein."
+
+msgid "Queued skip: {count} turn"
+msgid_plural "Queued skips: {count} turns"
+msgstr[0] "Aufgestautes Aussetzen: {count} Zug"
+msgstr[1] "Aufgestautes Aussetzen: {count} Züge"
+
+msgid "Accept skip"
+msgstr "Aussetzen annehmen"
+
+msgid "Accept skip ({count} turn)"
+msgid_plural "Accept skip ({count} turns)"
+msgstr[0] "Aussetzen annehmen ({count} Zug)"
+msgstr[1] "Aussetzen annehmen ({count} Züge)"
+
+msgid "Blocked for {count} turn"
+msgid_plural "Blocked for {count} turns"
+msgstr[0] "Für {count} Zug ausgesetzt"
+msgstr[1] "Für {count} Züge ausgesetzt"
+
+msgid "You were skipped"
+msgstr "Du setzt aus"
+
+msgid "{actor} was skipped"
+msgstr "{actor} setzt aus"
+
+msgid "You were skipped for {count} turn"
+msgid_plural "You were skipped for {count} turns"
+msgstr[0] "Du wurdest für {count} Zug ausgesetzt"
+msgstr[1] "Du wurdest für {count} Züge ausgesetzt"
+
+msgid "{actor} was skipped for {count} turn"
+msgid_plural "{actor} was skipped for {count} turns"
+msgstr[0] "{actor} wurde für {count} Zug ausgesetzt"
+msgstr[1] "{actor} wurde für {count} Züge ausgesetzt"
+
+msgid "{count} turn was skipped starting with you"
+msgid_plural "{count} turns were skipped starting with you"
+msgstr[0] "{count} Zug übersprungen (beginnend mit dir)"
+msgstr[1] "{count} Züge übersprungen (beginnend mit dir)"
+
+msgid "{count} turn was skipped starting with {actor}"
+msgid_plural "{count} turns were skipped starting with {actor}"
+msgstr[0] "{count} Zug übersprungen (beginnend mit {actor})"
+msgstr[1] "{count} Züge übersprungen (beginnend mit {actor})"
+
+msgid "You stacked {stacks} × Skip — {pending} queued!"
+msgstr "Du hast {stacks} × Aussetzen gestapelt — {pending} aufgestaut!"
+
+msgid "{actor} stacked {stacks} × Skip — {pending} queued!"
+msgstr "{actor}: {stacks} × Aussetzen gestapelt — {pending} aufgestaut!"
+
+msgid "You played Skip — {pending} queued!"
+msgstr "Du hast Aussetzen gespielt — {pending} aufgestaut!"
+
+msgid "{actor} played Skip — {pending} queued!"
+msgstr "{actor}: Aussetzen gespielt — {pending} aufgestaut!"
+
+msgid "You stacked {stacks} × Skip — {target} blocked for {turns} turn!"
+msgid_plural "You stacked {stacks} × Skip — {target} blocked for {turns} turns!"
+msgstr[0] "Du hast {stacks} × Aussetzen gestapelt — {target} für {turns} Zug ausgesetzt!"
+msgstr[1] "Du hast {stacks} × Aussetzen gestapelt — {target} für {turns} Züge ausgesetzt!"
+
+msgid "{actor} stacked {stacks} × Skip — you are blocked for {turns} turn!"
+msgid_plural "{actor} stacked {stacks} × Skip — you are blocked for {turns} turns!"
+msgstr[0] "{actor}: {stacks} × Aussetzen gestapelt — du bist für {turns} Zug ausgesetzt!"
+msgstr[1] "{actor}: {stacks} × Aussetzen gestapelt — du bist für {turns} Züge ausgesetzt!"
+
+msgid "{actor} stacked {stacks} × Skip — {target} blocked for {turns} turn!"
+msgid_plural "{actor} stacked {stacks} × Skip — {target} blocked for {turns} turns!"
+msgstr[0] "{actor}: {stacks} × Aussetzen gestapelt — {target} für {turns} Zug ausgesetzt!"
+msgstr[1] "{actor}: {stacks} × Aussetzen gestapelt — {target} für {turns} Züge ausgesetzt!"
+
+msgid "You stacked {stacks} × Skip — {turns} turn skipped!"
+msgid_plural "You stacked {stacks} × Skip — {turns} turns skipped!"
+msgstr[0] "Du hast {stacks} × Aussetzen gestapelt — {turns} Zug übersprungen!"
+msgstr[1] "Du hast {stacks} × Aussetzen gestapelt — {turns} Züge übersprungen!"
+
+msgid "{actor} stacked {stacks} × Skip — {turns} turn skipped!"
+msgid_plural "{actor} stacked {stacks} × Skip — {turns} turns skipped!"
+msgstr[0] "{actor}: {stacks} × Aussetzen gestapelt — {turns} Zug übersprungen!"
+msgstr[1] "{actor}: {stacks} × Aussetzen gestapelt — {turns} Züge übersprungen!"
+
+msgid "Preferences"
+msgstr "Einstellungen"
+
+msgid "Slow"
+msgstr "Langsam"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Fast"
+msgstr "Schnell"
+
+msgid "Instant"
+msgstr "Sofort"
+
+msgid "Computer turn speed"
+msgstr "Zuggeschwindigkeit des Computers"
+
+msgid "Delay between computer moves in singleplayer"
+msgstr "Verzögerung zwischen Computerzügen im Einzelspielermodus"
+
+msgid "Sort cards in hand"
+msgstr "Handkarten sortieren"
+
+msgid "Automatically sort your cards by color and value"
+msgstr "Sortiert deine Karten automatisch nach Farbe und Wert"
+
+msgid "Accessibility"
+msgstr "Barrierefreiheit"
+
+msgid "Colorblind mode"
+msgstr "Farbenblindheitsmodus"
+
+msgid "Use a colorblind-friendly palette and show color symbols and names on cards"
+msgstr "Verwendet eine farbenblindfreundliche Palette und zeigt Farbsymbole und -namen auf Karten an"
+
+msgid "Updates"
+msgstr "Aktualisierungen"
+
+msgid "Automatically check for new versions on startup"
+msgstr "Beim Start automatisch nach neuen Versionen suchen"
