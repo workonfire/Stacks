@@ -1,29 +1,46 @@
 .card-button,
 .card-table {
-    border-radius: 8px;
-    border: 2px solid rgba(0, 0, 0, 0.2);
+    border-radius: 12px;
+    border: 3px solid rgba(255, 255, 255, 0.94);
+    box-shadow: 0 3px 9px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.24);
     font-weight: bold;
     min-width: 84px;
     min-height: 124px;
-    padding: 6px;
+    padding: 5px;
+}
+
+.light-theme .card-button,
+.light-theme .card-table {
+    border-color: #f3f5f9;
+    box-shadow: 0 0 0 1px rgba(20, 24, 34, 0.24), 0 3px 8px rgba(20, 24, 34, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 
 .card-button {
-    transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, opacity 0.18s ease, filter 0.18s ease;
 }
 
-.card-button:hover {
-    transform: scale(1.05);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+.card-button:hover:not(:disabled) {
+    transform: translateY(-6px) scale(1.04);
+    filter: brightness(1.06);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
+.light-theme .card-button:hover:not(:disabled) {
+    box-shadow: 0 0 0 1px rgba(20, 24, 34, 0.28), 0 10px 18px rgba(20, 24, 34, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.card-button:active:not(:disabled) {
+    transform: translateY(-2px) scale(1.01);
+    filter: brightness(0.97);
 }
 
 .card-button:disabled {
-    opacity: 0.5;
+    opacity: 0.48;
 }
 
 .card-button.card-auto-stack-highlight {
     transform: translateY(-6px) scale(1.03);
-    box-shadow: 0 0 0 2px var(--success-bg-color), 0 6px 12px rgba(0, 0, 0, 0.25);
+    box-shadow: 0 0 0 2px var(--success-bg-color), 0 8px 16px rgba(0, 0, 0, 0.3);
 }
 
 .card-button.card-drawn {
@@ -40,7 +57,11 @@
 }
 
 .card-flying {
-    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.34);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.38);
+}
+
+.light-theme .card-flying {
+    box-shadow: 0 0 0 1px rgba(20, 24, 34, 0.24), 0 12px 24px rgba(20, 24, 34, 0.28);
 }
 
 .card-played {
@@ -56,7 +77,7 @@
 }
 
 .card-stack-underlay {
-    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
 }
 
 .card-stack-underlay-1 {
@@ -91,81 +112,338 @@
     animation: stack-badge-pop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* --- Card face, corners & typography --- */
+
 .card-label {
-    font-size: 32px;
-    font-weight: 800;
+    font-size: 31px;
+    font-weight: 900;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.34);
 }
 
 .card-label-text {
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 800;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.34);
+}
+
+.card-face-icon {
+    -gtk-icon-shadow: 0 2px 4px rgba(0, 0, 0, 0.34);
+}
+
+.card-corner-label {
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.36);
+}
+
+.card-corner-icon {
+    -gtk-icon-shadow: 0 1px 2px rgba(0, 0, 0, 0.36);
+}
+
+.card-corner-top {
+    margin: 1px 0 0 2px;
+}
+
+.card-corner-bottom {
+    margin: 0 2px 1px 0;
+    transform: rotate(180deg);
 }
 
 .card-color-label {
-    font-size: 10.5px;
-    font-weight: 700;
-    opacity: 0.92;
+    font-size: 9.5px;
+    font-weight: 800;
+    opacity: 0.94;
 }
 
 .card-color-label-cb {
-    font-size: 12px;
+    font-size: 9px;
     font-weight: 800;
+    padding: 2px 4px;
+    border-radius: 5px;
+    background-color: rgba(0, 0, 0, 0.34);
     opacity: 1.0;
 }
 
 .card-color-symbol {
-    font-size: 16px;
+    font-size: 13px;
     font-weight: 800;
     line-height: 1;
-    opacity: 0.95;
+    margin: 0 2px 0 0;
+    opacity: 0.96;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.34);
 }
 
+/* --- Standard palette: diagonal prism ribbon + center radial glow + directional gradients --- */
+
 .card-blue {
-    background-color: #3498db;
+    background-color: #2176d2;
+    background-image:
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.0) 62%),
+        linear-gradient(-26deg,
+            transparent 0%,
+            transparent 31%,
+            rgba(255, 255, 255, 0.34) 31%,
+            rgba(255, 255, 255, 0.34) 32.5%,
+            rgba(255, 255, 255, 0.16) 32.5%,
+            rgba(255, 255, 255, 0.16) 67.5%,
+            rgba(255, 255, 255, 0.34) 67.5%,
+            rgba(255, 255, 255, 0.34) 69%,
+            transparent 69%,
+            transparent 100%
+        ),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.0) 45%),
+        linear-gradient(155deg, #3b9eff 0%, #1565c0 100%);
     color: white;
 }
 
 .card-red {
-    background-color: #e74c3c;
+    background-color: #d62828;
+    background-image:
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.0) 62%),
+        linear-gradient(-26deg,
+            transparent 0%,
+            transparent 31%,
+            rgba(255, 255, 255, 0.34) 31%,
+            rgba(255, 255, 255, 0.34) 32.5%,
+            rgba(255, 255, 255, 0.16) 32.5%,
+            rgba(255, 255, 255, 0.16) 67.5%,
+            rgba(255, 255, 255, 0.34) 67.5%,
+            rgba(255, 255, 255, 0.34) 69%,
+            transparent 69%,
+            transparent 100%
+        ),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.0) 45%),
+        linear-gradient(155deg, #ff5f52 0%, #c82333 100%);
     color: white;
 }
 
 .card-green {
-    background-color: #2ecc71;
+    background-color: #1ea85a;
+    background-image:
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.0) 62%),
+        linear-gradient(-26deg,
+            transparent 0%,
+            transparent 31%,
+            rgba(255, 255, 255, 0.34) 31%,
+            rgba(255, 255, 255, 0.34) 32.5%,
+            rgba(255, 255, 255, 0.16) 32.5%,
+            rgba(255, 255, 255, 0.16) 67.5%,
+            rgba(255, 255, 255, 0.34) 67.5%,
+            rgba(255, 255, 255, 0.34) 69%,
+            transparent 69%,
+            transparent 100%
+        ),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.0) 45%),
+        linear-gradient(155deg, #35d47a 0%, #148f4b 100%);
     color: white;
 }
 
 .card-yellow {
-    background-color: #f39c12;
+    background-color: #ebb014;
+    background-image:
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.0) 62%),
+        linear-gradient(-26deg,
+            transparent 0%,
+            transparent 31%,
+            rgba(255, 255, 255, 0.38) 31%,
+            rgba(255, 255, 255, 0.38) 32.5%,
+            rgba(255, 255, 255, 0.18) 32.5%,
+            rgba(255, 255, 255, 0.18) 67.5%,
+            rgba(255, 255, 255, 0.38) 67.5%,
+            rgba(255, 255, 255, 0.38) 69%,
+            transparent 69%,
+            transparent 100%
+        ),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.0) 45%),
+        linear-gradient(155deg, #ffd43b 0%, #e08e00 100%);
+    color: white;
+}
+
+.card-wildcard {
+    background-color: #20242c;
+    background-image:
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.0) 56%),
+        radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.26) 0%, rgba(0, 0, 0, 0.0) 44%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.0) 42%),
+        conic-gradient(from 25deg at 50% 50%,
+            #e74c3c 0deg 89.2deg,
+            rgba(255, 255, 255, 0.42) 89.2deg 90.8deg,
+            #3498db 90.8deg 179.2deg,
+            rgba(255, 255, 255, 0.42) 179.2deg 180.8deg,
+            #2ecc71 180.8deg 269.2deg,
+            rgba(255, 255, 255, 0.42) 269.2deg 270.8deg,
+            #f39c12 270.8deg 359.2deg,
+            rgba(255, 255, 255, 0.42) 359.2deg 360deg
+        );
     color: white;
 }
 
 .card-gray {
-    background-color: #95a5a6;
+    background-color: #20242c;
+    background-image:
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.0) 58%),
+        linear-gradient(-26deg,
+            transparent 0%,
+            transparent 26%,
+            rgba(231, 76, 60, 0.90) 26%,
+            rgba(231, 76, 60, 0.90) 38%,
+            rgba(52, 152, 219, 0.90) 38%,
+            rgba(52, 152, 219, 0.90) 50%,
+            rgba(46, 204, 113, 0.90) 50%,
+            rgba(46, 204, 113, 0.90) 62%,
+            rgba(243, 156, 18, 0.90) 62%,
+            rgba(243, 156, 18, 0.90) 74%,
+            transparent 74%,
+            transparent 100%
+        ),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.0) 42%),
+        linear-gradient(155deg, #343942 0%, #171a20 100%);
     color: white;
 }
 
+/* --- Colorblind mode (Okabe-Ito gradients + prism + center glow + subtle background patterns) --- */
+
 .colorblind-mode .card-blue {
     background-color: #0072b2;
+    background-image:
+        radial-gradient(circle at 50% 47%, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.0) 60%),
+        linear-gradient(-26deg,
+            transparent 0%,
+            transparent 31%,
+            rgba(255, 255, 255, 0.30) 31%,
+            rgba(255, 255, 255, 0.30) 32.5%,
+            rgba(255, 255, 255, 0.14) 32.5%,
+            rgba(255, 255, 255, 0.14) 67.5%,
+            rgba(255, 255, 255, 0.30) 67.5%,
+            rgba(255, 255, 255, 0.30) 69%,
+            transparent 69%,
+            transparent 100%
+        ),
+        repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.08) 0px, rgba(255, 255, 255, 0.08) 2px, transparent 2px, transparent 10px),
+        linear-gradient(155deg, #1b8bd4 0%, #005a94 100%);
     color: white;
 }
 
 .colorblind-mode .card-red {
     background-color: #cc5200;
+    background-image:
+        radial-gradient(circle at 50% 47%, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.0) 60%),
+        linear-gradient(-26deg,
+            transparent 0%,
+            transparent 31%,
+            rgba(255, 255, 255, 0.30) 31%,
+            rgba(255, 255, 255, 0.30) 32.5%,
+            rgba(255, 255, 255, 0.14) 32.5%,
+            rgba(255, 255, 255, 0.14) 67.5%,
+            rgba(255, 255, 255, 0.30) 67.5%,
+            rgba(255, 255, 255, 0.30) 69%,
+            transparent 69%,
+            transparent 100%
+        ),
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.09) 0px, rgba(255, 255, 255, 0.09) 2px, transparent 2px, transparent 10px),
+        linear-gradient(155deg, #e56510 0%, #a63e00 100%);
     color: white;
 }
 
 .colorblind-mode .card-green {
     background-color: #008763;
+    background-image:
+        radial-gradient(circle at 50% 47%, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.0) 60%),
+        linear-gradient(-26deg,
+            transparent 0%,
+            transparent 31%,
+            rgba(255, 255, 255, 0.30) 31%,
+            rgba(255, 255, 255, 0.30) 32.5%,
+            rgba(255, 255, 255, 0.14) 32.5%,
+            rgba(255, 255, 255, 0.14) 67.5%,
+            rgba(255, 255, 255, 0.30) 67.5%,
+            rgba(255, 255, 255, 0.30) 69%,
+            transparent 69%,
+            transparent 100%
+        ),
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.08) 0px, rgba(255, 255, 255, 0.08) 2px, transparent 2px, transparent 10px),
+        linear-gradient(155deg, #00a67c 0%, #00694d 100%);
     color: white;
 }
 
 .colorblind-mode .card-yellow {
     background-color: #e69f00;
+    background-image:
+        radial-gradient(circle at 50% 47%, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.0) 58%),
+        linear-gradient(-26deg,
+            transparent 0%,
+            transparent 31%,
+            rgba(0, 0, 0, 0.18) 31%,
+            rgba(0, 0, 0, 0.18) 32.5%,
+            rgba(0, 0, 0, 0.08) 32.5%,
+            rgba(0, 0, 0, 0.08) 67.5%,
+            rgba(0, 0, 0, 0.18) 67.5%,
+            rgba(0, 0, 0, 0.18) 69%,
+            transparent 69%,
+            transparent 100%
+        ),
+        repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.06) 0px, rgba(0, 0, 0, 0.06) 1.5px, transparent 1.5px, transparent 12px),
+        repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.06) 0px, rgba(0, 0, 0, 0.06) 1.5px, transparent 1.5px, transparent 12px),
+        linear-gradient(155deg, #f5b525 0%, #cc8a00 100%);
     color: #1a1a1a;
 }
 
+.colorblind-mode .card-yellow .card-label,
+.colorblind-mode .card-yellow .card-label-text,
+.colorblind-mode .card-yellow .card-corner-label,
+.colorblind-mode .card-yellow .card-color-symbol {
+    text-shadow: none;
+}
+
+.colorblind-mode .card-yellow .card-face-icon,
+.colorblind-mode .card-yellow .card-corner-icon {
+    -gtk-icon-shadow: none;
+}
+
+.colorblind-mode .card-yellow .card-color-label-cb {
+    background-color: rgba(255, 255, 255, 0.58);
+    color: #1a1a1a;
+}
+
+.colorblind-mode .card-wildcard {
+    background-color: #20242c;
+    background-image:
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.0) 56%),
+        radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.28) 0%, rgba(0, 0, 0, 0.0) 44%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.0) 42%),
+        conic-gradient(from 25deg at 50% 50%,
+            #cc5200 0deg 89.2deg,
+            rgba(255, 255, 255, 0.42) 89.2deg 90.8deg,
+            #0072b2 90.8deg 179.2deg,
+            rgba(255, 255, 255, 0.42) 179.2deg 180.8deg,
+            #008763 180.8deg 269.2deg,
+            rgba(255, 255, 255, 0.42) 269.2deg 270.8deg,
+            #e69f00 270.8deg 359.2deg,
+            rgba(255, 255, 255, 0.42) 359.2deg 360deg
+        );
+    color: white;
+}
+
 .colorblind-mode .card-gray {
-    background-color: #5c6670;
+    background-color: #20242c;
+    background-image:
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.0) 58%),
+        linear-gradient(-26deg,
+            transparent 0%,
+            transparent 26%,
+            rgba(204, 82, 0, 0.92) 26%,
+            rgba(204, 82, 0, 0.92) 38%,
+            rgba(0, 114, 178, 0.92) 38%,
+            rgba(0, 114, 178, 0.92) 50%,
+            rgba(0, 135, 99, 0.92) 50%,
+            rgba(0, 135, 99, 0.92) 62%,
+            rgba(230, 159, 0, 0.92) 62%,
+            rgba(230, 159, 0, 0.92) 74%,
+            transparent 74%,
+            transparent 100%
+        ),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.0) 42%),
+        linear-gradient(155deg, #343942 0%, #171a20 100%);
     color: white;
 }

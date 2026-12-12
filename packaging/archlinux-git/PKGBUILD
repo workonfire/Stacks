@@ -3,7 +3,7 @@
 _pkgname=Stacks
 pkgname=stacks-game-git
 pkgver=1.0.0.r24.gaa561ab
-pkgrel=2
+pkgrel=3
 pkgdesc="An UNO-style card game client built for the GNOME desktop"
 arch=('any')
 url="https://github.com/workonfire/Stacks"
@@ -54,6 +54,8 @@ package() {
         "$pkgdir/usr/share/applications/eu.wzium.Stacks.desktop"
     install -Dm644 src/stacks/assets/icons/hicolor/scalable/apps/eu.wzium.Stacks.svg \
         "$pkgdir/usr/share/icons/hicolor/scalable/apps/eu.wzium.Stacks.svg"
+    install -Dm644 src/stacks/assets/icons/hicolor/symbolic/apps/eu.wzium.Stacks-symbolic.svg \
+        "$pkgdir/usr/share/icons/hicolor/symbolic/apps/eu.wzium.Stacks-symbolic.svg"
     for mo in po/*/LC_MESSAGES/stacks.mo; do
         [[ -f "$mo" ]] || continue
         local lang="${mo#po/}"

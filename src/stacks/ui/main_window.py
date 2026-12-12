@@ -63,6 +63,9 @@ class MainWindow(Adw.ApplicationWindow):
             "is_multiplayer": False,
         }
         self.connect("close-request", self.on_close_request)
+        self._style_manager = Adw.StyleManager.get_default()
+        self._style_manager.connect("notify::dark", self._sync_theme_class)
+        self._sync_theme_class(self._style_manager)
         self.setup_ui()
         self.apply_preferences(self.preferences)
         self.setup_actions()
@@ -268,6 +271,14 @@ class MainWindow(Adw.ApplicationWindow):
         if isinstance(focus, (Gtk.Editable, Gtk.TextView, Gtk.Text)):
             return True
         return focus.get_ancestor(Gtk.Editable) is not None
+
+    def _sync_theme_class(self, style_manager: Adw.StyleManager, _param=None):
+        if style_manager.get_dark():
+            self.add_css_class("dark-theme")
+            self.remove_css_class("light-theme")
+        else:
+            self.add_css_class("light-theme")
+            self.remove_css_class("dark-theme")
 
     def apply_preferences(self, preferences: AppPreferences):
         self.preferences = preferences

@@ -35,29 +35,54 @@ CARD_ICON_NAMES = {
 
 
 def _card_color_css_class(card: Card) -> str:
-    return f"card-{card.color.name.lower() if card.color else 'gray'}"
+    if card.color is not None:
+        return f"card-{card.color.name.lower()}"
+    if card.card_type in (CardType.CARD_WILDCARD, None):
+        return "card-wildcard"
+    return "card-gray"
+
+
+def _card_icon_name(card: Card) -> Optional[str]:
+    if card.card_type is None:
+        return "starred-symbolic"
+    return CARD_ICON_NAMES.get(card.card_type)
+
+
+def _card_text(card: Card) -> str:
+    assert card.card_type is not None
+    return CARD_LABELS.get(card.card_type, card.card_type.name.replace('CARD_', ''))
 
 
 def create_card_face(card: Card, icon_size: int = 36) -> Gtk.Widget:
-    icon_name = (
-        "starred-symbolic"
-        if card.card_type is None
-        else CARD_ICON_NAMES.get(card.card_type)
-    )
+    icon_name = _card_icon_name(card)
     if icon_name is not None:
         icon = Gtk.Image.new_from_icon_name(icon_name)
         icon.set_pixel_size(icon_size)
         icon.set_halign(Gtk.Align.CENTER)
         icon.set_valign(Gtk.Align.CENTER)
+        icon.add_css_class("card-face-icon")
         return icon
 
-    text = CARD_LABELS.get(card.card_type, card.card_type.name.replace('CARD_', ''))
+    text = _card_text(card)
     label = Gtk.Label(label=text)
     label.set_wrap(True)
     label.set_justify(Gtk.Justification.CENTER)
     label.set_halign(Gtk.Align.CENTER)
     label.set_valign(Gtk.Align.CENTER)
     label.add_css_class("card-label" if len(text) <= 2 else "card-label-text")
+    return label
+
+
+def _create_card_corner(card: Card) -> Gtk.Widget:
+    icon_name = _card_icon_name(card)
+    if icon_name is not None:
+        icon = Gtk.Image.new_from_icon_name(icon_name)
+        icon.set_pixel_size(12)
+        icon.add_css_class("card-corner-icon")
+        return icon
+
+    label = Gtk.Label(label=_card_text(card))
+    label.add_css_class("card-corner-label")
     return label
 
 
@@ -73,29 +98,48 @@ def _build_card_content(
     overlay.set_hexpand(False)
     overlay.set_vexpand(False)
 
+    show_cb_markers = colorblind_mode and card.color is not None
+
     face_widget = create_card_face(card, icon_size=icon_size)
     face_widget.set_halign(Gtk.Align.CENTER)
     face_widget.set_valign(Gtk.Align.CENTER)
+    if show_cb_markers:
+        face_widget.set_margin_bottom(10)
     overlay.set_child(face_widget)
 
-    if colorblind_mode and card.color is not None:
+    top_corner = _create_card_corner(card)
+    top_corner.set_halign(Gtk.Align.START)
+    top_corner.set_valign(Gtk.Align.START)
+    top_corner.add_css_class("card-corner-top")
+    overlay.add_overlay(top_corner)
+    overlay.set_measure_overlay(top_corner, False)
+
+    if show_cb_markers:
+        assert card.color is not None
         symbol = format_color_symbol(card.color)
         if symbol:
             symbol_label = Gtk.Label(label=symbol)
-            symbol_label.set_halign(Gtk.Align.START)
+            symbol_label.set_halign(Gtk.Align.END)
             symbol_label.set_valign(Gtk.Align.START)
             symbol_label.add_css_class("card-color-symbol")
             overlay.add_overlay(symbol_label)
             overlay.set_measure_overlay(symbol_label, False)
 
         color_label = Gtk.Label(label=format_color(card.color).upper())
-        color_label.set_halign(Gtk.Align.CENTER)
+        color_label.set_halign(Gtk.Align.FILL)
         color_label.set_valign(Gtk.Align.END)
         color_label.set_ellipsize(Pango.EllipsizeMode.END)
         color_label.add_css_class("card-color-label")
         color_label.add_css_class("card-color-label-cb")
         overlay.add_overlay(color_label)
         overlay.set_measure_overlay(color_label, False)
+    else:
+        bottom_corner = _create_card_corner(card)
+        bottom_corner.set_halign(Gtk.Align.END)
+        bottom_corner.set_valign(Gtk.Align.END)
+        bottom_corner.add_css_class("card-corner-bottom")
+        overlay.add_overlay(bottom_corner)
+        overlay.set_measure_overlay(bottom_corner, False)
 
     return overlay
 
