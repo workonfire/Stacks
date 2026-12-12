@@ -35,32 +35,50 @@
 
 ## Installation & Running
 
-### 1. Clone the repository
+### Arch Linux (AUR)
 
-```bash
-git clone https://github.com/workonfire/Stacks.git
-cd Stacks
-```
+On Arch Linux (and Arch-based distributions), Stacks can be installed directly from the AUR:
 
-### 2. Create a virtual environment and install
+- Release version ([`stacks-game`](https://aur.archlinux.org/packages/stacks-game)):
 
-```bash
-python -m venv --system-site-packages venv
-source venv/bin/activate
-pip install -e .
-```
+  ```bash
+  yay -S stacks-game
+  ```
 
-### 3. Launch the game
+- Latest development version from Git ([`stacks-game-git`](https://aur.archlinux.org/packages/stacks-game-git)):
 
-```bash
-stacks
-```
+  ```bash
+  yay -S stacks-game-git
+  ```
 
-Or via Python module execution:
+### From Source
 
-```bash
-python -m stacks
-```
+1. **Clone the repository:**
+
+   ```bash
+   git clone https://github.com/workonfire/Stacks.git
+   cd Stacks
+   ```
+
+2. **Create a virtual environment and install:**
+
+   ```bash
+   python -m venv --system-site-packages venv
+   source venv/bin/activate
+   pip install -e .
+   ```
+
+3. **Launch the game:**
+
+   ```bash
+   stacks
+   ```
+
+   Or via Python module execution:
+
+   ```bash
+   python -m stacks
+   ```
 
 ## Building
 
@@ -81,22 +99,6 @@ python -m build --wheel
 ```
 
 The resulting wheel is written to `dist/stacks-*.whl` and can be installed with `pip install dist/stacks-*.whl`.
-
-### Arch Linux (`PKGBUILD`)
-
-Build and install the release package (`stacks-game`):
-
-```bash
-cd packaging/archlinux
-makepkg -si
-```
-
-Or build from the latest Git commit (`stacks-game-git`):
-
-```bash
-cd packaging/archlinux-git
-makepkg -si
-```
 
 </details>
 

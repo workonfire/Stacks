@@ -460,14 +460,29 @@ msgstr "Смена направления"
 msgid "Skip"
 msgstr "Пропуск хода"
 
+msgid "Game started! Your turn."
+msgstr "Игра началась! Ваш ход."
+
 msgid "Game started! Turn: {name}"
 msgstr "Игра началась! Ход: {name}"
+
+msgid "You played {card}"
+msgstr "Вы сыграли: {card}"
 
 msgid "{actor} played {card}"
 msgstr "{actor}: сыграна карта {card}"
 
+msgid "You drew a card"
+msgstr "Вы взяли карту"
+
 msgid "{actor} drew a card"
 msgstr "{actor}: взята карта"
+
+msgid "You drew {count} card"
+msgid_plural "You drew {count} cards"
+msgstr[0] "Вы взяли {count} карту"
+msgstr[1] "Вы взяли {count} карты"
+msgstr[2] "Вы взяли {count} карт"
 
 msgid "{actor} drew {count} card"
 msgid_plural "{actor} drew {count} cards"
@@ -475,65 +490,158 @@ msgstr[0] "{actor}: взята {count} карта"
 msgstr[1] "{actor}: взято {count} карты"
 msgstr[2] "{actor}: взято {count} карт"
 
+msgid "You passed"
+msgstr "Вы пропустили ход"
+
 msgid "{actor} passed"
 msgstr "{actor}: пас"
+
+msgid "You chose {color}"
+msgstr "Вы выбрали цвет: {color}"
 
 msgid "{actor} chose {color}"
 msgstr "{actor}: выбран цвет — {color}"
 
+msgid "You played +4 ({color}) — +{count} cards for {target}!"
+msgstr "Вы сыграли +4 ({color}) — +{count} карт ({target})!"
+
+msgid "{actor} played +4 ({color}) — +{count} cards for you!"
+msgstr "{actor}: +4 ({color}) — вам +{count} карт!"
+
 msgid "{actor} played +4 ({color}) — +{count} cards for {target}!"
 msgstr "{actor}: +4 ({color}) — +{count} карт ({target})!"
+
+msgid "You played +4 — +{count} cards for {target}!"
+msgstr "Вы сыграли +4 — +{count} карт ({target})!"
+
+msgid "{actor} played +4 — +{count} cards for you!"
+msgstr "{actor}: +4 — вам +{count} карт!"
 
 msgid "{actor} played +4 — +{count} cards for {target}!"
 msgstr "{actor}: +4 — +{count} карт ({target})!"
 
+msgid "You stacked {stacks} × +4 ({color}) — +{count} cards for {target}!"
+msgstr "Вы сложили {stacks} × +4 ({color}) — +{count} карт ({target})!"
+
+msgid "{actor} stacked {stacks} × +4 ({color}) — +{count} cards for you!"
+msgstr "{actor}: сложено {stacks} × +4 ({color}) — вам +{count} карт!"
+
 msgid "{actor} stacked {stacks} × +4 ({color}) — +{count} cards for {target}!"
 msgstr "{actor}: сложено {stacks} × +4 ({color}) — +{count} карт ({target})!"
+
+msgid "You stacked {stacks} × +4 — +{count} cards for {target}!"
+msgstr "Вы сложили {stacks} × +4 — +{count} карт ({target})!"
+
+msgid "{actor} stacked {stacks} × +4 — +{count} cards for you!"
+msgstr "{actor}: сложено {stacks} × +4 — вам +{count} карт!"
 
 msgid "{actor} stacked {stacks} × +4 — +{count} cards for {target}!"
 msgstr "{actor}: сложено {stacks} × +4 — +{count} карт ({target})!"
 
+msgid "You played +4 ({color}) — +{pending} queued!"
+msgstr "Вы сыграли +4 ({color}) — в очереди +{pending}!"
+
 msgid "{actor} played +4 ({color}) — +{pending} queued!"
 msgstr "{actor}: +4 ({color}) — в очереди +{pending}!"
+
+msgid "You played +4 — +{pending} queued!"
+msgstr "Вы сыграли +4 — в очереди +{pending}!"
 
 msgid "{actor} played +4 — +{pending} queued!"
 msgstr "{actor}: +4 — в очереди +{pending}!"
 
+msgid "You stacked {stacks} × +4 ({color}) — +{pending} queued!"
+msgstr "Вы сложили {stacks} × +4 ({color}) — в очереди +{pending}!"
+
 msgid "{actor} stacked {stacks} × +4 ({color}) — +{pending} queued!"
 msgstr "{actor}: сложено {stacks} × +4 ({color}) — в очереди +{pending}!"
+
+msgid "You stacked {stacks} × +4 — +{pending} queued!"
+msgstr "Вы сложили {stacks} × +4 — в очереди +{pending}!"
 
 msgid "{actor} stacked {stacks} × +4 — +{pending} queued!"
 msgstr "{actor}: сложено {stacks} × +4 — в очереди +{pending}!"
 
+msgid "You stacked {stacks} × +2 — +{count} cards for {target}!"
+msgstr "Вы сложили {stacks} × +2 — +{count} карт ({target})!"
+
+msgid "{actor} stacked {stacks} × +2 — +{count} cards for you!"
+msgstr "{actor}: сложено {stacks} × +2 — вам +{count} карт!"
+
 msgid "{actor} stacked {stacks} × +2 — +{count} cards for {target}!"
 msgstr "{actor}: сложено {stacks} × +2 — +{count} карт ({target})!"
+
+msgid "You played +2 — +{count} cards for {target}!"
+msgstr "Вы сыграли +2 — +{count} карт ({target})!"
+
+msgid "{actor} played +2 — +{count} cards for you!"
+msgstr "{actor}: +2 — вам +{count} карт!"
 
 msgid "{actor} played +2 — +{count} cards for {target}!"
 msgstr "{actor}: +2 — +{count} карт ({target})!"
 
+msgid "You stacked {stacks} × +2 — +{pending} queued!"
+msgstr "Вы сложили {stacks} × +2 — в очереди +{pending}!"
+
 msgid "{actor} stacked {stacks} × +2 — +{pending} queued!"
 msgstr "{actor}: сложено {stacks} × +2 — в очереди +{pending}!"
+
+msgid "You played +2 — +{pending} queued!"
+msgstr "Вы сыграли +2 — в очереди +{pending}!"
 
 msgid "{actor} played +2 — +{pending} queued!"
 msgstr "{actor}: +2 — в очереди +{pending}!"
 
+msgid "You stacked {stacks} × Skip — {target} blocked!"
+msgstr "Вы сложили {stacks} × Пропуск хода — блокировка ({target})!"
+
+msgid "{actor} stacked {stacks} × Skip — you are blocked!"
+msgstr "{actor}: сложено {stacks} × Пропуск хода — вы пропускаете ход!"
+
 msgid "{actor} stacked {stacks} × Skip — {target} blocked!"
 msgstr "{actor}: сложено {stacks} × Пропуск хода — блокировка ({target})!"
+
+msgid "You played Skip — {target} blocked!"
+msgstr "Вы сыграли Пропуск хода — блокировка ({target})!"
+
+msgid "{actor} played Skip — you are blocked!"
+msgstr "{actor}: Пропуск хода — вы пропускаете ход!"
 
 msgid "{actor} played Skip — {target} blocked!"
 msgstr "{actor}: Пропуск хода — блокировка ({target})!"
 
+msgid "You stacked {stacks} × Reverse — {target} blocked!"
+msgstr "Вы сложили {stacks} × Смена направления — блокировка ({target})!"
+
+msgid "{actor} stacked {stacks} × Reverse — you are blocked!"
+msgstr "{actor}: сложено {stacks} × Смена направления — вы пропускаете ход!"
+
 msgid "{actor} stacked {stacks} × Reverse — {target} blocked!"
 msgstr "{actor}: сложено {stacks} × Смена направления — блокировка ({target})!"
+
+msgid "You reversed the turn — extra turn for you!"
+msgstr "Вы сменили направление — у вас доп. ход!"
 
 msgid "{actor} reversed the turn — extra turn for {actor}!"
 msgstr "{actor}: Смена направления — доп. ход ({actor})!"
 
+msgid "You stacked {stacks} × Reverse — turn order reversed!"
+msgstr "Вы сложили {stacks} × Смена направления — порядок ходов изменён!"
+
 msgid "{actor} stacked {stacks} × Reverse — turn order reversed!"
 msgstr "{actor}: сложено {stacks} × Смена направления — порядок ходов изменён!"
 
+msgid "You reversed the turn order!"
+msgstr "Вы изменили направление игры!"
+
 msgid "{actor} reversed the turn order!"
 msgstr "{actor}: направление игры изменено!"
+
+msgid "You stacked {stacks} card ({card} ×{stacks})!"
+msgid_plural "You stacked {stacks} cards ({card} ×{stacks})!"
+msgstr[0] "Вы сложили {stacks} карту ({card} ×{stacks})!"
+msgstr[1] "Вы сложили {stacks} карты ({card} ×{stacks})!"
+msgstr[2] "Вы сложили {stacks} карт ({card} ×{stacks})!"
 
 msgid "{actor} stacked {stacks} card ({card} ×{stacks})!"
 msgid_plural "{actor} stacked {stacks} cards ({card} ×{stacks})!"
@@ -541,11 +649,20 @@ msgstr[0] "{actor}: сложена {stacks} карта ({card} ×{stacks})!"
 msgstr[1] "{actor}: сложено {stacks} карты ({card} ×{stacks})!"
 msgstr[2] "{actor}: сложено {stacks} карт ({card} ×{stacks})!"
 
+msgid "You played Wildcard and chose {color}"
+msgstr "Вы сыграли Дикую карту и выбрали цвет: {color}"
+
 msgid "{actor} played Wildcard and chose {color}"
 msgstr "{actor}: Дикая карта — выбран цвет {color}"
 
+msgid "You played Wildcard"
+msgstr "Вы сыграли Дикую карту"
+
 msgid "{actor} played Wildcard"
 msgstr "{actor}: Дикая карта"
+
+msgid "You played Wildcard — choose a color"
+msgstr "Вы сыграли Дикую карту — выберите цвет"
 
 msgid "{actor} played Wildcard — choose a color"
 msgstr "{actor}: Дикая карта — выберите цвет"

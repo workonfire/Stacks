@@ -431,6 +431,7 @@ class MainWindow(Adw.ApplicationWindow):
         except InvalidRulesError as error:
             self.show_error(str(error))
             return
+        self.singleplayer_setup_view.save_settings()
         self.start_game(
             rules=rules,
             opponents=self.singleplayer_setup_view.get_opponents_count(),

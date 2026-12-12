@@ -1,10 +1,13 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import json
 import logging
 import os
 from pathlib import Path
 import sys
 from typing import Any, Optional
+
+from stackslib.exceptions import InvalidRulesError
+from stackslib.rules import DEFAULT_RULES, normalize_rules
 
 SETTINGS_FILENAME = "settings.json"
 
@@ -21,6 +24,12 @@ class MultiplayerConnectSettings:
     server_port: int = 8765
     player_name: str = ""
     room_name: str = "main"
+
+
+@dataclass
+class SingleplayerSettings:
+    opponents: int = 1
+    rules: dict[str, Any] = field(default_factory=lambda: dict(DEFAULT_RULES))
 
 
 def get_settings_path() -> Path:
@@ -115,5 +124,48 @@ def save_multiplayer_settings(
         "server_port": max(1, min(65535, int(settings.server_port))),
         "player_name": settings.player_name.strip(),
         "room_name": settings.room_name.strip() or "main",
+    }
+    _write_settings_dict(data, path)
+
+
+def load_singleplayer_settings(path: Optional[Path] = None) -> SingleplayerSettings:
+    raw = _read_settings_dict(path)
+    section = raw.get("singleplayer")
+    if not isinstance(section, dict):
+        return SingleplayerSettings()
+
+    raw_opponents = section.get("opponents")
+    if isinstance(raw_opponents, int) and not isinstance(raw_opponents, bool):
+        opponents = max(1, min(5, raw_opponents))
+    else:
+        opponents = 1
+
+    rules = dict(DEFAULT_RULES)
+    raw_rules = section.get("rules")
+    if isinstance(raw_rules, dict):
+        for key in DEFAULT_RULES:
+            if key not in raw_rules:
+                continue
+            try:
+                rules = normalize_rules({key: raw_rules[key]}, base=rules)
+            except InvalidRulesError:
+                continue
+
+    return SingleplayerSettings(opponents=opponents, rules=rules)
+
+
+def save_singleplayer_settings(
+    settings: SingleplayerSettings,
+    path: Optional[Path] = None,
+) -> None:
+    try:
+        normalized_rules = normalize_rules(settings.rules)
+    except InvalidRulesError:
+        normalized_rules = dict(DEFAULT_RULES)
+
+    data = _read_settings_dict(path)
+    data["singleplayer"] = {
+        "opponents": max(1, min(5, int(settings.opponents))),
+        "rules": normalized_rules,
     }
     _write_settings_dict(data, path)

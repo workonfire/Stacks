@@ -284,7 +284,9 @@ class GameView(Gtk.Box):
             self.players_box.append(card_widget)
 
         self.event_banner.set_event(
-            _("Game started! Turn: {name}").format(name=game.turn.name),
+            _("Game started! Your turn.")
+            if game.turn == human_player
+            else _("Game started! Turn: {name}").format(name=game.turn.name),
             icon_name="dialog-information-symbolic",
             style="neutral",
             pulse=False,
@@ -379,7 +381,9 @@ class GameView(Gtk.Box):
 
         if result.first_state and self.mp_state.turn_name:
             self.event_banner.set_event(
-                _("Game started! Turn: {name}").format(name=self.mp_state.turn_name),
+                _("Game started! Your turn.")
+                if self.mp_state.your_turn
+                else _("Game started! Turn: {name}").format(name=self.mp_state.turn_name),
                 icon_name="dialog-information-symbolic",
                 style="neutral",
                 pulse=False,

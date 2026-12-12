@@ -262,7 +262,6 @@ class ChatNotificationCard(Gtk.Revealer):
         self.connect("notify::child-revealed", self._on_child_revealed_changed)
 
         self.card_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        self.card_box.add_css_class("card")
         self.card_box.add_css_class("chat-preview-card")
 
         self.prefix_slot = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)

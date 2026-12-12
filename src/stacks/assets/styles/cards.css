@@ -40,6 +40,10 @@
     animation: card-enter 0.22s ease-out;
 }
 
+.card-button.card-drawn:disabled {
+    animation: card-enter-disabled 0.22s ease-out;
+}
+
 .card-played {
     animation: card-pop 0.3s ease-out;
 }

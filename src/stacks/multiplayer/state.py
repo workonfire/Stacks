@@ -116,7 +116,7 @@ class MultiplayerGameState:
     ) -> Optional[MultiplayerInfoFeedback]:
         if not self.active:
             return None
-        parsed = parse_multiplayer_info(message)
+        parsed = parse_multiplayer_info(message, you_name=self.you_name)
         if parsed is None:
             return None
 
@@ -301,9 +301,13 @@ class MultiplayerGameState:
             else 0
         )
 
+        actor_is_you = bool(self.you_name and actor_name.lower() == self.you_name.lower())
+        target_is_you = bool(
+            self.you_name and target_name and target_name.lower() == self.you_name.lower()
+        )
         stats.record_play(
-            actor_is_human=(actor_name.lower() == self.you_name.lower()),
-            target_is_human=(bool(target_name) and target_name.lower() == self.you_name.lower()),
+            actor_is_human=actor_is_you,
+            target_is_human=target_is_you,
             card=card,
             total_played=total_played,
             target_added=target_added,
@@ -323,5 +327,7 @@ class MultiplayerGameState:
             chosen_color=chosen_color,
             player_count=len(self.players_order),
             pending_draw=self.pending_draw,
+            actor_is_you=actor_is_you,
+            target_is_you=target_is_you,
         )
         return feedback, total_played, stacked_underlays

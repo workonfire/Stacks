@@ -4,10 +4,15 @@ from typing import Any, Optional
 from stackslib.enums import CardColor, CardType, GameEventType
 from stackslib.exceptions import DrawNotAllowedError, TurnPassNotAllowedError
 from stackslib.game import Card, Game, Player, Turn
-from ..i18n import _, _n
+from ..i18n import _
 from ..multiplayer.client import translate_server_error
-from .cards import format_color
-from .feedback import PlayFeedback, build_play_feedback
+from .feedback import (
+    PlayFeedback,
+    build_play_feedback,
+    format_color_choice_message,
+    format_draw_message,
+    format_pass_message,
+)
 from .stats import GameStats, GameStatsTracker
 
 
@@ -156,6 +161,8 @@ class SingleplayerSession:
             player_count=len(self.game.players) if self.game is not None else 2,
             prompt_color_when_missing=True,
             pending_draw=self.game.pending_draw if self.game is not None else 0,
+            actor_is_you=(actor == self.human_player),
+            target_is_you=(target_player == self.human_player),
         )
         return feedback, total_played, stacked_underlays
 
@@ -219,9 +226,10 @@ class SingleplayerSession:
         logging.debug(f"[COLOR] Player chose color: {color.name}")
         self.set_top_card_color(color)
         banner = BannerFeedback(
-            message=_("{actor} chose {color}").format(
-                actor=self.human_player.name,
-                color=format_color(color),
+            message=format_color_choice_message(
+                self.human_player.name,
+                color,
+                is_you=True,
             ),
             icon_name="color-select-symbolic",
             style="wild",
@@ -252,7 +260,12 @@ class SingleplayerSession:
         count = len(drawn_cards)
         self.stats.record_draw(is_human=True, count=count, is_penalty=was_pending)
         flash_effects = [(self.human_player, "penalty", 1100)] if was_pending else []
-        banner = self._build_draw_banner(self.human_player.name, count, was_pending)
+        banner = self._build_draw_banner(
+            self.human_player.name,
+            count,
+            was_pending,
+            is_you=True,
+        )
         finished = self.check_winner()
         return SingleplayerActionResult(
             ok=True,
@@ -281,7 +294,7 @@ class SingleplayerSession:
 
         self.stats.record_pass()
         banner = BannerFeedback(
-            message=_("{actor} passed").format(actor=self.human_player.name),
+            message=format_pass_message(self.human_player.name, is_you=True),
             icon_name="dialog-information-symbolic",
             style="neutral",
         )
@@ -337,7 +350,12 @@ class SingleplayerSession:
                 self.stats.record_draw(is_human=False, count=count, is_penalty=was_pending)
                 if was_pending:
                     result.flash_effects = [(actor, "penalty", 1100)]
-                result.banner = self._build_draw_banner(actor.name, count, was_pending)
+                result.banner = self._build_draw_banner(
+                    actor.name,
+                    count,
+                    was_pending,
+                    is_you=False,
+                )
         except Exception as e:
             logging.error(_("Error during computer move: {error}").format(error=e))
 
@@ -349,17 +367,14 @@ class SingleplayerSession:
         return result
 
     @staticmethod
-    def _build_draw_banner(actor_name: str, count: int, was_pending: bool) -> BannerFeedback:
-        if count == 1:
-            msg = _("{actor} drew a card").format(actor=actor_name)
-        else:
-            msg = _n(
-                "{actor} drew {count} card",
-                "{actor} drew {count} cards",
-                count,
-            ).format(actor=actor_name, count=count)
+    def _build_draw_banner(
+        actor_name: str,
+        count: int,
+        was_pending: bool,
+        is_you: bool = False,
+    ) -> BannerFeedback:
         return BannerFeedback(
-            message=msg,
+            message=format_draw_message(actor_name, count, is_you=is_you),
             icon_name="list-add-symbolic",
             style="penalty" if was_pending else "neutral",
         )

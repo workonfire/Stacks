@@ -28,6 +28,41 @@ class MultiplayerInfoFeedback:
     is_penalty: bool = False
 
 
+def format_draw_message(actor_name: str, count: int, is_you: bool = False) -> str:
+    if is_you:
+        if count == 1:
+            return _("You drew a card")
+        return _n(
+            "You drew {count} card",
+            "You drew {count} cards",
+            count,
+        ).format(count=count)
+    if count == 1:
+        return _("{actor} drew a card").format(actor=actor_name)
+    return _n(
+        "{actor} drew {count} card",
+        "{actor} drew {count} cards",
+        count,
+    ).format(actor=actor_name, count=count)
+
+
+def format_pass_message(actor_name: str, is_you: bool = False) -> str:
+    if is_you:
+        return _("You passed")
+    return _("{actor} passed").format(actor=actor_name)
+
+
+def format_color_choice_message(
+    actor_name: str,
+    color: CardColor,
+    is_you: bool = False,
+) -> str:
+    color_text = format_color(color)
+    if is_you:
+        return _("You chose {color}").format(color=color_text)
+    return _("{actor} chose {color}").format(actor=actor_name, color=color_text)
+
+
 def build_play_feedback(
     *,
     actor_key: Any,
@@ -41,6 +76,8 @@ def build_play_feedback(
     player_count: int,
     prompt_color_when_missing: bool = False,
     pending_draw: int = 0,
+    actor_is_you: bool = False,
+    target_is_you: bool = False,
 ) -> PlayFeedback:
     effects: list[tuple[Any, str, int]] = []
 
@@ -51,63 +88,146 @@ def build_play_feedback(
         if not is_queued and target_key:
             effects.append((target_key, "penalty", 1100))
 
+        color_text = format_color(chosen_color) if chosen_color is not None else None
         if is_queued:
             if total_played > 1:
-                if chosen_color is not None:
-                    msg = _("{actor} stacked {stacks} × +4 ({color}) — +{pending} queued!").format(
-                        actor=actor_name,
-                        stacks=total_played,
-                        color=format_color(chosen_color),
-                        pending=pending_draw,
+                if color_text is not None:
+                    msg = (
+                        _("You stacked {stacks} × +4 ({color}) — +{pending} queued!").format(
+                            stacks=total_played,
+                            color=color_text,
+                            pending=pending_draw,
+                        )
+                        if actor_is_you
+                        else _("{actor} stacked {stacks} × +4 ({color}) — +{pending} queued!").format(
+                            actor=actor_name,
+                            stacks=total_played,
+                            color=color_text,
+                            pending=pending_draw,
+                        )
                     )
                 else:
-                    msg = _("{actor} stacked {stacks} × +4 — +{pending} queued!").format(
-                        actor=actor_name,
-                        stacks=total_played,
-                        pending=pending_draw,
+                    msg = (
+                        _("You stacked {stacks} × +4 — +{pending} queued!").format(
+                            stacks=total_played,
+                            pending=pending_draw,
+                        )
+                        if actor_is_you
+                        else _("{actor} stacked {stacks} × +4 — +{pending} queued!").format(
+                            actor=actor_name,
+                            stacks=total_played,
+                            pending=pending_draw,
+                        )
                     )
             else:
-                if chosen_color is not None:
-                    msg = _("{actor} played +4 ({color}) — +{pending} queued!").format(
-                        actor=actor_name,
-                        color=format_color(chosen_color),
-                        pending=pending_draw,
+                if color_text is not None:
+                    msg = (
+                        _("You played +4 ({color}) — +{pending} queued!").format(
+                            color=color_text,
+                            pending=pending_draw,
+                        )
+                        if actor_is_you
+                        else _("{actor} played +4 ({color}) — +{pending} queued!").format(
+                            actor=actor_name,
+                            color=color_text,
+                            pending=pending_draw,
+                        )
                     )
                 else:
-                    msg = _("{actor} played +4 — +{pending} queued!").format(
-                        actor=actor_name,
-                        pending=pending_draw,
+                    msg = (
+                        _("You played +4 — +{pending} queued!").format(
+                            pending=pending_draw,
+                        )
+                        if actor_is_you
+                        else _("{actor} played +4 — +{pending} queued!").format(
+                            actor=actor_name,
+                            pending=pending_draw,
+                        )
                     )
         elif total_played > 1:
-            if chosen_color is not None:
-                msg = _("{actor} stacked {stacks} × +4 ({color}) — +{count} cards for {target}!").format(
-                    actor=actor_name,
-                    stacks=total_played,
-                    color=format_color(chosen_color),
-                    target=target_name,
-                    count=target_added or (4 * total_played),
-                )
+            count = target_added or (4 * total_played)
+            if color_text is not None:
+                if actor_is_you:
+                    msg = _("You stacked {stacks} × +4 ({color}) — +{count} cards for {target}!").format(
+                        stacks=total_played,
+                        color=color_text,
+                        target=target_name,
+                        count=count,
+                    )
+                elif target_is_you:
+                    msg = _("{actor} stacked {stacks} × +4 ({color}) — +{count} cards for you!").format(
+                        actor=actor_name,
+                        stacks=total_played,
+                        color=color_text,
+                        count=count,
+                    )
+                else:
+                    msg = _("{actor} stacked {stacks} × +4 ({color}) — +{count} cards for {target}!").format(
+                        actor=actor_name,
+                        stacks=total_played,
+                        color=color_text,
+                        target=target_name,
+                        count=count,
+                    )
             else:
-                msg = _("{actor} stacked {stacks} × +4 — +{count} cards for {target}!").format(
-                    actor=actor_name,
-                    stacks=total_played,
-                    target=target_name,
-                    count=target_added or (4 * total_played),
-                )
+                if actor_is_you:
+                    msg = _("You stacked {stacks} × +4 — +{count} cards for {target}!").format(
+                        stacks=total_played,
+                        target=target_name,
+                        count=count,
+                    )
+                elif target_is_you:
+                    msg = _("{actor} stacked {stacks} × +4 — +{count} cards for you!").format(
+                        actor=actor_name,
+                        stacks=total_played,
+                        count=count,
+                    )
+                else:
+                    msg = _("{actor} stacked {stacks} × +4 — +{count} cards for {target}!").format(
+                        actor=actor_name,
+                        stacks=total_played,
+                        target=target_name,
+                        count=count,
+                    )
         else:
-            if chosen_color is not None:
-                msg = _("{actor} played +4 ({color}) — +{count} cards for {target}!").format(
-                    actor=actor_name,
-                    color=format_color(chosen_color),
-                    target=target_name,
-                    count=target_added or 4,
-                )
+            count = target_added or 4
+            if color_text is not None:
+                if actor_is_you:
+                    msg = _("You played +4 ({color}) — +{count} cards for {target}!").format(
+                        color=color_text,
+                        target=target_name,
+                        count=count,
+                    )
+                elif target_is_you:
+                    msg = _("{actor} played +4 ({color}) — +{count} cards for you!").format(
+                        actor=actor_name,
+                        color=color_text,
+                        count=count,
+                    )
+                else:
+                    msg = _("{actor} played +4 ({color}) — +{count} cards for {target}!").format(
+                        actor=actor_name,
+                        color=color_text,
+                        target=target_name,
+                        count=count,
+                    )
             else:
-                msg = _("{actor} played +4 — +{count} cards for {target}!").format(
-                    actor=actor_name,
-                    target=target_name,
-                    count=target_added or 4,
-                )
+                if actor_is_you:
+                    msg = _("You played +4 — +{count} cards for {target}!").format(
+                        target=target_name,
+                        count=count,
+                    )
+                elif target_is_you:
+                    msg = _("{actor} played +4 — +{count} cards for you!").format(
+                        actor=actor_name,
+                        count=count,
+                    )
+                else:
+                    msg = _("{actor} played +4 — +{count} cards for {target}!").format(
+                        actor=actor_name,
+                        target=target_name,
+                        count=count,
+                    )
         return PlayFeedback(msg, "list-add-symbolic", "penalty", effects)
 
     if card.card_type == CardType.CARD_PLUS_2:
@@ -119,29 +239,68 @@ def build_play_feedback(
 
         if is_queued:
             if total_played > 1:
-                msg = _("{actor} stacked {stacks} × +2 — +{pending} queued!").format(
-                    actor=actor_name,
-                    stacks=total_played,
-                    pending=pending_draw,
+                msg = (
+                    _("You stacked {stacks} × +2 — +{pending} queued!").format(
+                        stacks=total_played,
+                        pending=pending_draw,
+                    )
+                    if actor_is_you
+                    else _("{actor} stacked {stacks} × +2 — +{pending} queued!").format(
+                        actor=actor_name,
+                        stacks=total_played,
+                        pending=pending_draw,
+                    )
                 )
             else:
-                msg = _("{actor} played +2 — +{pending} queued!").format(
-                    actor=actor_name,
-                    pending=pending_draw,
+                msg = (
+                    _("You played +2 — +{pending} queued!").format(
+                        pending=pending_draw,
+                    )
+                    if actor_is_you
+                    else _("{actor} played +2 — +{pending} queued!").format(
+                        actor=actor_name,
+                        pending=pending_draw,
+                    )
                 )
         elif total_played > 1:
-            msg = _("{actor} stacked {stacks} × +2 — +{count} cards for {target}!").format(
-                actor=actor_name,
-                stacks=total_played,
-                target=target_name,
-                count=target_added or (2 * total_played),
-            )
+            count = target_added or (2 * total_played)
+            if actor_is_you:
+                msg = _("You stacked {stacks} × +2 — +{count} cards for {target}!").format(
+                    stacks=total_played,
+                    target=target_name,
+                    count=count,
+                )
+            elif target_is_you:
+                msg = _("{actor} stacked {stacks} × +2 — +{count} cards for you!").format(
+                    actor=actor_name,
+                    stacks=total_played,
+                    count=count,
+                )
+            else:
+                msg = _("{actor} stacked {stacks} × +2 — +{count} cards for {target}!").format(
+                    actor=actor_name,
+                    stacks=total_played,
+                    target=target_name,
+                    count=count,
+                )
         else:
-            msg = _("{actor} played +2 — +{count} cards for {target}!").format(
-                actor=actor_name,
-                target=target_name,
-                count=target_added or 2,
-            )
+            count = target_added or 2
+            if actor_is_you:
+                msg = _("You played +2 — +{count} cards for {target}!").format(
+                    target=target_name,
+                    count=count,
+                )
+            elif target_is_you:
+                msg = _("{actor} played +2 — +{count} cards for you!").format(
+                    actor=actor_name,
+                    count=count,
+                )
+            else:
+                msg = _("{actor} played +2 — +{count} cards for {target}!").format(
+                    actor=actor_name,
+                    target=target_name,
+                    count=count,
+                )
         return PlayFeedback(msg, "list-add-symbolic", "penalty", effects)
 
     if card.card_type == CardType.CARD_SKIP:
@@ -149,16 +308,36 @@ def build_play_feedback(
             effects.append((target_key, "blocked", 1000))
         if total_played > 1:
             effects.append((actor_key, "stacked", 1000))
-            msg = _("{actor} stacked {stacks} × Skip — {target} blocked!").format(
-                actor=actor_name,
-                stacks=total_played,
-                target=target_name,
-            )
+            if actor_is_you:
+                msg = _("You stacked {stacks} × Skip — {target} blocked!").format(
+                    stacks=total_played,
+                    target=target_name,
+                )
+            elif target_is_you:
+                msg = _("{actor} stacked {stacks} × Skip — you are blocked!").format(
+                    actor=actor_name,
+                    stacks=total_played,
+                )
+            else:
+                msg = _("{actor} stacked {stacks} × Skip — {target} blocked!").format(
+                    actor=actor_name,
+                    stacks=total_played,
+                    target=target_name,
+                )
         else:
-            msg = _("{actor} played Skip — {target} blocked!").format(
-                actor=actor_name,
-                target=target_name,
-            )
+            if actor_is_you:
+                msg = _("You played Skip — {target} blocked!").format(
+                    target=target_name,
+                )
+            elif target_is_you:
+                msg = _("{actor} played Skip — you are blocked!").format(
+                    actor=actor_name,
+                )
+            else:
+                msg = _("{actor} played Skip — {target} blocked!").format(
+                    actor=actor_name,
+                    target=target_name,
+                )
         return PlayFeedback(msg, "cross-symbolic", "skip", effects)
 
     if card.card_type == CardType.CARD_REVERSE:
@@ -166,81 +345,139 @@ def build_play_feedback(
         if player_count == 2 and target_key:
             effects.append((target_key, "blocked", 1000))
             if total_played > 1:
-                msg = _("{actor} stacked {stacks} × Reverse — {target} blocked!").format(
-                    actor=actor_name,
-                    stacks=total_played,
-                    target=target_name,
-                )
+                if actor_is_you:
+                    msg = _("You stacked {stacks} × Reverse — {target} blocked!").format(
+                        stacks=total_played,
+                        target=target_name,
+                    )
+                elif target_is_you:
+                    msg = _("{actor} stacked {stacks} × Reverse — you are blocked!").format(
+                        actor=actor_name,
+                        stacks=total_played,
+                    )
+                else:
+                    msg = _("{actor} stacked {stacks} × Reverse — {target} blocked!").format(
+                        actor=actor_name,
+                        stacks=total_played,
+                        target=target_name,
+                    )
             else:
-                msg = _("{actor} reversed the turn — extra turn for {actor}!").format(
-                    actor=actor_name,
+                msg = (
+                    _("You reversed the turn — extra turn for you!")
+                    if actor_is_you
+                    else _("{actor} reversed the turn — extra turn for {actor}!").format(
+                        actor=actor_name,
+                    )
                 )
         else:
             if total_played > 1:
-                msg = _("{actor} stacked {stacks} × Reverse — turn order reversed!").format(
-                    actor=actor_name,
-                    stacks=total_played,
+                msg = (
+                    _("You stacked {stacks} × Reverse — turn order reversed!").format(
+                        stacks=total_played,
+                    )
+                    if actor_is_you
+                    else _("{actor} stacked {stacks} × Reverse — turn order reversed!").format(
+                        actor=actor_name,
+                        stacks=total_played,
+                    )
                 )
             else:
-                msg = _("{actor} reversed the turn order!").format(actor=actor_name)
+                msg = (
+                    _("You reversed the turn order!")
+                    if actor_is_you
+                    else _("{actor} reversed the turn order!").format(actor=actor_name)
+                )
         return PlayFeedback(msg, "arrows-bidirectional-symbolic", "reverse", effects)
 
     if total_played > 1:
         effects.append((actor_key, "stacked", 1000))
-        msg = _n(
-            "{actor} stacked {stacks} card ({card} ×{stacks})!",
-            "{actor} stacked {stacks} cards ({card} ×{stacks})!",
-            total_played,
-        ).format(
-            actor=actor_name,
-            stacks=total_played,
-            card=format_card_type(card.card_type),
-        )
+        card_text = format_card_type(card.card_type)
+        if actor_is_you:
+            msg = _n(
+                "You stacked {stacks} card ({card} ×{stacks})!",
+                "You stacked {stacks} cards ({card} ×{stacks})!",
+                total_played,
+            ).format(
+                stacks=total_played,
+                card=card_text,
+            )
+        else:
+            msg = _n(
+                "{actor} stacked {stacks} card ({card} ×{stacks})!",
+                "{actor} stacked {stacks} cards ({card} ×{stacks})!",
+                total_played,
+            ).format(
+                actor=actor_name,
+                stacks=total_played,
+                card=card_text,
+            )
         return PlayFeedback(msg, "edit-copy-symbolic", "stack", effects)
 
     if card.card_type == CardType.CARD_WILDCARD or card.card_type is None:
         if chosen_color is not None:
-            msg = _("{actor} played Wildcard and chose {color}").format(
-                actor=actor_name,
-                color=format_color(chosen_color),
+            color_text = format_color(chosen_color)
+            msg = (
+                _("You played Wildcard and chose {color}").format(color=color_text)
+                if actor_is_you
+                else _("{actor} played Wildcard and chose {color}").format(
+                    actor=actor_name,
+                    color=color_text,
+                )
             )
         elif prompt_color_when_missing:
-            msg = _("{actor} played Wildcard — choose a color").format(actor=actor_name)
+            msg = (
+                _("You played Wildcard — choose a color")
+                if actor_is_you
+                else _("{actor} played Wildcard — choose a color").format(actor=actor_name)
+            )
         else:
-            msg = _("{actor} played Wildcard").format(actor=actor_name)
+            msg = (
+                _("You played Wildcard")
+                if actor_is_you
+                else _("{actor} played Wildcard").format(actor=actor_name)
+            )
         return PlayFeedback(msg, "color-select-symbolic", "wild", effects)
 
+    card_text = format_card(card)
+    msg = (
+        _("You played {card}").format(card=card_text)
+        if actor_is_you
+        else _("{actor} played {card}").format(actor=actor_name, card=card_text)
+    )
     return PlayFeedback(
-        _("{actor} played {card}").format(actor=actor_name, card=format_card(card)),
+        msg,
         "dialog-information-symbolic",
         "neutral",
         effects,
     )
 
 
-def parse_multiplayer_info(message: str) -> Optional[MultiplayerInfoFeedback]:
+def parse_multiplayer_info(
+    message: str,
+    you_name: str = "",
+) -> Optional[MultiplayerInfoFeedback]:
     stripped = message.strip().rstrip(".")
     lower = stripped.lower()
+    you_key = you_name.lower()
 
     if lower.endswith(" drew a card"):
         actor = stripped[: -len(" drew a card")].strip()
-        banner = _("{actor} drew a card").format(actor=actor) if actor else message
+        is_you = bool(you_key and actor and actor.lower() == you_key)
+        banner = format_draw_message(actor, 1, is_you=is_you) if actor else message
         return MultiplayerInfoFeedback("draw", banner, "list-add-symbolic", "neutral", actor, count=1)
 
     drew_multi = _DREW_MULTIPLE_RE.match(stripped)
     if drew_multi is not None:
         actor = drew_multi.group(1).strip()
         count = int(drew_multi.group(2))
-        banner = _n(
-            "{actor} drew {count} card",
-            "{actor} drew {count} cards",
-            count,
-        ).format(actor=actor, count=count)
+        is_you = bool(you_key and actor and actor.lower() == you_key)
+        banner = format_draw_message(actor, count, is_you=is_you)
         return MultiplayerInfoFeedback("draw", banner, "list-add-symbolic", "neutral", actor, count=count)
 
     if lower.endswith(" passed"):
         actor = stripped[: -len(" passed")].strip()
-        banner = _("{actor} passed").format(actor=actor) if actor else message
+        is_you = bool(you_key and actor and actor.lower() == you_key)
+        banner = format_pass_message(actor, is_you=is_you) if actor else message
         return MultiplayerInfoFeedback("pass", banner, "dialog-information-symbolic", "neutral", actor)
 
     if stripped == "Game ended because fewer than two players remain":

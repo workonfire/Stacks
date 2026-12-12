@@ -457,90 +457,205 @@ msgstr "Reversa"
 msgid "Skip"
 msgstr "Salto"
 
+msgid "Game started! Your turn."
+msgstr "¡Partida iniciada! Es tu turno."
+
 msgid "Game started! Turn: {name}"
 msgstr "¡Partida iniciada! Turno: {name}"
+
+msgid "You played {card}"
+msgstr "Jugaste {card}"
 
 msgid "{actor} played {card}"
 msgstr "{actor}: carta jugada — {card}"
 
+msgid "You drew a card"
+msgstr "Robaste una carta"
+
 msgid "{actor} drew a card"
 msgstr "{actor}: carta robada"
+
+msgid "You drew {count} card"
+msgid_plural "You drew {count} cards"
+msgstr[0] "Robaste {count} carta"
+msgstr[1] "Robaste {count} cartas"
 
 msgid "{actor} drew {count} card"
 msgid_plural "{actor} drew {count} cards"
 msgstr[0] "{actor}: {count} carta robada"
 msgstr[1] "{actor}: {count} cartas robadas"
 
+msgid "You passed"
+msgstr "Pasaste el turno"
+
 msgid "{actor} passed"
 msgstr "{actor}: turno pasado"
+
+msgid "You chose {color}"
+msgstr "Elegiste el color {color}"
 
 msgid "{actor} chose {color}"
 msgstr "{actor}: color elegido — {color}"
 
+msgid "You played +4 ({color}) — +{count} cards for {target}!"
+msgstr "Jugaste +4 ({color}) — ¡+{count} cartas → {target}!"
+
+msgid "{actor} played +4 ({color}) — +{count} cards for you!"
+msgstr "{actor}: +4 ({color}) — ¡+{count} cartas para ti!"
+
 msgid "{actor} played +4 ({color}) — +{count} cards for {target}!"
 msgstr "{actor}: +4 ({color}) — ¡+{count} cartas → {target}!"
+
+msgid "You played +4 — +{count} cards for {target}!"
+msgstr "Jugaste +4 — ¡+{count} cartas → {target}!"
+
+msgid "{actor} played +4 — +{count} cards for you!"
+msgstr "{actor}: +4 — ¡+{count} cartas para ti!"
 
 msgid "{actor} played +4 — +{count} cards for {target}!"
 msgstr "{actor}: +4 — ¡+{count} cartas → {target}!"
 
+msgid "You stacked {stacks} × +4 ({color}) — +{count} cards for {target}!"
+msgstr "Apilaste {stacks} × +4 ({color}) — ¡+{count} cartas → {target}!"
+
+msgid "{actor} stacked {stacks} × +4 ({color}) — +{count} cards for you!"
+msgstr "{actor}: {stacks} × +4 ({color}) apiladas — ¡+{count} cartas para ti!"
+
 msgid "{actor} stacked {stacks} × +4 ({color}) — +{count} cards for {target}!"
 msgstr "{actor}: {stacks} × +4 ({color}) apiladas — ¡+{count} cartas → {target}!"
+
+msgid "You stacked {stacks} × +4 — +{count} cards for {target}!"
+msgstr "Apilaste {stacks} × +4 — ¡+{count} cartas → {target}!"
+
+msgid "{actor} stacked {stacks} × +4 — +{count} cards for you!"
+msgstr "{actor}: {stacks} × +4 apiladas — ¡+{count} cartas para ti!"
 
 msgid "{actor} stacked {stacks} × +4 — +{count} cards for {target}!"
 msgstr "{actor}: {stacks} × +4 apiladas — ¡+{count} cartas → {target}!"
 
+msgid "You played +4 ({color}) — +{pending} queued!"
+msgstr "Jugaste +4 ({color}) — ¡+{pending} acumulado!"
+
 msgid "{actor} played +4 ({color}) — +{pending} queued!"
 msgstr "{actor}: +4 ({color}) — ¡+{pending} acumulado!"
+
+msgid "You played +4 — +{pending} queued!"
+msgstr "Jugaste +4 — ¡+{pending} acumulado!"
 
 msgid "{actor} played +4 — +{pending} queued!"
 msgstr "{actor}: +4 — ¡+{pending} acumulado!"
 
+msgid "You stacked {stacks} × +4 ({color}) — +{pending} queued!"
+msgstr "Apilaste {stacks} × +4 ({color}) — ¡+{pending} acumulado!"
+
 msgid "{actor} stacked {stacks} × +4 ({color}) — +{pending} queued!"
 msgstr "{actor}: {stacks} × +4 ({color}) apiladas — ¡+{pending} acumulado!"
+
+msgid "You stacked {stacks} × +4 — +{pending} queued!"
+msgstr "Apilaste {stacks} × +4 — ¡+{pending} acumulado!"
 
 msgid "{actor} stacked {stacks} × +4 — +{pending} queued!"
 msgstr "{actor}: {stacks} × +4 apiladas — ¡+{pending} acumulado!"
 
+msgid "You stacked {stacks} × +2 — +{count} cards for {target}!"
+msgstr "Apilaste {stacks} × +2 — ¡+{count} cartas → {target}!"
+
+msgid "{actor} stacked {stacks} × +2 — +{count} cards for you!"
+msgstr "{actor}: {stacks} × +2 apiladas — ¡+{count} cartas para ti!"
+
 msgid "{actor} stacked {stacks} × +2 — +{count} cards for {target}!"
 msgstr "{actor}: {stacks} × +2 apiladas — ¡+{count} cartas → {target}!"
+
+msgid "You played +2 — +{count} cards for {target}!"
+msgstr "Jugaste +2 — ¡+{count} cartas → {target}!"
+
+msgid "{actor} played +2 — +{count} cards for you!"
+msgstr "{actor}: +2 — ¡+{count} cartas para ti!"
 
 msgid "{actor} played +2 — +{count} cards for {target}!"
 msgstr "{actor}: +2 — ¡+{count} cartas → {target}!"
 
+msgid "You stacked {stacks} × +2 — +{pending} queued!"
+msgstr "Apilaste {stacks} × +2 — ¡+{pending} acumulado!"
+
 msgid "{actor} stacked {stacks} × +2 — +{pending} queued!"
 msgstr "{actor}: {stacks} × +2 apiladas — ¡+{pending} acumulado!"
+
+msgid "You played +2 — +{pending} queued!"
+msgstr "Jugaste +2 — ¡+{pending} acumulado!"
 
 msgid "{actor} played +2 — +{pending} queued!"
 msgstr "{actor}: +2 — ¡+{pending} acumulado!"
 
+msgid "You stacked {stacks} × Skip — {target} blocked!"
+msgstr "Apilaste {stacks} × Salto — ¡bloqueo ({target})!"
+
+msgid "{actor} stacked {stacks} × Skip — you are blocked!"
+msgstr "{actor}: {stacks} × Salto apiladas — ¡pierdes el turno!"
+
 msgid "{actor} stacked {stacks} × Skip — {target} blocked!"
 msgstr "{actor}: {stacks} × Salto apiladas — ¡bloqueo ({target})!"
+
+msgid "You played Skip — {target} blocked!"
+msgstr "Jugaste Salto — ¡bloqueo ({target})!"
+
+msgid "{actor} played Skip — you are blocked!"
+msgstr "{actor}: Salto — ¡pierdes el turno!"
 
 msgid "{actor} played Skip — {target} blocked!"
 msgstr "{actor}: Salto — ¡bloqueo ({target})!"
 
+msgid "You stacked {stacks} × Reverse — {target} blocked!"
+msgstr "Apilaste {stacks} × Reversa — ¡bloqueo ({target})!"
+
+msgid "{actor} stacked {stacks} × Reverse — you are blocked!"
+msgstr "{actor}: {stacks} × Reversa apiladas — ¡pierdes el turno!"
+
 msgid "{actor} stacked {stacks} × Reverse — {target} blocked!"
 msgstr "{actor}: {stacks} × Reversa apiladas — ¡bloqueo ({target})!"
+
+msgid "You reversed the turn — extra turn for you!"
+msgstr "Jugaste Reversa — ¡tienes un turno extra!"
 
 msgid "{actor} reversed the turn — extra turn for {actor}!"
 msgstr "{actor}: Reversa — ¡turno extra ({actor})!"
 
+msgid "You stacked {stacks} × Reverse — turn order reversed!"
+msgstr "Apilaste {stacks} × Reversa — ¡sentido invertido!"
+
 msgid "{actor} stacked {stacks} × Reverse — turn order reversed!"
 msgstr "{actor}: {stacks} × Reversa apiladas — ¡sentido invertido!"
 
+msgid "You reversed the turn order!"
+msgstr "¡Invertiste el sentido de juego!"
+
 msgid "{actor} reversed the turn order!"
 msgstr "{actor}: ¡sentido de juego invertido!"
+
+msgid "You stacked {stacks} card ({card} ×{stacks})!"
+msgid_plural "You stacked {stacks} cards ({card} ×{stacks})!"
+msgstr[0] "¡Apilaste {stacks} carta ({card} ×{stacks})!"
+msgstr[1] "¡Apilaste {stacks} cartas ({card} ×{stacks})!"
 
 msgid "{actor} stacked {stacks} card ({card} ×{stacks})!"
 msgid_plural "{actor} stacked {stacks} cards ({card} ×{stacks})!"
 msgstr[0] "{actor}: ¡{stacks} carta apilada ({card} ×{stacks})!"
 msgstr[1] "{actor}: ¡{stacks} cartas apiladas ({card} ×{stacks})!"
 
+msgid "You played Wildcard and chose {color}"
+msgstr "Jugaste Comodín y elegiste {color}"
+
 msgid "{actor} played Wildcard and chose {color}"
 msgstr "{actor}: Comodín — color {color}"
 
+msgid "You played Wildcard"
+msgstr "Jugaste Comodín"
+
 msgid "{actor} played Wildcard"
 msgstr "{actor}: Comodín"
+
+msgid "You played Wildcard — choose a color"
+msgstr "Jugaste Comodín — elige un color"
 
 msgid "{actor} played Wildcard — choose a color"
 msgstr "{actor}: Comodín — elige un color"

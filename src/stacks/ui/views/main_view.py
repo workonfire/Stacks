@@ -5,8 +5,14 @@ gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 
 from gi.repository import Gtk, Adw
+from stackslib.exceptions import InvalidRulesError
 from stackslib.rules import DEFAULT_RULES, normalize_rules
 from ...i18n import _
+from ...settings import (
+    SingleplayerSettings,
+    load_singleplayer_settings,
+    save_singleplayer_settings,
+)
 
 __all__ = [
     "MainView",
@@ -173,6 +179,10 @@ class SingleplayerSetupView(Gtk.Box):
         self.draw_until_playable = self.rules_group.draw_until_playable
         self.allow_pass = self.rules_group.allow_pass
 
+        self._loading_settings = False
+        self._load_saved_settings()
+        self._connect_settings_signals()
+
         buttons_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
         buttons_box.set_halign(Gtk.Align.CENTER)
         buttons_box.set_margin_top(8)
@@ -196,6 +206,43 @@ class SingleplayerSetupView(Gtk.Box):
         scroll.set_hexpand(True)
         scroll.set_child(clamp)
         self.append(scroll)
+
+    def _load_saved_settings(self):
+        saved = load_singleplayer_settings()
+        self._loading_settings = True
+        try:
+            if self.opponents_spin is not None:
+                self.opponents_spin.set_value(saved.opponents)
+            self.rules_group.set_rules(saved.rules)
+        finally:
+            self._loading_settings = False
+
+    def _connect_settings_signals(self):
+        if self.opponents_spin is not None:
+            self.opponents_spin.connect("notify::value", self._on_setting_changed)
+        self.cards_spin.connect("notify::value", self._on_setting_changed)
+        self.card_stacking.connect("notify::active", self._on_setting_changed)
+        self.draw_card_stacking.connect("notify::active", self._on_setting_changed)
+        self.draw_card_queuing.connect("notify::active", self._on_setting_changed)
+        self.draw_until_playable.connect("notify::active", self._on_setting_changed)
+        self.allow_pass.connect("notify::active", self._on_setting_changed)
+
+    def _on_setting_changed(self, *_args):
+        if self._loading_settings:
+            return
+        self.save_settings()
+
+    def save_settings(self):
+        try:
+            rules = self.get_rules()
+        except InvalidRulesError:
+            return
+        save_singleplayer_settings(
+            SingleplayerSettings(
+                opponents=self.get_opponents_count(),
+                rules=rules,
+            )
+        )
 
     def get_opponents_count(self) -> int:
         assert self.opponents_spin is not None
