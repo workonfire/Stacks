@@ -21,6 +21,8 @@ class StateUpdateResult:
     feedback: Optional[PlayFeedback] = None
     total_played: int = 0
     stacked_underlays: list[Card] = field(default_factory=list)
+    played_actor: Optional[str] = None
+    played_cards: list[Card] = field(default_factory=list)
     finished: bool = False
     winner_name: Optional[str] = None
 
@@ -200,6 +202,8 @@ class MultiplayerGameState:
         feedback: Optional[PlayFeedback] = None
         total_played = 0
         stacked_underlays: list[Card] = []
+        played_actor: Optional[str] = None
+        played_cards: list[Card] = []
 
         if first_state:
             self.table_cards_count = 1
@@ -218,6 +222,9 @@ class MultiplayerGameState:
                 prev_direction=prev_direction,
                 stats=stats,
             )
+            played_actor = actor_name
+            top_card = self.top_card if self.top_card is not None else played_card
+            played_cards = list(stacked_underlays) + [top_card]
         else:
             events = list(self.pending_events)
             self.pending_events.clear()
@@ -233,6 +240,8 @@ class MultiplayerGameState:
                         prev_direction=prev_direction,
                         stats=stats,
                     )
+                    played_actor = prev_turn
+                    played_cards = list(stacked_underlays) + [self.top_card]
                 elif not self.info_counted_move:
                     drawn_delta = new_counts[prev_turn] - prev_counts[prev_turn]
                     if drawn_delta > 0:
@@ -257,6 +266,8 @@ class MultiplayerGameState:
             feedback=feedback,
             total_played=total_played,
             stacked_underlays=stacked_underlays,
+            played_actor=played_actor,
+            played_cards=played_cards,
             finished=(winner_name is not None or not is_active),
             winner_name=winner_name,
         )

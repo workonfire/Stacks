@@ -21,19 +21,9 @@
     opacity: 0.5;
 }
 
-.card-button.card-pulling {
-    animation: card-pull-out 0.21s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.28);
-}
-
 .card-button.card-auto-stack-highlight {
     transform: translateY(-6px) scale(1.03);
     box-shadow: 0 0 0 2px var(--success-bg-color), 0 6px 12px rgba(0, 0, 0, 0.25);
-}
-
-.card-button.card-auto-stacking {
-    animation: card-auto-stack-out 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    box-shadow: 0 0 0 2px var(--success-bg-color), 0 8px 16px rgba(0, 0, 0, 0.28);
 }
 
 .card-button.card-drawn {
@@ -44,12 +34,21 @@
     animation: card-enter-disabled 0.22s ease-out;
 }
 
+.card-button.card-flight-hidden {
+    opacity: 0.0;
+    transition: none;
+}
+
+.card-flying {
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.34);
+}
+
 .card-played {
-    animation: card-pop 0.3s ease-out;
+    animation: card-pop 0.16s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .card-stacked-land {
-    animation: card-stack-land 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    animation: card-stack-land 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .table-stack-stage {

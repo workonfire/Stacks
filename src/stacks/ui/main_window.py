@@ -1,6 +1,6 @@
-import gi
 import logging
 from typing import Any, Optional
+import gi
 
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
@@ -31,6 +31,22 @@ from .widgets.shortcuts_dialog import show_shortcuts
 
 logging.basicConfig(level=logging.DEBUG)
 
+_NO_BACK_TAGS = ("main", "multiplayer_room", "game", "game_summary")
+
+
+def _make_nav_page(
+    child: Gtk.Widget,
+    title: str,
+    tag: str,
+    *,
+    can_pop: bool = True,
+) -> Adw.NavigationPage:
+    page = Adw.NavigationPage.new(child, title)
+    page.set_tag(tag)
+    if not can_pop:
+        page.set_can_pop(False)
+    return page
+
 
 class MainWindow(Adw.ApplicationWindow):
     def __init__(self, *args, **kwargs):
@@ -59,50 +75,7 @@ class MainWindow(Adw.ApplicationWindow):
 
     def setup_ui(self):
         self.navigation_view = Adw.NavigationView()
-
-        self.main_view = MainView()
-        self.main_view.singleplayer_btn.connect("clicked", self.on_singleplayer_clicked)
-        self.main_view.multiplayer_btn.connect("clicked", self.on_multiplayer_clicked)
-        self.main_page = Adw.NavigationPage.new(self.main_view, _("Stacks"))
-        self.main_page.set_tag("main")
-        self.navigation_view.add(self.main_page)
-
-        self.singleplayer_setup_view = SingleplayerSetupView()
-        self.singleplayer_setup_view.new_game_btn.connect("clicked", self.on_new_game_clicked)
-        self.singleplayer_setup_page = Adw.NavigationPage.new(self.singleplayer_setup_view, _("Singleplayer"))
-        self.singleplayer_setup_page.set_tag("singleplayer_setup")
-
-        self.multiplayer_rules_setup_view = MultiplayerRulesSetupView()
-        self.multiplayer_rules_setup_view.create_room_btn.connect(
-            "clicked", self.on_create_multiplayer_room_clicked
-        )
-        self.multiplayer_rules_setup_page = Adw.NavigationPage.new(
-            self.multiplayer_rules_setup_view, _("Room Rules")
-        )
-        self.multiplayer_rules_setup_page.set_tag("multiplayer_rules_setup")
-
-        self.multiplayer_room_slot = Adw.Bin()
-        self.multiplayer_room_page = Adw.NavigationPage.new(self.multiplayer_room_slot, _("Multiplayer"))
-        self.multiplayer_room_page.set_tag("multiplayer_room")
-        self.multiplayer_room_page.set_can_pop(False)
-
-        self.game_view = GameView(
-            on_game_finished=self.show_game_summary,
-            preferences=self.preferences,
-        )
-        self.game_page = Adw.NavigationPage.new(self.game_view, _("Game"))
-        self.game_page.set_tag("game")
-        self.game_page.set_can_pop(False)
-
-        self.game_summary_view = GameSummaryView(
-            on_play_again=self.on_play_again_clicked,
-            on_back_to_menu=self.on_back_to_menu_clicked,
-            on_back_to_lobby=self.on_back_to_lobby_clicked,
-        )
-        self.game_summary_page = Adw.NavigationPage.new(self.game_summary_view, _("Game Summary"))
-        self.game_summary_page.set_tag("game_summary")
-        self.game_summary_page.set_can_pop(False)
-
+        self._build_pages()
         self.current_page_tag = "main"
 
         self.updater = UpdateController(
@@ -110,7 +83,85 @@ class MainWindow(Adw.ApplicationWindow):
             get_visible_page_tag=self.navigation_view.get_visible_page_tag,
             on_install_started=self.on_update_install_started,
         )
+        self._build_header_bar()
 
+        self.navigation_view.connect("notify::visible-page", self.on_visible_page_changed)
+        self.navigation_view.connect("popped", self.on_page_popped)
+
+        content_overlay = Gtk.Overlay()
+        content_overlay.set_child(self.navigation_view)
+
+        self.chat_notification = ChatNotificationCard(
+            on_activate=self.on_chat_notification_clicked
+        )
+        content_overlay.add_overlay(self.chat_notification)
+
+        self.multiplayer = MultiplayerCoordinator(
+            parent_window=self,
+            navigation_view=self.navigation_view,
+            main_page=self.main_page,
+            rules_setup_view=self.multiplayer_rules_setup_view,
+            rules_setup_page=self.multiplayer_rules_setup_page,
+            room_slot=self.multiplayer_room_slot,
+            room_page=self.multiplayer_room_page,
+            game_view=self.game_view,
+            game_page=self.game_page,
+            chat_popover=self.chat_popover,
+            chat_menu_btn=self.chat_menu_btn,
+            chat_unread_dot=self.chat_unread_dot,
+            chat_notification=self.chat_notification,
+            is_page_in_stack=self._is_page_in_stack,
+            show_error=self.show_error,
+        )
+
+        toolbar_view = Adw.ToolbarView()
+        toolbar_view.add_top_bar(self.header_bar)
+        toolbar_view.add_top_bar(self.updater.banner)
+        toolbar_view.set_content(content_overlay)
+        self.set_content(toolbar_view)
+
+    def _build_pages(self):
+        self.main_view = MainView()
+        self.main_view.singleplayer_btn.connect("clicked", self.on_singleplayer_clicked)
+        self.main_view.multiplayer_btn.connect("clicked", self.on_multiplayer_clicked)
+        self.main_page = _make_nav_page(self.main_view, _("Stacks"), "main")
+        self.navigation_view.add(self.main_page)
+
+        self.singleplayer_setup_view = SingleplayerSetupView()
+        self.singleplayer_setup_view.new_game_btn.connect("clicked", self.on_new_game_clicked)
+        self.singleplayer_setup_page = _make_nav_page(
+            self.singleplayer_setup_view, _("Singleplayer"), "singleplayer_setup"
+        )
+
+        self.multiplayer_rules_setup_view = MultiplayerRulesSetupView()
+        self.multiplayer_rules_setup_view.create_room_btn.connect(
+            "clicked", lambda _b: self.multiplayer.confirm_new_room_rules()
+        )
+        self.multiplayer_rules_setup_page = _make_nav_page(
+            self.multiplayer_rules_setup_view, _("Room Rules"), "multiplayer_rules_setup"
+        )
+
+        self.multiplayer_room_slot = Adw.Bin()
+        self.multiplayer_room_page = _make_nav_page(
+            self.multiplayer_room_slot, _("Multiplayer"), "multiplayer_room", can_pop=False
+        )
+
+        self.game_view = GameView(
+            on_game_finished=self.show_game_summary,
+            preferences=self.preferences,
+        )
+        self.game_page = _make_nav_page(self.game_view, _("Game"), "game", can_pop=False)
+
+        self.game_summary_view = GameSummaryView(
+            on_play_again=self.on_play_again_clicked,
+            on_back_to_menu=self.on_back_to_menu_clicked,
+            on_back_to_lobby=self.on_back_to_lobby_clicked,
+        )
+        self.game_summary_page = _make_nav_page(
+            self.game_summary_view, _("Game Summary"), "game_summary", can_pop=False
+        )
+
+    def _build_header_bar(self):
         self.back_btn = Gtk.Button()
         self.back_btn.set_child(Gtk.Image.new_from_icon_name("go-previous-symbolic"))
         self.back_btn.set_valign(Gtk.Align.CENTER)
@@ -170,52 +221,17 @@ class MainWindow(Adw.ApplicationWindow):
         self.menu_btn.set_tooltip_text(_("Main Menu"))
 
         self.header_bar = Adw.HeaderBar()
-        self.header_bar.pack_start(self.back_btn)
-        self.header_bar.pack_start(self.leave_lobby_btn)
-        self.header_bar.pack_start(self.leave_game_btn)
+        for btn in (self.back_btn, self.leave_lobby_btn, self.leave_game_btn):
+            self.header_bar.pack_start(btn)
         self.header_bar.pack_end(self.menu_btn)
         self.header_bar.pack_end(self.chat_menu_btn)
-        self.navigation_view.connect("notify::visible-page", self.on_visible_page_changed)
-        self.navigation_view.connect("popped", self.on_page_popped)
-
-        content_overlay = Gtk.Overlay()
-        content_overlay.set_child(self.navigation_view)
-
-        self.chat_notification = ChatNotificationCard(
-            on_activate=self.on_chat_notification_clicked
-        )
-        content_overlay.add_overlay(self.chat_notification)
-
-        self.multiplayer = MultiplayerCoordinator(
-            parent_window=self,
-            navigation_view=self.navigation_view,
-            main_page=self.main_page,
-            rules_setup_view=self.multiplayer_rules_setup_view,
-            rules_setup_page=self.multiplayer_rules_setup_page,
-            room_slot=self.multiplayer_room_slot,
-            room_page=self.multiplayer_room_page,
-            game_view=self.game_view,
-            game_page=self.game_page,
-            chat_popover=self.chat_popover,
-            chat_menu_btn=self.chat_menu_btn,
-            chat_unread_dot=self.chat_unread_dot,
-            chat_notification=self.chat_notification,
-            is_page_in_stack=self._is_page_in_stack,
-            show_error=self.show_error,
-        )
-
-        toolbar_view = Adw.ToolbarView()
-        toolbar_view.add_top_bar(self.header_bar)
-        toolbar_view.add_top_bar(self.updater.banner)
-        toolbar_view.set_content(content_overlay)
-        self.set_content(toolbar_view)
 
     def setup_actions(self):
         actions = (
             ("preferences", self.on_preferences_action),
-            ("show-shortcuts", self.on_show_shortcuts_action),
-            ("about", self.on_about_action),
-            ("close", self.on_close_action),
+            ("show-shortcuts", lambda _a, _p: None if self._has_open_dialog() else show_shortcuts(self)),
+            ("about", lambda _a, _p: show_about(self)),
+            ("close", lambda _a, _p: self.close()),
             ("singleplayer", self.on_singleplayer_action),
             ("multiplayer", self.on_multiplayer_action),
             ("confirm-primary", self.on_confirm_primary_action),
@@ -231,7 +247,7 @@ class MainWindow(Adw.ApplicationWindow):
 
         if self.updater.supported:
             check_action = Gio.SimpleAction.new("check-updates", None)
-            check_action.connect("activate", self.on_check_updates_action)
+            check_action.connect("activate", lambda _a, _p: self.updater.check_for_updates(manual=True))
             self.add_action(check_action)
             self.updater.bind_check_action(check_action)
 
@@ -270,28 +286,14 @@ class MainWindow(Adw.ApplicationWindow):
                 updater=self.updater,
             )
 
-    def on_show_shortcuts_action(self, _action, _param):
-        if not self._has_open_dialog():
-            show_shortcuts(self)
-
-    def on_about_action(self, _action, _param):
-        show_about(self)
-
-    def on_check_updates_action(self, _action, _param):
-        self.updater.check_for_updates(manual=True)
-
     def on_update_install_started(self):
         self.updater.shutdown()
-        self.game_view.stop_game()
-        self.disconnect_multiplayer_room()
+        self._reset_game_state(disconnect_multiplayer=True)
         app = self.get_application()
         if app is not None:
             app.quit()
         else:
             self.close()
-
-    def on_close_action(self, _action, _param):
-        self.close()
 
     def on_singleplayer_action(self, _action, _param):
         if not self._has_open_dialog() and self.navigation_view.get_visible_page_tag() == "main":
@@ -308,9 +310,7 @@ class MainWindow(Adw.ApplicationWindow):
         if visible_tag == "singleplayer_setup":
             self.on_new_game_clicked(self.singleplayer_setup_view.new_game_btn)
         elif visible_tag == "multiplayer_rules_setup":
-            self.on_create_multiplayer_room_clicked(
-                self.multiplayer_rules_setup_view.create_room_btn
-            )
+            self.multiplayer.confirm_new_room_rules()
         elif visible_tag == "multiplayer_room":
             room = self.multiplayer_room_view
             if room is not None and room.start_game_btn.get_sensitive():
@@ -328,7 +328,7 @@ class MainWindow(Adw.ApplicationWindow):
             self.chat_popover.popdown()
             return
         visible_tag = self.navigation_view.get_visible_page_tag()
-        if visible_tag not in ("main", "multiplayer_room", "game", "game_summary"):
+        if visible_tag not in _NO_BACK_TAGS:
             self.navigation_view.pop()
         elif visible_tag == "game_summary":
             if self.game_summary_view.back_to_lobby_btn is not None:
@@ -383,15 +383,13 @@ class MainWindow(Adw.ApplicationWindow):
             | Gdk.ModifierType.SUPER_MASK
             | Gdk.ModifierType.META_MASK
         )
-        if state & disallowed:
-            return False
         if (
-            self._has_open_dialog()
+            (state & disallowed)
+            or self._has_open_dialog()
             or self.chat_popover.get_visible()
             or self._is_editable_focused()
+            or self.navigation_view.get_visible_page_tag() != "game"
         ):
-            return False
-        if self.navigation_view.get_visible_page_tag() != "game":
             return False
 
         if Gdk.KEY_1 <= keyval <= Gdk.KEY_9:
@@ -406,11 +404,17 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _is_page_in_stack(self, tag: str) -> bool:
         stack = self.navigation_view.get_navigation_stack()
-        for i in range(stack.get_n_items()):
-            page = stack.get_item(i)
-            if page is not None and page.get_tag() == tag:
-                return True
-        return False
+        return any(
+            (page := stack.get_item(i)) is not None and page.get_tag() == tag
+            for i in range(stack.get_n_items())
+        )
+
+    def _navigate_to_page(self, page: Adw.NavigationPage):
+        tag = page.get_tag()
+        if tag and self._is_page_in_stack(tag):
+            self.navigation_view.pop_to_tag(tag)
+        else:
+            self.navigation_view.push(page)
 
     def _has_active_multiplayer_page(self) -> bool:
         return (
@@ -418,10 +422,16 @@ class MainWindow(Adw.ApplicationWindow):
             or self._is_page_in_stack("multiplayer_rules_setup")
         )
 
+    def _reset_game_state(self, *, disconnect_multiplayer: bool = False):
+        self.game_view.stop_game()
+        self.game = None
+        self.human_player = None
+        if disconnect_multiplayer:
+            self.multiplayer.disconnect()
+
     def on_close_request(self, _window) -> bool:
         self.updater.shutdown()
-        self.game_view.stop_game()
-        self.disconnect_multiplayer_room()
+        self._reset_game_state(disconnect_multiplayer=True)
         return False
 
     def on_singleplayer_clicked(self, _button):
@@ -430,7 +440,7 @@ class MainWindow(Adw.ApplicationWindow):
     def on_multiplayer_clicked(self, _button):
         show_multiplayer_connect_dialog(
             parent=self,
-            on_connect=self.connect_to_multiplayer_room,
+            on_connect=self.multiplayer.connect,
             on_error=self.show_error,
         )
 
@@ -447,9 +457,6 @@ class MainWindow(Adw.ApplicationWindow):
             vs_computer=True,
             is_multiplayer=False,
         )
-
-    def on_create_multiplayer_room_clicked(self, _button):
-        self.multiplayer.confirm_new_room_rules()
 
     def start_game(
         self,
@@ -479,13 +486,14 @@ class MainWindow(Adw.ApplicationWindow):
 
         human = Player(_("You"), is_computer=False)
         if vs_computer:
-            if opponents == 1:
-                ai_players = [Player(_("Computer"), is_computer=True)]
-            else:
-                ai_players = [
+            ai_players = (
+                [Player(_("Computer"), is_computer=True)]
+                if opponents == 1
+                else [
                     Player(_("Computer {number}").format(number=i), is_computer=True)
                     for i in range(1, opponents + 1)
                 ]
+            )
             player_list = [human, *ai_players]
         else:
             player_list = [human] + [
@@ -495,97 +503,76 @@ class MainWindow(Adw.ApplicationWindow):
 
         self.human_player = player_list[0]
         self.game = Game(player_list, normalized_rules)
-
         self.game_view.setup_game(
             self.game,
             self.human_player,
             is_multiplayer=is_multiplayer,
             parent_window=self,
         )
-        if self._is_page_in_stack("game"):
-            self.navigation_view.pop_to_tag("game")
-        else:
-            self.navigation_view.push(self.game_page)
+        self._navigate_to_page(self.game_page)
 
     def show_game_summary(self, stats: GameStats):
         self.game = None
         self.human_player = None
         self.game_summary_view.set_stats(stats)
-        if self._is_page_in_stack("game_summary"):
-            self.navigation_view.pop_to_tag("game_summary")
-        else:
-            self.navigation_view.push(self.game_summary_page)
+        self._navigate_to_page(self.game_summary_page)
 
     def on_play_again_clicked(self):
-        if self._is_page_in_stack("singleplayer_setup"):
-            self.navigation_view.pop_to_tag("singleplayer_setup")
-        else:
-            self.navigation_view.pop_to_tag("main")
+        target = "singleplayer_setup" if self._is_page_in_stack("singleplayer_setup") else "main"
+        self.navigation_view.pop_to_tag(target)
         self.start_game(**self._last_game_settings)
 
     def on_back_to_menu_clicked(self):
-        self.game_view.stop_game()
-        self.game = None
-        self.human_player = None
+        self._reset_game_state()
         self.navigation_view.pop_to_tag("main")
 
     def on_back_to_lobby_clicked(self):
-        self.game_view.stop_game()
-        self.game = None
-        self.human_player = None
-        if self._is_page_in_stack("multiplayer_room"):
-            self.navigation_view.pop_to_tag("multiplayer_room")
-        else:
-            self.navigation_view.pop_to_tag("main")
+        self._reset_game_state()
+        target = "multiplayer_room" if self._is_page_in_stack("multiplayer_room") else "main"
+        self.navigation_view.pop_to_tag(target)
 
     def on_back_clicked(self, _button):
-        visible_tag = self.navigation_view.get_visible_page_tag()
-        if visible_tag not in ("multiplayer_room", "game", "game_summary"):
+        if self.navigation_view.get_visible_page_tag() not in _NO_BACK_TAGS:
             self.navigation_view.pop()
 
-    def on_leave_lobby_clicked(self, _button):
-        def _confirm_leave():
-            self.game_view.stop_game()
-            self.game = None
-            self.human_player = None
-            self.disconnect_multiplayer_room()
+    def _confirm_leave(self, *, heading: str, body: str, confirm_label: str, disconnect: bool):
+        def _do_leave():
+            self._reset_game_state(disconnect_multiplayer=disconnect)
             self.navigation_view.pop_to_tag("main")
 
         show_confirm_dialog(
             parent=self,
+            heading=heading,
+            body=body,
+            confirm_label=confirm_label,
+            on_confirm=_do_leave,
+        )
+
+    def on_leave_lobby_clicked(self, _button):
+        self._confirm_leave(
             heading=_("Leave lobby?"),
             body=_("Are you sure you want to leave the lobby and disconnect from the room?"),
             confirm_label=_("Leave lobby"),
-            on_confirm=_confirm_leave,
+            disconnect=True,
         )
 
     def on_page_popped(self, _navigation_view, page: Adw.NavigationPage):
         if page.get_tag() in ("multiplayer_room", "multiplayer_rules_setup"):
             if not self._has_active_multiplayer_page():
-                self.disconnect_multiplayer_room()
+                self.multiplayer.disconnect()
 
     def on_leave_game_clicked(self, _button):
+        is_multiplayer = self.game_view.is_multiplayer
         body = (
             _("Are you sure you want to leave the current game and disconnect from the room?")
-            if self.game_view.is_multiplayer
+            if is_multiplayer
             else _("Are you sure you want to leave the current game?")
         )
-
-        def _confirm_leave():
-            is_multiplayer = self.game_view.is_multiplayer
-            self.game_view.stop_game()
-            self.game = None
-            self.human_player = None
-            if is_multiplayer:
-                self.disconnect_multiplayer_room()
-            self.navigation_view.pop_to_tag("main")
-
-        show_confirm_dialog(
-            parent=self,
+        self._confirm_leave(
             heading=_("Leave game?"),
             body=body,
             confirm_label=_("Leave game"),
-            on_confirm=_confirm_leave,
+            disconnect=is_multiplayer,
         )
 
     def on_visible_page_changed(self, navigation_view, _param):
@@ -596,11 +583,9 @@ class MainWindow(Adw.ApplicationWindow):
             self.multiplayer_room_view is not None
             and not self._has_active_multiplayer_page()
         ):
-            self.disconnect_multiplayer_room()
+            self.multiplayer.disconnect()
         self.current_page_tag = visible_page_tag
-        self.back_btn.set_visible(
-            visible_page_tag not in ("main", "multiplayer_room", "game", "game_summary")
-        )
+        self.back_btn.set_visible(visible_page_tag not in _NO_BACK_TAGS)
         self.leave_lobby_btn.set_visible(visible_page_tag == "multiplayer_room")
         self.leave_game_btn.set_visible(visible_page_tag == "game")
         self.updater.on_visible_page_changed(visible_page_tag)
@@ -625,16 +610,6 @@ class MainWindow(Adw.ApplicationWindow):
     def on_chat_notification_clicked(self):
         if self.chat_menu_btn.get_visible():
             self.chat_menu_btn.popup()
-
-    def connect_to_multiplayer_room(self, server_uri: str, player_name: str, room_name: str):
-        self.multiplayer.connect(server_uri, player_name, room_name)
-
-    def open_multiplayer_room(self, server_uri: str, player_name: str, room_name: str):
-        self.connect_to_multiplayer_room(server_uri, player_name, room_name)
-        return False
-
-    def disconnect_multiplayer_room(self):
-        self.multiplayer.disconnect()
 
     def show_error(self, message: str):
         return show_error_dialog(self, message)

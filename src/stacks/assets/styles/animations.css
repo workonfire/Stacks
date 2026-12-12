@@ -1,42 +1,12 @@
 @keyframes card-pop {
     0% {
-        transform: scale(0.86);
+        transform: scale(1.03);
     }
-    60% {
-        transform: scale(1.06);
+    45% {
+        transform: scale(0.98);
     }
     100% {
         transform: scale(1.0);
-    }
-}
-
-@keyframes card-pull-out {
-    0% {
-        transform: translateY(0px) scale(1.0);
-        opacity: 1.0;
-    }
-    30% {
-        transform: translateY(-10px) scale(1.04);
-        opacity: 1.0;
-    }
-    100% {
-        transform: translateY(-26px) scale(0.9);
-        opacity: 0.0;
-    }
-}
-
-@keyframes card-auto-stack-out {
-    0% {
-        transform: translateY(-6px) scale(1.03) rotate(0deg);
-        opacity: 1.0;
-    }
-    35% {
-        transform: translateY(-14px) scale(1.05) rotate(-3deg);
-        opacity: 0.95;
-    }
-    100% {
-        transform: translateY(-28px) scale(0.88) rotate(-5deg);
-        opacity: 0.0;
     }
 }
 
@@ -64,10 +34,10 @@
 
 @keyframes card-stack-land {
     0% {
-        transform: translateY(-10px) scale(0.88);
+        transform: translateY(-2px) scale(1.04);
     }
-    60% {
-        transform: translateY(0px) scale(1.07);
+    50% {
+        transform: translateY(0px) scale(0.985);
     }
     100% {
         transform: translateY(0px) scale(1.0);

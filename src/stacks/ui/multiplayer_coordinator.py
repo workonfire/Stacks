@@ -11,7 +11,7 @@ from ..game.feedback import parse_multiplayer_info
 from ..i18n import _
 from .views.game_view import GameView
 from .views.main_view import MultiplayerRulesSetupView
-from .views.multiplayer_room_view import MultiplayerRoomView
+from .views.multiplayer_room_view import MultiplayerRoomView, RoomCallbacks
 from .widgets.chat_popover import ChatNotificationCard, ChatPopover
 
 
@@ -62,10 +62,8 @@ class MultiplayerCoordinator:
     def connect(self, server_uri: str, player_name: str, room_name: str):
         self.disconnect()
 
-        room_view = MultiplayerRoomView(
-            server_uri,
-            player_name,
-            room_name,
+        room_view: Optional[MultiplayerRoomView] = None
+        callbacks = RoomCallbacks(
             on_join_success=lambda is_new, rules: self._on_join_success(
                 room_view, is_new, rules
             ),
@@ -79,6 +77,7 @@ class MultiplayerCoordinator:
             on_game_info=self._on_game_info,
             on_game_error=self._on_game_error,
         )
+        room_view = MultiplayerRoomView(server_uri, player_name, room_name, callbacks=callbacks)
         self._pending_room = room_view
         room_view.connect_to_server()
 
@@ -92,7 +91,7 @@ class MultiplayerCoordinator:
             return
 
         if selected_rules != self._initial_new_room_rules:
-            self.room_view.send_set_rules(selected_rules)
+            self.room_view.client.send_set_rules(selected_rules)
 
         self.navigation_view.replace([self.main_page, self.room_page])
 
@@ -111,6 +110,13 @@ class MultiplayerCoordinator:
         self.chat_unread_dot.set_visible(False)
         self.chat_notification.dismiss()
 
+    def _navigate_to_page(self, page: Adw.NavigationPage):
+        tag = page.get_tag()
+        if tag and self._is_page_in_stack(tag):
+            self.navigation_view.pop_to_tag(tag)
+        else:
+            self.navigation_view.push(page)
+
     def _return_to_lobby(self):
         if self._is_page_in_stack("multiplayer_room"):
             self.navigation_view.pop_to_tag("multiplayer_room")
@@ -119,19 +125,20 @@ class MultiplayerCoordinator:
 
     def _on_join_success(
         self,
-        room_view: MultiplayerRoomView,
+        room_view: Optional[MultiplayerRoomView],
         is_new_room: bool,
         initial_rules: dict[str, Any],
     ):
-        if self._pending_room is not room_view:
-            room_view.disconnect()
+        if room_view is None or self._pending_room is not room_view:
+            if room_view is not None:
+                room_view.disconnect()
             return
         self._pending_room = None
         self.room_view = room_view
         self.chat_popover.reset(
             room_name=room_view.room_name,
             player_name=room_view.player_name,
-            on_send=room_view.send_chat_message,
+            on_send=room_view.client.send_chat,
         )
         self.chat_unread_dot.set_visible(False)
         self.chat_notification.dismiss()
@@ -144,17 +151,11 @@ class MultiplayerCoordinator:
                 normalized_initial = dict(DEFAULT_RULES)
             self._initial_new_room_rules = normalized_initial
             self.rules_setup_view.configure(room_view.room_name, normalized_initial)
-            if self._is_page_in_stack("multiplayer_rules_setup"):
-                self.navigation_view.pop_to_tag("multiplayer_rules_setup")
-            else:
-                self.navigation_view.push(self.rules_setup_page)
+            self._navigate_to_page(self.rules_setup_page)
         else:
-            if self._is_page_in_stack("multiplayer_room"):
-                self.navigation_view.pop_to_tag("multiplayer_room")
-            else:
-                self.navigation_view.push(self.room_page)
+            self._navigate_to_page(self.room_page)
 
-    def _on_join_failed(self, room_view: MultiplayerRoomView, message: str):
+    def _on_join_failed(self, room_view: Optional[MultiplayerRoomView], message: str):
         if self._pending_room is room_view:
             self._pending_room = None
         self._show_error(message)
@@ -213,9 +214,9 @@ class MultiplayerCoordinator:
             self._game_ended_reason_shown = False
             if not self.game_view.is_multiplayer_active:
                 self.game_view.setup_multiplayer_game(
-                    on_play=self.room_view.send_play_card,
-                    on_draw=self.room_view.send_draw_card,
-                    on_pass=self.room_view.send_pass_turn,
+                    on_play=self.room_view.client.send_play_card,
+                    on_draw=self.room_view.client.send_draw_card,
+                    on_pass=self.room_view.client.send_pass_turn,
                     parent_window=self.parent_window,
                 )
             if visible_tag != "game":
@@ -223,10 +224,8 @@ class MultiplayerCoordinator:
                     self.navigation_view.replace(
                         [self.main_page, self.room_page, self.game_page]
                     )
-                elif self._is_page_in_stack("game"):
-                    self.navigation_view.pop_to_tag("game")
                 else:
-                    self.navigation_view.push(self.game_page)
+                    self._navigate_to_page(self.game_page)
             self.game_view.apply_multiplayer_state(state)
         elif self.game_view.is_multiplayer_active:
             self.game_view.apply_multiplayer_state(state)

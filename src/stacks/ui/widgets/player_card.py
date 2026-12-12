@@ -1,0 +1,227 @@
+from typing import Optional
+import gi
+
+gi.require_version('Gtk', '4.0')
+gi.require_version('Adw', '1')
+
+from gi.repository import Gtk, Adw, GLib
+from stackslib.game import Player
+from ...i18n import _, _n
+
+
+class PlayerCard(Gtk.Box):
+    EFFECT_STYLES = {
+        "blocked": ("player-blocked", "cross-symbolic", "status-blocked"),
+        "penalty": ("player-penalty", "list-add-symbolic", "status-penalty"),
+        "reversed": ("player-reversed", "arrows-bidirectional-symbolic", "status-reversed"),
+        "stacked": ("player-stacked", "edit-copy-symbolic", "status-stacked"),
+    }
+
+    def __init__(self, player: Player, initial_count: Optional[int] = None):
+        super().__init__(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        self.player = player
+        self.displayed_count = len(player.hand) if initial_count is None else initial_count
+        self._target_count = self.displayed_count
+        self._timers: dict[str, int] = {}
+
+        self.set_valign(Gtk.Align.CENTER)
+        self.add_css_class("card")
+        self.add_css_class("player-card")
+
+        avatar = Adw.Avatar.new(36, player.name, not player.is_computer)
+        if player.is_computer:
+            avatar.set_icon_name("computer-symbolic")
+        self.append(avatar)
+
+        info_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        info_box.set_valign(Gtk.Align.CENTER)
+        info_box.set_hexpand(True)
+
+        name_label = Gtk.Label(label=player.name, xalign=0)
+        name_label.add_css_class("heading")
+        info_box.append(name_label)
+
+        count_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        count_row.set_valign(Gtk.Align.CENTER)
+
+        self.cards_count_label = Gtk.Label(
+            label=_("Cards: {count}").format(count=self.displayed_count),
+            xalign=0,
+        )
+        for cls in ("dim-label", "caption", "numeric"):
+            self.cards_count_label.add_css_class(cls)
+        count_row.append(self.cards_count_label)
+
+        self.delta_label = Gtk.Label(label="")
+        self.delta_label.add_css_class("card-delta")
+        self.delta_label.add_css_class("numeric")
+        count_row.append(self.delta_label)
+
+        info_box.append(count_row)
+        self.append(info_box)
+
+        indicator_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        indicator_box.set_valign(Gtk.Align.CENTER)
+
+        self.skipped_pill = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
+        self.skipped_pill.set_valign(Gtk.Align.CENTER)
+        self.skipped_pill.add_css_class("player-skipped-pill")
+        self.skipped_pill.set_visible(False)
+
+        skipped_icon = Gtk.Image.new_from_icon_name("cross-symbolic")
+        skipped_icon.set_pixel_size(12)
+        self.skipped_pill.append(skipped_icon)
+
+        self.skipped_label = Gtk.Label(label="")
+        self.skipped_label.add_css_class("numeric")
+        self.skipped_pill.append(self.skipped_label)
+        indicator_box.append(self.skipped_pill)
+
+        self.status_icon = Gtk.Image()
+        self.status_icon.set_pixel_size(16)
+        self.status_icon.add_css_class("player-status-icon")
+        self.status_icon.set_visible(False)
+        indicator_box.append(self.status_icon)
+
+        self.turn_indicator = Gtk.Box()
+        self.turn_indicator.set_valign(Gtk.Align.CENTER)
+        self.turn_indicator.add_css_class("turn-indicator")
+        indicator_box.append(self.turn_indicator)
+
+        self.append(indicator_box)
+
+    def set_active(self, active: bool):
+        if active:
+            self.add_css_class("player-active")
+        else:
+            self.remove_css_class("player-active")
+
+    def set_skipped_turns(self, turns: int):
+        turns = max(0, int(turns))
+        if turns > 0:
+            self.skipped_label.set_label(str(turns))
+            self.skipped_pill.set_tooltip_text(
+                _n(
+                    "Blocked for {count} turn",
+                    "Blocked for {count} turns",
+                    turns,
+                ).format(count=turns)
+            )
+            self.skipped_pill.set_visible(True)
+            self.add_css_class("player-skipped")
+        else:
+            self.skipped_pill.set_visible(False)
+            self.remove_css_class("player-skipped")
+
+    def update_count(self, target_count: int, animate: bool = True):
+        if target_count == self._target_count and "count" not in self._timers:
+            return
+
+        delta = target_count - self._target_count
+        self._target_count = target_count
+
+        if not animate or delta == 0:
+            self._cancel_timer("count")
+            self.displayed_count = target_count
+            self._refresh_count_label()
+            return
+
+        self._show_delta(delta)
+        self._cancel_timer("count")
+
+        if abs(delta) == 1:
+            self.displayed_count = target_count
+            self._refresh_count_label()
+            self._trigger_count_bump(delta > 0)
+        else:
+            self._step_count()
+
+    def _step_count(self) -> bool:
+        self._timers.pop("count", None)
+        if self.displayed_count == self._target_count:
+            return False
+
+        adding = self._target_count > self.displayed_count
+        self.displayed_count += 1 if adding else -1
+        self._refresh_count_label()
+        self._trigger_count_bump(adding)
+
+        if self.displayed_count != self._target_count:
+            self._schedule_timer("count", 140, self._step_count)
+        return False
+
+    def _refresh_count_label(self):
+        self.cards_count_label.set_label(
+            _("Cards: {count}").format(count=self.displayed_count)
+        )
+
+    def _trigger_count_bump(self, adding: bool):
+        self._cancel_timer("bump")
+        self.cards_count_label.remove_css_class("card-count-bump-plus")
+        self.cards_count_label.remove_css_class("card-count-bump-minus")
+        self.cards_count_label.add_css_class(
+            "card-count-bump-plus" if adding else "card-count-bump-minus"
+        )
+        self._schedule_timer("bump", 160, self._clear_count_bump)
+
+    def _clear_count_bump(self) -> bool:
+        self._timers.pop("bump", None)
+        self.cards_count_label.remove_css_class("card-count-bump-plus")
+        self.cards_count_label.remove_css_class("card-count-bump-minus")
+        return False
+
+    def _show_delta(self, delta: int):
+        self._cancel_timer("delta")
+        self.delta_label.remove_css_class("delta-plus")
+        self.delta_label.remove_css_class("delta-minus")
+        self.delta_label.set_label(f"+{delta}" if delta > 0 else str(delta))
+        self.delta_label.add_css_class("delta-plus" if delta > 0 else "delta-minus")
+        self.delta_label.add_css_class("delta-visible")
+        self._schedule_timer("delta", 1400, self._hide_delta)
+
+    def _hide_delta(self) -> bool:
+        self._timers.pop("delta", None)
+        self.delta_label.remove_css_class("delta-visible")
+        return False
+
+    def flash_effect(self, effect: str, duration_ms: int = 1000):
+        style = self.EFFECT_STYLES.get(effect)
+        if style is None:
+            return
+
+        self._clear_effect_classes()
+        self._cancel_timer("effect")
+
+        card_class, icon_name, icon_class = style
+        self.add_css_class(card_class)
+        self.status_icon.set_from_icon_name(icon_name)
+        self.status_icon.add_css_class(icon_class)
+        self.status_icon.set_visible(True)
+        self.turn_indicator.set_visible(False)
+
+        self._schedule_timer("effect", duration_ms, self._clear_effect)
+
+    def _clear_effect(self) -> bool:
+        self._timers.pop("effect", None)
+        self._clear_effect_classes()
+        self.status_icon.set_visible(False)
+        self.turn_indicator.set_visible(True)
+        return False
+
+    def _clear_effect_classes(self):
+        for card_class, _icon_name, icon_class in self.EFFECT_STYLES.values():
+            self.remove_css_class(card_class)
+            self.status_icon.remove_css_class(icon_class)
+
+    def _schedule_timer(self, name: str, delay_ms: int, callback):
+        self._cancel_timer(name)
+        self._timers[name] = GLib.timeout_add(delay_ms, callback)
+
+    def _cancel_timer(self, name: str):
+        timer_id = self._timers.pop(name, None)
+        if timer_id is not None:
+            GLib.source_remove(timer_id)
+
+    def stop_animations(self):
+        for name in list(self._timers):
+            self._cancel_timer(name)

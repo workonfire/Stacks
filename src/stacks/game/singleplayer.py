@@ -34,6 +34,8 @@ class SingleplayerActionResult:
     flash_effects: list[tuple[Player, str, int]] = field(default_factory=list)
     stack_count: int = 1
     stacked_underlays: list[Card] = field(default_factory=list)
+    played_by: Optional[Player] = None
+    played_cards: list[Card] = field(default_factory=list)
     animate_table_card: bool = False
     scroll_hand_to_end: bool = False
     await_color: bool = False
@@ -299,37 +301,88 @@ class SingleplayerSession:
             schedule_computer=finished is None and self.should_schedule_computer,
         )
 
+    def _execute_draw(
+        self,
+        actor: Player,
+        *,
+        is_you: bool,
+    ) -> tuple[BannerFeedback, list[tuple[Player, str, int]]]:
+        assert self.game is not None
+        was_pending = self.game.pending_draw > 0
+        drawn_cards = self.game.draw_card(actor)
+        count = len(drawn_cards)
+        self.stats.record_draw(is_human=is_you, count=count, is_penalty=was_pending)
+        flash_effects = [(actor, "penalty", 1100)] if was_pending else []
+        banner = BannerFeedback(
+            message=format_draw_message(actor.name, count, is_you=is_you),
+            icon_name="list-add-symbolic",
+            style="penalty" if was_pending else "neutral",
+        )
+        return banner, flash_effects
+
+    def _execute_pass(
+        self,
+        actor: Player,
+        *,
+        is_you: bool,
+    ) -> tuple[BannerFeedback, list[tuple[Player, str, int]]]:
+        assert self.game is not None
+        pending_skips = self.pending_skips
+        skip_multiple_turns = bool(self.rules.get("skip_multiple_turns", False))
+        skip_multiple_players = bool(self.rules.get("skip_multiple_players", False))
+        skipped_targets = (
+            self._collect_skipped_players(
+                actor,
+                pending_skips if skip_multiple_players else 1,
+                include_start=True,
+            )
+            if pending_skips > 0
+            else []
+        )
+
+        self.game.pass_turn(actor)
+        self.stats.record_pass()
+        if pending_skips > 0:
+            flash_effects = [(player, "blocked", 1000) for player in skipped_targets]
+            banner = BannerFeedback(
+                message=format_skip_accepted_message(
+                    actor.name,
+                    pending_skips,
+                    skip_multiple_turns=skip_multiple_turns,
+                    skip_multiple_players=skip_multiple_players,
+                    is_you=is_you,
+                ),
+                icon_name="cross-symbolic",
+                style="skip",
+            )
+            return banner, flash_effects
+
+        banner = BannerFeedback(
+            message=format_pass_message(actor.name, is_you=is_you),
+            icon_name="dialog-information-symbolic",
+            style="neutral",
+        )
+        return banner, []
+
     def draw_human_card(self) -> SingleplayerActionResult:
         if self.game is None or self.human_player is None:
             return SingleplayerActionResult(ok=False)
         if self.computer_thinking or self.game.turn != self.human_player:
             return SingleplayerActionResult(ok=False)
 
-        was_pending = self.game.pending_draw > 0
         try:
-            drawn_cards = self.game.draw_card(self.human_player)
+            banner, flash_effects = self._execute_draw(self.human_player, is_you=True)
         except DrawNotAllowedError as error:
             return SingleplayerActionResult(
                 ok=False,
                 error=translate_server_error(str(error)),
             )
 
-        count = len(drawn_cards)
-        self.stats.record_draw(is_human=True, count=count, is_penalty=was_pending)
-        flash_effects = [(self.human_player, "penalty", 1100)] if was_pending else []
-        banner = self._build_draw_banner(
-            self.human_player.name,
-            count,
-            was_pending,
-            is_you=True,
-        )
         finished = self.check_winner()
         return SingleplayerActionResult(
             ok=True,
             banner=banner,
             flash_effects=flash_effects,
-            stack_count=1,
-            stacked_underlays=[],
             scroll_hand_to_end=True,
             finished_stats=finished,
             schedule_computer=finished is None and self.should_schedule_computer,
@@ -341,55 +394,19 @@ class SingleplayerSession:
         if self.computer_thinking or self.game.turn != self.human_player:
             return SingleplayerActionResult(ok=False)
 
-        pending_skips = self.pending_skips
-        skip_multiple_turns = bool(self.rules.get("skip_multiple_turns", False))
-        skip_multiple_players = bool(self.rules.get("skip_multiple_players", False))
-        skipped_targets = (
-            self._collect_skipped_players(
-                self.human_player,
-                pending_skips if skip_multiple_players else 1,
-                include_start=True,
-            )
-            if pending_skips > 0
-            else []
-        )
-
         try:
-            self.game.pass_turn(self.human_player)
+            banner, flash_effects = self._execute_pass(self.human_player, is_you=True)
         except TurnPassNotAllowedError as error:
             return SingleplayerActionResult(
                 ok=False,
                 error=translate_server_error(str(error)),
             )
 
-        self.stats.record_pass()
-        flash_effects: list[tuple[Player, str, int]] = []
-        if pending_skips > 0:
-            flash_effects = [(player, "blocked", 1000) for player in skipped_targets]
-            banner = BannerFeedback(
-                message=format_skip_accepted_message(
-                    self.human_player.name,
-                    pending_skips,
-                    skip_multiple_turns=skip_multiple_turns,
-                    skip_multiple_players=skip_multiple_players,
-                    is_you=True,
-                ),
-                icon_name="cross-symbolic",
-                style="skip",
-            )
-        else:
-            banner = BannerFeedback(
-                message=format_pass_message(self.human_player.name, is_you=True),
-                icon_name="dialog-information-symbolic",
-                style="neutral",
-            )
         finished = self.check_winner()
         return SingleplayerActionResult(
             ok=True,
             banner=banner,
             flash_effects=flash_effects,
-            stack_count=1,
-            stacked_underlays=[],
             finished_stats=finished,
             schedule_computer=finished is None and self.should_schedule_computer,
         )
@@ -404,8 +421,7 @@ class SingleplayerSession:
             prev_counts = {p: len(p.hand) for p in self.game.players}
             target_player = self.game.next_turn
 
-            turn = Turn(self.game)
-            playable_cards = turn.playable_cards
+            playable_cards = Turn(self.game).playable_cards
             logging.debug(
                 f"[COMPUTER] {actor.name} has {len(playable_cards)} playable card(s): "
                 f"{[repr(c) for c in playable_cards]}"
@@ -424,50 +440,21 @@ class SingleplayerSession:
                 result.play_feedback = feedback
                 result.stack_count = total_played
                 result.stacked_underlays = underlays
+                top_card = self.game.last_played_card if self.game.stack else card_to_play
+                result.played_by = actor
+                result.played_cards = list(underlays) + [top_card]
                 result.animate_table_card = True
             elif self.pending_skips > 0:
-                pending_skips = self.pending_skips
-                skip_multiple_turns = bool(self.rules.get("skip_multiple_turns", False))
-                skip_multiple_players = bool(self.rules.get("skip_multiple_players", False))
-                skipped_targets = self._collect_skipped_players(
-                    actor,
-                    pending_skips if skip_multiple_players else 1,
-                    include_start=True,
-                )
                 logging.debug(
-                    f"[COMPUTER] {actor.name} has no skip card, accepting {pending_skips} queued skip(s)"
+                    f"[COMPUTER] {actor.name} has no skip card, accepting {self.pending_skips} queued skip(s)"
                 )
-                self.game.pass_turn(actor)
-                self.stats.record_pass()
-                result.flash_effects = [(player, "blocked", 1000) for player in skipped_targets]
-                result.banner = BannerFeedback(
-                    message=format_skip_accepted_message(
-                        actor.name,
-                        pending_skips,
-                        skip_multiple_turns=skip_multiple_turns,
-                        skip_multiple_players=skip_multiple_players,
-                        is_you=False,
-                    ),
-                    icon_name="cross-symbolic",
-                    style="skip",
-                )
+                result.banner, result.flash_effects = self._execute_pass(actor, is_you=False)
             else:
-                was_pending = self.game.pending_draw > 0
                 logging.debug(
                     f"[COMPUTER] {actor.name} has no playable cards, drawing "
                     f"(pending={self.game.pending_draw})"
                 )
-                drawn_cards = self.game.draw_card(actor)
-                count = len(drawn_cards)
-                self.stats.record_draw(is_human=False, count=count, is_penalty=was_pending)
-                if was_pending:
-                    result.flash_effects = [(actor, "penalty", 1100)]
-                result.banner = self._build_draw_banner(
-                    actor.name,
-                    count,
-                    was_pending,
-                    is_you=False,
-                )
+                result.banner, result.flash_effects = self._execute_draw(actor, is_you=False)
         except Exception as e:
             logging.error(_("Error during computer move: {error}").format(error=e))
 
@@ -477,16 +464,3 @@ class SingleplayerSession:
             result.finished_stats is None and self.should_schedule_computer
         )
         return result
-
-    @staticmethod
-    def _build_draw_banner(
-        actor_name: str,
-        count: int,
-        was_pending: bool,
-        is_you: bool = False,
-    ) -> BannerFeedback:
-        return BannerFeedback(
-            message=format_draw_message(actor_name, count, is_you=is_you),
-            icon_name="list-add-symbolic",
-            style="penalty" if was_pending else "neutral",
-        )
