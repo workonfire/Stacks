@@ -931,6 +931,18 @@ msgstr[0] "Kolejka postojów: {count} tura"
 msgstr[1] "Kolejka postojów: {count} tury"
 msgstr[2] "Kolejka postojów: {count} tur"
 
+msgid "Queued skip: {count} player"
+msgid_plural "Queued skips: {count} players"
+msgstr[0] "Kolejka postojów: {count} gracz"
+msgstr[1] "Kolejka postojów: {count} graczy"
+msgstr[2] "Kolejka postojów: {count} graczy"
+
+msgid "Queued skip: {count}"
+msgid_plural "Queued skips: {count}"
+msgstr[0] "Kolejka postojów: {count}"
+msgstr[1] "Kolejka postojów: {count}"
+msgstr[2] "Kolejka postojów: {count}"
+
 msgid "Accept skip"
 msgstr "Przyjmij postój"
 

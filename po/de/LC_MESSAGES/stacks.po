@@ -923,6 +923,16 @@ msgid_plural "Queued skips: {count} turns"
 msgstr[0] "Aufgestautes Aussetzen: {count} Zug"
 msgstr[1] "Aufgestautes Aussetzen: {count} Züge"
 
+msgid "Queued skip: {count} player"
+msgid_plural "Queued skips: {count} players"
+msgstr[0] "Aufgestautes Aussetzen: {count} Spieler"
+msgstr[1] "Aufgestautes Aussetzen: {count} Spieler"
+
+msgid "Queued skip: {count}"
+msgid_plural "Queued skips: {count}"
+msgstr[0] "Aufgestautes Aussetzen: {count}"
+msgstr[1] "Aufgestautes Aussetzen: {count}"
+
 msgid "Accept skip"
 msgstr "Aussetzen annehmen"
 

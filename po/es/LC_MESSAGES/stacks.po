@@ -923,6 +923,16 @@ msgid_plural "Queued skips: {count} turns"
 msgstr[0] "Salto acumulado: {count} turno"
 msgstr[1] "Saltos acumulados: {count} turnos"
 
+msgid "Queued skip: {count} player"
+msgid_plural "Queued skips: {count} players"
+msgstr[0] "Salto acumulado: {count} jugador"
+msgstr[1] "Saltos acumulados: {count} jugadores"
+
+msgid "Queued skip: {count}"
+msgid_plural "Queued skips: {count}"
+msgstr[0] "Salto acumulado: {count}"
+msgstr[1] "Saltos acumulados: {count}"
+
 msgid "Accept skip"
 msgstr "Aceptar bloqueo"
 

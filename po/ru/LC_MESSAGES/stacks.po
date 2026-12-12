@@ -931,6 +931,18 @@ msgstr[0] "Очередь пропусков: {count} ход"
 msgstr[1] "Очередь пропусков: {count} хода"
 msgstr[2] "Очередь пропусков: {count} ходов"
 
+msgid "Queued skip: {count} player"
+msgid_plural "Queued skips: {count} players"
+msgstr[0] "Очередь пропусков: {count} игрок"
+msgstr[1] "Очередь пропусков: {count} игрока"
+msgstr[2] "Очередь пропусков: {count} игроков"
+
+msgid "Queued skip: {count}"
+msgid_plural "Queued skips: {count}"
+msgstr[0] "Очередь пропусков: {count}"
+msgstr[1] "Очередь пропусков: {count}"
+msgstr[2] "Очередь пропусков: {count}"
+
 msgid "Accept skip"
 msgstr "Принять пропуск"
 

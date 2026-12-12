@@ -53,7 +53,6 @@ def _build_card_content(
     card: Card,
     *,
     icon_size: int = 40,
-    show_color_label: bool = False,
     colorblind_mode: bool = False,
 ) -> Gtk.Overlay:
     overlay = Gtk.Overlay()
@@ -77,14 +76,12 @@ def _build_card_content(
             overlay.add_overlay(symbol_label)
             overlay.set_measure_overlay(symbol_label, False)
 
-    if (show_color_label or colorblind_mode) and card.color is not None:
         color_label = Gtk.Label(label=format_color(card.color).upper())
         color_label.set_halign(Gtk.Align.CENTER)
         color_label.set_valign(Gtk.Align.END)
         color_label.set_ellipsize(Pango.EllipsizeMode.END)
         color_label.add_css_class("card-color-label")
-        if colorblind_mode:
-            color_label.add_css_class("card-color-label-cb")
+        color_label.add_css_class("card-color-label-cb")
         overlay.add_overlay(color_label)
         overlay.set_measure_overlay(color_label, False)
 
@@ -111,7 +108,6 @@ class CardButton(Gtk.Button):
             _build_card_content(
                 card,
                 icon_size=40,
-                show_color_label=False,
                 colorblind_mode=colorblind_mode,
             )
         )
@@ -257,7 +253,6 @@ class TableCardView(Gtk.Box):
         content = _build_card_content(
             last_card,
             icon_size=40,
-            show_color_label=True,
             colorblind_mode=colorblind_mode,
         )
         content.set_hexpand(True)

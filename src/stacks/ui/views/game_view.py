@@ -282,11 +282,27 @@ class GameView(Gtk.Box):
 
     def _update_pending_skip_pill(self, pending_skips: int):
         if pending_skips > 0:
-            label = _n(
-                "Queued skip: {count} turn",
-                "Queued skips: {count} turns",
-                pending_skips,
-            ).format(count=pending_skips)
+            rules = self._get_active_rules()
+            skip_multiple_turns = bool(rules.get("skip_multiple_turns", False))
+            skip_multiple_players = bool(rules.get("skip_multiple_players", False))
+            if skip_multiple_turns:
+                label = _n(
+                    "Queued skip: {count} turn",
+                    "Queued skips: {count} turns",
+                    pending_skips,
+                ).format(count=pending_skips)
+            elif skip_multiple_players:
+                label = _n(
+                    "Queued skip: {count} player",
+                    "Queued skips: {count} players",
+                    pending_skips,
+                ).format(count=pending_skips)
+            else:
+                label = _n(
+                    "Queued skip: {count}",
+                    "Queued skips: {count}",
+                    pending_skips,
+                ).format(count=pending_skips)
             self.pending_skip_label.set_label(label)
             self.pending_skip_pill.set_visible(True)
         else:
@@ -664,14 +680,15 @@ class GameView(Gtk.Box):
             self.action_box.append(draw_btn)
 
             if pending_skips > 0:
-                if pending_skips == 1:
-                    skip_label = _("Accept skip")
-                else:
+                skip_multiple_turns = bool(rules.get("skip_multiple_turns", False))
+                if skip_multiple_turns and pending_skips > 1:
                     skip_label = _n(
                         "Accept skip ({count} turn)",
                         "Accept skip ({count} turns)",
                         pending_skips,
                     ).format(count=pending_skips)
+                else:
+                    skip_label = _("Accept skip")
                 pass_btn = Gtk.Button(label=skip_label)
                 pass_btn.add_css_class("destructive-action")
                 pass_btn.connect("clicked", lambda _w: self._on_pass_turn())
