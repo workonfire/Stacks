@@ -14,14 +14,26 @@ from .game_widgets import CardButton
 
 
 class TableStatusBar(Gtk.Box):
-    """Displays cards-on-table counter and active queued draw / skip pills."""
+    """Displays cards-on-table counter, turn direction indicator, and active queued pills."""
 
     def __init__(self):
-        super().__init__(orientation=Gtk.Orientation.HORIZONTAL, spacing=16)
+        super().__init__(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
         self.set_halign(Gtk.Align.CENTER)
+        self._direction: Optional[int] = None
+        self._direction_timer_id: Optional[int] = None
 
         self.cards_left_label = Gtk.Label()
         self.append(self.cards_left_label)
+
+        self.direction_pill = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+        self.direction_pill.set_valign(Gtk.Align.CENTER)
+        self.direction_pill.set_halign(Gtk.Align.CENTER)
+        self.direction_pill.add_css_class("direction-indicator")
+
+        self.direction_icon = Gtk.Image.new_from_icon_name("object-rotate-right-symbolic")
+        self.direction_icon.set_pixel_size(15)
+        self.direction_pill.append(self.direction_icon)
+        self.append(self.direction_pill)
 
         self.pending_draw_pill, self.pending_draw_label = self._build_pill(
             "dialog-warning-symbolic", "pending-draw-pill"
@@ -57,12 +69,58 @@ class TableStatusBar(Gtk.Box):
         pending_card_type: Optional[CardType],
         pending_skips: int,
         rules: dict[str, Any],
+        direction: int = 1,
+        animate_reverse: bool = False,
     ):
         self.cards_left_label.set_markup(
             _("<b>Cards on table:</b> {count}").format(count=cards_on_table)
         )
+        self._update_direction(direction, force_animate=animate_reverse)
         self._update_draw_pill(pending_draw, pending_card_type)
         self._update_skip_pill(pending_skips, rules)
+
+    def _update_direction(self, direction: int, *, force_animate: bool = False):
+        normalized = -1 if direction < 0 else 1
+        changed = self._direction is not None and normalized != self._direction
+        self._direction = normalized
+
+        if normalized < 0:
+            self.direction_icon.set_from_icon_name("object-rotate-left-symbolic")
+            self.direction_pill.add_css_class("direction-reversed")
+            self.direction_pill.set_tooltip_text(
+                _("Turn direction: counter-clockwise (right to left)")
+            )
+        else:
+            self.direction_icon.set_from_icon_name("object-rotate-right-symbolic")
+            self.direction_pill.remove_css_class("direction-reversed")
+            self.direction_pill.set_tooltip_text(
+                _("Turn direction: clockwise (left to right)")
+            )
+
+        if changed or force_animate:
+            self._trigger_direction_animation(normalized)
+
+    def _trigger_direction_animation(self, direction: int):
+        self.stop_animations()
+        spin_class = "direction-icon-spin-ccw" if direction < 0 else "direction-icon-spin-cw"
+        self.direction_pill.add_css_class("direction-flash")
+        self.direction_icon.add_css_class(spin_class)
+        self._direction_timer_id = GLib.timeout_add(460, self._clear_direction_animation)
+
+    def _clear_direction_animation(self) -> bool:
+        self._direction_timer_id = None
+        self.direction_pill.remove_css_class("direction-flash")
+        self.direction_icon.remove_css_class("direction-icon-spin-cw")
+        self.direction_icon.remove_css_class("direction-icon-spin-ccw")
+        return False
+
+    def stop_animations(self):
+        if self._direction_timer_id is not None:
+            GLib.source_remove(self._direction_timer_id)
+            self._direction_timer_id = None
+        self.direction_pill.remove_css_class("direction-flash")
+        self.direction_icon.remove_css_class("direction-icon-spin-cw")
+        self.direction_icon.remove_css_class("direction-icon-spin-ccw")
 
     def _update_draw_pill(self, pending_draw: int, pending_card_type: Optional[CardType]):
         if pending_draw <= 0:
@@ -104,6 +162,10 @@ class TableStatusBar(Gtk.Box):
         self.pending_skip_pill.set_visible(True)
 
     def hide_pills(self):
+        self.stop_animations()
+        self._direction = None
+        self.direction_icon.set_from_icon_name("object-rotate-right-symbolic")
+        self.direction_pill.remove_css_class("direction-reversed")
         self.pending_draw_pill.set_visible(False)
         self.pending_skip_pill.set_visible(False)
 

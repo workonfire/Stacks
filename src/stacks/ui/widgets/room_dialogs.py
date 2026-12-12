@@ -43,7 +43,10 @@ class RoomRulesDialog:
         self.save_btn.add_css_class("suggested-action")
         header_bar.pack_end(self.save_btn)
 
-        self.rules_group = RulesPreferencesGroup(include_opponents=False)
+        self.rules_group = RulesPreferencesGroup(
+            include_opponents=False,
+            rules_expanded=True,
+        )
         self.rules_group.set_title(_("Game Settings"))
         self.rules_group.set_description(_("Choose the rules that will apply in this room"))
         self.rules_group.set_rules(initial_rules)

@@ -49,6 +49,7 @@ class GameView(Gtk.Box):
         self._last_stack_badge_count = 1
         self._last_stacked_cards: list[Card] = []
         self._animate_table_card = False
+        self._animate_direction_reverse = False
 
         self.stats = GameStatsTracker()
         self.sp_session = SingleplayerSession(self.stats)
@@ -284,6 +285,7 @@ class GameView(Gtk.Box):
         self._last_stack_badge_count = 1
         self._last_stacked_cards = []
         self._animate_table_card = False
+        self._animate_direction_reverse = False
         self.stats.reset()
         self._clear_players_box()
         self.status_bar.hide_pills()
@@ -354,6 +356,7 @@ class GameView(Gtk.Box):
             player_card.stop_animations()
         self.sp_session.stop()
         self._last_stacked_cards = []
+        self._animate_direction_reverse = False
         self.status_bar.hide_pills()
         self.mp_state.stop()
 
@@ -486,6 +489,7 @@ class GameView(Gtk.Box):
     def update_game(self, animate_counts: bool = True):
         if self.mp_state.active:
             cards_on_table = self.mp_state.table_cards_count
+            direction = self.mp_state.direction
             pending_draw = self.mp_state.pending_draw
             pending_type = self.mp_state.pending_draw_card_type
             pending_skips = self.mp_state.pending_skips
@@ -508,6 +512,7 @@ class GameView(Gtk.Box):
             human = self.sp_session.human_player
             assert game is not None and human is not None
             cards_on_table = len(game.stack)
+            direction = int(getattr(game, "direction", 1) or 1)
             pending_draw, pending_type = game.pending_draw, game.pending_draw_card_type
             pending_skips = self.sp_session.pending_skips
             top_card = game.last_played_card
@@ -529,12 +534,16 @@ class GameView(Gtk.Box):
             return
 
         source = self._active_source
+        animate_reverse = self._animate_direction_reverse
+        self._animate_direction_reverse = False
         self.status_bar.update(
             cards_on_table=cards_on_table,
             pending_draw=pending_draw,
             pending_card_type=pending_type,
             pending_skips=pending_skips,
             rules=source.rules,
+            direction=direction,
+            animate_reverse=animate_reverse,
         )
         if top_card is not None:
             self._render_table_card(top_card)
@@ -571,6 +580,8 @@ class GameView(Gtk.Box):
         )
 
     def _show_play_feedback(self, feedback: PlayFeedback):
+        if feedback.style == "reverse":
+            self._animate_direction_reverse = True
         for player_key, effect, duration_ms in feedback.effects:
             player_card = self.player_cards.get(player_key)
             if player_card is not None:

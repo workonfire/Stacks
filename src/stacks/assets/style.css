@@ -4,6 +4,7 @@
 @import url("styles/summary.css");
 @import url("styles/lobby.css");
 @import url("styles/chat.css");
+@import url("styles/how_to_play.css");
 
 .title-1 {
     font-size: 2.5em;

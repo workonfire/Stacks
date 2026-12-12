@@ -105,6 +105,38 @@
     border: 1px solid color-mix(in srgb, var(--error-bg-color) 60%, transparent);
 }
 
+.direction-indicator {
+    min-width: 28px;
+    min-height: 28px;
+    padding: 4px 8px;
+    border-radius: 9999px;
+    background-color: var(--card-bg-color);
+    border: 1px solid color-mix(in srgb, var(--window-fg-color) 14%, transparent);
+    color: color-mix(in srgb, var(--window-fg-color) 80%, transparent);
+    transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+
+.direction-indicator.direction-reversed {
+    background-color: color-mix(in srgb, var(--accent-bg-color) 18%, var(--card-bg-color));
+    border-color: color-mix(in srgb, var(--accent-bg-color) 55%, transparent);
+    color: var(--accent-color);
+}
+
+.direction-indicator.direction-flash {
+    background-color: color-mix(in srgb, var(--accent-bg-color) 28%, var(--card-bg-color));
+    border-color: var(--accent-bg-color);
+    color: var(--accent-color);
+    animation: direction-pill-pop 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.direction-icon-spin-cw {
+    animation: direction-spin-cw 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.direction-icon-spin-ccw {
+    animation: direction-spin-ccw 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .event-banner {
     padding: 8px 16px;
     min-height: 36px;
@@ -147,6 +179,10 @@
     transition: background-color 0.35s ease, border-color 0.35s ease;
 }
 
+.player-card.player-last-card {
+    border-color: color-mix(in srgb, var(--warning-bg-color) 58%, transparent);
+}
+
 .player-card.player-active {
     background-color: color-mix(in srgb, var(--accent-bg-color) 15%, var(--card-bg-color));
     border-color: var(--accent-bg-color);
@@ -185,6 +221,17 @@
     font-weight: 800;
     background-color: color-mix(in srgb, var(--error-bg-color) 22%, transparent);
     color: var(--error-color);
+}
+
+.player-last-card-pill {
+    padding: 2px 7px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 900;
+    background-color: color-mix(in srgb, var(--warning-bg-color) 26%, var(--card-bg-color));
+    color: var(--warning-color);
+    border: 1px solid color-mix(in srgb, var(--warning-bg-color) 70%, transparent);
+    animation: last-card-pulse 1.3s ease-in-out infinite;
 }
 
 .player-status-icon.status-blocked {

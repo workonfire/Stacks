@@ -1,0 +1,129 @@
+/* Subtle "How to play" text link on the main screen */
+
+.how-to-play-link {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 6px 12px;
+    min-height: 0;
+    min-width: 0;
+    font-weight: 500;
+    color: color-mix(in srgb, var(--window-fg-color) 62%, transparent);
+    transition: color 0.16s ease;
+}
+
+.how-to-play-link:hover {
+    background: transparent;
+    box-shadow: none;
+    color: var(--window-fg-color);
+}
+
+.how-to-play-link:hover label {
+    text-decoration-line: underline;
+}
+
+.how-to-play-link:active {
+    background: transparent;
+    box-shadow: none;
+    color: color-mix(in srgb, var(--window-fg-color) 82%, transparent);
+}
+
+/* Compact card previews inside the How to Play bottom sheet */
+
+.card-table.card-preview {
+    min-width: 60px;
+    min-height: 88px;
+    border-radius: 9px;
+    border-width: 2.5px;
+    padding: 4px;
+}
+
+.card-preview .card-label {
+    font-size: 22px;
+}
+
+.card-preview .card-label-text {
+    font-size: 11px;
+}
+
+.card-preview .card-corner-label {
+    font-size: 9.5px;
+}
+
+.card-preview .card-color-symbol {
+    font-size: 10px;
+}
+
+.card-preview .card-color-label-cb {
+    font-size: 7.5px;
+    padding: 1px 3px;
+}
+
+/* How to Play sheet layout */
+
+.how-to-play-card {
+    padding: 16px;
+    border-radius: 12px;
+}
+
+.how-to-play-guide-row {
+    padding: 14px 16px;
+    border-radius: 12px;
+}
+
+.how-to-play-stage {
+    padding: 12px 14px;
+    border-radius: 10px;
+    background-color: color-mix(in srgb, var(--window-fg-color) 4%, transparent);
+}
+
+.how-to-play-arrow {
+    opacity: 0.55;
+}
+
+.how-to-play-tag {
+    padding: 2px 8px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 700;
+    background-color: color-mix(in srgb, var(--success-bg-color) 20%, var(--card-bg-color));
+    color: var(--success-color);
+}
+
+.how-to-play-tag.tag-accent {
+    background-color: color-mix(in srgb, var(--accent-bg-color) 20%, var(--card-bg-color));
+    color: var(--accent-color);
+}
+
+.how-to-play-fan {
+    padding: 4px 10px 4px 10px;
+}
+
+.how-to-play-fan-back {
+    transform: translate(-10px, 2px) rotate(-8deg) scale(0.94);
+    opacity: 0.85;
+}
+
+.how-to-play-fan-front {
+    transform: translate(6px, 0px) rotate(4deg);
+}
+
+.how-to-play-stack-underlay-1 {
+    transform: translate(-7px, 2px) rotate(-6deg) scale(0.95);
+    opacity: 0.78;
+}
+
+.how-to-play-stack-underlay-2 {
+    transform: translate(7px, 3px) rotate(6deg) scale(0.95);
+    opacity: 0.72;
+}
+
+.how-to-play-penalty-badge {
+    padding: 6px 14px;
+    border-radius: 9999px;
+    font-size: 16px;
+    font-weight: 900;
+    background-color: color-mix(in srgb, var(--warning-bg-color) 24%, var(--card-bg-color));
+    color: var(--warning-color);
+    border: 1.5px solid color-mix(in srgb, var(--warning-bg-color) 65%, transparent);
+}
