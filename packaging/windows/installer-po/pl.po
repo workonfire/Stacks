@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: gtkwininstaller\n"
-"PO-Revision-Date: 2026-12-11 11:16+0100\n"
+"PO-Revision-Date: 2026-12-12 19:06+0100\n"
 "Last-Translator: Stacks Contributors\n"
 "Language-Team: Polish\n"
 "Language: pl\n"
@@ -12,6 +12,22 @@ msgstr ""
 
 msgid "An UNO-style card game"
 msgstr "Gra karciana w stylu UNO"
+
+#, c-format
+msgid "%s is still running"
+msgstr "%s jest nadal uruchomiony"
+
+#, c-format
+msgid "Please close %s and try again."
+msgstr "Zamknij %s i spróbuj ponownie."
+
+#, c-format
+msgid "%s Uninstaller"
+msgstr "Odinstalator %s"
+
+#, c-format
+msgid "%s Installer"
+msgstr "Instalator %s"
 
 msgid "A GTK-based Windows installer"
 msgstr "Instalator Windows oparty na GTK"
@@ -46,8 +62,11 @@ msgstr "Zainstaluj"
 msgid "Installation complete!"
 msgstr "Instalacja zakończona!"
 
-msgid "Finish"
-msgstr "Zakończ"
+msgid "Close"
+msgstr "Zamknij"
+
+msgid "Launch"
+msgstr "Uruchom"
 
 msgid "Installation failed"
 msgstr "Instalacja nie powiodła się"
@@ -55,13 +74,50 @@ msgstr "Instalacja nie powiodła się"
 msgid "Try again"
 msgstr "Spróbuj ponownie"
 
+msgid "Update"
+msgstr "Aktualizuj"
+
+msgid "Reinstall"
+msgstr "Reinstaluj"
+
+msgid "Downgrade"
+msgstr "Przywróć"
+
+#, c-format
+msgid "Uninstalling %s"
+msgstr "Odinstalowywanie %s"
+
+#, c-format
+msgid "%s is already installed"
+msgstr "%s jest już zainstalowany"
+
+#, c-format
+msgid "Reinstalling %s"
+msgstr "Reinstalowanie %s"
+
+#, c-format
+msgid "Downgrading %s to version %s"
+msgstr "Przywracanie %s do wersji %s"
+
+#, c-format
+msgid "Updating %s to version %s"
+msgstr "Aktualizowanie %s do wersji %s"
+
 #, c-format
 msgid "Uninstall %s?"
 msgstr "Odinstalować %s?"
 
 #, c-format
-msgid "%s is already installed"
-msgstr "Program %s jest już zainstalowany"
+msgid "Downgrade %s to version %s?"
+msgstr "Przywrócić %s do wersji %s?"
+
+#, c-format
+msgid "Update %s to version %s?"
+msgstr "Zaktualizować %s do wersji %s?"
+
+#, c-format
+msgid "(version %s)"
+msgstr "(wersja %s)"
 
 msgid "Uninstall"
 msgstr "Odinstaluj"
@@ -69,27 +125,68 @@ msgstr "Odinstaluj"
 msgid "Choose install folder"
 msgstr "Wybierz folder instalacji"
 
+msgid "Choose an install folder"
+msgstr "Wybierz folder instalacji"
+
+msgid "Enter a full folder path."
+msgstr "Podaj pełną ścieżkę folderu."
+
+msgid "The folder is not empty"
+msgstr "Folder nie jest pusty"
+
+msgid "Choose an empty or new folder."
+msgstr "Wybierz pusty lub nowy folder."
+
 msgid "Installing..."
 msgstr "Instalowanie..."
 
-#, c-format
-msgid "%s is still running"
-msgstr "Program %s jest nadal uruchomiony"
+msgid "Reinstalling..."
+msgstr "Reinstalowanie..."
+
+msgid "Reinstallation complete!"
+msgstr "Reinstalacja zakończona!"
+
+msgid "Downgrading..."
+msgstr "Przywracanie..."
+
+msgid "Downgrade complete!"
+msgstr "Przywracanie zakończone!"
+
+msgid "Updating..."
+msgstr "Aktualizowanie..."
+
+msgid "Update complete!"
+msgstr "Aktualizacja zakończona!"
 
 #, c-format
-msgid "Please close %s before uninstalling."
-msgstr "Zamknij program %s przed odinstalowaniem."
+msgid "Downgrade %s?"
+msgstr "Przywrócić %s?"
+
+#, c-format
+msgid "The installed version %s is newer than this installer's version %s."
+msgstr "Zainstalowana wersja %s jest nowsza niż wersja %s z tego instalatora."
+
+msgid "Cancel"
+msgstr "Anuluj"
 
 msgid "Uninstalling..."
 msgstr "Odinstalowywanie..."
 
 #, c-format
 msgid "%s has been uninstalled."
-msgstr "Program %s został odinstalowany."
+msgstr "%s został odinstalowany."
 
 msgid "Uninstallation failed"
 msgstr "Odinstalowanie nie powiodło się"
 
 #, c-format
 msgid "%s is already running."
-msgstr "Program %s jest już uruchomiony."
+msgstr "%s jest już uruchomiony."
+
+#, c-format
+msgid "Could not unpack %s: %s"
+msgstr "Nie można rozpakować %s: %s"
+
+#, c-format
+msgid "Could not start the %s uninstaller."
+msgstr "Nie można uruchomić odinstalatora %s."

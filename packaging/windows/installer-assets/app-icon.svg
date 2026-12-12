@@ -1,335 +1,89 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<!-- Created with Inkscape (http://www.inkscape.org/) -->
-
-<svg
-   width="128"
-   height="128"
-   viewBox="-16.775765 0 243.55153 243.55153"
-   version="1.1"
-   id="svg1"
-   inkscape:version="1.4.3 (0d15f75042, 2025-12-25)"
-   sodipodi:docname="icon.svg"
-   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
-   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
-   xmlns:xlink="http://www.w3.org/1999/xlink"
-   xmlns="http://www.w3.org/2000/svg"
-   xmlns:svg="http://www.w3.org/2000/svg">
-  <sodipodi:namedview
-     id="namedview1"
-     pagecolor="#ffffff"
-     bordercolor="#000000"
-     borderopacity="0.25"
-     inkscape:showpageshadow="2"
-     inkscape:pageopacity="0.0"
-     inkscape:pagecheckerboard="0"
-     inkscape:deskcolor="#d1d1d1"
-     inkscape:document-units="mm"
-     inkscape:zoom="0.65032267"
-     inkscape:cx="279.09222"
-     inkscape:cy="455.15867"
-     inkscape:window-width="1680"
-     inkscape:window-height="942"
-     inkscape:window-x="0"
-     inkscape:window-y="32"
-     inkscape:window-maximized="1"
-     inkscape:current-layer="layer1"
-     showgrid="true" />
-  <defs
-     id="defs1">
-    <linearGradient
-       id="linearGradient12"
-       inkscape:collect="always">
-      <stop
-         style="stop-color:#cf3c3c;stop-opacity:1;"
-         offset="0"
-         id="stop11" />
-      <stop
-         style="stop-color:#940027;stop-opacity:1;"
-         offset="1"
-         id="stop12" />
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="g-blue" x1="0%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#62a0ea"/>
+      <stop offset="100%" stop-color="#1c71d8"/>
     </linearGradient>
-    <linearGradient
-       id="linearGradient10"
-       inkscape:collect="always">
-      <stop
-         style="stop-color:#4b99d9;stop-opacity:1;"
-         offset="0"
-         id="stop9" />
-      <stop
-         style="stop-color:#0055af;stop-opacity:1;"
-         offset="1"
-         id="stop10" />
+    <linearGradient id="g-red" x1="0%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#f66151"/>
+      <stop offset="100%" stop-color="#c01c28"/>
     </linearGradient>
-    <linearGradient
-       id="linearGradient2"
-       inkscape:collect="always">
-      <stop
-         style="stop-color:#44e64e;stop-opacity:1;"
-         offset="0"
-         id="stop2" />
-      <stop
-         style="stop-color:#00a53b;stop-opacity:1;"
-         offset="0.99750626"
-         id="stop3" />
+    <linearGradient id="g-green" x1="0%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#57e389"/>
+      <stop offset="100%" stop-color="#26a269"/>
     </linearGradient>
-    <filter
-       style="color-interpolation-filters:sRGB"
-       inkscape:label="Drop Shadow"
-       id="filter34"
-       x="-0.13979016"
-       y="-0.095516436"
-       width="1.2901293"
-       height="1.1982408">
-      <feFlood
-         result="flood"
-         in="SourceGraphic"
-         flood-opacity="0.498039"
-         flood-color="rgb(0,0,0)"
-         id="feFlood33" />
-      <feGaussianBlur
-         result="blur"
-         in="SourceGraphic"
-         stdDeviation="5.521472"
-         id="feGaussianBlur33" />
-      <feOffset
-         result="offset"
-         in="blur"
-         dx="1.000000"
-         dy="1.000000"
-         id="feOffset33" />
-      <feComposite
-         result="comp1"
-         operator="in"
-         in="flood"
-         in2="offset"
-         id="feComposite33" />
-      <feComposite
-         result="comp2"
-         operator="over"
-         in="SourceGraphic"
-         in2="comp1"
-         id="feComposite34" />
-    </filter>
-    <filter
-       style="color-interpolation-filters:sRGB"
-       inkscape:label="Drop Shadow"
-       id="filter34-2"
-       x="-0.13979"
-       y="-0.095516437"
-       width="1.290129"
-       height="1.1982408">
-      <feFlood
-         result="flood"
-         in="SourceGraphic"
-         flood-opacity="0.498039"
-         flood-color="rgb(0,0,0)"
-         id="feFlood33-9" />
-      <feGaussianBlur
-         result="blur"
-         in="SourceGraphic"
-         stdDeviation="5.521472"
-         id="feGaussianBlur33-3" />
-      <feOffset
-         result="offset"
-         in="blur"
-         dx="1.000000"
-         dy="1.000000"
-         id="feOffset33-1" />
-      <feComposite
-         result="comp1"
-         operator="in"
-         in="flood"
-         in2="offset"
-         id="feComposite33-9" />
-      <feComposite
-         result="comp2"
-         operator="over"
-         in="SourceGraphic"
-         in2="comp1"
-         id="feComposite34-4" />
-    </filter>
-    <linearGradient
-       inkscape:collect="always"
-       xlink:href="#linearGradient10"
-       id="linearGradient4"
-       gradientUnits="userSpaceOnUse"
-       gradientTransform="translate(16.823923,7.8404063)"
-       x1="87.676025"
-       y1="92.76165"
-       x2="87.676025"
-       y2="187.55756" />
-    <filter
-       style="color-interpolation-filters:sRGB"
-       inkscape:label="Drop Shadow"
-       id="filter34-2-9"
-       x="-0.13979"
-       y="-0.095516437"
-       width="1.290129"
-       height="1.1982408">
-      <feFlood
-         result="flood"
-         in="SourceGraphic"
-         flood-opacity="0.498039"
-         flood-color="rgb(0,0,0)"
-         id="feFlood33-9-2" />
-      <feGaussianBlur
-         result="blur"
-         in="SourceGraphic"
-         stdDeviation="5.521472"
-         id="feGaussianBlur33-3-6" />
-      <feOffset
-         result="offset"
-         in="blur"
-         dx="1.000000"
-         dy="1.000000"
-         id="feOffset33-1-6" />
-      <feComposite
-         result="comp1"
-         operator="in"
-         in="flood"
-         in2="offset"
-         id="feComposite33-9-4" />
-      <feComposite
-         result="comp2"
-         operator="over"
-         in="SourceGraphic"
-         in2="comp1"
-         id="feComposite34-4-9" />
-    </filter>
-    <linearGradient
-       inkscape:collect="always"
-       xlink:href="#linearGradient12"
-       id="linearGradient6"
-       gradientUnits="userSpaceOnUse"
-       gradientTransform="translate(-6.4845816,-43.90506)"
-       x1="87.676025"
-       y1="92.76165"
-       x2="87.676025"
-       y2="187.55756" />
-    <filter
-       style="color-interpolation-filters:sRGB"
-       inkscape:label="Drop Shadow"
-       id="filter34-2-9-7"
-       x="-0.13979"
-       y="-0.095516437"
-       width="1.290129"
-       height="1.1982408">
-      <feFlood
-         result="flood"
-         in="SourceGraphic"
-         flood-opacity="0.498039"
-         flood-color="rgb(0,0,0)"
-         id="feFlood33-9-2-2" />
-      <feGaussianBlur
-         result="blur"
-         in="SourceGraphic"
-         stdDeviation="5.521472"
-         id="feGaussianBlur33-3-6-2" />
-      <feOffset
-         result="offset"
-         in="blur"
-         dx="1.000000"
-         dy="1.000000"
-         id="feOffset33-1-6-6" />
-      <feComposite
-         result="comp1"
-         operator="in"
-         in="flood"
-         in2="offset"
-         id="feComposite33-9-4-1" />
-      <feComposite
-         result="comp2"
-         operator="over"
-         in="SourceGraphic"
-         in2="comp1"
-         id="feComposite34-4-9-0" />
-    </filter>
-    <linearGradient
-       inkscape:collect="always"
-       xlink:href="#linearGradient2"
-       id="linearGradient7"
-       gradientUnits="userSpaceOnUse"
-       gradientTransform="translate(34.318447,7.84041)"
-       x1="87.676025"
-       y1="92.76165"
-       x2="87.676025"
-       y2="187.55756" />
-    <filter
-       style="color-interpolation-filters:sRGB"
-       inkscape:label="Drop Shadow"
-       id="filter34-2-9-7-1"
-       x="-0.13979"
-       y="-0.095516436"
-       width="1.2901289"
-       height="1.1982408">
-      <feFlood
-         result="flood"
-         in="SourceGraphic"
-         flood-opacity="0.498039"
-         flood-color="rgb(0,0,0)"
-         id="feFlood33-9-2-2-7" />
-      <feGaussianBlur
-         result="blur"
-         in="SourceGraphic"
-         stdDeviation="5.521472"
-         id="feGaussianBlur33-3-6-2-7" />
-      <feOffset
-         result="offset"
-         in="blur"
-         dx="1.000000"
-         dy="1.000000"
-         id="feOffset33-1-6-6-1" />
-      <feComposite
-         result="comp1"
-         operator="in"
-         in="flood"
-         in2="offset"
-         id="feComposite33-9-4-1-1" />
-      <feComposite
-         result="comp2"
-         operator="over"
-         in="SourceGraphic"
-         in2="comp1"
-         id="feComposite34-4-9-0-5" />
-    </filter>
+    <linearGradient id="g-edge" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#b8b7b4"/>
+      <stop offset="50%" stop-color="#deddda"/>
+      <stop offset="100%" stop-color="#aeadaa"/>
+    </linearGradient>
+    <linearGradient id="g-sheen" x1="0%" y1="0%" x2="0%" y2="50%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="g-glow" cx="50%" cy="50%" r="54%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="clip-card">
+      <rect x="36" y="21" width="56" height="82" rx="8"/>
+    </clipPath>
   </defs>
-  <g
-     inkscape:label="Layer 1"
-     inkscape:groupmode="layer"
-     id="layer1"
-     transform="translate(-2.399154e-6,-26.724237)">
-    <rect
-       style="fill:url(#linearGradient4);stroke-width:0.264999;filter:url(#filter34-2)"
-       id="rect2-4"
-       width="94.795998"
-       height="138.73563"
-       x="57.102001"
-       y="78.632195"
-       rx="10"
-       inkscape:label="rect2-4"
-       transform="matrix(1.4701141,-0.39580836,0.42154845,1.3803478,-111.96192,-14.921767)" />
-    <rect
-       style="display:inline;fill:url(#linearGradient6);stroke-width:0.264999;filter:url(#filter34-2-9)"
-       id="rect2-4-4"
-       width="94.795998"
-       height="138.73563"
-       x="33.793495"
-       y="26.886726"
-       rx="10"
-       inkscape:label="rect2-4"
-       transform="matrix(1.5293589,0,0,1.4359751,-19.935609,9.5629099)" />
-    <rect
-       style="display:inline;fill:url(#linearGradient7);stroke-width:0.264999;filter:url(#filter34-2-9-7)"
-       id="rect2-4-4-5"
-       width="94.795998"
-       height="138.73563"
-       x="74.596527"
-       y="78.632195"
-       rx="10"
-       inkscape:label="rect2-4"
-       transform="matrix(1.4701141,0.39580836,-0.42154845,1.3803478,-12.480979,-104.966)"
-       inkscape:export-filename="icon.png"
-       inkscape:export-xdpi="96"
-       inkscape:export-ydpi="96" />
+
+  <!-- 1. Back card: GNOME Blue (tilted left) -->
+  <g transform="translate(-8, 4) rotate(-15.5 64 64)">
+    <rect x="31.5" y="20.5" width="65" height="92" rx="11.5" fill="url(#g-edge)" stroke="#000000" stroke-opacity="0.14" stroke-width="1"/>
+    <rect x="32" y="17" width="64" height="90" rx="11" fill="#ffffff" stroke="#000000" stroke-opacity="0.10" stroke-width="1"/>
+    <g clip-path="url(#clip-card)">
+      <rect x="36" y="21" width="56" height="82" fill="url(#g-blue)"/>
+      <rect x="36" y="21" width="56" height="44" fill="url(#g-sheen)"/>
+      <g transform="translate(64 62) rotate(-26)">
+        <rect x="-50" y="-15" width="100" height="30" fill="#ffffff" fill-opacity="0.16"/>
+        <rect x="-50" y="-15" width="100" height="1.5" fill="#ffffff" fill-opacity="0.34"/>
+        <rect x="-50" y="13.5" width="100" height="1.5" fill="#ffffff" fill-opacity="0.34"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- Subtle contact shadow cast by Red onto Blue -->
+  <g transform="translate(0, -1)">
+    <rect x="31" y="19" width="66" height="94" rx="11.5" fill="#000000" fill-opacity="0.16"/>
+  </g>
+
+  <!-- 2. Middle card: GNOME Red (upright) -->
+  <g transform="translate(0, -3)">
+    <rect x="31.5" y="20.5" width="65" height="92" rx="11.5" fill="url(#g-edge)" stroke="#000000" stroke-opacity="0.14" stroke-width="1"/>
+    <rect x="32" y="17" width="64" height="90" rx="11" fill="#ffffff" stroke="#000000" stroke-opacity="0.10" stroke-width="1"/>
+    <g clip-path="url(#clip-card)">
+      <rect x="36" y="21" width="56" height="82" fill="url(#g-red)"/>
+      <rect x="36" y="21" width="56" height="44" fill="url(#g-sheen)"/>
+      <g transform="translate(64 62) rotate(-26)">
+        <rect x="-50" y="-15" width="100" height="30" fill="#ffffff" fill-opacity="0.16"/>
+        <rect x="-50" y="-15" width="100" height="1.5" fill="#ffffff" fill-opacity="0.34"/>
+        <rect x="-50" y="13.5" width="100" height="1.5" fill="#ffffff" fill-opacity="0.34"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- Subtle contact shadow cast by Green onto Red -->
+  <g transform="translate(7, 5) rotate(15.5 64 64)">
+    <rect x="30.5" y="19" width="66" height="94" rx="11.5" fill="#000000" fill-opacity="0.20"/>
+  </g>
+
+  <!-- 3. Front card: GNOME Green (on top, tilted right) -->
+  <g transform="translate(8, 3) rotate(15.5 64 64)">
+    <rect x="31.5" y="20.5" width="65" height="92" rx="11.5" fill="url(#g-edge)" stroke="#000000" stroke-opacity="0.16" stroke-width="1"/>
+    <rect x="32" y="17" width="64" height="90" rx="11" fill="#ffffff" stroke="#000000" stroke-opacity="0.10" stroke-width="1"/>
+    <g clip-path="url(#clip-card)">
+      <rect x="36" y="21" width="56" height="82" fill="url(#g-green)"/>
+      <rect x="36" y="21" width="56" height="44" fill="url(#g-sheen)"/>
+      <g transform="translate(64 62) rotate(-26)">
+        <rect x="-50" y="-16" width="100" height="32" fill="#ffffff" fill-opacity="0.18"/>
+        <rect x="-50" y="-16" width="100" height="1.6" fill="#ffffff" fill-opacity="0.38"/>
+        <rect x="-50" y="14.4" width="100" height="1.6" fill="#ffffff" fill-opacity="0.38"/>
+      </g>
+      <circle cx="64" cy="62" r="32" fill="url(#g-glow)"/>
+    </g>
   </g>
 </svg>

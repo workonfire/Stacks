@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: gtkwininstaller\n"
-"PO-Revision-Date: 2026-12-11 11:16+0100\n"
+"PO-Revision-Date: 2026-12-12 19:06+0100\n"
 "Last-Translator: Stacks Contributors\n"
 "Language-Team: Russian\n"
 "Language: ru\n"
@@ -12,6 +12,22 @@ msgstr ""
 
 msgid "An UNO-style card game"
 msgstr "Карточная игра в стиле UNO"
+
+#, c-format
+msgid "%s is still running"
+msgstr "%s всё ещё запущен"
+
+#, c-format
+msgid "Please close %s and try again."
+msgstr "Пожалуйста, закройте %s и попробуйте снова."
+
+#, c-format
+msgid "%s Uninstaller"
+msgstr "Удаление %s"
+
+#, c-format
+msgid "%s Installer"
+msgstr "Установщик %s"
 
 msgid "A GTK-based Windows installer"
 msgstr "Установщик Windows на базе GTK"
@@ -46,8 +62,11 @@ msgstr "Установить"
 msgid "Installation complete!"
 msgstr "Установка завершена!"
 
-msgid "Finish"
-msgstr "Готово"
+msgid "Close"
+msgstr "Закрыть"
+
+msgid "Launch"
+msgstr "Запустить"
 
 msgid "Installation failed"
 msgstr "Ошибка установки"
@@ -55,13 +74,50 @@ msgstr "Ошибка установки"
 msgid "Try again"
 msgstr "Повторить"
 
+msgid "Update"
+msgstr "Обновить"
+
+msgid "Reinstall"
+msgstr "Переустановить"
+
+msgid "Downgrade"
+msgstr "Понизить версию"
+
+#, c-format
+msgid "Uninstalling %s"
+msgstr "Удаление %s"
+
+#, c-format
+msgid "%s is already installed"
+msgstr "%s уже установлен"
+
+#, c-format
+msgid "Reinstalling %s"
+msgstr "Переустановка %s"
+
+#, c-format
+msgid "Downgrading %s to version %s"
+msgstr "Понижение версии %s до %s"
+
+#, c-format
+msgid "Updating %s to version %s"
+msgstr "Обновление %s до версии %s"
+
 #, c-format
 msgid "Uninstall %s?"
 msgstr "Удалить %s?"
 
 #, c-format
-msgid "%s is already installed"
-msgstr "%s уже установлен"
+msgid "Downgrade %s to version %s?"
+msgstr "Понизить версию %s до %s?"
+
+#, c-format
+msgid "Update %s to version %s?"
+msgstr "Обновить %s до версии %s?"
+
+#, c-format
+msgid "(version %s)"
+msgstr "(версия %s)"
 
 msgid "Uninstall"
 msgstr "Удалить"
@@ -69,16 +125,49 @@ msgstr "Удалить"
 msgid "Choose install folder"
 msgstr "Выберите папку установки"
 
+msgid "Choose an install folder"
+msgstr "Выберите папку установки"
+
+msgid "Enter a full folder path."
+msgstr "Введите полный путь к папке."
+
+msgid "The folder is not empty"
+msgstr "Папка не пуста"
+
+msgid "Choose an empty or new folder."
+msgstr "Выберите пустую или новую папку."
+
 msgid "Installing..."
 msgstr "Установка..."
 
-#, c-format
-msgid "%s is still running"
-msgstr "%s всё ещё запущен"
+msgid "Reinstalling..."
+msgstr "Переустановка..."
+
+msgid "Reinstallation complete!"
+msgstr "Переустановка завершена!"
+
+msgid "Downgrading..."
+msgstr "Понижение версии..."
+
+msgid "Downgrade complete!"
+msgstr "Понижение версии завершено!"
+
+msgid "Updating..."
+msgstr "Обновление..."
+
+msgid "Update complete!"
+msgstr "Обновление завершено!"
 
 #, c-format
-msgid "Please close %s before uninstalling."
-msgstr "Пожалуйста, закройте %s перед удалением."
+msgid "Downgrade %s?"
+msgstr "Понизить версию %s?"
+
+#, c-format
+msgid "The installed version %s is newer than this installer's version %s."
+msgstr "Установленная версия %s новее версии %s в этом установщике."
+
+msgid "Cancel"
+msgstr "Отмена"
 
 msgid "Uninstalling..."
 msgstr "Удаление..."
@@ -93,3 +182,11 @@ msgstr "Ошибка удаления"
 #, c-format
 msgid "%s is already running."
 msgstr "%s уже запущен."
+
+#, c-format
+msgid "Could not unpack %s: %s"
+msgstr "Не удалось распаковать %s: %s"
+
+#, c-format
+msgid "Could not start the %s uninstaller."
+msgstr "Не удалось запустить программу удаления %s."
