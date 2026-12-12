@@ -395,10 +395,10 @@ class GameView(Gtk.Box):
             if result.winner_name:
                 self._render_multiplayer_ui(animate_counts=False)
                 game_stats = self.stats.build_multiplayer_stats(
-                    result.players_data,
-                    self.mp_state.you_name,
-                    result.winner_name,
-                    self.mp_state.table_cards_count,
+                    players_data=result.players_data,
+                    winner_name=result.winner_name,
+                    you_name=self.mp_state.you_name,
+                    table_cards_count=self.mp_state.table_cards_count,
                 )
                 self.stop_game()
                 if self.on_game_finished is not None:

@@ -119,23 +119,31 @@ class GameStatsTracker:
         table_cards_count: int,
     ) -> GameStats:
         duration = max(0.0, time.monotonic() - self.start_time)
+        winner_key = winner_name.lower() if winner_name else ""
         ordered = sorted(
             players_data,
-            key=lambda p: (0 if p.get("name") == winner_name else 1, int(p.get("cards", 0))),
+            key=lambda p: (
+                0 if winner_key and str(p.get("name", "")).lower() == winner_key else 1,
+                int(p.get("cards", 0)),
+            ),
         )
         effective_winner = winner_name or (str(ordered[0].get("name", "")) if ordered else "")
+        effective_winner_key = effective_winner.lower()
         standings = [
             PlayerStanding(
                 name=str(p.get("name", "")),
                 cards_left=int(p.get("cards", 0)),
-                is_winner=(str(p.get("name", "")) == effective_winner),
+                is_winner=(
+                    bool(effective_winner_key)
+                    and str(p.get("name", "")).lower() == effective_winner_key
+                ),
                 is_computer=bool(p.get("is_computer", False)),
             )
             for p in ordered
         ]
         return GameStats(
             winner_name=effective_winner,
-            human_won=(effective_winner == you_name),
+            human_won=(bool(effective_winner_key) and effective_winner_key == you_name.lower()),
             is_multiplayer=True,
             duration_seconds=duration,
             total_turns=self.total_turns,
