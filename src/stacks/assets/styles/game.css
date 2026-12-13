@@ -307,3 +307,65 @@
 .hand-box {
     padding: 16px 14px 10px 14px;
 }
+
+.turn-status-pill {
+    padding: 4px 14px 4px 6px;
+    min-height: 24px;
+    border-radius: 9999px;
+    border: 1px solid color-mix(in srgb, var(--window-fg-color) 14%, transparent);
+    background-color: var(--card-bg-color);
+    color: color-mix(in srgb, var(--window-fg-color) 88%, transparent);
+    transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease;
+}
+
+.turn-status-pill.turn-status-no-avatar {
+    padding-left: 14px;
+}
+
+.turn-status-pill.turn-status-thinking {
+    background-color: color-mix(in srgb, var(--accent-bg-color) 15%, var(--card-bg-color));
+    border-color: color-mix(in srgb, var(--accent-bg-color) 52%, transparent);
+}
+
+.turn-status-label {
+    font-size: 13px;
+}
+
+.turn-thinking-dots {
+    margin-left: 2px;
+}
+
+.turn-thinking-dot {
+    min-width: 5px;
+    min-height: 5px;
+    border-radius: 9999px;
+    background-color: var(--accent-color);
+    opacity: 0.42;
+    animation: thinking-dot-bounce 1.2s ease-in-out infinite;
+}
+
+.turn-thinking-dot-1 {
+    animation-delay: 0s;
+}
+
+.turn-thinking-dot-2 {
+    animation-delay: 0.18s;
+}
+
+.turn-thinking-dot-3 {
+    animation-delay: 0.36s;
+}
+
+.turn-waiting-spinner {
+    margin-left: 2px;
+    color: var(--accent-color);
+}
+
+.turn-waiting-dot {
+    min-width: 7px;
+    min-height: 7px;
+    margin-left: 2px;
+    border-radius: 9999px;
+    background-color: var(--accent-color);
+    opacity: 0.72;
+}

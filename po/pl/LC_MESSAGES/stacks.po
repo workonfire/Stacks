@@ -415,8 +415,11 @@ msgstr "<b>Twoje karty:</b>"
 msgid "Cards: {count}"
 msgstr "Karty: {count}"
 
-msgid "Thinking..."
-msgstr "Myślę..."
+msgid "<b>{name}</b> is thinking"
+msgstr "<b>{name}</b> myśli"
+
+msgid "Thinking"
+msgstr "Myślenie"
 
 msgid "Draw a card"
 msgstr "Dobierz kartę"
@@ -430,8 +433,11 @@ msgstr[2] "Dobierz {count} kart"
 msgid "Pass"
 msgstr "Pasuj"
 
-msgid "Waiting for move: {name}"
-msgstr "Oczekiwanie na ruch: {name}"
+msgid "Waiting for <b>{name}</b>"
+msgstr "Oczekiwanie na ruch: <b>{name}</b>"
+
+msgid "Waiting for move"
+msgstr "Oczekiwanie na ruch"
 
 msgid "Choose color"
 msgstr "Wybierz kolor"

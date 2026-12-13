@@ -609,6 +609,9 @@ class GameView(Gtk.Box):
             is_thinking = False
             is_your_turn = self.mp_state.your_turn
             waiting_name = self.mp_state.turn_name
+            waiting_is_computer = self.mp_state.players_is_computer.get(
+                waiting_name.lower(), False
+            )
             player_rows = [
                 (
                     widget,
@@ -631,6 +634,7 @@ class GameView(Gtk.Box):
             is_thinking = self.sp_session.computer_thinking
             is_your_turn = game.turn == human
             waiting_name = game.turn.name
+            waiting_is_computer = bool(getattr(game.turn, "is_computer", False))
             player_rows = [
                 (
                     self.player_cards[player],
@@ -695,6 +699,8 @@ class GameView(Gtk.Box):
             pending_skips=pending_skips,
             has_drawn=source.has_drawn_this_turn,
             has_playable=any(source.is_card_playable(card) for card in hand),
+            waiting_is_computer=waiting_is_computer,
+            reduce_animations=reduced,
         )
         self._sync_history_sidebar_data()
 

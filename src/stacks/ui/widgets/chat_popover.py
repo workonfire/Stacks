@@ -7,6 +7,9 @@ gi.require_version('Adw', '1')
 
 from gi.repository import Gtk, Adw, GLib, Pango
 from ...i18n import _
+from ...multiplayer.client import MAX_CHAT_MESSAGE_LENGTH
+
+_CHAR_COUNTER_SHOW_THRESHOLD = 200
 
 
 def create_chat_message_row(
@@ -107,9 +110,19 @@ class ChatPanel(Gtk.Box):
 
         self.chat_entry = Gtk.Entry()
         self.chat_entry.set_placeholder_text(_("Write a message..."))
+        self.chat_entry.set_max_length(MAX_CHAT_MESSAGE_LENGTH)
         self.chat_entry.set_hexpand(True)
         self.chat_entry.connect("activate", self._on_send_triggered)
+        self.chat_entry.connect("changed", self._on_entry_changed)
         input_box.append(self.chat_entry)
+
+        self.char_counter = Gtk.Label(label="")
+        self.char_counter.set_valign(Gtk.Align.CENTER)
+        self.char_counter.add_css_class("chat-char-counter")
+        self.char_counter.add_css_class("numeric")
+        self.char_counter.add_css_class("dim-label")
+        self.char_counter.set_visible(False)
+        input_box.append(self.char_counter)
 
         self.send_btn = Gtk.Button(icon_name="mail-send-symbolic")
         self.send_btn.set_tooltip_text(_("Send"))
@@ -162,11 +175,27 @@ class ChatPanel(Gtk.Box):
         adj.set_value(max(adj.get_lower(), adj.get_upper() - adj.get_page_size()))
         return False
 
+    def _on_entry_changed(self, entry: Gtk.Entry):
+        length = len(entry.get_text())
+        if length >= _CHAR_COUNTER_SHOW_THRESHOLD:
+            self.char_counter.set_label(f"{length}/{MAX_CHAT_MESSAGE_LENGTH}")
+            self.char_counter.set_visible(True)
+            if length >= MAX_CHAT_MESSAGE_LENGTH:
+                self.char_counter.add_css_class("chat-char-counter-limit")
+                self.char_counter.remove_css_class("dim-label")
+            else:
+                self.char_counter.remove_css_class("chat-char-counter-limit")
+                self.char_counter.add_css_class("dim-label")
+        else:
+            self.char_counter.set_visible(False)
+            self.char_counter.remove_css_class("chat-char-counter-limit")
+            self.char_counter.add_css_class("dim-label")
+
     def _on_send_triggered(self, _widget):
         if not self._connected or self._on_send is None:
             return
         text = self.chat_entry.get_text().strip()
-        if not text:
+        if not text or len(text) > MAX_CHAT_MESSAGE_LENGTH:
             return
         self.chat_entry.set_text("")
         self._on_send(text)

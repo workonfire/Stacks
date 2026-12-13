@@ -14,6 +14,15 @@
     padding: 10px 12px;
 }
 
+.chat-char-counter {
+    font-size: 11px;
+}
+
+.chat-char-counter.chat-char-counter-limit {
+    color: var(--warning-color);
+    font-weight: 700;
+}
+
 .chat-bubble {
     padding: 8px 12px;
     border-radius: 14px;

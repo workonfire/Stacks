@@ -415,8 +415,11 @@ msgstr "<b>Ваши карты:</b>"
 msgid "Cards: {count}"
 msgstr "Карт: {count}"
 
-msgid "Thinking..."
-msgstr "Думает..."
+msgid "<b>{name}</b> is thinking"
+msgstr "<b>{name}</b> думает"
+
+msgid "Thinking"
+msgstr "Думает"
 
 msgid "Draw a card"
 msgstr "Взять карту"
@@ -430,8 +433,11 @@ msgstr[2] "Взять {count} карт"
 msgid "Pass"
 msgstr "Пас"
 
-msgid "Waiting for move: {name}"
-msgstr "Ожидание хода: {name}"
+msgid "Waiting for <b>{name}</b>"
+msgstr "Ожидание хода <b>{name}</b>"
+
+msgid "Waiting for move"
+msgstr "Ожидание хода"
 
 msgid "Choose color"
 msgstr "Выберите цвет"

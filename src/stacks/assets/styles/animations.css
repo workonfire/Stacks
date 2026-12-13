@@ -137,6 +137,17 @@
     }
 }
 
+@keyframes thinking-dot-bounce {
+    0%, 60%, 100% {
+        transform: translateY(0px);
+        opacity: 0.38;
+    }
+    30% {
+        transform: translateY(-2.5px);
+        opacity: 1.0;
+    }
+}
+
 @keyframes direction-spin-cw {
     0% {
         transform: rotate(-180deg) scale(0.82);
@@ -200,6 +211,7 @@
 .reduced-motion .player-card,
 .reduced-motion .card-delta,
 .reduced-motion .lobby-status-pill,
+.reduced-motion .turn-status-pill,
 .reduced-motion .how-to-play-link {
     transition: none;
 }
@@ -226,6 +238,12 @@
 .reduced-motion .player-last-card-pill,
 .reduced-motion .card-count-bump-plus,
 .reduced-motion .card-count-bump-minus,
+.reduced-motion .turn-thinking-dot,
 .reduced-motion .status-connecting .lobby-status-dot {
     animation: none;
+}
+
+.reduced-motion .turn-thinking-dot {
+    opacity: 0.75;
+    transform: none;
 }

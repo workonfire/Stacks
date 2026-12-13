@@ -5,7 +5,7 @@ import gi
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 
-from gi.repository import Gtk, GLib
+from gi.repository import Adw, GLib, Gtk, Pango
 from stackslib.enums import CardColor, CardType
 from stackslib.game import Card
 from ...game.cards import format_card_type, sort_hand_cards
@@ -209,17 +209,67 @@ class GameActionBar(Gtk.Box):
         self.draw_btn: Optional[Gtk.Button] = None
         self.pass_btn: Optional[Gtk.Button] = None
 
+        self._last_status_key: Optional[tuple[bool, str, bool, bool]] = None
+
         self._stack = Gtk.Stack()
         self._stack.set_vhomogeneous(True)
         self._stack.set_hhomogeneous(False)
-        self._stack.set_transition_type(Gtk.StackTransitionType.NONE)
+        self._stack.set_transition_type(Gtk.StackTransitionType.CROSSFADE)
+        self._stack.set_transition_duration(150)
         self._stack.set_halign(Gtk.Align.CENTER)
 
+        self._status_pill = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        self._status_pill.set_valign(Gtk.Align.CENTER)
+        self._status_pill.set_halign(Gtk.Align.CENTER)
+        self._status_pill.add_css_class("turn-status-pill")
+
+        self._status_avatar = Adw.Avatar.new(20, "", True)
+        self._status_avatar.set_valign(Gtk.Align.CENTER)
+        self._status_avatar.add_css_class("turn-status-avatar")
+        self._status_pill.append(self._status_avatar)
+
         self._status_label = Gtk.Label(label="")
-        self._status_label.add_css_class("title-3")
+        self._status_label.add_css_class("turn-status-label")
         self._status_label.set_valign(Gtk.Align.CENTER)
         self._status_label.set_halign(Gtk.Align.CENTER)
-        self._stack.add_named(self._status_label, "status")
+        self._status_label.set_ellipsize(Pango.EllipsizeMode.END)
+        self._status_label.set_max_width_chars(36)
+        self._status_pill.append(self._status_label)
+
+        self._thinking_dots = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
+        self._thinking_dots.set_valign(Gtk.Align.CENTER)
+        self._thinking_dots.add_css_class("turn-thinking-dots")
+        for idx in range(1, 4):
+            dot = Gtk.Box()
+            dot.set_valign(Gtk.Align.CENTER)
+            dot.add_css_class("turn-thinking-dot")
+            dot.add_css_class(f"turn-thinking-dot-{idx}")
+            self._thinking_dots.append(dot)
+        self._thinking_dots.set_visible(False)
+        self._status_pill.append(self._thinking_dots)
+
+        self._uses_adw_spinner = hasattr(Adw, "Spinner")
+        self._waiting_spinner: Gtk.Widget = (
+            Adw.Spinner() if self._uses_adw_spinner else Gtk.Spinner()
+        )
+        self._waiting_spinner.set_valign(Gtk.Align.CENTER)
+        self._waiting_spinner.set_size_request(14, 14)
+        self._waiting_spinner.add_css_class("turn-waiting-spinner")
+        self._waiting_spinner.set_visible(False)
+        self._status_pill.append(self._waiting_spinner)
+
+        self._waiting_static_dot = Gtk.Box()
+        self._waiting_static_dot.set_valign(Gtk.Align.CENTER)
+        self._waiting_static_dot.add_css_class("turn-waiting-dot")
+        self._waiting_static_dot.set_visible(False)
+        self._status_pill.append(self._waiting_static_dot)
+
+        self._status_slot = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+        self._status_slot.set_halign(Gtk.Align.CENTER)
+        self._status_slot.set_valign(Gtk.Align.CENTER)
+        self._status_pill.set_visible(False)
+        self._status_slot.append(self._status_pill)
+        self._stack.add_named(self._status_slot, "status")
 
         self._buttons_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
         self._buttons_box.set_halign(Gtk.Align.CENTER)
@@ -228,6 +278,77 @@ class GameActionBar(Gtk.Box):
 
         self.append(self._stack)
         self._ensure_button_height_baseline()
+
+    def _set_spinner_running(self, running: bool):
+        self._waiting_spinner.set_visible(running)
+        if not self._uses_adw_spinner and isinstance(self._waiting_spinner, Gtk.Spinner):
+            if running:
+                self._waiting_spinner.start()
+            else:
+                self._waiting_spinner.stop()
+
+    def _apply_status_pill(
+        self,
+        *,
+        is_thinking: bool,
+        waiting_name: str,
+        waiting_is_computer: bool,
+        reduce_animations: bool,
+    ):
+        show_thinking = is_thinking or waiting_is_computer
+        key = (show_thinking, waiting_name, waiting_is_computer, reduce_animations)
+        if self._last_status_key == key:
+            return
+        self._last_status_key = key
+
+        self._status_pill.set_visible(True)
+        if show_thinking:
+            self._status_pill.add_css_class("turn-status-thinking")
+            self._status_pill.remove_css_class("turn-status-waiting")
+        else:
+            self._status_pill.remove_css_class("turn-status-thinking")
+            self._status_pill.add_css_class("turn-status-waiting")
+
+        has_avatar = bool(waiting_name) or show_thinking
+        if has_avatar:
+            self._status_pill.remove_css_class("turn-status-no-avatar")
+            self._status_avatar.set_text(waiting_name)
+            if show_thinking:
+                self._status_avatar.set_show_initials(False)
+                self._status_avatar.set_icon_name("computer-symbolic")
+            else:
+                self._status_avatar.set_icon_name(None)
+                self._status_avatar.set_show_initials(True)
+            self._status_avatar.set_visible(True)
+        else:
+            self._status_pill.add_css_class("turn-status-no-avatar")
+            self._status_avatar.set_visible(False)
+
+        escaped_name = GLib.markup_escape_text(waiting_name, -1) if waiting_name else ""
+        if show_thinking:
+            if escaped_name:
+                self._status_label.set_markup(
+                    _("<b>{name}</b> is thinking").format(name=escaped_name)
+                )
+            else:
+                self._status_label.set_markup(_("Thinking"))
+            self._thinking_dots.set_visible(True)
+            self._set_spinner_running(False)
+            self._waiting_static_dot.set_visible(False)
+        else:
+            if escaped_name:
+                self._status_label.set_markup(
+                    _("Waiting for <b>{name}</b>").format(name=escaped_name)
+                )
+            else:
+                self._status_label.set_markup(_("Waiting for move"))
+            self._thinking_dots.set_visible(False)
+            if reduce_animations:
+                self._set_spinner_running(False)
+                self._waiting_static_dot.set_visible(True)
+            else:
+                self._waiting_static_dot.set_visible(False)
+                self._set_spinner_running(True)
 
     def _clear_buttons_box(self):
         for child in list(self._buttons_box):
@@ -240,11 +361,19 @@ class GameActionBar(Gtk.Box):
             self._buttons_box.append(placeholder)
 
     def clear(self):
+        self._last_status_key = None
         self._status_label.set_label("")
+        self._status_pill.remove_css_class("turn-status-thinking")
+        self._status_pill.remove_css_class("turn-status-waiting")
+        self._status_pill.set_visible(False)
+        self._thinking_dots.set_visible(False)
+        self._set_spinner_running(False)
+        self._waiting_static_dot.set_visible(False)
         self._clear_buttons_box()
         self._ensure_button_height_baseline()
         self.draw_btn = None
         self.pass_btn = None
+        self._stack.set_transition_type(Gtk.StackTransitionType.NONE)
         self._stack.set_visible_child_name("status")
 
     def render(
@@ -258,24 +387,32 @@ class GameActionBar(Gtk.Box):
         pending_skips: int,
         has_drawn: bool,
         has_playable: bool,
+        waiting_is_computer: bool = False,
+        reduce_animations: bool = False,
     ):
         self.draw_btn = None
         self.pass_btn = None
+        self._stack.set_transition_type(
+            Gtk.StackTransitionType.NONE
+            if reduce_animations
+            else Gtk.StackTransitionType.CROSSFADE
+        )
 
-        if is_thinking:
-            self._status_label.set_label(_("Thinking..."))
-            self._ensure_button_height_baseline()
-            self._stack.set_visible_child_name("status")
-            return
-
-        if not is_your_turn:
-            self._status_label.set_label(
-                _("Waiting for move: {name}").format(name=waiting_name)
+        if is_thinking or not is_your_turn:
+            self._apply_status_pill(
+                is_thinking=is_thinking,
+                waiting_name=waiting_name,
+                waiting_is_computer=waiting_is_computer,
+                reduce_animations=reduce_animations,
             )
             self._ensure_button_height_baseline()
             self._stack.set_visible_child_name("status")
             return
 
+        self._last_status_key = None
+        self._set_spinner_running(False)
+        self._thinking_dots.set_visible(False)
+        self._waiting_static_dot.set_visible(False)
         self._clear_buttons_box()
 
         draw_until_playable = bool(rules.get("draw_until_playable", True))

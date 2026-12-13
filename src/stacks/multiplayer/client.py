@@ -12,6 +12,8 @@ from stackslib.protocol import card_to_dict
 from ..i18n import _, _n
 from ..settings import normalize_ai_difficulty
 
+MAX_CHAT_MESSAGE_LENGTH = 256
+
 _DREW_INFO_RE = re.compile(r"\bdrew\s+(?:a\s+card|\d+\s+cards)\b", re.IGNORECASE)
 _MUST_DRAW_ERROR_RE = re.compile(
     r"^You must play a draw card or draw (\d+) cards?\.$"
@@ -271,10 +273,12 @@ class MultiplayerClient:
                 payload["name"] = cleaned
         self.send(payload)
 
-    def send_chat(self, text: str):
+    def send_chat(self, text: str) -> bool:
         cleaned = text.strip()
-        if cleaned:
-            self.send({"action": "chat", "message": cleaned})
+        if not cleaned or len(cleaned) > MAX_CHAT_MESSAGE_LENGTH:
+            return False
+        self.send({"action": "chat", "message": cleaned})
+        return True
 
     def send_play_card(self, card: Card, color: Optional[CardColor] = None):
         payload: dict[str, Any] = {
