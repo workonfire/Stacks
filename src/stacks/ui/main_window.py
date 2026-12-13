@@ -67,6 +67,12 @@ class MainWindow(Adw.ApplicationWindow):
         self._style_manager = Adw.StyleManager.get_default()
         self._style_manager.connect("notify::dark", self._sync_theme_class)
         self._sync_theme_class(self._style_manager)
+        self._gtk_settings = Gtk.Settings.get_default()
+        if self._gtk_settings is not None:
+            self._gtk_settings.connect(
+                "notify::gtk-enable-animations",
+                self._sync_reduced_motion_class,
+            )
         self.setup_ui()
         self.apply_preferences(self.preferences)
         self.setup_actions()
@@ -282,12 +288,28 @@ class MainWindow(Adw.ApplicationWindow):
             self.add_css_class("light-theme")
             self.remove_css_class("dark-theme")
 
+    def _sync_reduced_motion_class(self, *_args):
+        system_disabled = (
+            self._gtk_settings is not None
+            and not bool(self._gtk_settings.get_property("gtk-enable-animations"))
+        )
+        if self.preferences.reduce_animations or system_disabled:
+            self.add_css_class("reduced-motion")
+        else:
+            self.remove_css_class("reduced-motion")
+
     def apply_preferences(self, preferences: AppPreferences):
         self.preferences = preferences
         if preferences.colorblind_mode:
             self.add_css_class("colorblind-mode")
         else:
             self.remove_css_class("colorblind-mode")
+        if self._gtk_settings is not None:
+            if preferences.reduce_animations:
+                self._gtk_settings.set_property("gtk-enable-animations", False)
+            else:
+                self._gtk_settings.reset_property("gtk-enable-animations")
+        self._sync_reduced_motion_class()
         self.game_view.set_preferences(preferences)
 
     def on_preferences_action(self, _action, _param):

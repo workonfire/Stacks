@@ -84,6 +84,15 @@ class GameView(Gtk.Box):
             overlay=self.animation_overlay,
             get_target_widget=self.table_card_view.get_card_target_widget,
             get_colorblind_mode=lambda: self.preferences.colorblind_mode,
+            get_reduce_animations=self._animations_reduced,
+        )
+
+    def _animations_reduced(self) -> bool:
+        if self.preferences.reduce_animations:
+            return True
+        gtk_settings = Gtk.Settings.get_default()
+        return gtk_settings is not None and not bool(
+            gtk_settings.get_property("gtk-enable-animations")
         )
 
     @property
@@ -238,12 +247,7 @@ class GameView(Gtk.Box):
         if abs(target_value - current_value) < 1.0:
             return False
 
-        gtk_settings = Gtk.Settings.get_default()
-        animations_enabled = (
-            gtk_settings is None
-            or bool(gtk_settings.get_property("gtk-enable-animations"))
-        )
-        if not animations_enabled or (
+        if self._animations_reduced() or (
             not self.mp_state.active and self.preferences.computer_speed == "instant"
         ):
             adj.set_value(target_value)
@@ -283,6 +287,14 @@ class GameView(Gtk.Box):
 
     def set_preferences(self, preferences: AppPreferences):
         self.preferences = preferences
+        if self._animations_reduced():
+            self.flight_animator.cancel()
+            self._cancel_players_scroll()
+            self.event_banner.stop_animations()
+            self.table_card_view.stop_animations()
+            self.status_bar.stop_animations()
+            for player_card in self.player_cards.values():
+                player_card.stop_animations()
         if self.mp_state.active or self.sp_session.active:
             self.update_game(animate_counts=False)
 
@@ -397,6 +409,7 @@ class GameView(Gtk.Box):
             parsed.message,
             icon_name=parsed.icon_name,
             style=parsed.style,
+            pulse=not self._animations_reduced(),
         )
 
     def apply_multiplayer_state(self, state: dict[str, Any]):
@@ -487,7 +500,7 @@ class GameView(Gtk.Box):
     # --- Shared UI rendering ---
 
     def _render_table_card(self, last_card: Card):
-        should_animate = self._animate_table_card
+        should_animate = self._animate_table_card and not self._animations_reduced()
         self._animate_table_card = False
         self.table_card_view.render(
             last_card,
@@ -545,7 +558,8 @@ class GameView(Gtk.Box):
             return
 
         source = self._active_source
-        animate_reverse = self._animate_direction_reverse
+        reduced = self._animations_reduced()
+        animate_reverse = self._animate_direction_reverse and not reduced
         self._animate_direction_reverse = False
         self.status_bar.update(
             cards_on_table=cards_on_table,
@@ -555,6 +569,7 @@ class GameView(Gtk.Box):
             rules=source.rules,
             direction=direction,
             animate_reverse=animate_reverse,
+            animate=not reduced,
         )
         if top_card is not None:
             self._render_table_card(top_card)
@@ -563,7 +578,11 @@ class GameView(Gtk.Box):
         for card_widget, is_active, skipped_turns, card_count in player_rows:
             card_widget.set_active(is_active)
             card_widget.set_skipped_turns(skipped_turns)
-            card_widget.update_count(card_count, animate=animate_counts)
+            card_widget.update_count(
+                card_count,
+                animate=animate_counts,
+                reduce_animations=reduced,
+            )
             if is_active:
                 active_card = card_widget
 
@@ -578,6 +597,7 @@ class GameView(Gtk.Box):
             can_interact=(not is_thinking and is_your_turn),
             sort_hand=self.preferences.sort_hand,
             colorblind_mode=self.preferences.colorblind_mode,
+            reduce_animations=reduced,
         )
         self.action_bar.render(
             is_thinking=is_thinking,
@@ -601,6 +621,7 @@ class GameView(Gtk.Box):
             feedback.message,
             icon_name=feedback.icon_name,
             style=feedback.style,
+            pulse=not self._animations_reduced(),
         )
 
     # --- Hand play & auto-stack animations ---
@@ -711,7 +732,7 @@ class GameView(Gtk.Box):
                 result.banner.message,
                 icon_name=result.banner.icon_name,
                 style=result.banner.style,
-                pulse=result.banner.pulse,
+                pulse=result.banner.pulse and not self._animations_reduced(),
             )
 
         if result.finished_stats is not None:
@@ -813,6 +834,7 @@ class GameView(Gtk.Box):
             parent=self._get_parent_window(),
             on_color_selected=self._on_color_selected,
             colorblind_mode=self.preferences.colorblind_mode,
+            reduce_animations=self._animations_reduced(),
         )
 
     def _on_color_selected(self, color: CardColor):

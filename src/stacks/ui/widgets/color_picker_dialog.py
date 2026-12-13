@@ -41,6 +41,7 @@ def show_color_picker_dialog(
     parent: Optional[Gtk.Window],
     on_color_selected: Callable[[CardColor], None],
     colorblind_mode: bool = False,
+    reduce_animations: bool = False,
 ) -> Adw.Dialog:
     dialog = Adw.Dialog()
     dialog.set_title(_("Choose color"))
@@ -51,6 +52,8 @@ def show_color_picker_dialog(
         dialog.set_presentation_mode(Adw.DialogPresentationMode.BOTTOM_SHEET)
     if colorblind_mode:
         dialog.add_css_class("colorblind-mode")
+    if reduce_animations:
+        dialog.add_css_class("reduced-motion")
 
     header_bar = Adw.HeaderBar()
     header_bar.set_show_start_title_buttons(False)

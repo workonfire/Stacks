@@ -26,6 +26,7 @@ class AppPreferences:
     computer_speed: str = "normal"
     sort_hand: bool = False
     colorblind_mode: bool = False
+    reduce_animations: bool = False
 
 
 @dataclass
@@ -204,10 +205,16 @@ def load_app_preferences(path: Optional[Path] = None) -> AppPreferences:
     raw_colorblind = section.get("colorblind_mode")
     colorblind_mode = raw_colorblind if isinstance(raw_colorblind, bool) else False
 
+    raw_reduce_animations = section.get("reduce_animations")
+    reduce_animations = (
+        raw_reduce_animations if isinstance(raw_reduce_animations, bool) else False
+    )
+
     return AppPreferences(
         computer_speed=computer_speed,
         sort_hand=sort_hand,
         colorblind_mode=colorblind_mode,
+        reduce_animations=reduce_animations,
     )
 
 
@@ -225,5 +232,6 @@ def save_app_preferences(
         "computer_speed": speed,
         "sort_hand": bool(preferences.sort_hand),
         "colorblind_mode": bool(preferences.colorblind_mode),
+        "reduce_animations": bool(preferences.reduce_animations),
     }
     _write_settings_dict(data, path)

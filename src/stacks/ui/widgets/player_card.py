@@ -129,7 +129,13 @@ class PlayerCard(Gtk.Box):
             self.skipped_pill.set_visible(False)
             self.remove_css_class("player-skipped")
 
-    def update_count(self, target_count: int, animate: bool = True):
+    def update_count(
+        self,
+        target_count: int,
+        animate: bool = True,
+        *,
+        reduce_animations: bool = False,
+    ):
         if target_count == self._target_count and "count" not in self._timers:
             return
 
@@ -144,6 +150,13 @@ class PlayerCard(Gtk.Box):
 
         self._show_delta(delta)
         self._cancel_timer("count")
+
+        if reduce_animations:
+            self._cancel_timer("bump")
+            self._clear_count_bump()
+            self.displayed_count = target_count
+            self._refresh_count_label()
+            return
 
         if abs(delta) == 1:
             self.displayed_count = target_count
@@ -250,3 +263,4 @@ class PlayerCard(Gtk.Box):
     def stop_animations(self):
         for name in list(self._timers):
             self._cancel_timer(name)
+        self._clear_count_bump()

@@ -1045,6 +1045,12 @@ msgstr "Modo para daltónicos"
 msgid "Use a colorblind-friendly palette and show color symbols and names on cards"
 msgstr "Usa una paleta apta para daltónicos y muestra símbolos y nombres de color en las cartas"
 
+msgid "Reduce animations"
+msgstr "Reducir animaciones"
+
+msgid "Disable card flight, motion effects, and pulsing animations"
+msgstr "Desactiva el vuelo de cartas, los efectos de movimiento y las animaciones pulsantes"
+
 msgid "Updates"
 msgstr "Actualizaciones"
 

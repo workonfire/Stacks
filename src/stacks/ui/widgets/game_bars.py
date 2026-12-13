@@ -75,15 +75,22 @@ class TableStatusBar(Gtk.Box):
         rules: dict[str, Any],
         direction: int = 1,
         animate_reverse: bool = False,
+        animate: bool = True,
     ):
         self.cards_left_label.set_markup(
             _("<b>Cards on table:</b> {count}").format(count=cards_on_table)
         )
-        self._update_direction(direction, force_animate=animate_reverse)
+        self._update_direction(direction, force_animate=animate_reverse, animate=animate)
         self._update_draw_pill(pending_draw, pending_card_type)
         self._update_skip_pill(pending_skips, rules)
 
-    def _update_direction(self, direction: int, *, force_animate: bool = False):
+    def _update_direction(
+        self,
+        direction: int,
+        *,
+        force_animate: bool = False,
+        animate: bool = True,
+    ):
         normalized = -1 if direction < 0 else 1
         changed = self._direction is not None and normalized != self._direction
         self._direction = normalized
@@ -101,7 +108,7 @@ class TableStatusBar(Gtk.Box):
                 _("Turn direction: clockwise (left to right)")
             )
 
-        if changed or force_animate:
+        if animate and (changed or force_animate):
             self._trigger_direction_animation(normalized)
 
     def _trigger_direction_animation(self, direction: int):
@@ -382,13 +389,14 @@ class HandView(Gtk.ScrolledWindow):
         can_interact: bool,
         sort_hand: bool,
         colorblind_mode: bool,
+        reduce_animations: bool = False,
     ):
         for child in list(self.hand_box):
             self.hand_box.remove(child)
 
         newly_added = (
             len(cards) - self._prev_len
-            if self.animate_drawn and len(cards) > self._prev_len
+            if not reduce_animations and self.animate_drawn and len(cards) > self._prev_len
             else 0
         )
         cur_counts = Counter((card.card_type, card.color) for card in cards)

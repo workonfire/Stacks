@@ -77,6 +77,14 @@ def show_preferences_dialog(
     colorblind_row.set_active(bool(preferences.colorblind_mode))
     accessibility_group.add(colorblind_row)
 
+    reduce_animations_row = Adw.SwitchRow()
+    reduce_animations_row.set_title(_("Reduce animations"))
+    reduce_animations_row.set_subtitle(
+        _("Disable card flight, motion effects, and pulsing animations")
+    )
+    reduce_animations_row.set_active(bool(preferences.reduce_animations))
+    accessibility_group.add(reduce_animations_row)
+
     page.add(accessibility_group)
 
     # Windows-only updates group
@@ -107,6 +115,7 @@ def show_preferences_dialog(
             computer_speed=speed,
             sort_hand=sort_row.get_active(),
             colorblind_mode=colorblind_row.get_active(),
+            reduce_animations=reduce_animations_row.get_active(),
         )
         save_app_preferences(updated)
         on_preferences_changed(updated)
@@ -114,6 +123,7 @@ def show_preferences_dialog(
     speed_row.connect("notify::selected", _apply_preferences)
     sort_row.connect("notify::active", _apply_preferences)
     colorblind_row.connect("notify::active", _apply_preferences)
+    reduce_animations_row.connect("notify::active", _apply_preferences)
 
     dialog.add(page)
     if is_dialog:

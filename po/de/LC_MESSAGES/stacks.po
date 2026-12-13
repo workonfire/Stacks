@@ -1045,6 +1045,12 @@ msgstr "Farbenblindheitsmodus"
 msgid "Use a colorblind-friendly palette and show color symbols and names on cards"
 msgstr "Verwendet eine farbenblindfreundliche Palette und zeigt Farbsymbole und -namen auf Karten an"
 
+msgid "Reduce animations"
+msgstr "Animationen reduzieren"
+
+msgid "Disable card flight, motion effects, and pulsing animations"
+msgstr "Deaktiviert Kartenflug, Bewegungseffekte und pulsierende Animationen"
+
 msgid "Updates"
 msgstr "Aktualisierungen"
 

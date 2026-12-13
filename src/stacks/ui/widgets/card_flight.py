@@ -20,10 +20,12 @@ class CardFlightAnimator:
         overlay: Gtk.Overlay,
         get_target_widget: Callable[[], Gtk.Widget],
         get_colorblind_mode: Callable[[], bool],
+        get_reduce_animations: Callable[[], bool] = lambda: False,
     ):
         self.overlay = overlay
         self._get_target_widget = get_target_widget
         self._get_colorblind_mode = get_colorblind_mode
+        self._get_reduce_animations = get_reduce_animations
 
         self.flight_layer = Gtk.Fixed()
         self.flight_layer.set_can_target(False)
@@ -171,7 +173,10 @@ class CardFlightAnimator:
     ):
         self.cancel()
         gtk_settings = Gtk.Settings.get_default()
-        if gtk_settings is not None and not gtk_settings.get_property("gtk-enable-animations"):
+        if self._get_reduce_animations() or (
+            gtk_settings is not None
+            and not gtk_settings.get_property("gtk-enable-animations")
+        ):
             on_complete()
             return
 

@@ -190,3 +190,42 @@
         box-shadow: 0 0 0 0 color-mix(in srgb, var(--warning-bg-color) 0%, transparent);
     }
 }
+
+/* --- Reduced motion overrides --- */
+
+.reduced-motion .card-button,
+.reduced-motion .color-picker-btn,
+.reduced-motion .direction-indicator,
+.reduced-motion .event-banner,
+.reduced-motion .player-card,
+.reduced-motion .card-delta,
+.reduced-motion .lobby-status-pill,
+.reduced-motion .how-to-play-link {
+    transition: none;
+}
+
+.reduced-motion .card-button:hover:not(:disabled),
+.reduced-motion .card-button:active:not(:disabled),
+.reduced-motion .card-button.card-auto-stack-highlight,
+.reduced-motion .color-picker-btn:hover {
+    transform: none;
+}
+
+.reduced-motion .card-button.card-drawn,
+.reduced-motion .card-button.card-drawn:disabled,
+.reduced-motion .card-played,
+.reduced-motion .card-stacked-land,
+.reduced-motion .card-stack-underlay-1-anim,
+.reduced-motion .card-stack-underlay-2-anim,
+.reduced-motion .stack-badge-pop,
+.reduced-motion .direction-indicator.direction-flash,
+.reduced-motion .direction-icon-spin-cw,
+.reduced-motion .direction-icon-spin-ccw,
+.reduced-motion .event-banner-pulse,
+.reduced-motion .player-card.player-blocked,
+.reduced-motion .player-last-card-pill,
+.reduced-motion .card-count-bump-plus,
+.reduced-motion .card-count-bump-minus,
+.reduced-motion .status-connecting .lobby-status-dot {
+    animation: none;
+}

@@ -311,6 +311,7 @@ class EventBanner(Gtk.Box):
         if self._pulse_timer_id is not None:
             GLib.source_remove(self._pulse_timer_id)
             self._pulse_timer_id = None
+        self.remove_css_class("event-banner-pulse")
 
 
 class TableCardView(Gtk.Box):
