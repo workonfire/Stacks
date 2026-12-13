@@ -18,24 +18,20 @@ from ..widgets.color_picker_dialog import show_color_picker_dialog
 from ..widgets.dialogs import show_error_dialog
 from ..widgets.game_bars import GameActionBar, HandView, TableStatusBar
 from ..widgets.game_widgets import CardButton, EventBanner, PlayerCard, TableCardView
+from ..widgets.history_panel import GameHistorySidebar
 
 
 class GameView(Gtk.Box):
     def __init__(
         self,
         on_game_finished: Optional[Callable[[GameStats], None]] = None,
+        on_history_sidebar_changed: Optional[Callable[[bool], None]] = None,
         preferences: Optional[AppPreferences] = None,
     ):
-        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        for setter in (
-            self.set_margin_top,
-            self.set_margin_bottom,
-            self.set_margin_start,
-            self.set_margin_end,
-        ):
-            setter(12)
+        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=0)
 
         self.on_game_finished = on_game_finished
+        self.on_history_sidebar_changed = on_history_sidebar_changed
         self.preferences = preferences or AppPreferences()
         self.parent_window: Optional[Gtk.Window] = None
         self.is_multiplayer = False
@@ -58,6 +54,13 @@ class GameView(Gtk.Box):
         self.content_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         self.content_box.set_valign(Gtk.Align.CENTER)
         self.content_box.set_hexpand(True)
+        for setter in (
+            self.content_box.set_margin_top,
+            self.content_box.set_margin_bottom,
+            self.content_box.set_margin_start,
+            self.content_box.set_margin_end,
+        ):
+            setter(12)
 
         content_clamp = Adw.Clamp()
         content_clamp.set_maximum_size(1160)
@@ -77,7 +80,27 @@ class GameView(Gtk.Box):
         self.animation_overlay.set_vexpand(True)
         self.animation_overlay.set_hexpand(True)
         self.animation_overlay.set_child(self.main_scroll)
-        self.append(self.animation_overlay)
+
+        self.history_sidebar = GameHistorySidebar(
+            on_close=lambda: self.set_history_sidebar_open(False),
+        )
+
+        self.split_view = Adw.OverlaySplitView()
+        self.split_view.set_vexpand(True)
+        self.split_view.set_hexpand(True)
+        self.split_view.set_collapsed(True)
+        self.split_view.set_sidebar_position(Gtk.PackType.END)
+        self.split_view.set_pin_sidebar(False)
+        self.split_view.set_enable_show_gesture(False)
+        self.split_view.set_enable_hide_gesture(True)
+        self.split_view.set_min_sidebar_width(330)
+        self.split_view.set_max_sidebar_width(390)
+        self.split_view.set_sidebar_width_fraction(0.42)
+        self.split_view.set_content(self.animation_overlay)
+        self.split_view.set_sidebar(self.history_sidebar)
+        self.split_view.set_show_sidebar(False)
+        self.split_view.connect("notify::show-sidebar", self._on_split_view_show_changed)
+        self.append(self.split_view)
 
         self._build_layout()
         self.flight_animator = CardFlightAnimator(
@@ -137,13 +160,19 @@ class GameView(Gtk.Box):
         return self._trigger_action_button(self.action_bar.pass_btn, self._on_pass_turn)
 
     def _build_layout(self):
-        self.status_bar = TableStatusBar()
+        self.status_bar = TableStatusBar(
+            on_cards_on_table_clicked=lambda: self.open_history_sidebar("stack"),
+        )
         self.content_box.append(self.status_bar)
 
-        self.event_banner = EventBanner()
+        self.event_banner = EventBanner(
+            on_activate=lambda: self.open_history_sidebar("history"),
+        )
         self.content_box.append(self.event_banner)
 
-        self.table_card_view = TableCardView()
+        self.table_card_view = TableCardView(
+            on_activate=lambda: self.open_history_sidebar("stack"),
+        )
         self.content_box.append(self.table_card_view)
 
         self.players_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
@@ -304,12 +333,55 @@ class GameView(Gtk.Box):
             COMPUTER_SPEED_DELAYS_MS["normal"],
         )
 
+    def _current_table_stack(self) -> list[Card]:
+        if self.mp_state.active:
+            return list(self.mp_state.table_stack)
+        if self.sp_session.active:
+            return self.sp_session.table_stack
+        return []
+
+    def _sync_history_sidebar_data(self):
+        self.history_sidebar.set_data(
+            self.stats.move_history,
+            self._current_table_stack(),
+            colorblind_mode=self.preferences.colorblind_mode,
+        )
+
+    def is_history_sidebar_open(self) -> bool:
+        return bool(self.split_view.get_show_sidebar())
+
+    def set_history_sidebar_open(self, show: bool):
+        if show:
+            self._sync_history_sidebar_data()
+            self.history_sidebar.set_open(True)
+        self.split_view.set_show_sidebar(show)
+
+    def open_history_sidebar(self, tab_name: str = "history"):
+        self._sync_history_sidebar_data()
+        self.history_sidebar.set_active_tab(tab_name)
+        self.history_sidebar.set_open(True)
+        self.split_view.set_show_sidebar(True)
+
+    def toggle_history_sidebar(self):
+        self.set_history_sidebar_open(not self.is_history_sidebar_open())
+
+    def _on_split_view_show_changed(self, split_view: Adw.OverlaySplitView, _param):
+        is_open = bool(split_view.get_show_sidebar())
+        if is_open:
+            self._sync_history_sidebar_data()
+        self.history_sidebar.set_open(is_open)
+        if self.on_history_sidebar_changed is not None:
+            self.on_history_sidebar_changed(is_open)
+
     def _reset_view_state(self, initial_hand: Optional[list[Card]] = None):
         self._last_stack_badge_count = 1
         self._last_stacked_cards = []
         self._animate_table_card = False
         self._animate_direction_reverse = False
         self.stats.reset()
+        self.split_view.set_show_sidebar(False)
+        self.history_sidebar.set_open(False)
+        self.history_sidebar.set_data([], [], colorblind_mode=self.preferences.colorblind_mode)
         self._clear_players_box()
         self.status_bar.hide_pills()
         self.hand_view.reset(initial_hand)
@@ -380,6 +452,8 @@ class GameView(Gtk.Box):
         self.sp_session.stop()
         self._last_stacked_cards = []
         self._animate_direction_reverse = False
+        self.split_view.set_show_sidebar(False)
+        self.history_sidebar.set_open(False)
         self.status_bar.hide_pills()
         self.mp_state.stop()
 
@@ -411,6 +485,7 @@ class GameView(Gtk.Box):
             style=parsed.style,
             pulse=not self._animations_reduced(),
         )
+        self._sync_history_sidebar_data()
 
     def apply_multiplayer_state(self, state: dict[str, Any]):
         if not self.mp_state.active:
@@ -489,11 +564,13 @@ class GameView(Gtk.Box):
         if result.finished:
             if result.winner_name:
                 self.update_game(animate_counts=False)
+                self.stats.mark_last_move_winning()
                 game_stats = self.stats.build_multiplayer_stats(
                     players_data=result.players_data,
                     winner_name=result.winner_name,
                     you_name=self.mp_state.you_name,
                     table_cards_count=self.mp_state.table_cards_count,
+                    table_stack=self.mp_state.table_stack,
                 )
                 self.stop_game()
                 if self.on_game_finished is not None:
@@ -619,6 +696,7 @@ class GameView(Gtk.Box):
             has_drawn=source.has_drawn_this_turn,
             has_playable=any(source.is_card_playable(card) for card in hand),
         )
+        self._sync_history_sidebar_data()
 
     def _show_play_feedback(self, feedback: PlayFeedback):
         if feedback.style == "reverse":

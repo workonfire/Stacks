@@ -52,6 +52,13 @@ class SingleplayerSession:
         self.human_player: Optional[Player] = None
         self.is_multiplayer = False
         self.computer_thinking = False
+        self._pending_wild_feedback_kwargs: Optional[dict[str, Any]] = None
+
+    @property
+    def table_stack(self) -> list[Card]:
+        if self.game is None:
+            return []
+        return list(self.game.stack)
 
     @property
     def active(self) -> bool:
@@ -129,11 +136,13 @@ class SingleplayerSession:
         self.human_player = human_player
         self.is_multiplayer = is_multiplayer
         self.computer_thinking = False
+        self._pending_wild_feedback_kwargs = None
 
     def stop(self):
         self.game = None
         self.human_player = None
         self.computer_thinking = False
+        self._pending_wild_feedback_kwargs = None
 
     def is_card_playable(self, card: Card) -> bool:
         return self.game is not None and self.game.is_card_playable(card)
@@ -154,6 +163,7 @@ class SingleplayerSession:
             return None
         logging.debug(f"[WIN] {winner.name} won the game!")
         self.game.win(winner)
+        self.stats.mark_last_move_winning()
         return self.stats.build_singleplayer_stats(
             self.game,
             self.human_player,
@@ -204,7 +214,7 @@ class SingleplayerSession:
                 include_start=False,
             )
 
-        feedback = build_play_feedback(
+        feedback_kwargs = dict(
             actor_key=actor,
             actor_name=actor.name,
             card=card,
@@ -223,6 +233,37 @@ class SingleplayerSession:
             actor_is_you=(actor == self.human_player),
             target_is_you=(target_player == self.human_player),
         )
+        feedback = build_play_feedback(**feedback_kwargs)
+
+        top_card = (
+            self.game.last_played_card
+            if self.game is not None and self.game.stack
+            else card
+        )
+        played_cards = list(stacked_underlays) + [top_card]
+        self.stats.record_move(
+            player_name=actor.name,
+            action="play",
+            message=feedback.message,
+            icon_name=feedback.icon_name,
+            style=feedback.style,
+            is_you=(actor == self.human_player),
+            is_computer=bool(getattr(actor, "is_computer", False)),
+            cards=played_cards,
+            chosen_color=chosen_color,
+            was_penalty=(
+                target_added > 0
+                or (
+                    self.game is not None
+                    and self.game.pending_draw > 0
+                    and card.card_type in (CardType.CARD_PLUS_2, CardType.CARD_PLUS_4)
+                )
+            ),
+        )
+        if event.type == GameEventType.AWAIT_COLOR_INPUT and actor == self.human_player:
+            self._pending_wild_feedback_kwargs = feedback_kwargs
+        else:
+            self._pending_wild_feedback_kwargs = None
         return feedback, total_played, stacked_underlays
 
     def play_human_card(self, card: Card) -> SingleplayerActionResult:
@@ -292,6 +333,19 @@ class SingleplayerSession:
             and self.game.history[-1].chosen_color is None
         ):
             self.game.history[-1] = replace(self.game.history[-1], chosen_color=color)
+
+        updated_move_message: Optional[str] = None
+        if self._pending_wild_feedback_kwargs is not None:
+            kwargs = dict(self._pending_wild_feedback_kwargs)
+            kwargs["chosen_color"] = color
+            kwargs["prompt_color_when_missing"] = False
+            updated_move_message = build_play_feedback(**kwargs).message
+            self._pending_wild_feedback_kwargs = None
+        self.stats.update_last_move_color(
+            player_name=self.human_player.name,
+            color=color,
+            message=updated_move_message,
+        )
         banner = BannerFeedback(
             message=format_color_choice_message(
                 self.human_player.name,
@@ -325,6 +379,17 @@ class SingleplayerSession:
             message=format_draw_message(actor.name, count, is_you=is_you),
             icon_name="list-add-symbolic",
             style="penalty" if was_pending else "neutral",
+        )
+        self.stats.record_move(
+            player_name=actor.name,
+            action="draw",
+            message=banner.message,
+            icon_name=banner.icon_name,
+            style=banner.style,
+            is_you=is_you,
+            is_computer=bool(getattr(actor, "is_computer", False)),
+            drawn_count=count,
+            was_penalty=was_pending,
         )
         return banner, flash_effects
 
@@ -363,12 +428,32 @@ class SingleplayerSession:
                 icon_name="cross-symbolic",
                 style="skip",
             )
+            self.stats.record_move(
+                player_name=actor.name,
+                action="pass",
+                message=banner.message,
+                icon_name=banner.icon_name,
+                style=banner.style,
+                is_you=is_you,
+                is_computer=bool(getattr(actor, "is_computer", False)),
+                was_skip_accept=True,
+            )
             return banner, flash_effects
 
         banner = BannerFeedback(
             message=format_pass_message(actor.name, is_you=is_you),
             icon_name="dialog-information-symbolic",
             style="neutral",
+        )
+        self.stats.record_move(
+            player_name=actor.name,
+            action="pass",
+            message=banner.message,
+            icon_name=banner.icon_name,
+            style=banner.style,
+            is_you=is_you,
+            is_computer=bool(getattr(actor, "is_computer", False)),
+            was_skip_accept=False,
         )
         return banner, []
 

@@ -1206,3 +1206,93 @@ msgstr "Gib optional einen eigenen Namen für einen Computer ein oder wähle aus
 
 msgid "Invalid AI difficulty. Choose Easy, Medium, or Hard."
 msgstr "Ungültige KI-Schwierigkeit. Wähle Einfach, Mittel oder Schwer."
+
+msgid "All"
+msgstr "Alle"
+
+msgid "Plays"
+msgstr "Züge"
+
+msgid "Draws"
+msgstr "Gezogen"
+
+msgid "Special"
+msgstr "Spezial"
+
+msgid "Move History"
+msgstr "Zugverlauf"
+
+msgid "Card Pile"
+msgstr "Kartenstapel"
+
+msgid "Newest card on top to starting card"
+msgstr "Von der obersten Karte bis zur Startkarte"
+
+msgid "No cards on table yet."
+msgstr "Noch keine Karten auf dem Tisch."
+
+msgid "Showing newest first (click for oldest first)"
+msgstr "Neueste zuerst (klicken für älteste zuerst)"
+
+msgid "Showing oldest first (click for newest first)"
+msgstr "Älteste zuerst (klicken für neueste zuerst)"
+
+msgid "No moves recorded yet."
+msgstr "Noch keine Züge aufgezeichnet."
+
+msgid "No moves match the selected filter."
+msgstr "Keine Züge entsprechen dem ausgewählten Filter."
+
+msgid "Winning move"
+msgstr "Siegeszug"
+
+msgid "{count} card"
+msgid_plural "{count} cards"
+msgstr[0] "{count} Karte"
+msgstr[1] "{count} Karten"
+
+msgid "Top"
+msgstr "Oben"
+
+msgid "Start"
+msgstr "Start"
+
+msgid "History"
+msgstr "Verlauf"
+
+msgid "Pile"
+msgstr "Stapel"
+
+msgid "History ({count})"
+msgstr "Verlauf ({count})"
+
+msgid "Pile ({count})"
+msgstr "Stapel ({count})"
+
+msgid "Close"
+msgstr "Schließen"
+
+msgid "Match Replay"
+msgstr "Spielverlauf"
+
+msgid "View move history"
+msgstr "Zugverlauf anzeigen"
+
+msgid "View card pile"
+msgstr "Kartenstapel anzeigen"
+
+msgid "Move History & Card Pile"
+msgstr "Zugverlauf & Kartenstapel"
+
+msgid "Toggle move history & card pile"
+msgstr "Zugverlauf & Kartenstapel umschalten"
+
+msgid "{count} move"
+msgid_plural "{count} moves"
+msgstr[0] "{count} Zug"
+msgstr[1] "{count} Züge"
+
+msgid "{count} card on table"
+msgid_plural "{count} cards on table"
+msgstr[0] "{count} Karte auf dem Tisch"
+msgstr[1] "{count} Karten auf dem Tisch"

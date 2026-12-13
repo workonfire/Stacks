@@ -18,6 +18,7 @@ __all__ = [
     "CARD_ICON_NAMES",
     "create_card_face",
     "create_card_preview",
+    "create_mini_card",
     "create_flying_card",
     "CardButton",
     "EventBanner",
@@ -208,6 +209,59 @@ def create_card_preview(
     return widget
 
 
+def create_mini_card(
+    card: Card,
+    *,
+    colorblind_mode: bool = False,
+    width: int = 30,
+    height: int = 44,
+    icon_size: int = 16,
+) -> Gtk.Box:
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+    box.set_size_request(width, height)
+    box.set_halign(Gtk.Align.CENTER)
+    box.set_valign(Gtk.Align.CENTER)
+    box.set_hexpand(False)
+    box.set_vexpand(False)
+    box.add_css_class("card-mini")
+    box.add_css_class(_card_color_css_class(card))
+    box.set_tooltip_text(format_card(card))
+
+    overlay = Gtk.Overlay()
+    overlay.set_halign(Gtk.Align.FILL)
+    overlay.set_valign(Gtk.Align.FILL)
+    overlay.set_hexpand(True)
+    overlay.set_vexpand(True)
+
+    icon_name = _card_icon_name(card)
+    if icon_name is not None:
+        face = Gtk.Image.new_from_icon_name(icon_name)
+        face.set_pixel_size(icon_size)
+        face.set_halign(Gtk.Align.CENTER)
+        face.set_valign(Gtk.Align.CENTER)
+        face.add_css_class("card-face-icon")
+    else:
+        text = _card_text(card)
+        face = Gtk.Label(label=text)
+        face.set_halign(Gtk.Align.CENTER)
+        face.set_valign(Gtk.Align.CENTER)
+        face.add_css_class("card-mini-label-sm" if len(text) >= 2 else "card-mini-label")
+    overlay.set_child(face)
+
+    if colorblind_mode and card.color is not None:
+        symbol = format_color_symbol(card.color)
+        if symbol:
+            symbol_label = Gtk.Label(label=symbol)
+            symbol_label.set_halign(Gtk.Align.END)
+            symbol_label.set_valign(Gtk.Align.START)
+            symbol_label.add_css_class("card-mini-cb-symbol")
+            overlay.add_overlay(symbol_label)
+            overlay.set_measure_overlay(symbol_label, False)
+
+    box.append(overlay)
+    return box
+
+
 def create_flying_card(
     card: Card,
     *,
@@ -222,6 +276,59 @@ def create_flying_card(
     widget.set_can_target(False)
     widget.set_focusable(False)
     return widget
+
+
+def create_mini_card(
+    card: Card,
+    *,
+    colorblind_mode: bool = False,
+    width: int = 30,
+    height: int = 44,
+    icon_size: int = 16,
+) -> Gtk.Box:
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+    box.set_size_request(width, height)
+    box.set_halign(Gtk.Align.CENTER)
+    box.set_valign(Gtk.Align.CENTER)
+    box.set_hexpand(False)
+    box.set_vexpand(False)
+    box.add_css_class("card-mini")
+    box.add_css_class(_card_color_css_class(card))
+    box.set_tooltip_text(format_card(card))
+
+    overlay = Gtk.Overlay()
+    overlay.set_halign(Gtk.Align.FILL)
+    overlay.set_valign(Gtk.Align.FILL)
+    overlay.set_hexpand(True)
+    overlay.set_vexpand(True)
+
+    icon_name = _card_icon_name(card)
+    if icon_name is not None:
+        face = Gtk.Image.new_from_icon_name(icon_name)
+        face.set_pixel_size(icon_size)
+        face.set_halign(Gtk.Align.CENTER)
+        face.set_valign(Gtk.Align.CENTER)
+        face.add_css_class("card-face-icon")
+    else:
+        text = _card_text(card)
+        face = Gtk.Label(label=text)
+        face.set_halign(Gtk.Align.CENTER)
+        face.set_valign(Gtk.Align.CENTER)
+        face.add_css_class("card-mini-label-sm" if len(text) >= 2 else "card-mini-label")
+    overlay.set_child(face)
+
+    if colorblind_mode and card.color is not None:
+        symbol = format_color_symbol(card.color)
+        if symbol:
+            symbol_label = Gtk.Label(label=symbol)
+            symbol_label.set_halign(Gtk.Align.END)
+            symbol_label.set_valign(Gtk.Align.START)
+            symbol_label.add_css_class("card-mini-cb-symbol")
+            overlay.add_overlay(symbol_label)
+            overlay.set_measure_overlay(symbol_label, False)
+
+    box.append(overlay)
+    return box
 
 
 class CardButton(Gtk.Button):
@@ -265,13 +372,22 @@ class EventBanner(Gtk.Box):
         "event-wild",
     )
 
-    def __init__(self):
+    def __init__(self, *, on_activate: Optional[Callable[[], None]] = None):
         super().__init__(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         self._pulse_timer_id: Optional[int] = None
+        self._on_activate = on_activate
 
         self.set_halign(Gtk.Align.CENTER)
         self.add_css_class("event-banner")
         self.add_css_class("event-neutral")
+
+        if on_activate is not None:
+            self.add_css_class("clickable-pill")
+            self.set_tooltip_text(_("View move history"))
+            self.set_cursor_from_name("pointer")
+            click = Gtk.GestureClick.new()
+            click.connect("released", self._on_clicked)
+            self.add_controller(click)
 
         self.event_icon = Gtk.Image.new_from_icon_name("dialog-information-symbolic")
         self.event_icon.set_pixel_size(16)
@@ -280,6 +396,10 @@ class EventBanner(Gtk.Box):
         self.event_label = Gtk.Label(label="")
         self.event_label.add_css_class("heading")
         self.append(self.event_label)
+
+    def _on_clicked(self, _gesture, _n_press, _x, _y):
+        if self._on_activate is not None:
+            self._on_activate()
 
     def set_event(
         self,
@@ -315,10 +435,11 @@ class EventBanner(Gtk.Box):
 
 
 class TableCardView(Gtk.Box):
-    def __init__(self):
+    def __init__(self, *, on_activate: Optional[Callable[[], None]] = None):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         self._badge_timer_id: Optional[int] = None
         self._card_display: Optional[Gtk.Widget] = None
+        self._on_activate = on_activate
 
         self.set_halign(Gtk.Align.CENTER)
         self.set_valign(Gtk.Align.CENTER)
@@ -332,6 +453,13 @@ class TableCardView(Gtk.Box):
         self.table_card_overlay.set_halign(Gtk.Align.CENTER)
         self.table_card_overlay.set_valign(Gtk.Align.CENTER)
         self.table_card_overlay.set_vexpand(False)
+        if on_activate is not None:
+            self.table_card_overlay.add_css_class("table-pile-clickable")
+            self.table_card_overlay.set_tooltip_text(_("View card pile"))
+            self.table_card_overlay.set_cursor_from_name("pointer")
+            click = Gtk.GestureClick.new()
+            click.connect("released", self._on_clicked)
+            self.table_card_overlay.add_controller(click)
 
         self.stack_badge = Gtk.Label(label="")
         self.stack_badge.set_halign(Gtk.Align.END)
@@ -343,6 +471,10 @@ class TableCardView(Gtk.Box):
         self.table_card_overlay.add_overlay(self.stack_badge)
 
         self.append(self.table_card_overlay)
+
+    def _on_clicked(self, _gesture, _n_press, _x, _y):
+        if self._on_activate is not None:
+            self._on_activate()
 
     @staticmethod
     def _build_card_underlay(card: Card, slot: int, animate: bool) -> Gtk.Box:

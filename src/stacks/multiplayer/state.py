@@ -7,6 +7,8 @@ from ..game.feedback import (
     MultiplayerInfoFeedback,
     PlayFeedback,
     build_play_feedback,
+    format_draw_message,
+    format_pass_message,
     parse_multiplayer_info,
 )
 from ..game.stats import GameStatsTracker
@@ -45,8 +47,10 @@ class MultiplayerGameState:
         self.has_drawn_this_turn = False
         self.rules: dict[str, Any] = {}
         self.players_order: list[str] = []
+        self.players_is_computer: dict[str, bool] = {}
         self.counts: dict[str, int] = {}
         self.table_cards_count = 1
+        self.table_stack: list[Card] = []
         self.pending_wild_card: Optional[Card] = None
         self.last_play: Optional[tuple[str, Card]] = None
         self.pending_events: list[dict[str, Any]] = []
@@ -79,12 +83,16 @@ class MultiplayerGameState:
         self.has_drawn_this_turn = False
         self.rules = {}
         self.players_order = []
+        self.players_is_computer = {}
         self.counts = {}
         self.table_cards_count = 1
+        self.table_stack = []
         self.pending_wild_card = None
         self.last_play = None
         self.pending_events = []
         self.info_counted_move = False
+        self.table_stack = []
+        self.players_is_computer = {}
 
     def stop(self):
         self.active = False
@@ -97,6 +105,8 @@ class MultiplayerGameState:
         self.last_play = None
         self.pending_events = []
         self.info_counted_move = False
+        self.table_stack = []
+        self.players_is_computer = {}
 
     def is_card_playable(self, card: Card) -> bool:
         if self.pending_draw > 0:
@@ -135,14 +145,39 @@ class MultiplayerGameState:
             parsed.is_penalty = is_penalty
             if is_penalty:
                 parsed.style = "penalty"
+            is_you = bool(self.you_name and parsed.actor.lower() == self.you_name.lower())
             stats.record_draw(
-                is_human=bool(self.you_name and parsed.actor.lower() == self.you_name.lower()),
+                is_human=is_you,
                 count=parsed.count,
                 is_penalty=is_penalty,
             )
+            if parsed.actor:
+                stats.record_move(
+                    player_name=parsed.actor,
+                    action="draw",
+                    message=parsed.message,
+                    icon_name=parsed.icon_name,
+                    style=parsed.style,
+                    is_you=is_you,
+                    is_computer=self.players_is_computer.get(parsed.actor.lower(), False),
+                    drawn_count=parsed.count,
+                    was_penalty=is_penalty,
+                )
             self.info_counted_move = True
         elif parsed.kind in ("pass", "skip"):
+            is_you = bool(self.you_name and parsed.actor.lower() == self.you_name.lower())
             stats.record_pass()
+            if parsed.actor:
+                stats.record_move(
+                    player_name=parsed.actor,
+                    action="pass",
+                    message=parsed.message,
+                    icon_name=parsed.icon_name,
+                    style=parsed.style,
+                    is_you=is_you,
+                    is_computer=self.players_is_computer.get(parsed.actor.lower(), False),
+                    was_skip_accept=(parsed.kind == "skip"),
+                )
             self.info_counted_move = True
 
         return parsed
@@ -194,6 +229,10 @@ class MultiplayerGameState:
         players_data = state.get("players") or []
         new_order = [str(p.get("name", "")) for p in players_data]
         new_counts = {str(p.get("name", "")): int(p.get("cards", 0)) for p in players_data}
+        self.players_is_computer = {
+            str(p.get("name", "")).lower(): bool(p.get("is_computer", False))
+            for p in players_data
+        }
         players_order_changed = first_state or (new_order != self.players_order)
 
         self.players_order = new_order
@@ -207,6 +246,12 @@ class MultiplayerGameState:
 
         if first_state:
             self.table_cards_count = 1
+            if self.top_card is not None:
+                initial_top = Card(self.top_card.card_type, self.top_card.color)
+                initial_top.color = self.top_card.color
+                self.table_stack = [initial_top]
+            else:
+                self.table_stack = []
             self.pending_events.clear()
         elif self.last_play is not None:
             actor_name, played_card = self.last_play
@@ -244,15 +289,38 @@ class MultiplayerGameState:
                     played_cards = list(stacked_underlays) + [self.top_card]
                 elif not self.info_counted_move:
                     drawn_delta = new_counts[prev_turn] - prev_counts[prev_turn]
+                    is_you = bool(self.you_name and prev_turn.lower() == self.you_name.lower())
+                    is_computer = self.players_is_computer.get(prev_turn.lower(), False)
                     if drawn_delta > 0:
                         was_penalty = prev_pending_draw > 0 and self.pending_draw == 0
                         stats.record_draw(
-                            is_human=(prev_turn.lower() == self.you_name.lower()),
+                            is_human=is_you,
                             count=drawn_delta,
                             is_penalty=was_penalty,
                         )
+                        stats.record_move(
+                            player_name=prev_turn,
+                            action="draw",
+                            message=format_draw_message(prev_turn, drawn_delta, is_you=is_you),
+                            icon_name="list-add-symbolic",
+                            style="penalty" if was_penalty else "neutral",
+                            is_you=is_you,
+                            is_computer=is_computer,
+                            drawn_count=drawn_delta,
+                            was_penalty=was_penalty,
+                        )
                     elif self.turn_name and self.turn_name != prev_turn:
                         stats.record_pass()
+                        stats.record_move(
+                            player_name=prev_turn,
+                            action="pass",
+                            message=format_pass_message(prev_turn, is_you=is_you),
+                            icon_name="dialog-information-symbolic",
+                            style="neutral",
+                            is_you=is_you,
+                            is_computer=is_computer,
+                            was_skip_accept=False,
+                        )
 
         self.info_counted_move = False
 
@@ -380,5 +448,31 @@ class MultiplayerGameState:
             skipped_targets=skipped_targets,
             actor_is_you=actor_is_you,
             target_is_you=target_is_you,
+        )
+
+        top_card = self.top_card if self.top_card is not None else card
+        recorded_cards = list(stacked_underlays) + [top_card]
+        for played in recorded_cards:
+            cloned = Card(played.card_type, played.color)
+            cloned.color = played.color
+            self.table_stack.insert(0, cloned)
+
+        stats.record_move(
+            player_name=actor_name,
+            action="play",
+            message=feedback.message,
+            icon_name=feedback.icon_name,
+            style=feedback.style,
+            is_you=actor_is_you,
+            is_computer=self.players_is_computer.get(actor_name.lower(), False),
+            cards=recorded_cards,
+            chosen_color=chosen_color,
+            was_penalty=(
+                target_added > 0
+                or (
+                    self.pending_draw > 0
+                    and card.card_type in (CardType.CARD_PLUS_2, CardType.CARD_PLUS_4)
+                )
+            ),
         )
         return feedback, total_played, stacked_underlays

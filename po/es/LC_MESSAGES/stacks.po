@@ -1206,3 +1206,93 @@ msgstr "Introduce un nombre personalizado opcional para una computadora o elige 
 
 msgid "Invalid AI difficulty. Choose Easy, Medium, or Hard."
 msgstr "Dificultad de IA no válida. Elige Fácil, Media o Difícil."
+
+msgid "All"
+msgstr "Todas"
+
+msgid "Plays"
+msgstr "Jugadas"
+
+msgid "Draws"
+msgstr "Robos"
+
+msgid "Special"
+msgstr "Especiales"
+
+msgid "Move History"
+msgstr "Historial de jugadas"
+
+msgid "Card Pile"
+msgstr "Pila de cartas"
+
+msgid "Newest card on top to starting card"
+msgstr "Desde la carta superior hasta la carta inicial"
+
+msgid "No cards on table yet."
+msgstr "Todavía no hay cartas en la mesa."
+
+msgid "Showing newest first (click for oldest first)"
+msgstr "Más recientes primero (clic para ver más antiguas primero)"
+
+msgid "Showing oldest first (click for newest first)"
+msgstr "Más antiguas primero (clic para ver más recientes primero)"
+
+msgid "No moves recorded yet."
+msgstr "Todavía no hay jugadas registradas."
+
+msgid "No moves match the selected filter."
+msgstr "Ninguna jugada coincide con el filtro seleccionado."
+
+msgid "Winning move"
+msgstr "Jugada ganadora"
+
+msgid "{count} card"
+msgid_plural "{count} cards"
+msgstr[0] "{count} carta"
+msgstr[1] "{count} cartas"
+
+msgid "Top"
+msgstr "Superior"
+
+msgid "Start"
+msgstr "Inicial"
+
+msgid "History"
+msgstr "Historial"
+
+msgid "Pile"
+msgstr "Pila"
+
+msgid "History ({count})"
+msgstr "Historial ({count})"
+
+msgid "Pile ({count})"
+msgstr "Pila ({count})"
+
+msgid "Close"
+msgstr "Cerrar"
+
+msgid "Match Replay"
+msgstr "Resumen de la partida"
+
+msgid "View move history"
+msgstr "Ver historial de jugadas"
+
+msgid "View card pile"
+msgstr "Ver pila de cartas"
+
+msgid "Move History & Card Pile"
+msgstr "Historial de jugadas y pila de cartas"
+
+msgid "Toggle move history & card pile"
+msgstr "Mostrar u ocultar historial y pila de cartas"
+
+msgid "{count} move"
+msgid_plural "{count} moves"
+msgstr[0] "{count} jugada"
+msgstr[1] "{count} jugadas"
+
+msgid "{count} card on table"
+msgid_plural "{count} cards on table"
+msgstr[0] "{count} carta en la mesa"
+msgstr[1] "{count} cartas en la mesa"

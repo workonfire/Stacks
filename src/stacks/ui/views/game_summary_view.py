@@ -7,7 +7,9 @@ gi.require_version('Adw', '1')
 from gi.repository import Gtk, Adw, GLib
 from ...game.difficulty import ai_difficulty_css_class, format_ai_difficulty
 from ...game.stats import GameStats, PlayerStanding
-from ...i18n import _
+from ...i18n import _, _n
+from ..widgets.game_widgets import create_mini_card
+from ..widgets.history_panel import show_match_history_dialog
 
 
 def format_duration(seconds: float) -> str:
@@ -42,11 +44,14 @@ class GameSummaryView(Gtk.Box):
         on_play_again: Optional[Callable[[], None]] = None,
         on_back_to_menu: Optional[Callable[[], None]] = None,
         on_back_to_lobby: Optional[Callable[[], None]] = None,
+        get_colorblind_mode: Optional[Callable[[], bool]] = None,
     ):
         super().__init__(orientation=Gtk.Orientation.VERTICAL)
         self.on_play_again = on_play_again
         self.on_back_to_menu = on_back_to_menu
         self.on_back_to_lobby = on_back_to_lobby
+        self.get_colorblind_mode = get_colorblind_mode
+        self._stats: Optional[GameStats] = None
         self._scroll_top_idle_id: Optional[int] = None
 
         self.content_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=20)
@@ -85,7 +90,15 @@ class GameSummaryView(Gtk.Box):
         adj.set_value(adj.get_lower())
         self._scroll_top_idle_id = GLib.idle_add(self.scroll_to_top)
 
+    def _is_colorblind_mode(self) -> bool:
+        return bool(self.get_colorblind_mode()) if self.get_colorblind_mode is not None else False
+
+    def refresh(self):
+        if self._stats is not None:
+            self.set_stats(self._stats)
+
     def set_stats(self, stats: GameStats):
+        self._stats = stats
         for child in list(self.content_box):
             self.content_box.remove(child)
 
@@ -216,6 +229,66 @@ class GameSummaryView(Gtk.Box):
             stats_group.add(row)
         self.content_box.append(stats_group)
 
+        # Match Replay group (Move History + Card Pile)
+        if stats.move_history or stats.table_stack:
+            replay_group = Adw.PreferencesGroup()
+            replay_group.set_title(_("Match Replay"))
+
+            history_row = Adw.ActionRow()
+            history_row.set_title(_("Move History"))
+            history_row.set_subtitle(
+                _n("{count} move", "{count} moves", len(stats.move_history)).format(
+                    count=len(stats.move_history)
+                )
+            )
+            history_row.set_activatable(True)
+            history_icon = Gtk.Image.new_from_icon_name("document-open-recent-symbolic")
+            history_row.add_prefix(history_icon)
+            history_chevron = Gtk.Image.new_from_icon_name("go-next-symbolic")
+            history_chevron.add_css_class("dim-label")
+            history_row.add_suffix(history_chevron)
+            history_row.connect("activated", lambda _r: self._open_replay_dialog("history"))
+            replay_group.add(history_row)
+
+            pile_row = Adw.ActionRow()
+            pile_row.set_title(_("Card Pile"))
+            pile_row.set_subtitle(
+                _n("{count} card on table", "{count} cards on table", len(stats.table_stack)).format(
+                    count=len(stats.table_stack)
+                )
+            )
+            pile_row.set_activatable(True)
+            pile_icon = Gtk.Image.new_from_icon_name("view-grid-symbolic")
+            pile_row.add_prefix(pile_icon)
+
+            pile_suffix = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+            pile_suffix.set_valign(Gtk.Align.CENTER)
+            if stats.table_stack:
+                strip = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
+                strip.set_valign(Gtk.Align.CENTER)
+                strip.add_css_class("summary-pile-strip")
+                cb_mode = self._is_colorblind_mode()
+                for card in reversed(stats.table_stack[:5]):
+                    strip.append(
+                        create_mini_card(
+                            card,
+                            colorblind_mode=cb_mode,
+                            width=24,
+                            height=34,
+                            icon_size=13,
+                        )
+                    )
+                pile_suffix.append(strip)
+
+            pile_chevron = Gtk.Image.new_from_icon_name("go-next-symbolic")
+            pile_chevron.add_css_class("dim-label")
+            pile_suffix.append(pile_chevron)
+            pile_row.add_suffix(pile_suffix)
+            pile_row.connect("activated", lambda _r: self._open_replay_dialog("stack"))
+            replay_group.add(pile_row)
+
+            self.content_box.append(replay_group)
+
         # Action buttons
         actions_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
         actions_box.set_halign(Gtk.Align.CENTER)
@@ -286,6 +359,19 @@ class GameSummaryView(Gtk.Box):
             btn.add_css_class("suggested-action")
         btn.connect("clicked", callback)
         return btn
+
+    def _open_replay_dialog(self, initial_tab: str):
+        if self._stats is None:
+            return
+        root = self.get_root()
+        parent = root if isinstance(root, Gtk.Window) else None
+        show_match_history_dialog(
+            parent,
+            moves=self._stats.move_history,
+            stack=self._stats.table_stack,
+            initial_tab=initial_tab,
+            colorblind_mode=self._is_colorblind_mode(),
+        )
 
     def _on_play_again_clicked(self, _button):
         if self.on_play_again is not None:

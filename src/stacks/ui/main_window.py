@@ -165,6 +165,7 @@ class MainWindow(Adw.ApplicationWindow):
 
         self.game_view = GameView(
             on_game_finished=self.show_game_summary,
+            on_history_sidebar_changed=self.on_history_sidebar_changed,
             preferences=self.preferences,
         )
         self.game_page = _make_nav_page(self.game_view, _("Game"), "game", can_pop=False)
@@ -173,6 +174,7 @@ class MainWindow(Adw.ApplicationWindow):
             on_play_again=self.on_play_again_clicked,
             on_back_to_menu=self.on_back_to_menu_clicked,
             on_back_to_lobby=self.on_back_to_lobby_clicked,
+            get_colorblind_mode=lambda: self.preferences.colorblind_mode,
         )
         self.game_summary_page = _make_nav_page(
             self.game_summary_view, _("Game Summary"), "game_summary", can_pop=False
@@ -218,6 +220,15 @@ class MainWindow(Adw.ApplicationWindow):
         self.chat_menu_btn.add_css_class("image-button")
         self.chat_menu_btn.set_visible(False)
 
+        self._syncing_history_btn = False
+        self.history_toggle_btn = Gtk.ToggleButton()
+        self.history_toggle_btn.set_icon_name("document-open-recent-symbolic")
+        self.history_toggle_btn.set_valign(Gtk.Align.CENTER)
+        self.history_toggle_btn.set_tooltip_text(_("Move History & Card Pile"))
+        self.history_toggle_btn.add_css_class("image-button")
+        self.history_toggle_btn.set_visible(False)
+        self.history_toggle_btn.connect("toggled", self.on_history_toggle_clicked)
+
         menu = Gio.Menu()
         prefs_section = Gio.Menu()
         prefs_section.append(_("Preferences"), "win.preferences")
@@ -242,6 +253,7 @@ class MainWindow(Adw.ApplicationWindow):
             self.header_bar.pack_start(btn)
         self.header_bar.pack_end(self.menu_btn)
         self.header_bar.pack_end(self.chat_menu_btn)
+        self.header_bar.pack_end(self.history_toggle_btn)
 
     def setup_actions(self):
         actions = (
@@ -317,6 +329,8 @@ class MainWindow(Adw.ApplicationWindow):
                 self._gtk_settings.reset_property("gtk-enable-animations")
         self._sync_reduced_motion_class()
         self.game_view.set_preferences(preferences)
+        if self.navigation_view.get_visible_page_tag() == "game_summary":
+            self.game_summary_view.refresh()
 
     def on_preferences_action(self, _action, _param):
         if not self._has_open_dialog():
@@ -431,6 +445,15 @@ class MainWindow(Adw.ApplicationWindow):
             or self._is_editable_focused()
             or self.navigation_view.get_visible_page_tag() != "game"
         ):
+            return False
+
+        if keyval in (Gdk.KEY_h, Gdk.KEY_H):
+            self.game_view.toggle_history_sidebar()
+            return True
+        if keyval == Gdk.KEY_Escape and self.game_view.is_history_sidebar_open():
+            self.game_view.set_history_sidebar_open(False)
+            return True
+        if self.game_view.is_history_sidebar_open():
             return False
 
         if Gdk.KEY_1 <= keyval <= Gdk.KEY_9:
@@ -647,6 +670,10 @@ class MainWindow(Adw.ApplicationWindow):
         self.back_btn.set_visible(visible_page_tag not in _NO_BACK_TAGS)
         self.leave_lobby_btn.set_visible(visible_page_tag == "multiplayer_room")
         self.leave_game_btn.set_visible(visible_page_tag == "game")
+        self.history_toggle_btn.set_visible(visible_page_tag == "game")
+        if visible_page_tag != "game":
+            self.game_view.set_history_sidebar_open(False)
+            self._set_history_toggle_active(False)
         self.updater.on_visible_page_changed(visible_page_tag)
 
         show_chat_btn = (
@@ -658,6 +685,23 @@ class MainWindow(Adw.ApplicationWindow):
             self.chat_popover.popdown()
             self.chat_unread_dot.set_visible(False)
             self.chat_notification.dismiss()
+
+    def _set_history_toggle_active(self, active: bool):
+        if not hasattr(self, "history_toggle_btn"):
+            return
+        self._syncing_history_btn = True
+        try:
+            self.history_toggle_btn.set_active(active)
+        finally:
+            self._syncing_history_btn = False
+
+    def on_history_toggle_clicked(self, button: Gtk.ToggleButton):
+        if self._syncing_history_btn:
+            return
+        self.game_view.set_history_sidebar_open(button.get_active())
+
+    def on_history_sidebar_changed(self, is_open: bool):
+        self._set_history_toggle_active(is_open)
 
     def on_chat_popover_visible_changed(self, popover: ChatPopover, _param):
         if popover.get_visible():

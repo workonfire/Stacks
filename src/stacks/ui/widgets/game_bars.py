@@ -16,14 +16,25 @@ from .game_widgets import CardButton
 class TableStatusBar(Gtk.Box):
     """Displays cards-on-table counter, turn direction indicator, and active queued pills."""
 
-    def __init__(self):
+    def __init__(self, *, on_cards_on_table_clicked: Optional[Callable[[], None]] = None):
         super().__init__(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
         self.set_halign(Gtk.Align.CENTER)
         self._direction: Optional[int] = None
         self._direction_timer_id: Optional[int] = None
+        self._on_cards_on_table_clicked = on_cards_on_table_clicked
 
         self.cards_left_label = Gtk.Label()
-        self.append(self.cards_left_label)
+        if on_cards_on_table_clicked is not None:
+            cards_btn = Gtk.Button()
+            cards_btn.set_child(self.cards_left_label)
+            cards_btn.add_css_class("flat")
+            cards_btn.add_css_class("table-count-btn")
+            cards_btn.set_tooltip_text(_("View card pile"))
+            cards_btn.set_cursor_from_name("pointer")
+            cards_btn.connect("clicked", lambda _b: self._on_cards_on_table_clicked())
+            self.append(cards_btn)
+        else:
+            self.append(self.cards_left_label)
 
         self.direction_pill = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
         self.direction_pill.set_valign(Gtk.Align.CENTER)

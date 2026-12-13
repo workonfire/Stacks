@@ -36,6 +36,7 @@ def _get_shortcut_sections() -> list[tuple[str, list[tuple[str, str]]]]:
                 (_("Draw a card"), "d"),
                 (_("Pass turn"), "p"),
                 (_("Choose wildcard color"), "1...4"),
+                (_("Toggle move history & card pile"), "h"),
             ],
         ),
         (

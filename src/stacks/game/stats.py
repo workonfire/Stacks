@@ -1,9 +1,45 @@
 from dataclasses import dataclass, field
 import time
 from typing import Any, Optional
+from stackslib.enums import CardColor
 from stackslib.game import Card, Game, Player
 from ..settings import normalize_ai_difficulty
 from .cards import SPECIAL_CARD_TYPES
+
+
+def _clone_card(card: Card) -> Card:
+    cloned = Card(card.card_type, card.color)
+    cloned.color = card.color
+    return cloned
+
+
+@dataclass
+class MoveRecord:
+    turn_number: int
+    player_name: str
+    action: str  # "play", "draw", "pass"
+    message: str
+    icon_name: str = "dialog-information-symbolic"
+    style: str = "neutral"
+    is_you: bool = False
+    is_computer: bool = False
+    cards: list[Card] = field(default_factory=list)
+    chosen_color: Optional[CardColor] = None
+    drawn_count: int = 0
+    was_penalty: bool = False
+    was_skip_accept: bool = False
+    is_winning_move: bool = False
+
+    @property
+    def is_special(self) -> bool:
+        if self.was_penalty or self.was_skip_accept or self.chosen_color is not None:
+            return True
+        if len(self.cards) > 1:
+            return True
+        return any(
+            card.card_type in SPECIAL_CARD_TYPES or card.card_type is None
+            for card in self.cards
+        )
 
 
 @dataclass
@@ -29,6 +65,8 @@ class GameStats:
     special_cards_played: int
     penalty_cards_dealt: int
     standings: list[PlayerStanding] = field(default_factory=list)
+    move_history: list[MoveRecord] = field(default_factory=list)
+    table_stack: list[Card] = field(default_factory=list)
 
 
 class GameStatsTracker:
@@ -45,6 +83,67 @@ class GameStatsTracker:
         self.stacks_count = 0
         self.special_cards_played = 0
         self.penalty_cards_dealt = 0
+        self.move_history: list[MoveRecord] = []
+
+    def record_move(
+        self,
+        *,
+        player_name: str,
+        action: str,
+        message: str,
+        icon_name: str = "dialog-information-symbolic",
+        style: str = "neutral",
+        is_you: bool = False,
+        is_computer: bool = False,
+        cards: Optional[list[Card]] = None,
+        chosen_color: Optional[CardColor] = None,
+        drawn_count: int = 0,
+        was_penalty: bool = False,
+        was_skip_accept: bool = False,
+    ) -> MoveRecord:
+        record = MoveRecord(
+            turn_number=len(self.move_history) + 1,
+            player_name=player_name,
+            action=action,
+            message=message,
+            icon_name=icon_name,
+            style=style,
+            is_you=is_you,
+            is_computer=is_computer,
+            cards=[_clone_card(card) for card in (cards or [])],
+            chosen_color=chosen_color,
+            drawn_count=drawn_count,
+            was_penalty=was_penalty,
+            was_skip_accept=was_skip_accept,
+        )
+        self.move_history.append(record)
+        return record
+
+    def update_last_move_color(
+        self,
+        *,
+        player_name: str,
+        color: CardColor,
+        message: Optional[str] = None,
+    ) -> bool:
+        if not self.move_history:
+            return False
+        last = self.move_history[-1]
+        if last.action != "play" or last.player_name.lower() != player_name.lower():
+            return False
+        last.chosen_color = color
+        if last.cards:
+            top = last.cards[-1]
+            updated = Card(top.card_type, color)
+            updated.color = color
+            last.cards[-1] = updated
+        if message:
+            last.message = message
+        return True
+
+    def mark_last_move_winning(self):
+        if self.move_history:
+            self.move_history[-1].is_winning_move = True
 
     def record_play(
         self,
@@ -116,6 +215,8 @@ class GameStatsTracker:
             special_cards_played=self.special_cards_played,
             penalty_cards_dealt=self.penalty_cards_dealt,
             standings=standings,
+            move_history=list(self.move_history),
+            table_stack=[_clone_card(card) for card in game.stack],
         )
 
     def build_multiplayer_stats(
@@ -124,6 +225,7 @@ class GameStatsTracker:
         winner_name: Optional[str],
         you_name: str,
         table_cards_count: int,
+        table_stack: Optional[list[Card]] = None,
     ) -> GameStats:
         duration = max(0.0, time.monotonic() - self.start_time)
         winner_key = winner_name.lower() if winner_name else ""
@@ -153,6 +255,7 @@ class GameStatsTracker:
             )
             for p in ordered
         ]
+        stack_snapshot = [_clone_card(card) for card in (table_stack or [])]
         return GameStats(
             winner_name=effective_winner,
             human_won=(bool(effective_winner_key) and effective_winner_key == you_name.lower()),
@@ -161,9 +264,11 @@ class GameStatsTracker:
             total_turns=self.total_turns,
             cards_played_by_human=self.cards_played_by_human,
             cards_drawn_by_human=self.cards_drawn_by_human,
-            cards_on_table=table_cards_count,
+            cards_on_table=max(table_cards_count, len(stack_snapshot)),
             stacks_count=self.stacks_count,
             special_cards_played=self.special_cards_played,
             penalty_cards_dealt=self.penalty_cards_dealt,
             standings=standings,
+            move_history=list(self.move_history),
+            table_stack=stack_snapshot,
         )

@@ -1227,3 +1227,96 @@ msgstr "Введите необязательное имя для одного �
 
 msgid "Invalid AI difficulty. Choose Easy, Medium, or Hard."
 msgstr "Неверная сложность ИИ. Выберите Лёгкий, Средний или Сложный."
+
+msgid "All"
+msgstr "Все"
+
+msgid "Plays"
+msgstr "Ходы"
+
+msgid "Draws"
+msgstr "Доборы"
+
+msgid "Special"
+msgstr "Особые"
+
+msgid "Move History"
+msgstr "История ходов"
+
+msgid "Card Pile"
+msgstr "Стопка карт"
+
+msgid "Newest card on top to starting card"
+msgstr "От верхней карты до стартовой"
+
+msgid "No cards on table yet."
+msgstr "На столе пока нет карт."
+
+msgid "Showing newest first (click for oldest first)"
+msgstr "Сначала новые (нажмите для показа сначала старых)"
+
+msgid "Showing oldest first (click for newest first)"
+msgstr "Сначала старые (нажмите для показа сначала новых)"
+
+msgid "No moves recorded yet."
+msgstr "Ходов пока нет."
+
+msgid "No moves match the selected filter."
+msgstr "Нет ходов, соответствующих выбранному фильтру."
+
+msgid "Winning move"
+msgstr "Победный ход"
+
+msgid "{count} card"
+msgid_plural "{count} cards"
+msgstr[0] "{count} карта"
+msgstr[1] "{count} карты"
+msgstr[2] "{count} карт"
+
+msgid "Top"
+msgstr "Верхняя"
+
+msgid "Start"
+msgstr "Начальная"
+
+msgid "History"
+msgstr "История"
+
+msgid "Pile"
+msgstr "Стопка"
+
+msgid "History ({count})"
+msgstr "История ({count})"
+
+msgid "Pile ({count})"
+msgstr "Стопка ({count})"
+
+msgid "Close"
+msgstr "Закрыть"
+
+msgid "Match Replay"
+msgstr "Ход игры"
+
+msgid "View move history"
+msgstr "Показать историю ходов"
+
+msgid "View card pile"
+msgstr "Показать стопку карт"
+
+msgid "Move History & Card Pile"
+msgstr "История ходов и стопка карт"
+
+msgid "Toggle move history & card pile"
+msgstr "Открыть или закрыть историю ходов и стопку карт"
+
+msgid "{count} move"
+msgid_plural "{count} moves"
+msgstr[0] "{count} ход"
+msgstr[1] "{count} хода"
+msgstr[2] "{count} ходов"
+
+msgid "{count} card on table"
+msgid_plural "{count} cards on table"
+msgstr[0] "{count} карта на столе"
+msgstr[1] "{count} карты на столе"
+msgstr[2] "{count} карт на столе"

@@ -1,0 +1,214 @@
+/* --- Mini cards (Move History & Summary Card Pile preview strip) --- */
+
+.card-mini {
+    border-radius: 6px;
+    border: 2px solid rgba(255, 255, 255, 0.92);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.30);
+    padding: 1px;
+}
+
+.light-theme .card-mini {
+    border-color: #f3f5f9;
+    box-shadow: 0 0 0 1px rgba(20, 24, 34, 0.22), 0 2px 4px rgba(20, 24, 34, 0.14);
+}
+
+.card-mini-label {
+    font-size: 14px;
+    font-weight: 900;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.card-mini-label-sm {
+    font-size: 11px;
+    font-weight: 900;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.card-mini-cb-symbol {
+    font-size: 7.5px;
+    font-weight: 900;
+    line-height: 1;
+    margin: 1px 2px 0 0;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+}
+
+.colorblind-mode .card-mini.card-yellow .card-mini-label,
+.colorblind-mode .card-mini.card-yellow .card-mini-label-sm,
+.colorblind-mode .card-mini.card-yellow .card-mini-cb-symbol {
+    text-shadow: none;
+}
+
+/* --- Clickable triggers on the game table --- */
+
+.table-count-btn {
+    padding: 3px 10px;
+    min-height: 28px;
+    border-radius: 9999px;
+}
+
+.event-banner.clickable-pill:hover {
+    filter: brightness(1.06);
+}
+
+/* --- Overlay sidebar & Move History / Card Pile view --- */
+
+.history-sidebar {
+    background-color: var(--window-bg-color);
+    border-left: 1px solid color-mix(in srgb, var(--window-fg-color) 12%, transparent);
+    box-shadow: -6px 0 24px rgba(0, 0, 0, 0.28);
+}
+
+.history-sidebar-header {
+    padding: 10px 12px;
+}
+
+.history-tab-switcher button {
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 4px 10px;
+    min-height: 30px;
+}
+
+.history-controls-bar {
+    padding: 10px 16px 8px 16px;
+}
+
+.history-controls-compact {
+    padding: 8px 12px 6px 12px;
+}
+
+.history-filter-pill {
+    border-radius: 9999px;
+    padding: 3px 11px;
+    min-height: 26px;
+    font-size: 12px;
+    font-weight: 700;
+    background-color: color-mix(in srgb, var(--window-fg-color) 9%, transparent);
+    color: color-mix(in srgb, var(--window-fg-color) 80%, transparent);
+}
+
+.history-filter-pill:hover {
+    background-color: color-mix(in srgb, var(--window-fg-color) 14%, transparent);
+}
+
+.history-filter-pill:checked {
+    background-color: var(--accent-bg-color);
+    color: var(--accent-fg-color);
+}
+
+.history-list-box {
+    padding: 4px 16px 18px 16px;
+}
+
+.history-list-compact {
+    padding: 4px 12px 14px 12px;
+}
+
+.history-move-row {
+    padding: 8px 10px;
+    border-radius: 10px;
+    background-color: var(--card-bg-color);
+    border: 1px solid color-mix(in srgb, var(--window-fg-color) 10%, transparent);
+}
+
+.history-move-row.history-move-win {
+    background-color: color-mix(in srgb, var(--success-bg-color) 16%, var(--card-bg-color));
+    border-color: color-mix(in srgb, var(--success-bg-color) 52%, transparent);
+}
+
+.history-turn-num {
+    min-width: 28px;
+    font-size: 11.5px;
+    font-weight: 700;
+}
+
+.history-win-pill {
+    background-color: transparent;
+    background-image: linear-gradient(
+        135deg,
+        color-mix(in srgb, #ffd54f 34%, transparent),
+        color-mix(in srgb, #e5a50a 22%, transparent)
+    );
+    border: 1px solid color-mix(in srgb, #e5a50a 58%, transparent);
+    color: color-mix(in srgb, #d49b00 62%, var(--window-fg-color));
+    border-radius: 9999px;
+    padding: 1px 8px;
+    font-size: 10.5px;
+    font-weight: 800;
+}
+
+.history-mini-stack-badge {
+    background-color: var(--accent-bg-color);
+    color: var(--accent-fg-color);
+    border-radius: 9999px;
+    padding: 1px 5px;
+    font-size: 9.5px;
+    font-weight: 800;
+    margin-top: -5px;
+    margin-right: -6px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.history-action-pill {
+    border-radius: 9999px;
+    padding: 3px 10px;
+    font-size: 11.5px;
+    font-weight: 800;
+}
+
+.history-pill-neutral {
+    background-color: color-mix(in srgb, var(--window-fg-color) 11%, transparent);
+    color: color-mix(in srgb, var(--window-fg-color) 82%, transparent);
+}
+
+.history-pill-penalty {
+    background-color: color-mix(in srgb, var(--warning-bg-color) 24%, var(--card-bg-color));
+    color: var(--warning-color);
+    border: 1px solid color-mix(in srgb, var(--warning-bg-color) 55%, transparent);
+}
+
+.history-pill-skip {
+    background-color: color-mix(in srgb, var(--error-bg-color) 22%, var(--card-bg-color));
+    color: var(--error-color);
+    border: 1px solid color-mix(in srgb, var(--error-bg-color) 55%, transparent);
+}
+
+.history-count-pill {
+    background-color: color-mix(in srgb, var(--window-fg-color) 10%, transparent);
+    color: color-mix(in srgb, var(--window-fg-color) 82%, transparent);
+    border-radius: 9999px;
+    padding: 2px 9px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.history-pile-grid {
+    padding: 6px 16px 20px 16px;
+}
+
+.history-pile-compact {
+    padding: 6px 10px 16px 10px;
+}
+
+.history-pile-top-pill {
+    background-color: color-mix(in srgb, var(--accent-bg-color) 20%, var(--card-bg-color));
+    color: var(--accent-color);
+    border: 1px solid color-mix(in srgb, var(--accent-bg-color) 55%, transparent);
+    border-radius: 9999px;
+    padding: 1px 8px;
+    font-size: 10.5px;
+    font-weight: 800;
+}
+
+.history-pile-start-pill {
+    background-color: color-mix(in srgb, var(--window-fg-color) 10%, transparent);
+    color: color-mix(in srgb, var(--window-fg-color) 74%, transparent);
+    border-radius: 9999px;
+    padding: 1px 8px;
+    font-size: 10.5px;
+    font-weight: 700;
+}
+
+.summary-pile-strip {
+    margin-right: 2px;
+}

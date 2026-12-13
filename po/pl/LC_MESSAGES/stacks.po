@@ -1227,3 +1227,96 @@ msgstr "Wpisz opcjonalną własną nazwę dla jednego komputera lub wybierz, ile
 
 msgid "Invalid AI difficulty. Choose Easy, Medium, or Hard."
 msgstr "Nieprawidłowy poziom trudności AI. Wybierz Łatwy, Średni lub Trudny."
+
+msgid "All"
+msgstr "Wszystkie"
+
+msgid "Plays"
+msgstr "Zagrania"
+
+msgid "Draws"
+msgstr "Dobrania"
+
+msgid "Special"
+msgstr "Specjalne"
+
+msgid "Move History"
+msgstr "Historia ruchów"
+
+msgid "Card Pile"
+msgstr "Stos kart"
+
+msgid "Newest card on top to starting card"
+msgstr "Od najnowszej karty na górze do karty startowej"
+
+msgid "No cards on table yet."
+msgstr "Brak kart na stole."
+
+msgid "Showing newest first (click for oldest first)"
+msgstr "Od najnowszych (kliknij, aby pokazać od najstarszych)"
+
+msgid "Showing oldest first (click for newest first)"
+msgstr "Od najstarszych (kliknij, aby pokazać od najnowszych)"
+
+msgid "No moves recorded yet."
+msgstr "Brak zapisanych ruchów."
+
+msgid "No moves match the selected filter."
+msgstr "Brak ruchów pasujących do wybranego filtra."
+
+msgid "Winning move"
+msgstr "Zwycięski ruch"
+
+msgid "{count} card"
+msgid_plural "{count} cards"
+msgstr[0] "{count} karta"
+msgstr[1] "{count} karty"
+msgstr[2] "{count} kart"
+
+msgid "Top"
+msgstr "Na górze"
+
+msgid "Start"
+msgstr "Startowa"
+
+msgid "History"
+msgstr "Historia"
+
+msgid "Pile"
+msgstr "Stos"
+
+msgid "History ({count})"
+msgstr "Historia ({count})"
+
+msgid "Pile ({count})"
+msgstr "Stos ({count})"
+
+msgid "Close"
+msgstr "Zamknij"
+
+msgid "Match Replay"
+msgstr "Przebieg gry"
+
+msgid "View move history"
+msgstr "Pokaż historię ruchów"
+
+msgid "View card pile"
+msgstr "Pokaż stos kart"
+
+msgid "Move History & Card Pile"
+msgstr "Historia ruchów i stos kart"
+
+msgid "Toggle move history & card pile"
+msgstr "Przełącz historię ruchów i stos kart"
+
+msgid "{count} move"
+msgid_plural "{count} moves"
+msgstr[0] "{count} ruch"
+msgstr[1] "{count} ruchy"
+msgstr[2] "{count} ruchów"
+
+msgid "{count} card on table"
+msgid_plural "{count} cards on table"
+msgstr[0] "{count} karta na stole"
+msgstr[1] "{count} karty na stole"
+msgstr[2] "{count} kart na stole"
