@@ -1,5 +1,6 @@
 import gettext
 from pathlib import Path
+import sys
 from gi.repository import GLib
 
 GETTEXT_DOMAIN = "stacks"
@@ -7,16 +8,33 @@ GETTEXT_DOMAIN = "stacks"
 
 def _find_locale_dir() -> Path:
     package_dir = Path(__file__).resolve().parent
-    candidates = (
+    raw_candidates = [
         package_dir / "locale",
         package_dir.parent.parent / "po",
+        *(parent / "share" / "locale" for parent in package_dir.parents),
+        Path(sys.prefix) / "share" / "locale",
         Path("/app/share/locale"),
+        Path("/usr/local/share/locale"),
         Path("/usr/share/locale"),
-    )
+    ]
+
+    candidates: list[Path] = []
+    seen: set[Path] = set()
+    for candidate in raw_candidates:
+        if candidate not in seen:
+            seen.add(candidate)
+            candidates.append(candidate)
+
+    first_existing: Path | None = None
     for candidate in candidates:
-        if candidate.is_dir():
+        if not candidate.is_dir():
+            continue
+        if first_existing is None:
+            first_existing = candidate
+        if any(candidate.glob(f"*/LC_MESSAGES/{GETTEXT_DOMAIN}.mo")):
             return candidate
-    return package_dir.parent.parent / "po"
+
+    return first_existing or (package_dir.parent.parent / "po")
 
 
 def _detect_languages() -> list[str]:
