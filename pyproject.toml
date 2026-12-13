@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "Stacks"
 version = "1.0.0"
-description = "An UNO-style card game client built for the GNOME desktop"
+description = "Color-and-number-matching card game for GNOME"
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]
 authors = [

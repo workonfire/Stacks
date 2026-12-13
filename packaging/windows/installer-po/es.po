@@ -10,8 +10,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgid "An UNO-style card game"
-msgstr "Un juego de cartas al estilo UNO"
+msgid "Color-and-number-matching card game"
+msgstr "Juego de cartas de emparejar colores y números"
 
 #, c-format
 msgid "%s is still running"

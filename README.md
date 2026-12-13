@@ -4,7 +4,7 @@
   <h1>Stacks</h1>
 
   <p>
-    <strong>An UNO-style card game client built for the GNOME desktop.</strong>
+    <strong>Color-and-number-matching card game for GNOME.</strong>
   </p>
 
   <p>
