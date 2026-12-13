@@ -202,8 +202,8 @@ The Windows installer is built using [`GTKwinInstaller`](https://github.com/oliw
 
 Outputs are generated in `packaging/windows/installer/dist/`:
 
-- `gtkwininstaller-setup.exe` — self-extracting Windows installer
-- `gtkwininstaller-windows.zip` — portable ZIP archive
+- `stacks-setup.exe` — self-extracting Windows installer
+- `stacks-windows.zip` — portable ZIP archive
 
 </details>
 

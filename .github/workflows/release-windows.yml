@@ -89,8 +89,8 @@ jobs:
         run: |
           VERSION="${{ steps.version.outputs.value }}"
           mkdir -p release-artifacts
-          cp packaging/windows/installer/dist/gtkwininstaller-setup.exe "release-artifacts/Stacks-${VERSION}-setup.exe"
-          cp packaging/windows/installer/dist/gtkwininstaller-windows.zip "release-artifacts/Stacks-${VERSION}-windows.zip"
+          cp packaging/windows/installer/dist/stacks-setup.exe "release-artifacts/Stacks-${VERSION}-setup.exe"
+          cp packaging/windows/installer/dist/stacks-windows.zip "release-artifacts/Stacks-${VERSION}-windows.zip"
           (
             cd release-artifacts
             sha256sum "Stacks-${VERSION}-setup.exe" "Stacks-${VERSION}-windows.zip" > SHA256SUMS.txt
