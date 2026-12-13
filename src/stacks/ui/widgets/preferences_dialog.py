@@ -29,14 +29,8 @@ def show_preferences_dialog(
     on_preferences_changed: Callable[[AppPreferences], None],
     updater: Optional[UpdateController] = None,
 ):
-    if hasattr(Adw, "PreferencesDialog"):
-        dialog = Adw.PreferencesDialog()
-        dialog.set_title(_("Preferences"))
-        is_dialog = True
-    else:
-        dialog = Adw.PreferencesWindow(transient_for=parent, modal=True)
-        dialog.set_title(_("Preferences"))
-        is_dialog = False
+    dialog = Adw.PreferencesDialog()
+    dialog.set_title(_("Preferences"))
 
     page = Adw.PreferencesPage()
     page.set_title(_("General"))
@@ -126,8 +120,5 @@ def show_preferences_dialog(
     reduce_animations_row.connect("notify::active", _apply_preferences)
 
     dialog.add(page)
-    if is_dialog:
-        dialog.present(parent)
-    else:
-        dialog.present()
+    dialog.present(parent)
     return dialog

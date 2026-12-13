@@ -35,7 +35,7 @@ from .widgets.how_to_play_dialog import show_how_to_play_dialog
 from .widgets.preferences_dialog import show_preferences_dialog
 from .widgets.shortcuts_dialog import show_shortcuts
 
-logging.basicConfig(level=logging.DEBUG)
+logging.basicConfig(level=logging.WARNING)
 
 _NO_BACK_TAGS = ("main", "multiplayer_room", "game", "game_summary")
 

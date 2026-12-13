@@ -32,16 +32,14 @@ def show_update_status_dialog(
     parent: Optional[Gtk.Window],
     heading: str,
     body: str,
-) -> Adw.MessageDialog:
-    dialog = Adw.MessageDialog()
+) -> Adw.AlertDialog:
+    dialog = Adw.AlertDialog()
     dialog.set_heading(heading)
     dialog.set_body(body)
     dialog.add_response("ok", _("OK"))
     dialog.set_default_response("ok")
     dialog.set_close_response("ok")
-    if parent is not None:
-        dialog.set_transient_for(parent)
-    dialog.present()
+    dialog.present(parent)
     return dialog
 
 

@@ -30,8 +30,9 @@
 
 - **Python** 3.10 or newer
 - **GTK 4** and **Libadwaita 1** system libraries with GObject Introspection bindings (`PyGObject >= 3.42.0`)
-- **[`stackslib`](https://github.com/workonfire/stackslib)** (installed automatically from Git)
+- **[`stackslib`](https://github.com/workonfire/stackslib)** (`>= 1.2.1`)
 - **`websockets`** (for multiplayer client/server communication)
+- **Meson** (`>= 1.1.0`), **Ninja**, and **gettext** (for building/installing from source)
 
 ## Installation & Running
 
@@ -60,12 +61,12 @@ On Arch Linux (and Arch-based distributions), Stacks can be installed directly f
    cd Stacks
    ```
 
-2. **Create a virtual environment and install:**
+2. **Build and install with Meson:**
 
    ```bash
-   python -m venv --system-site-packages venv
-   source venv/bin/activate
-   pip install -e .
+   meson setup build --prefix=/usr/local
+   meson compile -C build
+   sudo meson install -C build
    ```
 
 3. **Launch the game:**
@@ -74,31 +75,25 @@ On Arch Linux (and Arch-based distributions), Stacks can be installed directly f
    stacks
    ```
 
-   Or via Python module execution:
+   Or run directly from the repository without installing (assuming `stackslib` and `websockets` are available):
 
    ```bash
-   python -m stacks
+   PYTHONPATH=src python -m stacks
    ```
 
 ## Building
 
 <details>
-<summary><strong>Linux</strong></summary>
+<summary><strong>Linux (Meson)</strong></summary>
 
-### Python wheel
-
-Ensure `gettext` (optional, only if you edited `.po` files) and `build` (`pip install build`) are installed:
+Ensure `meson`, `ninja`, and `gettext` are installed:
 
 ```bash
-# Optional: recompile translations
-for po in po/*/LC_MESSAGES/stacks.po; do
-  msgfmt -o "${po%.po}.mo" "$po"
-done
-
-python -m build --wheel
+meson setup build --prefix=/usr
+meson compile -C build
+meson test -C build
+meson install -C build --destdir=./dist
 ```
-
-The resulting wheel is written to `dist/stacks-*.whl` and can be installed with `pip install dist/stacks-*.whl`.
 
 </details>
 
@@ -117,20 +112,29 @@ Run the following commands inside an **MSYS2 UCRT64** shell:
      mingw-w64-ucrt-x86_64-gtk4 \
      mingw-w64-ucrt-x86_64-libadwaita \
      mingw-w64-ucrt-x86_64-librsvg \
+     mingw-w64-ucrt-x86_64-gettext-tools \
+     mingw-w64-ucrt-x86_64-meson \
+     mingw-w64-ucrt-x86_64-ninja \
      git
    ```
 
-2. **Create a virtual environment and install Stacks with PyInstaller:**
+2. **Create a virtual environment and install dependencies (`websockets`, `stackslib`, `pyinstaller`):**
 
    ```bash
    python -m venv --system-site-packages venv
    source venv/bin/activate
-   pip install -e . pyinstaller
+   pip install websockets pyinstaller
+   git clone --depth 1 --branch 1.2.1 https://github.com/workonfire/stackslib.git /tmp/stackslib
+   meson setup /tmp/stackslib/build /tmp/stackslib --prefix="$(python -c 'import sys; print(sys.prefix)')"
+   meson install -C /tmp/stackslib/build
    ```
 
-3. **Build the standalone directory:**
+3. **Compile translations and build the standalone directory:**
 
    ```bash
+   for po in po/*/LC_MESSAGES/stacks.po; do
+     msgfmt -o "${po%.po}.mo" "$po"
+   done
    pyinstaller --clean packaging/windows/stacks.spec
    ```
 
@@ -156,7 +160,7 @@ The Windows installer is built using [`GTKwinInstaller`](https://github.com/oliw
    git submodule update --init --recursive
    ```
 
-2. **Install required MSYS2 packages** (Python, GTK 4 / Libadwaita, Rust GNU toolchain, build tools):
+2. **Install required MSYS2 packages** (Python, GTK 4 / Libadwaita, Meson, Rust GNU toolchain, build tools):
 
    ```bash
    pacman -S --needed \
@@ -170,21 +174,29 @@ The Windows installer is built using [`GTKwinInstaller`](https://github.com/oliw
      mingw-w64-ucrt-x86_64-gcc \
      mingw-w64-ucrt-x86_64-vulkan-loader \
      mingw-w64-ucrt-x86_64-gettext-tools \
+     mingw-w64-ucrt-x86_64-meson \
+     mingw-w64-ucrt-x86_64-ninja \
      mingw-w64-ucrt-x86_64-rust \
      zip make git
    ```
 
-3. **Create a virtual environment and install Stacks with PyInstaller:**
+3. **Create a virtual environment and install dependencies:**
 
    ```bash
    python -m venv --system-site-packages venv
    source venv/bin/activate
-   pip install -e . pyinstaller
+   pip install websockets pyinstaller
+   git clone --depth 1 --branch 1.2.1 https://github.com/workonfire/stackslib.git /tmp/stackslib
+   meson setup /tmp/stackslib/build /tmp/stackslib --prefix="$(python -c 'import sys; print(sys.prefix)')"
+   meson install -C /tmp/stackslib/build
    ```
 
-4. **Build the app and package the installer:**
+4. **Compile translations, build the app, and package the installer:**
 
    ```bash
+   for po in po/*/LC_MESSAGES/stacks.po; do
+     msgfmt -o "${po%.po}.mo" "$po"
+   done
    make -C packaging/windows/installer package-windows INSTALLER_ENV=../installer.env
    ```
 

@@ -19,38 +19,20 @@ depends=(
 )
 makedepends=(
     'gettext'
-    'python-build'
-    'python-hatchling'
-    'python-installer'
-    'python-wheel'
+    'meson'
 )
 source=("${_pkgname}-${pkgver}.tar.gz::${url}/archive/refs/tags/v${pkgver}.tar.gz")
 sha256sums=('SKIP')
 
 build() {
-    cd "$srcdir/${_pkgname}-${pkgver}"
-    for po in po/*/LC_MESSAGES/stacks.po; do
-        [[ -f "$po" ]] && msgfmt -o "${po%.po}.mo" "$po"
-    done
-    python -m build --wheel --no-isolation
+    arch-meson "$srcdir/${_pkgname}-${pkgver}" build
+    meson compile -C build
 }
 
 package() {
-    cd "$srcdir/${_pkgname}-${pkgver}"
-    python -m installer --destdir="$pkgdir" dist/*.whl
-    install -Dm644 packaging/eu.wzium.Stacks.desktop \
-        "$pkgdir/usr/share/applications/eu.wzium.Stacks.desktop"
-    install -Dm644 src/stacks/assets/icons/hicolor/scalable/apps/eu.wzium.Stacks.svg \
-        "$pkgdir/usr/share/icons/hicolor/scalable/apps/eu.wzium.Stacks.svg"
-    install -Dm644 src/stacks/assets/icons/hicolor/symbolic/apps/eu.wzium.Stacks-symbolic.svg \
-        "$pkgdir/usr/share/icons/hicolor/symbolic/apps/eu.wzium.Stacks-symbolic.svg"
-    for mo in po/*/LC_MESSAGES/stacks.mo; do
-        [[ -f "$mo" ]] || continue
-        local lang="${mo#po/}"
-        lang="${lang%%/LC_MESSAGES/*}"
-        install -Dm644 "$mo" "$pkgdir/usr/share/locale/${lang}/LC_MESSAGES/stacks.mo"
-    done
-    if [[ -f LICENSE ]]; then
-        install -Dm644 LICENSE "$pkgdir/usr/share/licenses/${pkgname}/LICENSE"
+    meson install -C build --destdir "$pkgdir"
+    if [[ -f "$srcdir/${_pkgname}-${pkgver}/LICENSE" ]]; then
+        install -Dm644 "$srcdir/${_pkgname}-${pkgver}/LICENSE" \
+            "$pkgdir/usr/share/licenses/${pkgname}/LICENSE"
     fi
 }

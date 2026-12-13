@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>eu.wzium.Stacks</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+
+  <name>Stacks</name>
+  <summary>Match colors and numbers in a fast-paced card game</summary>
+  <summary xml:lang="de">Kartenspiel mit Farb- und Zahlenzuordnung für GNOME</summary>
+  <summary xml:lang="es">Juego de cartas de emparejar colores y números para GNOME</summary>
+  <summary xml:lang="pl">Gra karciana polegająca na dopasowywaniu kolorów i liczb</summary>
+  <summary xml:lang="ru">Карточная игра на подбор цветов и чисел</summary>
+
+  <developer id="eu.wzium">
+    <name>workonfire</name>
+  </developer>
+
+  <description>
+    <p>
+      Stacks is a color-and-number-matching card game built natively for GNOME
+      with GTK 4 and Libadwaita. Play quick matches against configurable AI
+      opponents or join friends online through a multiplayer server.
+    </p>
+    <ul>
+      <li>Singleplayer mode with up to five computer opponents and selectable AI difficulty</li>
+      <li>Online multiplayer with custom rooms, customizable rules, AI bots, and live chat</li>
+    </ul>
+  </description>
+
+  <launchable type="desktop-id">eu.wzium.Stacks.desktop</launchable>
+
+  <url type="homepage">https://github.com/workonfire/Stacks</url>
+  <url type="bugtracker">https://github.com/workonfire/Stacks/issues</url>
+  <url type="vcs-browser">https://github.com/workonfire/Stacks</url>
+
+  <branding>
+    <color type="primary" scheme_preference="light">#99c1f1</color>
+    <color type="primary" scheme_preference="dark">#1c71d8</color>
+  </branding>
+
+  <screenshots>
+    <screenshot type="default">
+      <caption>Singleplayer card match in Stacks</caption>
+      <image type="source" width="1900" height="1500">https://raw.githubusercontent.com/workonfire/Stacks/6ba94ed/screenshot.png</image>
+    </screenshot>
+  </screenshots>
+
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+
+  <requires>
+    <display_length compare="ge">600</display_length>
+  </requires>
+
+  <content_rating type="oars-1.1">
+    <content_attribute id="social-chat">intense</content_attribute>
+  </content_rating>
+
+  <releases>
+    <release version="1.0.0" date="2026-12-13">
+      <description>
+        <p>Initial release of Stacks.</p>
+      </description>
+    </release>
+  </releases>
+</component>

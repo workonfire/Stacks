@@ -43,13 +43,13 @@ def _attach_spin_row_enter_submit(spin_row: Adw.SpinRow, on_submit: Callable[[],
 
 
 def show_error_dialog(parent: Optional[Gtk.Window], message: str) -> bool:
-    dialog = Adw.MessageDialog()
+    dialog = Adw.AlertDialog()
     dialog.set_heading(_("Error"))
     dialog.set_body(message)
     dialog.add_response("ok", _("OK"))
-    if parent is not None:
-        dialog.set_transient_for(parent)
-    dialog.present()
+    dialog.set_default_response("ok")
+    dialog.set_close_response("ok")
+    dialog.present(parent)
     return False
 
 
@@ -61,7 +61,7 @@ def show_confirm_dialog(
     on_confirm: Callable[[], None],
     destructive: bool = True,
 ):
-    dialog = Adw.MessageDialog()
+    dialog = Adw.AlertDialog()
     dialog.set_heading(heading)
     dialog.set_body(body)
     dialog.add_response("cancel", _("Cancel"))
@@ -72,25 +72,23 @@ def show_confirm_dialog(
         dialog.set_response_appearance("confirm", Adw.ResponseAppearance.DESTRUCTIVE)
     else:
         dialog.set_response_appearance("confirm", Adw.ResponseAppearance.SUGGESTED)
-    if parent is not None:
-        dialog.set_transient_for(parent)
 
     def _on_response(_dlg, response: str):
         if response == "confirm":
             on_confirm()
 
     dialog.connect("response", _on_response)
-    dialog.present()
+    dialog.present(parent)
 
 
 def show_multiplayer_connect_dialog(
     parent: Gtk.Window,
     on_connect: Callable[[str, str, str], None],
     on_error: Callable[[str], None],
-) -> Adw.MessageDialog:
+) -> Adw.AlertDialog:
     saved = load_multiplayer_settings()
 
-    dialog = Adw.MessageDialog()
+    dialog = Adw.AlertDialog()
     dialog.set_heading(_("Connect to Multiplayer"))
     dialog.set_body(_("Enter the multiplayer server and room details."))
 
@@ -134,15 +132,14 @@ def show_multiplayer_connect_dialog(
     dialog.set_default_response("connect")
     dialog.set_close_response("cancel")
     dialog.set_response_appearance("connect", Adw.ResponseAppearance.SUGGESTED)
-    dialog.set_transient_for(parent)
 
     def _submit(*_args):
         default_btn = dialog.get_default_widget()
         if isinstance(default_btn, Gtk.Button):
             default_btn.emit("clicked")
         else:
-            dialog.response("connect")
-            dialog.close()
+            dialog.emit("response", "connect")
+            dialog.force_close()
 
     for entry in (server_entry, name_entry, room_entry):
         entry.connect("entry-activated", _submit)
@@ -178,5 +175,5 @@ def show_multiplayer_connect_dialog(
         on_connect(server_uri, player_name, room_name)
 
     dialog.connect("response", _on_response)
-    dialog.present()
+    dialog.present(parent)
     return dialog

@@ -127,7 +127,7 @@ def show_add_custom_computer_dialog(
     on_add_by_count: Callable[[int, str], None],
     initial_difficulty: str = DEFAULT_AI_DIFFICULTY,
 ):
-    dialog = Adw.MessageDialog()
+    dialog = Adw.AlertDialog()
     dialog.set_heading(_("Add Computer Players"))
     dialog.set_body(
         _(
@@ -173,16 +173,13 @@ def show_add_custom_computer_dialog(
     dialog.set_close_response("cancel")
     dialog.set_response_appearance("add", Adw.ResponseAppearance.SUGGESTED)
 
-    if parent is not None:
-        dialog.set_transient_for(parent)
-
     def _submit(*_args):
         default_btn = dialog.get_default_widget()
         if isinstance(default_btn, Gtk.Button):
             default_btn.emit("clicked")
         else:
-            dialog.response("add")
-            dialog.close()
+            dialog.emit("response", "add")
+            dialog.force_close()
 
     name_entry.connect("entry-activated", _submit)
     _attach_spin_row_enter_submit(count_spin, _submit)
@@ -204,4 +201,4 @@ def show_add_custom_computer_dialog(
             on_add_by_count(int(count_spin.get_value()), difficulty)
 
     dialog.connect("response", _on_response)
-    dialog.present()
+    dialog.present(parent)

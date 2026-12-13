@@ -43,6 +43,8 @@ jobs:
             mingw-w64-ucrt-x86_64-gcc
             mingw-w64-ucrt-x86_64-vulkan-loader
             mingw-w64-ucrt-x86_64-gettext-tools
+            mingw-w64-ucrt-x86_64-meson
+            mingw-w64-ucrt-x86_64-ninja
             mingw-w64-ucrt-x86_64-rust
             zip
             make
@@ -73,7 +75,10 @@ jobs:
         run: |
           python -m venv --system-site-packages venv
           source venv/bin/activate
-          pip install --no-cache-dir -e . pyinstaller
+          pip install --no-cache-dir websockets pyinstaller
+          git clone --depth 1 --branch 1.2.1 https://github.com/workonfire/stackslib.git /tmp/stackslib
+          meson setup /tmp/stackslib/build /tmp/stackslib --prefix="$(python -c 'import sys; print(sys.prefix)')"
+          meson install -C /tmp/stackslib/build
 
       - name: Build Windows installer and portable ZIP
         run: |

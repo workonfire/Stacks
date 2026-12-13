@@ -1,0 +1,39 @@
+id: eu.wzium.Stacks
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+command: stacks
+
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  - --share=network
+
+modules:
+  - name: python3-websockets
+    buildsystem: simple
+    build-commands:
+      - pip3 install --no-index --no-build-isolation --no-deps --prefix=${FLATPAK_DEST} *.whl
+    sources:
+      - type: file
+        url: https://files.pythonhosted.org/packages/eb/27/9db924cb0dbf22eade78d98fbae77790f9bf6bc729e6ab29aef9d68e4156/websockets-17.4-py3-none-any.whl
+        sha256: c6bd2c9781915592b209160d0f017d4c7c82ad53075e6b0c24d2a89299e7f9e9
+
+  - name: stackslib
+    buildsystem: meson
+    sources:
+      - type: git
+        url: https://github.com/workonfire/stackslib.git
+        tag: '1.2.1'
+        commit: 697a2da099194779398106f1a3cf77e5da4cf07f
+
+  - name: stacks
+    buildsystem: meson
+    sources:
+      - type: git
+        url: https://github.com/workonfire/Stacks.git
+        tag: v1.0.0
+        commit: TBD
+        disable-submodules: true
