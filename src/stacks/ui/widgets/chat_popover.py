@@ -91,11 +91,21 @@ class ChatPanel(Gtk.Box):
         self._max_width_chars = max_width_chars
         self._on_send = on_send
         self._connected = False
+        self._pending_scroll_to_bottom = True
+        self._programmatic_scroll = False
+        self._scroll_idle_id: Optional[int] = None
 
         self.chat_scroll = Gtk.ScrolledWindow()
         self.chat_scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
         self.chat_scroll.set_hexpand(True)
         self.chat_scroll.set_vexpand(True)
+
+        self._vadjustment = self.chat_scroll.get_vadjustment()
+        self._vadjustment.connect("notify::upper", self._on_vadjustment_bounds_changed)
+        self._vadjustment.connect("notify::page-size", self._on_vadjustment_bounds_changed)
+        self._vadjustment.connect("notify::value", self._on_vadjustment_value_changed)
+        self.chat_scroll.connect("map", self._on_chat_scroll_mapped)
+        self.chat_scroll.connect("unmap", self._on_chat_scroll_unmapped)
 
         self.messages_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         self.messages_box.add_css_class("lobby-chat-messages")
@@ -141,6 +151,7 @@ class ChatPanel(Gtk.Box):
         self.send_btn.set_sensitive(connected)
 
     def clear(self):
+        self._pending_scroll_to_bottom = True
         self.chat_entry.set_text("")
         child = self.messages_box.get_first_child()
         while child is not None:
@@ -163,16 +174,63 @@ class ChatPanel(Gtk.Box):
             max_width_chars=self._max_width_chars,
         )
         self.messages_box.append(row)
-        GLib.idle_add(self.scroll_to_bottom)
+        self._request_scroll_to_bottom()
 
     def append_system_message(self, message: str, is_error: bool = False):
         row = create_system_message_row(message=message, is_error=is_error)
         self.messages_box.append(row)
-        GLib.idle_add(self.scroll_to_bottom)
+        self._request_scroll_to_bottom()
+
+    def _request_scroll_to_bottom(self):
+        self._pending_scroll_to_bottom = True
+        self._schedule_scroll_to_bottom()
+
+    def _schedule_scroll_to_bottom(self):
+        if self._scroll_idle_id is not None:
+            return
+        self._scroll_idle_id = GLib.idle_add(self._run_deferred_scroll)
+
+    def _run_deferred_scroll(self) -> bool:
+        self._scroll_idle_id = None
+        if not self._pending_scroll_to_bottom or not self.chat_scroll.get_mapped():
+            return False
+        self._scroll_to_bottom_now()
+        return False
+
+    def _scroll_to_bottom_now(self):
+        adj = self._vadjustment
+        target = max(adj.get_lower(), adj.get_upper() - adj.get_page_size())
+        if abs(adj.get_value() - target) < 0.5:
+            return
+        self._programmatic_scroll = True
+        try:
+            adj.set_value(target)
+        finally:
+            self._programmatic_scroll = False
+
+    def _on_vadjustment_bounds_changed(self, _adj: Gtk.Adjustment, _param):
+        if self._pending_scroll_to_bottom:
+            # Defer until after GtkViewport::size_allocate finishes so the
+            # viewport actually re-allocates its child at the new scroll offset.
+            self._schedule_scroll_to_bottom()
+
+    def _on_vadjustment_value_changed(self, adj: Gtk.Adjustment, _param):
+        if self._programmatic_scroll:
+            return
+        max_value = max(adj.get_lower(), adj.get_upper() - adj.get_page_size())
+        self._pending_scroll_to_bottom = adj.get_value() >= max_value - 2.0
+
+    def _on_chat_scroll_mapped(self, _widget: Gtk.Widget):
+        if self._pending_scroll_to_bottom:
+            self._schedule_scroll_to_bottom()
+
+    def _on_chat_scroll_unmapped(self, _widget: Gtk.Widget):
+        if self._scroll_idle_id is not None:
+            GLib.source_remove(self._scroll_idle_id)
+            self._scroll_idle_id = None
 
     def scroll_to_bottom(self) -> bool:
-        adj = self.chat_scroll.get_vadjustment()
-        adj.set_value(max(adj.get_lower(), adj.get_upper() - adj.get_page_size()))
+        self._request_scroll_to_bottom()
         return False
 
     def _on_entry_changed(self, entry: Gtk.Entry):
