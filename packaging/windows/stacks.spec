@@ -11,6 +11,15 @@ datas = [
 ]
 binaries = []
 
+# License files
+app_license = ROOT / "LICENSE"
+if app_license.is_file():
+    datas.append((str(app_license), "."))
+
+installer_license = ROOT / "packaging" / "windows" / "installer" / "LICENSE"
+if installer_license.is_file():
+    datas.append((str(installer_license), "licenses/GTKwinInstaller"))
+
 # Compiled gettext translations
 for mo_file in sorted((ROOT / "po").glob("*/LC_MESSAGES/stacks.mo")):
     lang = mo_file.parent.parent.name

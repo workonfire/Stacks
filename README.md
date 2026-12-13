@@ -10,7 +10,7 @@
   <p>
     <img src="https://img.shields.io/badge/GTK-4-4a86cf?style=plastic" alt="GTK 4" />
     <img src="https://img.shields.io/badge/Python-3.10%2B-3776ab?style=plastic" alt="Python 3.10+" />
-    <img src="https://img.shields.io/badge/license-MIT-2ecc71?style=plastic" alt="MIT License" />
+    <img src="https://img.shields.io/badge/license-GPLv3-2ecc71?style=plastic" alt="GNU GPL v3 License" />
   </p>
 </div>
 
@@ -205,4 +205,4 @@ stackslib-server --host 127.0.0.1 --port 8765
 
 ## License
 
-This project is licensed under the **MIT License**. Powered by [`stackslib`](https://github.com/workonfire/stackslib).
+This project is licensed under the **GNU General Public License v3.0**. Powered by [`stackslib`](https://github.com/workonfire/stackslib).

@@ -17,7 +17,7 @@ def show_about(parent):
         copyright="© 2026 workonfire",
         website="https://github.com/workonfire/Stacks",
         issue_url="https://github.com/workonfire/Stacks/issues",
-        license_type=Gtk.License.MIT_X11,
+        license_type=Gtk.License.GPL_3_0,
     )
     about.add_legal_section(
         "GTKwinInstaller",
