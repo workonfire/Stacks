@@ -5,6 +5,7 @@ gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 
 from gi.repository import Gtk, Adw, GLib
+from ...game.difficulty import ai_difficulty_css_class, format_ai_difficulty
 from ...game.stats import GameStats, PlayerStanding
 from ...i18n import _
 
@@ -165,7 +166,30 @@ class GameSummaryView(Gtk.Box):
                     badge.add_css_class("summary-rank-second")
                 elif rank == 3:
                     badge.add_css_class("summary-rank-third")
-                row.add_suffix(badge)
+
+                difficulty_label = (
+                    format_ai_difficulty(standing.ai_difficulty)
+                    if standing.is_computer
+                    else None
+                )
+                if difficulty_label is not None:
+                    suffix_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+                    suffix_box.set_valign(Gtk.Align.CENTER)
+
+                    difficulty_pill = Gtk.Label(label=difficulty_label)
+                    difficulty_pill.set_valign(Gtk.Align.CENTER)
+                    difficulty_pill.add_css_class("summary-difficulty-pill")
+                    diff_class = ai_difficulty_css_class(standing.ai_difficulty)
+                    if diff_class is not None:
+                        difficulty_pill.add_css_class(diff_class)
+                    difficulty_pill.set_tooltip_text(
+                        _("AI difficulty: {difficulty}").format(difficulty=difficulty_label)
+                    )
+                    suffix_box.append(difficulty_pill)
+                    suffix_box.append(badge)
+                    row.add_suffix(suffix_box)
+                else:
+                    row.add_suffix(badge)
 
                 standings_group.add(row)
             self.content_box.append(standings_group)

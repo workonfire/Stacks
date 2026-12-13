@@ -6,10 +6,14 @@ from pathlib import Path
 import sys
 from typing import Any, Optional
 
+from stackslib.enums import AIDifficulty
 from stackslib.exceptions import InvalidRulesError
 from stackslib.rules import DEFAULT_RULES, normalize_rules
 
 SETTINGS_FILENAME = "settings.json"
+
+AI_DIFFICULTY_OPTIONS = ("easy", "medium", "hard")
+DEFAULT_AI_DIFFICULTY = "medium"
 
 COMPUTER_SPEED_OPTIONS = ("slow", "normal", "fast", "instant")
 COMPUTER_SPEED_DELAYS_MS: dict[str, tuple[int, int, int]] = {
@@ -46,7 +50,22 @@ class MultiplayerConnectSettings:
 @dataclass
 class SingleplayerSettings:
     opponents: int = 1
+    ai_difficulty: str = DEFAULT_AI_DIFFICULTY
     rules: dict[str, Any] = field(default_factory=lambda: dict(DEFAULT_RULES))
+
+
+def normalize_ai_difficulty(
+    value: Any,
+    *,
+    default: Optional[str] = DEFAULT_AI_DIFFICULTY,
+) -> Optional[str]:
+    if isinstance(value, AIDifficulty):
+        return value.name.lower()
+    if isinstance(value, str):
+        normalized = value.strip().lower()
+        if normalized in AI_DIFFICULTY_OPTIONS:
+            return normalized
+    return default
 
 
 def get_settings_path() -> Path:
@@ -157,6 +176,11 @@ def load_singleplayer_settings(path: Optional[Path] = None) -> SingleplayerSetti
     else:
         opponents = 1
 
+    ai_difficulty = (
+        normalize_ai_difficulty(section.get("ai_difficulty"), default=DEFAULT_AI_DIFFICULTY)
+        or DEFAULT_AI_DIFFICULTY
+    )
+
     rules = dict(DEFAULT_RULES)
     raw_rules = section.get("rules")
     if isinstance(raw_rules, dict):
@@ -168,7 +192,11 @@ def load_singleplayer_settings(path: Optional[Path] = None) -> SingleplayerSetti
             except InvalidRulesError:
                 continue
 
-    return SingleplayerSettings(opponents=opponents, rules=rules)
+    return SingleplayerSettings(
+        opponents=opponents,
+        ai_difficulty=ai_difficulty,
+        rules=rules,
+    )
 
 
 def save_singleplayer_settings(
@@ -180,9 +208,15 @@ def save_singleplayer_settings(
     except InvalidRulesError:
         normalized_rules = dict(DEFAULT_RULES)
 
+    ai_difficulty = (
+        normalize_ai_difficulty(settings.ai_difficulty, default=DEFAULT_AI_DIFFICULTY)
+        or DEFAULT_AI_DIFFICULTY
+    )
+
     data = _read_settings_dict(path)
     data["singleplayer"] = {
         "opponents": max(1, min(5, int(settings.opponents))),
+        "ai_difficulty": ai_difficulty,
         "rules": normalized_rules,
     }
     _write_settings_dict(data, path)

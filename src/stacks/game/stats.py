@@ -2,6 +2,7 @@ from dataclasses import dataclass, field
 import time
 from typing import Any, Optional
 from stackslib.game import Card, Game, Player
+from ..settings import normalize_ai_difficulty
 from .cards import SPECIAL_CARD_TYPES
 
 
@@ -11,6 +12,7 @@ class PlayerStanding:
     cards_left: int
     is_winner: bool
     is_computer: bool = False
+    ai_difficulty: Optional[str] = None
 
 
 @dataclass
@@ -93,6 +95,11 @@ class GameStatsTracker:
                 cards_left=len(p.hand),
                 is_winner=(p == winner),
                 is_computer=bool(getattr(p, "is_computer", False)),
+                ai_difficulty=(
+                    normalize_ai_difficulty(getattr(p, "ai_difficulty", None), default=None)
+                    if getattr(p, "is_computer", False)
+                    else None
+                ),
             )
             for p in ordered_players
         ]
@@ -138,6 +145,11 @@ class GameStatsTracker:
                     and str(p.get("name", "")).lower() == effective_winner_key
                 ),
                 is_computer=bool(p.get("is_computer", False)),
+                ai_difficulty=(
+                    normalize_ai_difficulty(p.get("ai_difficulty"), default=None)
+                    if p.get("is_computer", False)
+                    else None
+                ),
             )
             for p in ordered
         ]

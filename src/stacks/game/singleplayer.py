@@ -1,4 +1,4 @@
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 import logging
 from typing import Any, Optional
 from stackslib.enums import CardColor, CardType, GameEventType
@@ -284,6 +284,14 @@ class SingleplayerSession:
 
         logging.debug(f"[COLOR] Player chose color: {color.name}")
         self.set_top_card_color(color)
+        if (
+            hasattr(self.game, "history")
+            and self.game.history
+            and self.game.history[-1].action == "play"
+            and self.game.history[-1].player_name == self.human_player.name
+            and self.game.history[-1].chosen_color is None
+        ):
+            self.game.history[-1] = replace(self.game.history[-1], chosen_color=color)
         banner = BannerFeedback(
             message=format_color_choice_message(
                 self.human_player.name,
@@ -421,15 +429,26 @@ class SingleplayerSession:
             prev_counts = {p: len(p.hand) for p in self.game.players}
             target_player = self.game.next_turn
 
-            playable_cards = Turn(self.game).playable_cards
+            turn = Turn(self.game)
+            playable_cards = turn.playable_cards
+            difficulty_name = (
+                actor.ai_difficulty.name.lower()
+                if hasattr(actor, "ai_difficulty") and actor.ai_difficulty is not None
+                else "medium"
+            )
             logging.debug(
-                f"[COMPUTER] {actor.name} has {len(playable_cards)} playable card(s): "
+                f"[COMPUTER] {actor.name} ({difficulty_name}) has {len(playable_cards)} playable card(s): "
                 f"{[repr(c) for c in playable_cards]}"
             )
 
-            if playable_cards:
-                card_to_play = playable_cards[0]
-                event = self.game.play(card_to_play, actor)
+            decision = turn.choose_decision()
+            if decision is not None:
+                card_to_play = decision.card
+                event = self.game.play(
+                    card_to_play,
+                    actor,
+                    chosen_color=decision.chosen_color,
+                )
                 feedback, total_played, underlays = self._build_play_result(
                     actor,
                     card_to_play,

@@ -72,6 +72,21 @@
     font-weight: 700;
 }
 
+.lobby-bot-pill.difficulty-easy {
+    background-color: color-mix(in srgb, var(--success-bg-color) 18%, transparent);
+    color: var(--success-color);
+}
+
+.lobby-bot-pill.difficulty-medium {
+    background-color: color-mix(in srgb, var(--accent-bg-color) 16%, transparent);
+    color: var(--accent-color);
+}
+
+.lobby-bot-pill.difficulty-hard {
+    background-color: color-mix(in srgb, var(--error-bg-color) 18%, transparent);
+    color: var(--error-color);
+}
+
 .lobby-rules-custom,
 .lobby-rules-custom > button {
     background-color: color-mix(in srgb, var(--accent-bg-color) 16%, transparent);

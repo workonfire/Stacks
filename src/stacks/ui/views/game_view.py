@@ -12,7 +12,7 @@ from ...game.singleplayer import SingleplayerActionResult, SingleplayerSession
 from ...game.stats import GameStats, GameStatsTracker
 from ...i18n import _
 from ...multiplayer.state import MultiplayerGameState, StateUpdateResult
-from ...settings import COMPUTER_SPEED_DELAYS_MS, AppPreferences
+from ...settings import COMPUTER_SPEED_DELAYS_MS, AppPreferences, normalize_ai_difficulty
 from ..widgets.card_flight import CardFlightAnimator
 from ..widgets.color_picker_dialog import show_color_picker_dialog
 from ..widgets.dialogs import show_error_dialog
@@ -429,7 +429,17 @@ class GameView(Gtk.Box):
             self._clear_players_box()
             for p_data in result.players_data:
                 name = str(p_data.get("name", ""))
-                p_obj = Player(name, is_computer=bool(p_data.get("is_computer", False)))
+                is_computer = bool(p_data.get("is_computer", False))
+                ai_difficulty = (
+                    normalize_ai_difficulty(p_data.get("ai_difficulty"), default=None)
+                    if is_computer
+                    else None
+                )
+                p_obj = Player(
+                    name,
+                    is_computer=is_computer,
+                    ai_difficulty=ai_difficulty,
+                )
                 initial = result.prev_counts.get(name, int(p_data.get("cards", 0)))
                 card_widget = PlayerCard(p_obj, initial_count=initial)
                 self.player_cards[name] = card_widget

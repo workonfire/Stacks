@@ -6,8 +6,10 @@ gi.require_version("Adw", "1")
 
 from gi.repository import Adw, Gtk
 from stackslib.exceptions import InvalidRulesError
+from ...game.difficulty import ai_difficulty_labels
 from ...i18n import _
 from ...multiplayer.client import translate_server_error
+from ...settings import AI_DIFFICULTY_OPTIONS, DEFAULT_AI_DIFFICULTY, normalize_ai_difficulty
 from ..views.main_view import RulesPreferencesGroup
 from .dialogs import _attach_spin_row_enter_submit
 
@@ -121,13 +123,16 @@ class RoomRulesDialog:
 
 def show_add_custom_computer_dialog(
     parent: Optional[Gtk.Window],
-    on_add_by_name: Callable[[str], None],
-    on_add_by_count: Callable[[int], None],
+    on_add_by_name: Callable[[str, str], None],
+    on_add_by_count: Callable[[int, str], None],
+    initial_difficulty: str = DEFAULT_AI_DIFFICULTY,
 ):
     dialog = Adw.MessageDialog()
     dialog.set_heading(_("Add Computer Players"))
     dialog.set_body(
-        _("Enter an optional custom name for one computer, or choose how many computers to add.")
+        _(
+            "Enter an optional custom name for one computer, or choose how many computers to add and their AI difficulty."
+        )
     )
 
     prefs_group = Adw.PreferencesGroup()
@@ -142,6 +147,16 @@ def show_add_custom_computer_dialog(
     count_spin.set_adjustment(Gtk.Adjustment(value=1, lower=1, upper=10, step_increment=1))
     count_spin.set_digits(0)
     prefs_group.add(count_spin)
+
+    difficulty_row = Adw.ComboRow()
+    difficulty_row.set_title(_("AI difficulty"))
+    difficulty_row.set_model(Gtk.StringList.new(ai_difficulty_labels()))
+    normalized_initial = (
+        normalize_ai_difficulty(initial_difficulty, default=DEFAULT_AI_DIFFICULTY)
+        or DEFAULT_AI_DIFFICULTY
+    )
+    difficulty_row.set_selected(AI_DIFFICULTY_OPTIONS.index(normalized_initial))
+    prefs_group.add(difficulty_row)
 
     def _on_name_changed(entry):
         has_name = bool(entry.get_text().strip())
@@ -176,11 +191,17 @@ def show_add_custom_computer_dialog(
         if response != "add":
             return
         count_spin.update()
+        selected_idx = int(difficulty_row.get_selected())
+        difficulty = (
+            AI_DIFFICULTY_OPTIONS[selected_idx]
+            if 0 <= selected_idx < len(AI_DIFFICULTY_OPTIONS)
+            else DEFAULT_AI_DIFFICULTY
+        )
         custom_name = name_entry.get_text().strip()
         if custom_name:
-            on_add_by_name(custom_name)
+            on_add_by_name(custom_name, difficulty)
         else:
-            on_add_by_count(int(count_spin.get_value()))
+            on_add_by_count(int(count_spin.get_value()), difficulty)
 
     dialog.connect("response", _on_response)
     dialog.present()

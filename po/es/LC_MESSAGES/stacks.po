@@ -1173,3 +1173,36 @@ msgstr "Sentido del turno: antihorario (de derecha a izquierda)"
 
 msgid "Last card!"
 msgstr "¡Última carta!"
+
+msgid "Easy"
+msgstr "Fácil"
+
+msgid "Medium"
+msgstr "Media"
+
+msgid "Hard"
+msgstr "Difícil"
+
+msgid "AI difficulty"
+msgstr "Dificultad de la IA"
+
+msgid "How smart the computer opponents play"
+msgstr "Qué tan inteligentes juegan los oponentes controlados por la computadora"
+
+msgid "AI difficulty: {difficulty}"
+msgstr "Dificultad de la IA: {difficulty}"
+
+msgid "Computer ({difficulty})"
+msgstr "Computadora ({difficulty})"
+
+msgid "Custom…"
+msgstr "Personalizado…"
+
+msgid "Choose AI difficulty or custom options"
+msgstr "Elige la dificultad de la IA u opciones personalizadas"
+
+msgid "Enter an optional custom name for one computer, or choose how many computers to add and their AI difficulty."
+msgstr "Introduce un nombre personalizado opcional para una computadora o elige cuántas computadoras añadir y su dificultad de IA."
+
+msgid "Invalid AI difficulty. Choose Easy, Medium, or Hard."
+msgstr "Dificultad de IA no válida. Elige Fácil, Media o Difícil."

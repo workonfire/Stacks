@@ -3,6 +3,7 @@ import json
 from typing import Any, Optional
 from stackslib.rules import DEFAULT_RULES
 from ..i18n import _
+from ..settings import normalize_ai_difficulty
 from .client import (
     should_notify_info,
     should_show_info_in_chat,
@@ -66,9 +67,16 @@ class LobbyState:
             if key in seen:
                 continue
             seen.add(key)
+            is_computer = bool(player.get("is_computer", False))
+            ai_difficulty = (
+                normalize_ai_difficulty(player.get("ai_difficulty"), default=None)
+                if is_computer
+                else None
+            )
             deduped.append({
                 "name": name,
-                "is_computer": bool(player.get("is_computer", False)),
+                "is_computer": is_computer,
+                "ai_difficulty": ai_difficulty,
             })
         self.players = deduped
 
@@ -76,21 +84,41 @@ class LobbyState:
         merged: list[dict[str, Any]] = []
         seen: set[str] = set()
 
-        def add_player(raw_name: Any, is_computer: bool = False):
+        def add_player(
+            raw_name: Any,
+            is_computer: bool = False,
+            ai_difficulty: Any = None,
+        ):
             name = str(raw_name or "").strip()
             if not name:
                 return
             key = name.lower()
             if key not in seen:
                 seen.add(key)
-                merged.append({"name": name, "is_computer": bool(is_computer)})
+                merged.append({
+                    "name": name,
+                    "is_computer": bool(is_computer),
+                    "ai_difficulty": (
+                        normalize_ai_difficulty(ai_difficulty, default=None)
+                        if is_computer
+                        else None
+                    ),
+                })
 
         for player in state.get("players") or []:
-            add_player(player.get("name"), bool(player.get("is_computer", False)))
+            add_player(
+                player.get("name"),
+                bool(player.get("is_computer", False)),
+                player.get("ai_difficulty"),
+            )
         for player in self.players:
-            add_player(player.get("name"), bool(player.get("is_computer", False)))
+            add_player(
+                player.get("name"),
+                bool(player.get("is_computer", False)),
+                player.get("ai_difficulty"),
+            )
         you_info = state.get("you") or {}
-        add_player(you_info.get("name") or self.player_name, False)
+        add_player(you_info.get("name") or self.player_name, False, None)
 
         self.players = merged
 
@@ -102,7 +130,11 @@ class LobbyState:
         if stripped.endswith(joined_suffix):
             name = stripped[: -len(joined_suffix)].strip()
             if name and not any(p["name"].lower() == name.lower() for p in self.players):
-                self.players.append({"name": name, "is_computer": False})
+                self.players.append({
+                    "name": name,
+                    "is_computer": False,
+                    "ai_difficulty": None,
+                })
                 return True
         elif stripped.endswith(left_suffix):
             name = stripped[: -len(left_suffix)].strip()

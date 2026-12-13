@@ -6,10 +6,12 @@ import gi
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 
-from gi.repository import Gtk, Adw
+from gi.repository import Gtk, Adw, Gio
+from ...game.difficulty import ai_difficulty_css_class, format_ai_difficulty
 from ...i18n import _, _n
 from ...multiplayer.client import MultiplayerClient, parse_server_uri
 from ...multiplayer.lobby import LobbyState
+from ...settings import AI_DIFFICULTY_OPTIONS, DEFAULT_AI_DIFFICULTY
 from ..widgets.chat_popover import ChatPanel
 from ..widgets.room_dialogs import RoomRulesDialog, show_add_custom_computer_dialog
 
@@ -68,9 +70,26 @@ class MultiplayerRoomView(Gtk.Box):
             on_send_error=lambda msg: self._append_system_message(msg, is_error=True),
         )
 
+        self._setup_lobby_actions()
         self._build_layout()
         self._sync_rules_button_style()
         self._update_players()
+
+    def _setup_lobby_actions(self):
+        action_group = Gio.SimpleActionGroup()
+        for difficulty in AI_DIFFICULTY_OPTIONS:
+            action = Gio.SimpleAction.new(f"add-computer-{difficulty}", None)
+            action.connect(
+                "activate",
+                lambda _a, _p, d=difficulty: self.client.send_add_computer(difficulty=d),
+            )
+            action_group.add_action(action)
+
+        custom_action = Gio.SimpleAction.new("add-custom-computer", None)
+        custom_action.connect("activate", lambda _a, _p: self.on_add_custom_computer(None))
+        action_group.add_action(custom_action)
+
+        self.insert_action_group("lobby", action_group)
 
     @property
     def connected(self) -> bool:
@@ -191,28 +210,36 @@ class MultiplayerRoomView(Gtk.Box):
         players_scroll.set_child(self.players_list)
         players_panel.append(players_scroll)
 
-        computer_controls = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=0)
-        computer_controls.add_css_class("linked")
+        computer_menu = Gio.Menu()
+        difficulty_section = Gio.Menu()
+        for difficulty in AI_DIFFICULTY_OPTIONS:
+            label = format_ai_difficulty(difficulty) or difficulty.capitalize()
+            difficulty_section.append(label, f"lobby.add-computer-{difficulty}")
+        computer_menu.append_section(_("AI difficulty"), difficulty_section)
+
+        custom_section = Gio.Menu()
+        custom_section.append(_("Custom…"), "lobby.add-custom-computer")
+        computer_menu.append_section(None, custom_section)
 
         add_bot_content = Adw.ButtonContent()
         add_bot_content.set_icon_name("list-add-symbolic")
         add_bot_content.set_label(_("Add Computer"))
 
-        self.add_computer_btn = Gtk.Button()
+        self.add_computer_btn = Adw.SplitButton()
         self.add_computer_btn.set_child(add_bot_content)
+        self.add_computer_btn.set_menu_model(computer_menu)
         self.add_computer_btn.set_hexpand(True)
         self.add_computer_btn.set_sensitive(False)
         self.add_computer_btn.set_tooltip_text(_("Add a computer player to the room"))
-        self.add_computer_btn.connect("clicked", lambda _b: self.client.send_add_computer())
-        computer_controls.append(self.add_computer_btn)
-
-        self.add_custom_computer_btn = Gtk.Button(icon_name="document-edit-symbolic")
-        self.add_custom_computer_btn.set_sensitive(False)
-        self.add_custom_computer_btn.set_tooltip_text(_("Add computer with custom name or count"))
-        self.add_custom_computer_btn.connect("clicked", self.on_add_custom_computer)
-        computer_controls.append(self.add_custom_computer_btn)
-
-        players_panel.append(computer_controls)
+        if hasattr(self.add_computer_btn, "set_dropdown_tooltip"):
+            self.add_computer_btn.set_dropdown_tooltip(
+                _("Choose AI difficulty or custom options")
+            )
+        self.add_computer_btn.connect(
+            "clicked",
+            lambda _b: self.client.send_add_computer(difficulty=DEFAULT_AI_DIFFICULTY),
+        )
+        players_panel.append(self.add_computer_btn)
         return players_panel
 
     def _build_chat_card(self) -> Gtk.Box:
@@ -312,8 +339,14 @@ class MultiplayerRoomView(Gtk.Box):
         parent = root if isinstance(root, Gtk.Window) else None
         show_add_custom_computer_dialog(
             parent=parent,
-            on_add_by_name=lambda name: self.client.send_add_computer(name=name),
-            on_add_by_count=lambda count: self.client.send_add_computer(count=count),
+            on_add_by_name=lambda name, difficulty: self.client.send_add_computer(
+                name=name,
+                difficulty=difficulty,
+            ),
+            on_add_by_count=lambda count, difficulty: self.client.send_add_computer(
+                count=count,
+                difficulty=difficulty,
+            ),
         )
 
     def _handle_join_succeeded(
@@ -373,7 +406,6 @@ class MultiplayerRoomView(Gtk.Box):
         has_enough_humans = self.lobby.human_players_count() >= 2
         self.chat_panel.set_connected(self.lobby.connected)
         self.add_computer_btn.set_sensitive(can_manage_lobby)
-        self.add_custom_computer_btn.set_sensitive(can_manage_lobby)
         self.start_game_btn.set_sensitive(can_manage_lobby and has_enough_humans)
         for btn in self._remove_computer_buttons:
             btn.set_sensitive(can_manage_lobby)
@@ -384,6 +416,8 @@ class MultiplayerRoomView(Gtk.Box):
         name = str(player.get("name", ""))
         is_computer = bool(player.get("is_computer", False))
         is_self = not is_computer and name.lower() == self.player_name
+        ai_difficulty = player.get("ai_difficulty") if is_computer else None
+        difficulty_label = format_ai_difficulty(ai_difficulty) if is_computer else None
 
         action_row = Adw.ActionRow()
         action_row.set_use_markup(False)
@@ -404,9 +438,16 @@ class MultiplayerRoomView(Gtk.Box):
             suffix_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
             suffix_box.set_valign(Gtk.Align.CENTER)
 
-            bot_pill = Gtk.Label(label=_("Bot"))
+            bot_pill = Gtk.Label(label=difficulty_label or _("Bot"))
             bot_pill.set_valign(Gtk.Align.CENTER)
             bot_pill.add_css_class("lobby-bot-pill")
+            if difficulty_label is not None:
+                diff_class = ai_difficulty_css_class(ai_difficulty)
+                if diff_class is not None:
+                    bot_pill.add_css_class(diff_class)
+                bot_pill.set_tooltip_text(
+                    _("Computer ({difficulty})").format(difficulty=difficulty_label)
+                )
             suffix_box.append(bot_pill)
 
             remove_btn = Gtk.Button(icon_name="window-close-symbolic")

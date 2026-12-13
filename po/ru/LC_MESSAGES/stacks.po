@@ -1194,3 +1194,36 @@ msgstr "Направление хода: против часовой стрел�
 
 msgid "Last card!"
 msgstr "Последняя карта!"
+
+msgid "Easy"
+msgstr "Лёгкий"
+
+msgid "Medium"
+msgstr "Средний"
+
+msgid "Hard"
+msgstr "Сложный"
+
+msgid "AI difficulty"
+msgstr "Сложность ИИ"
+
+msgid "How smart the computer opponents play"
+msgstr "Насколько умно играют компьютерные соперники"
+
+msgid "AI difficulty: {difficulty}"
+msgstr "Сложность ИИ: {difficulty}"
+
+msgid "Computer ({difficulty})"
+msgstr "Компьютер ({difficulty})"
+
+msgid "Custom…"
+msgstr "Настроить…"
+
+msgid "Choose AI difficulty or custom options"
+msgstr "Выберите сложность ИИ или дополнительные параметры"
+
+msgid "Enter an optional custom name for one computer, or choose how many computers to add and their AI difficulty."
+msgstr "Введите необязательное имя для одного компьютера или выберите количество компьютеров и сложность их ИИ."
+
+msgid "Invalid AI difficulty. Choose Easy, Medium, or Hard."
+msgstr "Неверная сложность ИИ. Выберите Лёгкий, Средний или Сложный."

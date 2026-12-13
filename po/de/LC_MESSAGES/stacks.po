@@ -1173,3 +1173,36 @@ msgstr "Spielrichtung: gegen den Uhrzeigersinn (von rechts nach links)"
 
 msgid "Last card!"
 msgstr "Letzte Karte!"
+
+msgid "Easy"
+msgstr "Einfach"
+
+msgid "Medium"
+msgstr "Mittel"
+
+msgid "Hard"
+msgstr "Schwer"
+
+msgid "AI difficulty"
+msgstr "KI-Schwierigkeit"
+
+msgid "How smart the computer opponents play"
+msgstr "Wie klug die Computergegner spielen"
+
+msgid "AI difficulty: {difficulty}"
+msgstr "KI-Schwierigkeit: {difficulty}"
+
+msgid "Computer ({difficulty})"
+msgstr "Computer ({difficulty})"
+
+msgid "Custom…"
+msgstr "Benutzerdefiniert…"
+
+msgid "Choose AI difficulty or custom options"
+msgstr "KI-Schwierigkeit oder benutzerdefinierte Optionen wählen"
+
+msgid "Enter an optional custom name for one computer, or choose how many computers to add and their AI difficulty."
+msgstr "Gib optional einen eigenen Namen für einen Computer ein oder wähle aus, wie viele Computer und mit welcher KI-Schwierigkeit sie hinzugefügt werden."
+
+msgid "Invalid AI difficulty. Choose Easy, Medium, or Hard."
+msgstr "Ungültige KI-Schwierigkeit. Wähle Einfach, Mittel oder Schwer."

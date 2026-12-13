@@ -10,11 +10,13 @@ from stackslib.enums import CardColor
 from stackslib.game import Card
 from stackslib.protocol import card_to_dict
 from ..i18n import _, _n
+from ..settings import normalize_ai_difficulty
 
 _DREW_INFO_RE = re.compile(r"\bdrew\s+(?:a\s+card|\d+\s+cards)\b", re.IGNORECASE)
 _MUST_DRAW_ERROR_RE = re.compile(
     r"^You must play a draw card or draw (\d+) cards?\.$"
 )
+_INVALID_DIFFICULTY_ERROR_RE = re.compile(r"^Invalid AI difficulty: .+$")
 
 
 def build_server_uri(address: str, port: Optional[int] = None) -> str:
@@ -183,6 +185,8 @@ def translate_server_error(text: str) -> str:
             "You must play a draw card or draw {count} cards.",
             count,
         ).format(count=count)
+    if _INVALID_DIFFICULTY_ERROR_RE.match(stripped) is not None:
+        return _("Invalid AI difficulty. Choose Easy, Medium, or Hard.")
     return text
 
 
@@ -241,7 +245,12 @@ class MultiplayerClient:
     def send_reset_rules(self):
         self.send({"action": "reset_rules"})
 
-    def send_add_computer(self, count: int = 1, name: Optional[str] = None):
+    def send_add_computer(
+        self,
+        count: int = 1,
+        name: Optional[str] = None,
+        difficulty: Optional[str] = None,
+    ):
         payload: dict[str, Any] = {"action": "add_computer"}
         if name is not None:
             cleaned = name.strip()
@@ -249,6 +258,9 @@ class MultiplayerClient:
                 payload["name"] = cleaned
         elif count != 1:
             payload["count"] = count
+        normalized_difficulty = normalize_ai_difficulty(difficulty, default=None)
+        if normalized_difficulty is not None:
+            payload["difficulty"] = normalized_difficulty
         self.send(payload)
 
     def send_remove_computer(self, name: Optional[str] = None):

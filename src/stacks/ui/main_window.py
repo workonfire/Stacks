@@ -12,7 +12,12 @@ from stackslib.game import Game, Player
 from stackslib.rules import DEFAULT_RULES, normalize_rules
 from ..game.stats import GameStats
 from ..i18n import _
-from ..settings import AppPreferences, load_app_preferences
+from ..settings import (
+    DEFAULT_AI_DIFFICULTY,
+    AppPreferences,
+    load_app_preferences,
+    normalize_ai_difficulty,
+)
 from .multiplayer_coordinator import MultiplayerCoordinator
 from .update_controller import UpdateController
 from .views.game_summary_view import GameSummaryView
@@ -60,6 +65,7 @@ class MainWindow(Adw.ApplicationWindow):
         self._last_game_settings: dict[str, Any] = {
             "rules": dict(DEFAULT_RULES),
             "opponents": 1,
+            "ai_difficulty": DEFAULT_AI_DIFFICULTY,
             "vs_computer": True,
             "is_multiplayer": False,
         }
@@ -496,6 +502,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.start_game(
             rules=rules,
             opponents=self.singleplayer_setup_view.get_opponents_count(),
+            ai_difficulty=self.singleplayer_setup_view.get_ai_difficulty(),
             vs_computer=True,
             is_multiplayer=False,
         )
@@ -504,6 +511,7 @@ class MainWindow(Adw.ApplicationWindow):
         self,
         rules: dict[str, Any],
         opponents: int = 1,
+        ai_difficulty: str = DEFAULT_AI_DIFFICULTY,
         vs_computer: bool = True,
         is_multiplayer: bool = False,
     ):
@@ -514,14 +522,19 @@ class MainWindow(Adw.ApplicationWindow):
             return
 
         opponents = max(1, int(opponents))
+        normalized_difficulty = (
+            normalize_ai_difficulty(ai_difficulty, default=DEFAULT_AI_DIFFICULTY)
+            or DEFAULT_AI_DIFFICULTY
+        )
         logging.debug(
-            f"[GAME] New game started: {opponents} opponent(s), rules={normalized_rules}, "
-            f"vs_computer={vs_computer}, multiplayer={is_multiplayer}"
+            f"[GAME] New game started: {opponents} opponent(s), difficulty={normalized_difficulty}, "
+            f"rules={normalized_rules}, vs_computer={vs_computer}, multiplayer={is_multiplayer}"
         )
 
         self._last_game_settings = {
             "rules": dict(normalized_rules),
             "opponents": opponents,
+            "ai_difficulty": normalized_difficulty,
             "vs_computer": vs_computer,
             "is_multiplayer": is_multiplayer,
         }
@@ -529,10 +542,14 @@ class MainWindow(Adw.ApplicationWindow):
         human = Player(_("You"), is_computer=False)
         if vs_computer:
             ai_players = (
-                [Player(_("Computer"), is_computer=True)]
+                [Player(_("Computer"), is_computer=True, ai_difficulty=normalized_difficulty)]
                 if opponents == 1
                 else [
-                    Player(_("Computer {number}").format(number=i), is_computer=True)
+                    Player(
+                        _("Computer {number}").format(number=i),
+                        is_computer=True,
+                        ai_difficulty=normalized_difficulty,
+                    )
                     for i in range(1, opponents + 1)
                 ]
             )

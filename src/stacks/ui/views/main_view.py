@@ -7,8 +7,11 @@ gi.require_version('Adw', '1')
 from gi.repository import Gtk, Adw
 from stackslib.exceptions import InvalidRulesError
 from stackslib.rules import DEFAULT_RULES, normalize_rules
+from ...game.difficulty import ai_difficulty_labels
 from ...i18n import _
 from ...settings import (
+    AI_DIFFICULTY_OPTIONS,
+    DEFAULT_AI_DIFFICULTY,
     SingleplayerSettings,
     load_singleplayer_settings,
     save_singleplayer_settings,
@@ -86,6 +89,7 @@ class RulesPreferencesGroup(Adw.PreferencesGroup):
     def __init__(self, include_opponents: bool = False, *, rules_expanded: bool = False):
         super().__init__()
         self.opponents_spin: Adw.SpinRow | None = None
+        self.ai_difficulty_row: Adw.ComboRow | None = None
 
         if include_opponents:
             self.opponents_spin = Adw.SpinRow()
@@ -96,6 +100,15 @@ class RulesPreferencesGroup(Adw.PreferencesGroup):
             )
             self.opponents_spin.set_digits(0)
             self.add(self.opponents_spin)
+
+            self.ai_difficulty_row = Adw.ComboRow()
+            self.ai_difficulty_row.set_title(_("AI difficulty"))
+            self.ai_difficulty_row.set_subtitle(_("How smart the computer opponents play"))
+            self.ai_difficulty_row.set_model(Gtk.StringList.new(ai_difficulty_labels()))
+            self.ai_difficulty_row.set_selected(
+                AI_DIFFICULTY_OPTIONS.index(DEFAULT_AI_DIFFICULTY)
+            )
+            self.add(self.ai_difficulty_row)
 
         self.cards_spin = Adw.SpinRow()
         self.cards_spin.set_title(_("Starting cards"))
@@ -295,6 +308,7 @@ class SingleplayerSetupView(Gtk.Box):
         content_box.append(self.rules_group)
 
         self.opponents_spin = self.rules_group.opponents_spin
+        self.ai_difficulty_row = self.rules_group.ai_difficulty_row
         self.cards_spin = self.rules_group.cards_spin
         self.card_stacking = self.rules_group.card_stacking
         self.draw_card_stacking = self.rules_group.draw_card_stacking
@@ -340,6 +354,12 @@ class SingleplayerSetupView(Gtk.Box):
         try:
             if self.opponents_spin is not None:
                 self.opponents_spin.set_value(saved.opponents)
+            if self.ai_difficulty_row is not None:
+                try:
+                    difficulty_idx = AI_DIFFICULTY_OPTIONS.index(saved.ai_difficulty)
+                except ValueError:
+                    difficulty_idx = AI_DIFFICULTY_OPTIONS.index(DEFAULT_AI_DIFFICULTY)
+                self.ai_difficulty_row.set_selected(difficulty_idx)
             self.rules_group.set_rules(saved.rules)
         finally:
             self._loading_settings = False
@@ -347,6 +367,8 @@ class SingleplayerSetupView(Gtk.Box):
     def _connect_settings_signals(self):
         if self.opponents_spin is not None:
             self.opponents_spin.connect("notify::value", self._on_setting_changed)
+        if self.ai_difficulty_row is not None:
+            self.ai_difficulty_row.connect("notify::selected", self._on_setting_changed)
         self.cards_spin.connect("notify::value", self._on_setting_changed)
         self.card_stacking.connect("notify::active", self._on_setting_changed)
         self.draw_card_stacking.connect("notify::active", self._on_setting_changed)
@@ -371,6 +393,7 @@ class SingleplayerSetupView(Gtk.Box):
         save_singleplayer_settings(
             SingleplayerSettings(
                 opponents=self.get_opponents_count(),
+                ai_difficulty=self.get_ai_difficulty(),
                 rules=rules,
             )
         )
@@ -378,6 +401,14 @@ class SingleplayerSetupView(Gtk.Box):
     def get_opponents_count(self) -> int:
         assert self.opponents_spin is not None
         return int(self.opponents_spin.get_value())
+
+    def get_ai_difficulty(self) -> str:
+        if self.ai_difficulty_row is None:
+            return DEFAULT_AI_DIFFICULTY
+        idx = int(self.ai_difficulty_row.get_selected())
+        if 0 <= idx < len(AI_DIFFICULTY_OPTIONS):
+            return AI_DIFFICULTY_OPTIONS[idx]
+        return DEFAULT_AI_DIFFICULTY
 
     def get_rules(self) -> dict[str, Any]:
         return self.rules_group.get_rules()
