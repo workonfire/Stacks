@@ -8,7 +8,7 @@ from gi.repository import Gtk, Adw, GLib
 from ...game.difficulty import ai_difficulty_css_class, format_ai_difficulty
 from ...game.stats import GameStats, PlayerStanding
 from ...i18n import _, _n
-from ..widgets.game_widgets import create_mini_card
+from ..widgets.card_widgets import create_mini_card
 from ..widgets.history_panel import show_match_history_dialog
 
 
@@ -92,6 +92,22 @@ class GameSummaryView(Gtk.Box):
 
     def _is_colorblind_mode(self) -> bool:
         return bool(self.get_colorblind_mode()) if self.get_colorblind_mode is not None else False
+
+    def clear(self):
+        if self._scroll_top_idle_id is not None:
+            GLib.source_remove(self._scroll_top_idle_id)
+            self._scroll_top_idle_id = None
+        if self._stats is None and self.content_box.get_first_child() is None:
+            return
+        self._stats = None
+        self.play_again_btn = None
+        self.back_to_menu_btn = None
+        self.back_to_lobby_btn = None
+        child = self.content_box.get_first_child()
+        while child is not None:
+            next_child = child.get_next_sibling()
+            self.content_box.remove(child)
+            child = next_child
 
     def refresh(self):
         if self._stats is not None:

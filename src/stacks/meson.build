@@ -5,9 +5,17 @@ py.install_sources(
     'i18n.py',
     'main.py',
     'settings.py',
-    'updater.py',
   ],
   subdir: 'stacks',
+)
+
+py.install_sources(
+  [
+    'updater/__init__.py',
+    'updater/updater.py',
+    'updater/updater_utils.py',
+  ],
+  subdir: 'stacks/updater',
 )
 
 py.install_sources(
@@ -26,6 +34,7 @@ py.install_sources(
   [
     'multiplayer/__init__.py',
     'multiplayer/client.py',
+    'multiplayer/info_parser.py',
     'multiplayer/lobby.py',
     'multiplayer/state.py',
   ],
@@ -35,9 +44,11 @@ py.install_sources(
 py.install_sources(
   [
     'ui/__init__.py',
+    'ui/ai_turn_controller.py',
     'ui/main_window.py',
     'ui/multiplayer_coordinator.py',
     'ui/update_controller.py',
+    'ui/window_actions.py',
   ],
   subdir: 'stacks/ui',
 )
@@ -58,17 +69,26 @@ py.install_sources(
     'ui/widgets/__init__.py',
     'ui/widgets/about_dialog.py',
     'ui/widgets/card_flight.py',
+    'ui/widgets/card_widgets.py',
+    'ui/widgets/chat_panel.py',
     'ui/widgets/chat_popover.py',
     'ui/widgets/color_picker_dialog.py',
     'ui/widgets/dialogs.py',
-    'ui/widgets/game_bars.py',
-    'ui/widgets/game_widgets.py',
+    'ui/widgets/game_action_bar.py',
+    'ui/widgets/hand_view.py',
+    'ui/widgets/history_items.py',
     'ui/widgets/history_panel.py',
     'ui/widgets/how_to_play_dialog.py',
+    'ui/widgets/how_to_play_examples.py',
+    'ui/widgets/lobby_players_panel.py',
     'ui/widgets/player_card.py',
+    'ui/widgets/players_strip.py',
     'ui/widgets/preferences_dialog.py',
     'ui/widgets/room_dialogs.py',
+    'ui/widgets/rules_group.py',
     'ui/widgets/shortcuts_dialog.py',
+    'ui/widgets/table_status_bar.py',
+    'ui/widgets/table_widgets.py',
     'ui/widgets/update_dialog.py',
   ],
   subdir: 'stacks/ui/widgets',

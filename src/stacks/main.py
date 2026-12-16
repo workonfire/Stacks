@@ -37,6 +37,7 @@ class StacksApplication(Adw.Application):
             flags |= Gio.ApplicationFlags.NON_UNIQUE
         super().__init__(flags=flags, **kwargs)
         self.win = None
+        self._resources_loaded = False
         app_id = os.environ.get("STACKS_APP_ID", APP_ID)
         self.set_application_id(app_id)
         GLib.set_application_name("Stacks")
@@ -79,9 +80,11 @@ class StacksApplication(Adw.Application):
             self.quit()
 
     def on_activate(self, app):
-        self.load_css()
-        self.load_icons()
-        Gtk.Window.set_default_icon_name(APP_ID)
+        if not self._resources_loaded:
+            self.load_css()
+            self.load_icons()
+            Gtk.Window.set_default_icon_name(APP_ID)
+            self._resources_loaded = True
 
         if not hasattr(self, 'win') or self.win is None:
             self.win = MainWindow(application=app)

@@ -174,128 +174,97 @@
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.34);
 }
 
-/* --- Standard palette: diagonal prism ribbon + center radial glow + directional gradients --- */
+/* --- Standard palette: shared diagonal prism ribbon + center radial glow + directional gradients --- */
+
+.card-blue,
+.card-red,
+.card-green,
+.card-yellow {
+    --card-glow: rgba(255, 255, 255, 0.28);
+    --card-ribbon-edge: rgba(255, 255, 255, 0.34);
+    --card-ribbon-fill: rgba(255, 255, 255, 0.16);
+    --card-top-sheen: rgba(255, 255, 255, 0.18);
+    background-image:
+        radial-gradient(circle at 50% 50%, var(--card-glow) 0%, rgba(255, 255, 255, 0.0) 62%),
+        linear-gradient(-26deg,
+            transparent 0% 31%,
+            var(--card-ribbon-edge) 31% 32.5%,
+            var(--card-ribbon-fill) 32.5% 67.5%,
+            var(--card-ribbon-edge) 67.5% 69%,
+            transparent 69% 100%
+        ),
+        linear-gradient(180deg, var(--card-top-sheen) 0%, rgba(255, 255, 255, 0.0) 45%),
+        linear-gradient(155deg, var(--card-grad-start) 0%, var(--card-grad-end) 100%);
+    color: white;
+}
 
 .card-blue {
     background-color: #2176d2;
-    background-image:
-        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.0) 62%),
-        linear-gradient(-26deg,
-            transparent 0%,
-            transparent 31%,
-            rgba(255, 255, 255, 0.34) 31%,
-            rgba(255, 255, 255, 0.34) 32.5%,
-            rgba(255, 255, 255, 0.16) 32.5%,
-            rgba(255, 255, 255, 0.16) 67.5%,
-            rgba(255, 255, 255, 0.34) 67.5%,
-            rgba(255, 255, 255, 0.34) 69%,
-            transparent 69%,
-            transparent 100%
-        ),
-        linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.0) 45%),
-        linear-gradient(155deg, #3b9eff 0%, #1565c0 100%);
-    color: white;
+    --card-grad-start: #3b9eff;
+    --card-grad-end: #1565c0;
 }
 
 .card-red {
     background-color: #d62828;
-    background-image:
-        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.0) 62%),
-        linear-gradient(-26deg,
-            transparent 0%,
-            transparent 31%,
-            rgba(255, 255, 255, 0.34) 31%,
-            rgba(255, 255, 255, 0.34) 32.5%,
-            rgba(255, 255, 255, 0.16) 32.5%,
-            rgba(255, 255, 255, 0.16) 67.5%,
-            rgba(255, 255, 255, 0.34) 67.5%,
-            rgba(255, 255, 255, 0.34) 69%,
-            transparent 69%,
-            transparent 100%
-        ),
-        linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.0) 45%),
-        linear-gradient(155deg, #ff5f52 0%, #c82333 100%);
-    color: white;
+    --card-grad-start: #ff5f52;
+    --card-grad-end: #c82333;
 }
 
 .card-green {
     background-color: #1ea85a;
-    background-image:
-        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.0) 62%),
-        linear-gradient(-26deg,
-            transparent 0%,
-            transparent 31%,
-            rgba(255, 255, 255, 0.34) 31%,
-            rgba(255, 255, 255, 0.34) 32.5%,
-            rgba(255, 255, 255, 0.16) 32.5%,
-            rgba(255, 255, 255, 0.16) 67.5%,
-            rgba(255, 255, 255, 0.34) 67.5%,
-            rgba(255, 255, 255, 0.34) 69%,
-            transparent 69%,
-            transparent 100%
-        ),
-        linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.0) 45%),
-        linear-gradient(155deg, #35d47a 0%, #148f4b 100%);
-    color: white;
+    --card-glow: rgba(255, 255, 255, 0.26);
+    --card-grad-start: #35d47a;
+    --card-grad-end: #148f4b;
 }
 
 .card-yellow {
     background-color: #ebb014;
-    background-image:
-        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.0) 62%),
-        linear-gradient(-26deg,
-            transparent 0%,
-            transparent 31%,
-            rgba(255, 255, 255, 0.38) 31%,
-            rgba(255, 255, 255, 0.38) 32.5%,
-            rgba(255, 255, 255, 0.18) 32.5%,
-            rgba(255, 255, 255, 0.18) 67.5%,
-            rgba(255, 255, 255, 0.38) 67.5%,
-            rgba(255, 255, 255, 0.38) 69%,
-            transparent 69%,
-            transparent 100%
-        ),
-        linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.0) 45%),
-        linear-gradient(155deg, #ffd43b 0%, #e08e00 100%);
-    color: white;
+    --card-glow: rgba(255, 255, 255, 0.30);
+    --card-ribbon-edge: rgba(255, 255, 255, 0.38);
+    --card-ribbon-fill: rgba(255, 255, 255, 0.18);
+    --card-top-sheen: rgba(255, 255, 255, 0.22);
+    --card-grad-start: #ffd43b;
+    --card-grad-end: #e08e00;
 }
 
 .card-wildcard {
+    --wild-c1: #e74c3c;
+    --wild-c2: #3498db;
+    --wild-c3: #2ecc71;
+    --wild-c4: #f39c12;
     background-color: #20242c;
     background-image:
         radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.0) 56%),
         radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.26) 0%, rgba(0, 0, 0, 0.0) 44%),
         linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.0) 42%),
         conic-gradient(from 25deg at 50% 50%,
-            #e74c3c 0deg 89.2deg,
+            var(--wild-c1) 0deg 89.2deg,
             rgba(255, 255, 255, 0.42) 89.2deg 90.8deg,
-            #3498db 90.8deg 179.2deg,
+            var(--wild-c2) 90.8deg 179.2deg,
             rgba(255, 255, 255, 0.42) 179.2deg 180.8deg,
-            #2ecc71 180.8deg 269.2deg,
+            var(--wild-c3) 180.8deg 269.2deg,
             rgba(255, 255, 255, 0.42) 269.2deg 270.8deg,
-            #f39c12 270.8deg 359.2deg,
+            var(--wild-c4) 270.8deg 359.2deg,
             rgba(255, 255, 255, 0.42) 359.2deg 360deg
         );
     color: white;
 }
 
 .card-gray {
+    --gray-c1: rgba(231, 76, 60, 0.90);
+    --gray-c2: rgba(52, 152, 219, 0.90);
+    --gray-c3: rgba(46, 204, 113, 0.90);
+    --gray-c4: rgba(243, 156, 18, 0.90);
     background-color: #20242c;
     background-image:
         radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.0) 58%),
         linear-gradient(-26deg,
-            transparent 0%,
-            transparent 26%,
-            rgba(231, 76, 60, 0.90) 26%,
-            rgba(231, 76, 60, 0.90) 38%,
-            rgba(52, 152, 219, 0.90) 38%,
-            rgba(52, 152, 219, 0.90) 50%,
-            rgba(46, 204, 113, 0.90) 50%,
-            rgba(46, 204, 113, 0.90) 62%,
-            rgba(243, 156, 18, 0.90) 62%,
-            rgba(243, 156, 18, 0.90) 74%,
-            transparent 74%,
-            transparent 100%
+            transparent 0% 26%,
+            var(--gray-c1) 26% 38%,
+            var(--gray-c2) 38% 50%,
+            var(--gray-c3) 50% 62%,
+            var(--gray-c4) 62% 74%,
+            transparent 74% 100%
         ),
         linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.0) 42%),
         linear-gradient(155deg, #343942 0%, #171a20 100%);
@@ -304,67 +273,46 @@
 
 /* --- Colorblind mode (Okabe-Ito gradients + prism + center glow + subtle background patterns) --- */
 
+.colorblind-mode .card-blue,
+.colorblind-mode .card-red,
+.colorblind-mode .card-green {
+    --cb-glow: rgba(255, 255, 255, 0.26);
+    --cb-pat-color: rgba(255, 255, 255, 0.08);
+    background-image:
+        radial-gradient(circle at 50% 47%, var(--cb-glow) 0%, rgba(255, 255, 255, 0.0) 60%),
+        linear-gradient(-26deg,
+            transparent 0% 31%,
+            rgba(255, 255, 255, 0.30) 31% 32.5%,
+            rgba(255, 255, 255, 0.14) 32.5% 67.5%,
+            rgba(255, 255, 255, 0.30) 67.5% 69%,
+            transparent 69% 100%
+        ),
+        repeating-linear-gradient(var(--cb-pat-angle), var(--cb-pat-color) 0px 2px, transparent 2px 10px),
+        linear-gradient(155deg, var(--card-grad-start) 0%, var(--card-grad-end) 100%);
+    color: white;
+}
+
 .colorblind-mode .card-blue {
     background-color: #0072b2;
-    background-image:
-        radial-gradient(circle at 50% 47%, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.0) 60%),
-        linear-gradient(-26deg,
-            transparent 0%,
-            transparent 31%,
-            rgba(255, 255, 255, 0.30) 31%,
-            rgba(255, 255, 255, 0.30) 32.5%,
-            rgba(255, 255, 255, 0.14) 32.5%,
-            rgba(255, 255, 255, 0.14) 67.5%,
-            rgba(255, 255, 255, 0.30) 67.5%,
-            rgba(255, 255, 255, 0.30) 69%,
-            transparent 69%,
-            transparent 100%
-        ),
-        repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.08) 0px, rgba(255, 255, 255, 0.08) 2px, transparent 2px, transparent 10px),
-        linear-gradient(155deg, #1b8bd4 0%, #005a94 100%);
-    color: white;
+    --cb-pat-angle: -45deg;
+    --card-grad-start: #1b8bd4;
+    --card-grad-end: #005a94;
 }
 
 .colorblind-mode .card-red {
     background-color: #cc5200;
-    background-image:
-        radial-gradient(circle at 50% 47%, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.0) 60%),
-        linear-gradient(-26deg,
-            transparent 0%,
-            transparent 31%,
-            rgba(255, 255, 255, 0.30) 31%,
-            rgba(255, 255, 255, 0.30) 32.5%,
-            rgba(255, 255, 255, 0.14) 32.5%,
-            rgba(255, 255, 255, 0.14) 67.5%,
-            rgba(255, 255, 255, 0.30) 67.5%,
-            rgba(255, 255, 255, 0.30) 69%,
-            transparent 69%,
-            transparent 100%
-        ),
-        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.09) 0px, rgba(255, 255, 255, 0.09) 2px, transparent 2px, transparent 10px),
-        linear-gradient(155deg, #e56510 0%, #a63e00 100%);
-    color: white;
+    --cb-pat-angle: 45deg;
+    --cb-pat-color: rgba(255, 255, 255, 0.09);
+    --card-grad-start: #e56510;
+    --card-grad-end: #a63e00;
 }
 
 .colorblind-mode .card-green {
     background-color: #008763;
-    background-image:
-        radial-gradient(circle at 50% 47%, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.0) 60%),
-        linear-gradient(-26deg,
-            transparent 0%,
-            transparent 31%,
-            rgba(255, 255, 255, 0.30) 31%,
-            rgba(255, 255, 255, 0.30) 32.5%,
-            rgba(255, 255, 255, 0.14) 32.5%,
-            rgba(255, 255, 255, 0.14) 67.5%,
-            rgba(255, 255, 255, 0.30) 67.5%,
-            rgba(255, 255, 255, 0.30) 69%,
-            transparent 69%,
-            transparent 100%
-        ),
-        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.08) 0px, rgba(255, 255, 255, 0.08) 2px, transparent 2px, transparent 10px),
-        linear-gradient(155deg, #00a67c 0%, #00694d 100%);
-    color: white;
+    --cb-glow: rgba(255, 255, 255, 0.24);
+    --cb-pat-angle: 0deg;
+    --card-grad-start: #00a67c;
+    --card-grad-end: #00694d;
 }
 
 .colorblind-mode .card-yellow {
@@ -372,19 +320,14 @@
     background-image:
         radial-gradient(circle at 50% 47%, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.0) 58%),
         linear-gradient(-26deg,
-            transparent 0%,
-            transparent 31%,
-            rgba(0, 0, 0, 0.18) 31%,
-            rgba(0, 0, 0, 0.18) 32.5%,
-            rgba(0, 0, 0, 0.08) 32.5%,
-            rgba(0, 0, 0, 0.08) 67.5%,
-            rgba(0, 0, 0, 0.18) 67.5%,
-            rgba(0, 0, 0, 0.18) 69%,
-            transparent 69%,
-            transparent 100%
+            transparent 0% 31%,
+            rgba(0, 0, 0, 0.18) 31% 32.5%,
+            rgba(0, 0, 0, 0.08) 32.5% 67.5%,
+            rgba(0, 0, 0, 0.18) 67.5% 69%,
+            transparent 69% 100%
         ),
-        repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.06) 0px, rgba(0, 0, 0, 0.06) 1.5px, transparent 1.5px, transparent 12px),
-        repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.06) 0px, rgba(0, 0, 0, 0.06) 1.5px, transparent 1.5px, transparent 12px),
+        repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.06) 0px 1.5px, transparent 1.5px 12px),
+        repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.06) 0px 1.5px, transparent 1.5px 12px),
         linear-gradient(155deg, #f5b525 0%, #cc8a00 100%);
     color: #1a1a1a;
 }
@@ -407,43 +350,15 @@
 }
 
 .colorblind-mode .card-wildcard {
-    background-color: #20242c;
-    background-image:
-        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.0) 56%),
-        radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.28) 0%, rgba(0, 0, 0, 0.0) 44%),
-        linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.0) 42%),
-        conic-gradient(from 25deg at 50% 50%,
-            #cc5200 0deg 89.2deg,
-            rgba(255, 255, 255, 0.42) 89.2deg 90.8deg,
-            #0072b2 90.8deg 179.2deg,
-            rgba(255, 255, 255, 0.42) 179.2deg 180.8deg,
-            #008763 180.8deg 269.2deg,
-            rgba(255, 255, 255, 0.42) 269.2deg 270.8deg,
-            #e69f00 270.8deg 359.2deg,
-            rgba(255, 255, 255, 0.42) 359.2deg 360deg
-        );
-    color: white;
+    --wild-c1: #cc5200;
+    --wild-c2: #0072b2;
+    --wild-c3: #008763;
+    --wild-c4: #e69f00;
 }
 
 .colorblind-mode .card-gray {
-    background-color: #20242c;
-    background-image:
-        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.0) 58%),
-        linear-gradient(-26deg,
-            transparent 0%,
-            transparent 26%,
-            rgba(204, 82, 0, 0.92) 26%,
-            rgba(204, 82, 0, 0.92) 38%,
-            rgba(0, 114, 178, 0.92) 38%,
-            rgba(0, 114, 178, 0.92) 50%,
-            rgba(0, 135, 99, 0.92) 50%,
-            rgba(0, 135, 99, 0.92) 62%,
-            rgba(230, 159, 0, 0.92) 62%,
-            rgba(230, 159, 0, 0.92) 74%,
-            transparent 74%,
-            transparent 100%
-        ),
-        linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.0) 42%),
-        linear-gradient(155deg, #343942 0%, #171a20 100%);
-    color: white;
+    --gray-c1: rgba(204, 82, 0, 0.92);
+    --gray-c2: rgba(0, 114, 178, 0.92);
+    --gray-c3: rgba(0, 135, 99, 0.92);
+    --gray-c4: rgba(230, 159, 0, 0.92);
 }

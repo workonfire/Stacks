@@ -23,6 +23,9 @@ class PlayerCard(Gtk.Box):
         self.displayed_count = len(player.hand) if initial_count is None else initial_count
         self._target_count = self.displayed_count
         self._timers: dict[str, int] = {}
+        self._is_active: Optional[bool] = None
+        self._skipped_turns: Optional[int] = None
+        self._has_last_card: Optional[bool] = None
 
         self.set_valign(Gtk.Align.CENTER)
         self.add_css_class("card")
@@ -107,6 +110,9 @@ class PlayerCard(Gtk.Box):
         self._sync_last_card_indicator()
 
     def set_active(self, active: bool):
+        if self._is_active is active:
+            return
+        self._is_active = active
         if active:
             self.add_css_class("player-active")
         else:
@@ -114,6 +120,9 @@ class PlayerCard(Gtk.Box):
 
     def set_skipped_turns(self, turns: int):
         turns = max(0, int(turns))
+        if self._skipped_turns == turns:
+            return
+        self._skipped_turns = turns
         if turns > 0:
             self.skipped_label.set_label(str(turns))
             self.skipped_pill.set_tooltip_text(
@@ -167,11 +176,13 @@ class PlayerCard(Gtk.Box):
 
     def _step_count(self) -> bool:
         self._timers.pop("count", None)
-        if self.displayed_count == self._target_count:
+        diff = self._target_count - self.displayed_count
+        if diff == 0:
             return False
 
-        adding = self._target_count > self.displayed_count
-        self.displayed_count += 1 if adding else -1
+        adding = diff > 0
+        step = max(1, abs(diff) // 4) if abs(diff) > 6 else 1
+        self.displayed_count += step if adding else -step
         self._refresh_count_label()
         self._trigger_count_bump(adding)
 
@@ -187,6 +198,9 @@ class PlayerCard(Gtk.Box):
 
     def _sync_last_card_indicator(self):
         has_last_card = self.displayed_count == 1
+        if self._has_last_card is has_last_card:
+            return
+        self._has_last_card = has_last_card
         self.last_card_pill.set_visible(has_last_card)
         if has_last_card:
             self.add_css_class("player-last-card")

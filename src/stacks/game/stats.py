@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
 import time
-from typing import Any, Optional
+from typing import Any, Optional, Sequence
 from stackslib.enums import CardColor
 from stackslib.game import Card, Game, Player
 from ..settings import normalize_ai_difficulty
@@ -13,7 +13,7 @@ def _clone_card(card: Card) -> Card:
     return cloned
 
 
-@dataclass
+@dataclass(slots=True)
 class MoveRecord:
     turn_number: int
     player_name: str
@@ -42,7 +42,7 @@ class MoveRecord:
         )
 
 
-@dataclass
+@dataclass(slots=True)
 class PlayerStanding:
     name: str
     cards_left: int
@@ -51,7 +51,7 @@ class PlayerStanding:
     ai_difficulty: Optional[str] = None
 
 
-@dataclass
+@dataclass(slots=True)
 class GameStats:
     winner_name: str
     human_won: bool
@@ -225,7 +225,7 @@ class GameStatsTracker:
         winner_name: Optional[str],
         you_name: str,
         table_cards_count: int,
-        table_stack: Optional[list[Card]] = None,
+        table_stack: Optional[Sequence[Card]] = None,
     ) -> GameStats:
         duration = max(0.0, time.monotonic() - self.start_time)
         winner_key = winner_name.lower() if winner_name else ""

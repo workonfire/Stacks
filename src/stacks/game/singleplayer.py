@@ -1,7 +1,8 @@
 from dataclasses import dataclass, field, replace
 import logging
-from typing import Any, Optional
-from stackslib.enums import CardColor, CardType, GameEventType
+from typing import Any, Callable, Optional, Sequence
+from stackslib.ai import AIDecision, AIStrategy, PublicGameView, build_public_view
+from stackslib.enums import AIDifficulty, CardColor, CardType, GameEventType
 from stackslib.exceptions import DrawNotAllowedError, TurnPassNotAllowedError
 from stackslib.game import Card, Game, Player, Turn
 from ..i18n import _
@@ -17,7 +18,7 @@ from .feedback import (
 from .stats import GameStats, GameStatsTracker
 
 
-@dataclass
+@dataclass(slots=True)
 class BannerFeedback:
     message: str
     icon_name: str = "dialog-information-symbolic"
@@ -25,7 +26,7 @@ class BannerFeedback:
     pulse: bool = True
 
 
-@dataclass
+@dataclass(slots=True)
 class SingleplayerActionResult:
     ok: bool = True
     error: Optional[str] = None
@@ -43,6 +44,9 @@ class SingleplayerActionResult:
     schedule_computer: bool = False
 
 
+_UNSET: Any = object()
+
+
 class SingleplayerSession:
     """Manages local singleplayer match state, turn execution, and AI moves."""
 
@@ -56,9 +60,11 @@ class SingleplayerSession:
 
     @property
     def table_stack(self) -> list[Card]:
-        if self.game is None:
-            return []
-        return list(self.game.stack)
+        return list(self.game.stack) if self.game is not None else []
+
+    @property
+    def table_stack_ref(self) -> Sequence[Card]:
+        return self.game.stack if self.game is not None else ()
 
     @property
     def active(self) -> bool:
@@ -76,39 +82,12 @@ class SingleplayerSession:
 
     @property
     def pending_skips(self) -> int:
-        if self.game is None:
-            return 0
-        return int(getattr(self.game, "pending_skips", 0) or 0)
+        return int(getattr(self.game, "pending_skips", 0) or 0) if self.game is not None else 0
 
     def get_skipped_turns(self, player: Player) -> int:
-        if self.game is None:
-            return 0
-        if hasattr(self.game, "get_skipped_turns"):
+        if self.game is not None and hasattr(self.game, "get_skipped_turns"):
             return int(self.game.get_skipped_turns(player))
         return 0
-
-    def _collect_skipped_players(
-        self,
-        start_player: Player,
-        count: int,
-        *,
-        include_start: bool,
-    ) -> list[Player]:
-        if self.game is None or not self.game.players or count <= 0:
-            return []
-        try:
-            idx = self.game.players.index(start_player)
-        except ValueError:
-            return [start_player] if include_start else []
-        direction = int(getattr(self.game, "direction", 1) or 1)
-        total_players = len(self.game.players)
-        offset_start = 0 if include_start else 1
-        targets: list[Player] = []
-        for step in range(offset_start, offset_start + count):
-            player = self.game.players[(idx + direction * step) % total_players]
-            if player not in targets:
-                targets.append(player)
-        return targets
 
     @property
     def has_drawn_this_turn(self) -> bool:
@@ -150,8 +129,7 @@ class SingleplayerSession:
     def set_top_card_color(self, color: CardColor):
         if self.game is None or not self.game.stack:
             return
-        top_card = self.game.last_played_card
-        updated_card = Card(top_card.card_type, color)
+        updated_card = Card(self.game.last_played_card.card_type, color)
         updated_card.color = color
         self.game.stack[0] = updated_card
 
@@ -165,10 +143,52 @@ class SingleplayerSession:
         self.game.win(winner)
         self.stats.mark_last_move_winning()
         return self.stats.build_singleplayer_stats(
-            self.game,
-            self.human_player,
-            winner,
-            self.is_multiplayer,
+            self.game, self.human_player, winner, self.is_multiplayer
+        )
+
+    def _collect_skipped_players(
+        self,
+        start_player: Player,
+        count: int,
+        *,
+        include_start: bool,
+    ) -> list[Player]:
+        if self.game is None or not self.game.players or count <= 0:
+            return []
+        try:
+            idx = self.game.players.index(start_player)
+        except ValueError:
+            return [start_player] if include_start else []
+        direction = int(getattr(self.game, "direction", 1) or 1)
+        total = len(self.game.players)
+        offset = 0 if include_start else 1
+        targets: list[Player] = []
+        for step in range(offset, offset + count):
+            player = self.game.players[(idx + direction * step) % total]
+            if player not in targets:
+                targets.append(player)
+        return targets
+
+    def _record_actor_move(
+        self,
+        actor: Player,
+        action: str,
+        *,
+        message: str,
+        icon_name: str,
+        style: str,
+        is_you: bool,
+        **extra: Any,
+    ):
+        self.stats.record_move(
+            player_name=actor.name,
+            action=action,
+            message=message,
+            icon_name=icon_name,
+            style=style,
+            is_you=is_you,
+            is_computer=bool(getattr(actor, "is_computer", False)),
+            **extra,
         )
 
     def _build_play_result(
@@ -183,9 +203,10 @@ class SingleplayerSession:
         total_played = 1 + len(stacked_cards)
         target_added = len(target_player.hand) - prev_counts.get(target_player, 0)
         stacked_underlays = ([card] + stacked_cards)[:-1] if stacked_cards else []
+        actor_is_you = actor == self.human_player
 
         self.stats.record_play(
-            actor_is_human=(actor == self.human_player),
+            actor_is_human=actor_is_you,
             target_is_human=(target_player == self.human_player),
             card=card,
             total_played=total_played,
@@ -201,18 +222,16 @@ class SingleplayerSession:
         skip_multiple_turns = bool(self.rules.get("skip_multiple_turns", False))
         skip_multiple_players = bool(self.rules.get("skip_multiple_players", False))
         pending_skips = self.pending_skips
-        skipped_targets: Optional[list[Player]] = None
-        if (
-            card.card_type == CardType.CARD_SKIP
-            and pending_skips == 0
-            and skip_multiple_players
-            and total_played > 1
-        ):
-            skipped_targets = self._collect_skipped_players(
-                actor,
-                total_played,
-                include_start=False,
+        skipped_targets = (
+            self._collect_skipped_players(actor, total_played, include_start=False)
+            if (
+                card.card_type == CardType.CARD_SKIP
+                and pending_skips == 0
+                and skip_multiple_players
+                and total_played > 1
             )
+            else None
+        )
 
         feedback_kwargs = dict(
             actor_key=actor,
@@ -230,40 +249,33 @@ class SingleplayerSession:
             skip_multiple_turns=skip_multiple_turns,
             skip_multiple_players=skip_multiple_players,
             skipped_targets=skipped_targets,
-            actor_is_you=(actor == self.human_player),
+            actor_is_you=actor_is_you,
             target_is_you=(target_player == self.human_player),
         )
         feedback = build_play_feedback(**feedback_kwargs)
 
-        top_card = (
-            self.game.last_played_card
-            if self.game is not None and self.game.stack
-            else card
+        top_card = self.game.last_played_card if (self.game is not None and self.game.stack) else card
+        is_draw_penalty = target_added > 0 or (
+            self.game is not None
+            and self.game.pending_draw > 0
+            and card.card_type in (CardType.CARD_PLUS_2, CardType.CARD_PLUS_4)
         )
-        played_cards = list(stacked_underlays) + [top_card]
-        self.stats.record_move(
-            player_name=actor.name,
-            action="play",
+        self._record_actor_move(
+            actor,
+            "play",
             message=feedback.message,
             icon_name=feedback.icon_name,
             style=feedback.style,
-            is_you=(actor == self.human_player),
-            is_computer=bool(getattr(actor, "is_computer", False)),
-            cards=played_cards,
+            is_you=actor_is_you,
+            cards=list(stacked_underlays) + [top_card],
             chosen_color=chosen_color,
-            was_penalty=(
-                target_added > 0
-                or (
-                    self.game is not None
-                    and self.game.pending_draw > 0
-                    and card.card_type in (CardType.CARD_PLUS_2, CardType.CARD_PLUS_4)
-                )
-            ),
+            was_penalty=is_draw_penalty,
         )
-        if event.type == GameEventType.AWAIT_COLOR_INPUT and actor == self.human_player:
-            self._pending_wild_feedback_kwargs = feedback_kwargs
-        else:
-            self._pending_wild_feedback_kwargs = None
+        self._pending_wild_feedback_kwargs = (
+            feedback_kwargs
+            if event.type == GameEventType.AWAIT_COLOR_INPUT and actor_is_you
+            else None
+        )
         return feedback, total_played, stacked_underlays
 
     def play_human_card(self, card: Card) -> SingleplayerActionResult:
@@ -272,51 +284,26 @@ class SingleplayerSession:
 
         prev_counts = {p: len(p.hand) for p in self.game.players}
         target_player = self.game.next_turn
-
         try:
             event = self.game.play(card, self.human_player)
         except Exception as e:
             logging.error(_("Error while playing card: {error}").format(error=e))
-            return SingleplayerActionResult(
-                ok=False,
-                error=translate_server_error(str(e)),
-            )
+            return SingleplayerActionResult(ok=False, error=translate_server_error(str(e)))
 
         feedback, total_played, underlays = self._build_play_result(
-            self.human_player,
-            card,
-            event,
-            target_player,
-            prev_counts,
+            self.human_player, card, event, target_player, prev_counts
         )
         finished = self.check_winner()
-        if finished is not None:
-            return SingleplayerActionResult(
-                ok=True,
-                play_feedback=feedback,
-                stack_count=total_played,
-                stacked_underlays=underlays,
-                animate_table_card=True,
-                finished_stats=finished,
-            )
-
-        if event.type == GameEventType.AWAIT_COLOR_INPUT:
-            return SingleplayerActionResult(
-                ok=True,
-                play_feedback=feedback,
-                stack_count=total_played,
-                stacked_underlays=underlays,
-                animate_table_card=True,
-                await_color=True,
-            )
-
+        await_color = finished is None and event.type == GameEventType.AWAIT_COLOR_INPUT
         return SingleplayerActionResult(
             ok=True,
             play_feedback=feedback,
             stack_count=total_played,
             stacked_underlays=underlays,
             animate_table_card=True,
-            schedule_computer=self.should_schedule_computer,
+            finished_stats=finished,
+            await_color=await_color,
+            schedule_computer=(finished is None and not await_color and self.should_schedule_computer),
         )
 
     def apply_human_color(self, color: CardColor) -> SingleplayerActionResult:
@@ -347,11 +334,7 @@ class SingleplayerSession:
             message=updated_move_message,
         )
         banner = BannerFeedback(
-            message=format_color_choice_message(
-                self.human_player.name,
-                color,
-                is_you=True,
-            ),
+            message=format_color_choice_message(self.human_player.name, color, is_you=True),
             icon_name="color-select-symbolic",
             style="wild",
         )
@@ -371,8 +354,7 @@ class SingleplayerSession:
     ) -> tuple[BannerFeedback, list[tuple[Player, str, int]]]:
         assert self.game is not None
         was_pending = self.game.pending_draw > 0
-        drawn_cards = self.game.draw_card(actor)
-        count = len(drawn_cards)
+        count = len(self.game.draw_card(actor))
         self.stats.record_draw(is_human=is_you, count=count, is_penalty=was_pending)
         flash_effects = [(actor, "penalty", 1100)] if was_pending else []
         banner = BannerFeedback(
@@ -380,14 +362,13 @@ class SingleplayerSession:
             icon_name="list-add-symbolic",
             style="penalty" if was_pending else "neutral",
         )
-        self.stats.record_move(
-            player_name=actor.name,
-            action="draw",
+        self._record_actor_move(
+            actor,
+            "draw",
             message=banner.message,
             icon_name=banner.icon_name,
             style=banner.style,
             is_you=is_you,
-            is_computer=bool(getattr(actor, "is_computer", False)),
             drawn_count=count,
             was_penalty=was_pending,
         )
@@ -428,83 +409,109 @@ class SingleplayerSession:
                 icon_name="cross-symbolic",
                 style="skip",
             )
-            self.stats.record_move(
-                player_name=actor.name,
-                action="pass",
-                message=banner.message,
-                icon_name=banner.icon_name,
-                style=banner.style,
-                is_you=is_you,
-                is_computer=bool(getattr(actor, "is_computer", False)),
-                was_skip_accept=True,
+            was_skip_accept = True
+        else:
+            flash_effects = []
+            banner = BannerFeedback(
+                message=format_pass_message(actor.name, is_you=is_you),
+                icon_name="dialog-information-symbolic",
+                style="neutral",
             )
-            return banner, flash_effects
+            was_skip_accept = False
 
-        banner = BannerFeedback(
-            message=format_pass_message(actor.name, is_you=is_you),
-            icon_name="dialog-information-symbolic",
-            style="neutral",
-        )
-        self.stats.record_move(
-            player_name=actor.name,
-            action="pass",
+        self._record_actor_move(
+            actor,
+            "pass",
             message=banner.message,
             icon_name=banner.icon_name,
             style=banner.style,
             is_you=is_you,
-            is_computer=bool(getattr(actor, "is_computer", False)),
-            was_skip_accept=False,
+            was_skip_accept=was_skip_accept,
         )
-        return banner, []
+        return banner, flash_effects
 
-    def draw_human_card(self) -> SingleplayerActionResult:
+    def _run_human_turn_action(
+        self,
+        executor: Callable[[Player], tuple[BannerFeedback, list[tuple[Player, str, int]]]],
+        error_type: type[Exception],
+        *,
+        scroll_hand_to_end: bool = False,
+    ) -> SingleplayerActionResult:
         if self.game is None or self.human_player is None:
             return SingleplayerActionResult(ok=False)
         if self.computer_thinking or self.game.turn != self.human_player:
             return SingleplayerActionResult(ok=False)
 
         try:
-            banner, flash_effects = self._execute_draw(self.human_player, is_you=True)
-        except DrawNotAllowedError as error:
-            return SingleplayerActionResult(
-                ok=False,
-                error=translate_server_error(str(error)),
-            )
+            banner, flash_effects = executor(self.human_player)
+        except error_type as error:
+            return SingleplayerActionResult(ok=False, error=translate_server_error(str(error)))
 
         finished = self.check_winner()
         return SingleplayerActionResult(
             ok=True,
             banner=banner,
             flash_effects=flash_effects,
-            scroll_hand_to_end=True,
+            scroll_hand_to_end=scroll_hand_to_end,
             finished_stats=finished,
             schedule_computer=finished is None and self.should_schedule_computer,
+        )
+
+    def draw_human_card(self) -> SingleplayerActionResult:
+        return self._run_human_turn_action(
+            lambda player: self._execute_draw(player, is_you=True),
+            DrawNotAllowedError,
+            scroll_hand_to_end=True,
         )
 
     def pass_human_turn(self) -> SingleplayerActionResult:
-        if self.game is None or self.human_player is None:
-            return SingleplayerActionResult(ok=False)
-        if self.computer_thinking or self.game.turn != self.human_player:
-            return SingleplayerActionResult(ok=False)
-
-        try:
-            banner, flash_effects = self._execute_pass(self.human_player, is_you=True)
-        except TurnPassNotAllowedError as error:
-            return SingleplayerActionResult(
-                ok=False,
-                error=translate_server_error(str(error)),
-            )
-
-        finished = self.check_winner()
-        return SingleplayerActionResult(
-            ok=True,
-            banner=banner,
-            flash_effects=flash_effects,
-            finished_stats=finished,
-            schedule_computer=finished is None and self.should_schedule_computer,
+        return self._run_human_turn_action(
+            lambda player: self._execute_pass(player, is_you=True),
+            TurnPassNotAllowedError,
         )
 
-    def execute_computer_move(self) -> SingleplayerActionResult:
+    def is_heavy_ai_turn(self) -> bool:
+        if self.game is None:
+            return False
+        actor = self.game.turn
+        return (
+            bool(getattr(actor, "is_computer", False))
+            and getattr(actor, "ai_difficulty", None) == AIDifficulty.HARD
+        )
+
+    def prepare_computer_decision(self) -> Optional[tuple[Player, AIStrategy, PublicGameView]]:
+        """Builds an immutable PublicGameView snapshot for off-thread AI evaluation."""
+        if self.game is None:
+            return None
+        actor = self.game.turn
+        if not any(self.game.is_card_playable(card) for card in actor.hand):
+            return None
+        return actor, actor.ai_strategy, build_public_view(self.game, actor)
+
+    def _resolve_computer_decision(
+        self,
+        actor: Player,
+        turn: Turn,
+        precomputed_decision: Any,
+    ) -> Optional[AIDecision]:
+        assert self.game is not None
+        if precomputed_decision is _UNSET:
+            return turn.choose_decision()
+        if precomputed_decision is None:
+            return None
+        if (
+            isinstance(precomputed_decision, AIDecision)
+            and precomputed_decision.card in actor.hand
+            and self.game.is_card_playable(precomputed_decision.card)
+        ):
+            return precomputed_decision
+        return turn.choose_decision()
+
+    def execute_computer_move(
+        self,
+        *,
+        precomputed_decision: Any = _UNSET,
+    ) -> SingleplayerActionResult:
         if self.game is None:
             return SingleplayerActionResult(ok=False)
 
@@ -513,38 +520,30 @@ class SingleplayerSession:
             actor = self.game.turn
             prev_counts = {p: len(p.hand) for p in self.game.players}
             target_player = self.game.next_turn
-
             turn = Turn(self.game)
-            playable_cards = turn.playable_cards
-            difficulty_name = (
-                actor.ai_difficulty.name.lower()
-                if hasattr(actor, "ai_difficulty") and actor.ai_difficulty is not None
-                else "medium"
-            )
-            logging.debug(
-                f"[COMPUTER] {actor.name} ({difficulty_name}) has {len(playable_cards)} playable card(s): "
-                f"{[repr(c) for c in playable_cards]}"
-            )
 
-            decision = turn.choose_decision()
+            if logging.getLogger().isEnabledFor(logging.DEBUG):
+                playable_cards = turn.playable_cards
+                difficulty_name = (
+                    actor.ai_difficulty.name.lower()
+                    if hasattr(actor, "ai_difficulty") and actor.ai_difficulty is not None
+                    else "medium"
+                )
+                logging.debug(
+                    f"[COMPUTER] {actor.name} ({difficulty_name}) has {len(playable_cards)} playable card(s): "
+                    f"{[repr(c) for c in playable_cards]}"
+                )
+
+            decision = self._resolve_computer_decision(actor, turn, precomputed_decision)
             if decision is not None:
-                card_to_play = decision.card
-                event = self.game.play(
-                    card_to_play,
-                    actor,
-                    chosen_color=decision.chosen_color,
-                )
+                event = self.game.play(decision.card, actor, chosen_color=decision.chosen_color)
                 feedback, total_played, underlays = self._build_play_result(
-                    actor,
-                    card_to_play,
-                    event,
-                    target_player,
-                    prev_counts,
+                    actor, decision.card, event, target_player, prev_counts
                 )
+                top_card = self.game.last_played_card if self.game.stack else decision.card
                 result.play_feedback = feedback
                 result.stack_count = total_played
                 result.stacked_underlays = underlays
-                top_card = self.game.last_played_card if self.game.stack else card_to_play
                 result.played_by = actor
                 result.played_cards = list(underlays) + [top_card]
                 result.animate_table_card = True

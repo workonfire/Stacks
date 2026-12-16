@@ -96,12 +96,26 @@
     color: var(--accent-fg-color);
 }
 
-.history-list-box {
+.history-list-box,
+.history-listview {
+    background-color: transparent;
     padding: 4px 16px 18px 16px;
 }
 
-.history-list-compact {
+.history-list-compact,
+.history-listview.history-list-compact {
     padding: 4px 12px 14px 12px;
+}
+
+.history-listview > row {
+    background-color: transparent;
+    padding: 0 0 8px 0;
+}
+
+.history-listview > row:hover,
+.history-listview > row:active,
+.history-listview > row:selected {
+    background-color: transparent;
 }
 
 .history-move-row {
@@ -182,12 +196,30 @@
     font-weight: 700;
 }
 
-.history-pile-grid {
+.history-pile-grid,
+.history-gridview {
+    background-color: transparent;
     padding: 6px 16px 20px 16px;
 }
 
-.history-pile-compact {
+.history-pile-compact,
+.history-gridview.history-pile-compact {
     padding: 6px 10px 16px 10px;
+}
+
+.history-gridview > child {
+    background-color: transparent;
+    padding: 0 7px 14px 7px;
+}
+
+.history-gridview.history-pile-compact > child {
+    padding: 0 5px 12px 5px;
+}
+
+.history-gridview > child:hover,
+.history-gridview > child:active,
+.history-gridview > child:selected {
+    background-color: transparent;
 }
 
 .history-pile-top-pill {

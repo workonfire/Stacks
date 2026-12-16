@@ -10,8 +10,8 @@ from ...game.difficulty import ai_difficulty_labels
 from ...i18n import _
 from ...multiplayer.client import translate_server_error
 from ...settings import AI_DIFFICULTY_OPTIONS, DEFAULT_AI_DIFFICULTY, normalize_ai_difficulty
-from ..views.main_view import RulesPreferencesGroup
 from .dialogs import _attach_spin_row_enter_submit
+from .rules_group import RulesPreferencesGroup
 
 
 class RoomRulesDialog:

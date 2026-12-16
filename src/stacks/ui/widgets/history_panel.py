@@ -1,15 +1,22 @@
-from typing import Callable, Optional
+from typing import Callable, Optional, Sequence
 import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 
-from gi.repository import Adw, Gtk, Pango
+from gi.repository import Adw, Gio, Gtk, Pango
+from stackslib.enums import CardColor, CardType
 from stackslib.game import Card
-from ...game.cards import format_card
 from ...game.stats import MoveRecord
 from ...i18n import _, _n
-from .game_widgets import create_card_preview, create_mini_card
+from .history_items import (
+    MoveListItem,
+    MoveRowHolder,
+    PileCardListItem,
+    PileItemHolder,
+    card_signature,
+    move_signature,
+)
 
 __all__ = [
     "MatchHistoryView",
@@ -18,24 +25,8 @@ __all__ = [
 ]
 
 
-def _clear_box(box: Gtk.Box):
-    child = box.get_first_child()
-    while child is not None:
-        next_child = child.get_next_sibling()
-        box.remove(child)
-        child = next_child
-
-
-def _clear_flowbox(flowbox: Gtk.FlowBox):
-    child = flowbox.get_first_child()
-    while child is not None:
-        next_child = child.get_next_sibling()
-        flowbox.remove(child)
-        child = next_child
-
-
 class MatchHistoryView(Gtk.Box):
-    """Reusable two-tab widget displaying Move History and Card Pile."""
+    """Reusable virtualized two-tab widget displaying Move History and Card Pile."""
 
     def __init__(self, *, compact: bool = False):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=0)
@@ -43,8 +34,8 @@ class MatchHistoryView(Gtk.Box):
         self.set_vexpand(True)
 
         self._compact = compact
-        self._moves: list[MoveRecord] = []
-        self._stack: list[Card] = []
+        self._moves: Sequence[MoveRecord] = ()
+        self._stack: Sequence[Card] = ()
         self._colorblind_mode = False
         self._filter_mode = "all"  # "all", "play", "draw", "special"
         self._newest_first = True
@@ -52,19 +43,37 @@ class MatchHistoryView(Gtk.Box):
         self._stack_dirty = True
         self._active = True
 
+        self._reset_history_sync()
+        self._reset_stack_sync()
+
         self.view_stack = Adw.ViewStack()
         self.view_stack.set_hexpand(True)
         self.view_stack.set_vexpand(True)
+
+        self._history_page = self.view_stack.add_titled_with_icon(
+            self._build_history_tab(),
+            "history",
+            _("Move History"),
+            "document-open-recent-symbolic",
+        )
+        self._stack_page = self.view_stack.add_titled_with_icon(
+            self._build_stack_tab(),
+            "stack",
+            _("Card Pile"),
+            "view-grid-symbolic",
+        )
+
+        self.append(self.view_stack)
         self.view_stack.connect("notify::visible-child-name", self._on_visible_tab_changed)
 
-        # --- Tab 1: Move History ---
-        history_page_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
-        history_page_box.set_hexpand(True)
-        history_page_box.set_vexpand(True)
+    def _build_history_tab(self) -> Gtk.Box:
+        page_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+        page_box.set_hexpand(True)
+        page_box.set_vexpand(True)
 
         controls_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         controls_box.add_css_class("history-controls-bar")
-        if compact:
+        if self._compact:
             controls_box.add_css_class("history-controls-compact")
 
         filter_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
@@ -72,12 +81,8 @@ class MatchHistoryView(Gtk.Box):
 
         self._filter_buttons: dict[str, Gtk.ToggleButton] = {}
         filter_specs = (
-            [
-                ("all", _("All")),
-                ("play", _("Plays")),
-                ("special", _("Special")),
-            ]
-            if compact
+            [("all", _("All")), ("play", _("Plays")), ("special", _("Special"))]
+            if self._compact
             else [
                 ("all", _("All")),
                 ("play", _("Plays")),
@@ -98,7 +103,6 @@ class MatchHistoryView(Gtk.Box):
             btn.connect("toggled", self._on_filter_toggled, key)
             self._filter_buttons[key] = btn
             filter_box.append(btn)
-
         controls_box.append(filter_box)
 
         self._sort_btn = Gtk.Button()
@@ -108,37 +112,50 @@ class MatchHistoryView(Gtk.Box):
         self._sort_btn.connect("clicked", self._on_sort_toggled)
         self._update_sort_button()
         controls_box.append(self._sort_btn)
+        page_box.append(controls_box)
 
-        history_page_box.append(controls_box)
+        self._history_empty_label = Gtk.Label(label=_("No moves recorded yet."))
+        self._history_empty_label.add_css_class("dim-label")
+        self._history_empty_label.set_halign(Gtk.Align.CENTER)
+        self._history_empty_label.set_valign(Gtk.Align.START)
+        self._history_empty_label.set_vexpand(True)
+        self._history_empty_label.set_margin_top(36)
+        self._history_empty_label.set_wrap(True)
+        self._history_empty_label.set_justify(Gtk.Justification.CENTER)
+        self._history_empty_label.set_visible(False)
+        page_box.append(self._history_empty_label)
 
-        self._history_list_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        self._history_list_box.add_css_class("history-list-box")
-        if compact:
-            self._history_list_box.add_css_class("history-list-compact")
+        self._history_store = Gio.ListStore.new(MoveListItem)
+        self._history_selection = Gtk.NoSelection.new(self._history_store)
+        self._history_factory = Gtk.SignalListItemFactory()
+        self._history_factory.connect("setup", self._on_history_setup)
+        self._history_factory.connect("bind", self._on_history_bind)
+        self._history_factory.connect("teardown", self._on_factory_teardown)
+
+        self._history_listview = Gtk.ListView.new(
+            self._history_selection,
+            self._history_factory,
+        )
+        self._history_listview.add_css_class("history-listview")
+        if self._compact:
+            self._history_listview.add_css_class("history-list-compact")
 
         self._history_scroll = Gtk.ScrolledWindow()
         self._history_scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
         self._history_scroll.set_hexpand(True)
         self._history_scroll.set_vexpand(True)
-        self._history_scroll.set_child(self._history_list_box)
-        history_page_box.append(self._history_scroll)
+        self._history_scroll.set_child(self._history_listview)
+        page_box.append(self._history_scroll)
+        return page_box
 
-        history_page = self.view_stack.add_titled_with_icon(
-            history_page_box,
-            "history",
-            _("Move History"),
-            "document-open-recent-symbolic",
-        )
-        self._history_page = history_page
-
-        # --- Tab 2: Card Pile ---
-        stack_page_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
-        stack_page_box.set_hexpand(True)
-        stack_page_box.set_vexpand(True)
+    def _build_stack_tab(self) -> Gtk.Box:
+        page_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+        page_box.set_hexpand(True)
+        page_box.set_vexpand(True)
 
         pile_header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         pile_header.add_css_class("history-controls-bar")
-        if compact:
+        if self._compact:
             pile_header.add_css_class("history-controls-compact")
 
         pile_caption = Gtk.Label(label=_("Newest card on top to starting card"))
@@ -155,54 +172,118 @@ class MatchHistoryView(Gtk.Box):
         self._pile_count_pill.add_css_class("numeric")
         self._pile_count_pill.set_valign(Gtk.Align.CENTER)
         pile_header.append(self._pile_count_pill)
-        stack_page_box.append(pile_header)
-
-        self._pile_flowbox = Gtk.FlowBox()
-        self._pile_flowbox.set_selection_mode(Gtk.SelectionMode.NONE)
-        self._pile_flowbox.set_homogeneous(True)
-        self._pile_flowbox.set_valign(Gtk.Align.START)
-        self._pile_flowbox.set_column_spacing(10 if compact else 14)
-        self._pile_flowbox.set_row_spacing(14)
-        self._pile_flowbox.set_min_children_per_line(3 if compact else 4)
-        self._pile_flowbox.set_max_children_per_line(4 if compact else 6)
-        self._pile_flowbox.add_css_class("history-pile-grid")
-        if compact:
-            self._pile_flowbox.add_css_class("history-pile-compact")
+        page_box.append(pile_header)
 
         self._pile_empty_label = Gtk.Label(label=_("No cards on table yet."))
         self._pile_empty_label.add_css_class("dim-label")
         self._pile_empty_label.set_halign(Gtk.Align.CENTER)
-        self._pile_empty_label.set_valign(Gtk.Align.CENTER)
+        self._pile_empty_label.set_valign(Gtk.Align.START)
+        self._pile_empty_label.set_vexpand(True)
         self._pile_empty_label.set_margin_top(36)
         self._pile_empty_label.set_visible(False)
+        page_box.append(self._pile_empty_label)
 
-        pile_container = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
-        pile_container.set_hexpand(True)
-        pile_container.set_vexpand(True)
-        pile_container.append(self._pile_empty_label)
-        pile_container.append(self._pile_flowbox)
+        self._stack_store = Gio.ListStore.new(PileCardListItem)
+        self._stack_selection = Gtk.NoSelection.new(self._stack_store)
+        self._stack_factory = Gtk.SignalListItemFactory()
+        self._stack_factory.connect("setup", self._on_stack_setup)
+        self._stack_factory.connect("bind", self._on_stack_bind)
+        self._stack_factory.connect("teardown", self._on_factory_teardown)
+
+        self._pile_gridview = Gtk.GridView.new(
+            self._stack_selection,
+            self._stack_factory,
+        )
+        self._pile_gridview.set_min_columns(3 if self._compact else 4)
+        self._pile_gridview.set_max_columns(4 if self._compact else 6)
+        self._pile_gridview.add_css_class("history-gridview")
+        if self._compact:
+            self._pile_gridview.add_css_class("history-pile-compact")
 
         self._pile_scroll = Gtk.ScrolledWindow()
         self._pile_scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
         self._pile_scroll.set_hexpand(True)
         self._pile_scroll.set_vexpand(True)
-        self._pile_scroll.set_child(pile_container)
-        stack_page_box.append(self._pile_scroll)
+        self._pile_scroll.set_child(self._pile_gridview)
+        page_box.append(self._pile_scroll)
+        return page_box
 
-        stack_page = self.view_stack.add_titled_with_icon(
-            stack_page_box,
-            "stack",
-            _("Card Pile"),
-            "view-grid-symbolic",
+    @staticmethod
+    def _configure_list_item(list_item: Gtk.ListItem):
+        for method_name in ("set_activatable", "set_selectable", "set_focusable"):
+            setter = getattr(list_item, method_name, None)
+            if setter is not None:
+                setter(False)
+
+    def _on_history_setup(self, _factory: Gtk.SignalListItemFactory, list_item: Gtk.ListItem):
+        self._configure_list_item(list_item)
+        holder = MoveRowHolder()
+        list_item._holder = holder
+        list_item.set_child(holder.row)
+
+    def _on_history_bind(self, _factory: Gtk.SignalListItemFactory, list_item: Gtk.ListItem):
+        item = list_item.get_item()
+        holder: Optional[MoveRowHolder] = getattr(list_item, "_holder", None)
+        if isinstance(item, MoveListItem) and holder is not None:
+            holder.bind(item.move, self._colorblind_mode)
+
+    def _on_stack_setup(self, _factory: Gtk.SignalListItemFactory, list_item: Gtk.ListItem):
+        self._configure_list_item(list_item)
+        holder = PileItemHolder()
+        list_item._holder = holder
+        list_item.set_child(holder.root)
+
+    def _on_stack_bind(self, _factory: Gtk.SignalListItemFactory, list_item: Gtk.ListItem):
+        item = list_item.get_item()
+        holder: Optional[PileItemHolder] = getattr(list_item, "_holder", None)
+        if isinstance(item, PileCardListItem) and holder is not None:
+            holder.bind(item, self._colorblind_mode)
+
+    @staticmethod
+    def _on_factory_teardown(_factory: Gtk.SignalListItemFactory, list_item: Gtk.ListItem):
+        if hasattr(list_item, "_holder"):
+            delattr(list_item, "_holder")
+
+    def _reset_history_sync(self):
+        self._synced_moves_source: Optional[Sequence[MoveRecord]] = None
+        self._synced_moves_len = 0
+        self._synced_last_move_sig: Optional[tuple] = None
+        self._synced_history_cb: Optional[bool] = None
+        self._synced_history_filter: Optional[str] = None
+        self._synced_history_newest: Optional[bool] = None
+
+    def _reset_stack_sync(self):
+        self._synced_stack_source: Optional[Sequence[Card]] = None
+        self._synced_stack_len = 0
+        self._synced_top_card_sig: Optional[tuple[Optional[CardType], Optional[CardColor]]] = None
+        self._synced_stack_cb: Optional[bool] = None
+
+    def _release_models(self):
+        if self._history_store.get_n_items() > 0:
+            self._history_store.remove_all()
+        if self._stack_store.get_n_items() > 0:
+            self._stack_store.remove_all()
+        self._reset_history_sync()
+        self._reset_stack_sync()
+        self._history_dirty = True
+        self._stack_dirty = True
+
+    def clear(self):
+        self._moves = ()
+        self._stack = ()
+        self._release_models()
+        self._update_filter_labels()
+        self._pile_count_pill.set_label(
+            _n("{count} card", "{count} cards", 0).format(count=0)
         )
-        self._stack_page = stack_page
-
-        self.append(self.view_stack)
 
     def set_active(self, active: bool):
+        was_active = self._active
         self._active = active
         if active:
             self.refresh_visible()
+        elif was_active:
+            self._release_models()
 
     def set_active_tab(self, tab_name: str):
         if tab_name in ("history", "stack"):
@@ -215,13 +296,13 @@ class MatchHistoryView(Gtk.Box):
 
     def set_data(
         self,
-        moves: list[MoveRecord],
-        stack: list[Card],
+        moves: Sequence[MoveRecord],
+        stack: Sequence[Card],
         *,
         colorblind_mode: bool = False,
     ):
-        self._moves = list(moves)
-        self._stack = list(stack)
+        self._moves = moves
+        self._stack = stack
         self._colorblind_mode = colorblind_mode
         self._history_dirty = True
         self._stack_dirty = True
@@ -231,10 +312,20 @@ class MatchHistoryView(Gtk.Box):
 
     def refresh_visible(self):
         visible = self.get_active_tab()
-        if visible == "history" and self._history_dirty:
-            self._render_history()
-        elif visible == "stack" and self._stack_dirty:
-            self._render_stack()
+        if visible == "history":
+            if self._stack_store.get_n_items() > 0:
+                self._stack_store.remove_all()
+                self._reset_stack_sync()
+                self._stack_dirty = True
+            if self._history_dirty:
+                self._render_history()
+        elif visible == "stack":
+            if self._history_store.get_n_items() > 0:
+                self._history_store.remove_all()
+                self._reset_history_sync()
+                self._history_dirty = True
+            if self._stack_dirty:
+                self._render_stack()
 
     def _on_visible_tab_changed(self, _stack, _param):
         if self._active:
@@ -266,12 +357,16 @@ class MatchHistoryView(Gtk.Box):
     def _update_filter_labels(self):
         if self._compact:
             return
-        total = len(self._moves)
-        plays = sum(1 for m in self._moves if m.action == "play")
-        draws = sum(1 for m in self._moves if m.action == "draw")
-        special = sum(1 for m in self._moves if m.is_special)
+        plays = draws = special = 0
+        for m in self._moves:
+            if m.action == "play":
+                plays += 1
+            elif m.action == "draw":
+                draws += 1
+            if m.is_special:
+                special += 1
         counts = {
-            "all": (_("All"), total),
+            "all": (_("All"), len(self._moves)),
             "play": (_("Plays"), plays),
             "draw": (_("Draws"), draws),
             "special": (_("Special"), special),
@@ -281,193 +376,155 @@ class MatchHistoryView(Gtk.Box):
             if btn is not None:
                 btn.set_label(f"{title} ({count})" if count > 0 else title)
 
-    def _filtered_moves(self) -> list[MoveRecord]:
+    def _matches_filter(self, move: MoveRecord) -> bool:
         if self._filter_mode == "play":
-            items = [m for m in self._moves if m.action == "play"]
-        elif self._filter_mode == "draw":
-            items = [m for m in self._moves if m.action == "draw"]
-        elif self._filter_mode == "special":
-            items = [m for m in self._moves if m.is_special]
-        else:
-            items = list(self._moves)
-        if self._newest_first:
-            items.reverse()
-        return items
+            return move.action == "play"
+        if self._filter_mode == "draw":
+            return move.action == "draw"
+        if self._filter_mode == "special":
+            return move.is_special
+        return True
+
+    def _update_history_empty_state(self):
+        has_items = self._history_store.get_n_items() > 0
+        if has_items:
+            self._history_empty_label.set_visible(False)
+            self._history_scroll.set_visible(True)
+            return
+        empty_text = (
+            _("No moves recorded yet.")
+            if not self._moves
+            else _("No moves match the selected filter.")
+        )
+        self._history_empty_label.set_label(empty_text)
+        self._history_empty_label.set_visible(True)
+        self._history_scroll.set_visible(False)
 
     def _render_history(self):
         self._history_dirty = False
-        _clear_box(self._history_list_box)
+        moves = self._moves
+        total = len(moves)
+        can_incremental = (
+            self._synced_moves_source is moves
+            and self._synced_history_cb == self._colorblind_mode
+            and self._synced_history_filter == self._filter_mode
+            and self._synced_history_newest == self._newest_first
+            and total >= self._synced_moves_len > 0
+        )
 
-        items = self._filtered_moves()
-        if not items:
-            empty_text = (
-                _("No moves recorded yet.")
-                if not self._moves
-                else _("No moves match the selected filter.")
-            )
-            empty_label = Gtk.Label(label=empty_text)
-            empty_label.add_css_class("dim-label")
-            empty_label.set_halign(Gtk.Align.CENTER)
-            empty_label.set_valign(Gtk.Align.CENTER)
-            empty_label.set_margin_top(36)
-            empty_label.set_wrap(True)
-            empty_label.set_justify(Gtk.Justification.CENTER)
-            self._history_list_box.append(empty_label)
+        if can_incremental:
+            old_len = self._synced_moves_len
+            prev_last = moves[old_len - 1]
+            if move_signature(prev_last) != self._synced_last_move_sig and self._matches_filter(prev_last):
+                n_store = self._history_store.get_n_items()
+                idx = 0 if self._newest_first else (n_store - 1)
+                if n_store > 0:
+                    existing = self._history_store.get_item(idx)
+                    if isinstance(existing, MoveListItem) and existing.move is prev_last:
+                        self._history_store.splice(idx, 1, [MoveListItem(prev_last)])
+                    else:
+                        insert_idx = 0 if self._newest_first else n_store
+                        self._history_store.splice(insert_idx, 0, [MoveListItem(prev_last)])
+                else:
+                    self._history_store.append(MoveListItem(prev_last))
+
+            if total > old_len:
+                new_matching = [
+                    MoveListItem(moves[i])
+                    for i in range(old_len, total)
+                    if self._matches_filter(moves[i])
+                ]
+                if new_matching:
+                    if self._newest_first:
+                        new_matching.reverse()
+                        self._history_store.splice(0, 0, new_matching)
+                    else:
+                        self._history_store.splice(
+                            self._history_store.get_n_items(), 0, new_matching
+                        )
+
+            self._synced_moves_len = total
+            self._synced_last_move_sig = move_signature(moves[-1]) if total > 0 else None
+            self._update_history_empty_state()
             return
 
-        for move in items:
-            self._history_list_box.append(self._build_move_row(move))
-
+        indices = range(total - 1, -1, -1) if self._newest_first else range(total)
+        items = [MoveListItem(moves[i]) for i in indices if self._matches_filter(moves[i])]
+        self._history_store.splice(0, self._history_store.get_n_items(), items)
+        self._synced_moves_source = moves
+        self._synced_moves_len = total
+        self._synced_last_move_sig = move_signature(moves[-1]) if total > 0 else None
+        self._synced_history_cb = self._colorblind_mode
+        self._synced_history_filter = self._filter_mode
+        self._synced_history_newest = self._newest_first
+        self._update_history_empty_state()
         self._history_scroll.get_vadjustment().set_value(0.0)
-
-    def _build_move_row(self, move: MoveRecord) -> Gtk.Box:
-        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        row.add_css_class("history-move-row")
-        if move.is_winning_move:
-            row.add_css_class("history-move-win")
-
-        turn_label = Gtk.Label(label=f"#{move.turn_number}", xalign=0.0)
-        turn_label.add_css_class("history-turn-num")
-        turn_label.add_css_class("numeric")
-        turn_label.add_css_class("dim-label")
-        turn_label.set_valign(Gtk.Align.CENTER)
-        row.append(turn_label)
-
-        avatar = Adw.Avatar.new(26, move.player_name, not move.is_computer)
-        if move.is_computer:
-            avatar.set_icon_name("computer-symbolic")
-        avatar.set_valign(Gtk.Align.CENTER)
-        row.append(avatar)
-
-        text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-        text_box.set_hexpand(True)
-        text_box.set_valign(Gtk.Align.CENTER)
-
-        top_line = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
-        name_label = Gtk.Label(label=move.player_name, xalign=0.0)
-        name_label.add_css_class("caption-heading")
-        name_label.set_ellipsize(Pango.EllipsizeMode.END)
-        top_line.append(name_label)
-
-        if move.is_winning_move:
-            win_pill = Gtk.Label(label=_("Winning move"))
-            win_pill.add_css_class("history-win-pill")
-            win_pill.set_valign(Gtk.Align.CENTER)
-            top_line.append(win_pill)
-
-        text_box.append(top_line)
-
-        msg_label = Gtk.Label(label=move.message, xalign=0.0)
-        msg_label.add_css_class("caption")
-        msg_label.add_css_class("dim-label")
-        msg_label.set_wrap(True)
-        msg_label.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
-        text_box.append(msg_label)
-
-        row.append(text_box)
-
-        suffix = self._build_move_suffix(move)
-        if suffix is not None:
-            suffix.set_valign(Gtk.Align.CENTER)
-            row.append(suffix)
-
-        return row
-
-    def _build_move_suffix(self, move: MoveRecord) -> Optional[Gtk.Widget]:
-        if move.action == "play" and move.cards:
-            top_card = move.cards[-1]
-            mini = create_mini_card(
-                top_card,
-                colorblind_mode=self._colorblind_mode,
-                width=30,
-                height=44,
-                icon_size=16,
-            )
-            if len(move.cards) > 1:
-                overlay = Gtk.Overlay()
-                overlay.set_child(mini)
-                overlay.set_halign(Gtk.Align.CENTER)
-                overlay.set_valign(Gtk.Align.CENTER)
-
-                badge = Gtk.Label(label=f"×{len(move.cards)}")
-                badge.add_css_class("history-mini-stack-badge")
-                badge.add_css_class("numeric")
-                badge.set_halign(Gtk.Align.END)
-                badge.set_valign(Gtk.Align.START)
-                overlay.add_overlay(badge)
-                return overlay
-            return mini
-
-        if move.action == "draw" and move.drawn_count > 0:
-            pill = Gtk.Label(label=f"+{move.drawn_count}")
-            pill.add_css_class("history-action-pill")
-            pill.add_css_class("numeric")
-            pill.add_css_class(
-                "history-pill-penalty" if move.was_penalty else "history-pill-neutral"
-            )
-            return pill
-
-        if move.was_skip_accept:
-            pill = Gtk.Label(label=_("Skip"))
-            pill.add_css_class("history-action-pill")
-            pill.add_css_class("history-pill-skip")
-            return pill
-
-        if move.action == "pass":
-            pill = Gtk.Label(label=_("Pass"))
-            pill.add_css_class("history-action-pill")
-            pill.add_css_class("history-pill-neutral")
-            return pill
-
-        return None
 
     def _render_stack(self):
         self._stack_dirty = False
-        _clear_flowbox(self._pile_flowbox)
-
-        total = len(self._stack)
+        stack = self._stack
+        total = len(stack)
         self._pile_count_pill.set_label(
             _n("{count} card", "{count} cards", total).format(count=total)
         )
         if total == 0:
+            if self._stack_store.get_n_items() > 0:
+                self._stack_store.remove_all()
+            self._reset_stack_sync()
             self._pile_empty_label.set_visible(True)
-            self._pile_flowbox.set_visible(False)
+            self._pile_scroll.set_visible(False)
             return
 
         self._pile_empty_label.set_visible(False)
-        self._pile_flowbox.set_visible(True)
+        self._pile_scroll.set_visible(True)
 
-        for idx, card in enumerate(self._stack):
-            card_num = total - idx
-            item = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=5)
-            item.set_halign(Gtk.Align.CENTER)
-            item.set_valign(Gtk.Align.START)
+        top_sig = card_signature(stack[0])
+        can_incremental = (
+            self._synced_stack_source is stack
+            and self._synced_stack_cb == self._colorblind_mode
+            and total >= self._synced_stack_len > 0
+            and self._stack_store.get_n_items() == self._synced_stack_len
+        )
 
-            preview = create_card_preview(
+        if can_incremental:
+            old_len = self._synced_stack_len
+            added = total - old_len
+            if added > 0:
+                new_items = [
+                    PileCardListItem(stack[i], card_num=total - i, is_top=(i == 0), is_start=False)
+                    for i in range(added)
+                ]
+                demoted_prev_top = PileCardListItem(
+                    stack[added],
+                    card_num=old_len,
+                    is_top=False,
+                    is_start=(old_len == 1),
+                )
+                self._stack_store.splice(0, 1, new_items + [demoted_prev_top])
+            elif top_sig != self._synced_top_card_sig:
+                self._stack_store.splice(
+                    0,
+                    1,
+                    [PileCardListItem(stack[0], card_num=total, is_top=True, is_start=False)],
+                )
+            self._synced_stack_len = total
+            self._synced_top_card_sig = top_sig
+            return
+
+        items = [
+            PileCardListItem(
                 card,
-                colorblind_mode=self._colorblind_mode,
-                compact=True,
+                card_num=total - idx,
+                is_top=(idx == 0),
+                is_start=(idx == total - 1 and total > 1),
             )
-            preview.set_can_target(True)
-            preview.set_tooltip_text(f"#{card_num} — {format_card(card)}")
-            item.append(preview)
-
-            if idx == 0:
-                caption = Gtk.Label(label=_("Top"))
-                caption.add_css_class("history-pile-top-pill")
-            elif idx == total - 1 and total > 1:
-                caption = Gtk.Label(label=_("Start"))
-                caption.add_css_class("history-pile-start-pill")
-            else:
-                caption = Gtk.Label(label=f"#{card_num}")
-                caption.add_css_class("caption")
-                caption.add_css_class("dim-label")
-                caption.add_css_class("numeric")
-            caption.set_halign(Gtk.Align.CENTER)
-            item.append(caption)
-
-            self._pile_flowbox.append(item)
-
+            for idx, card in enumerate(stack)
+        ]
+        self._stack_store.splice(0, self._stack_store.get_n_items(), items)
+        self._synced_stack_source = stack
+        self._synced_stack_len = total
+        self._synced_top_card_sig = top_sig
+        self._synced_stack_cb = self._colorblind_mode
         self._pile_scroll.get_vadjustment().set_value(0.0)
 
 
@@ -478,6 +535,8 @@ class GameHistorySidebar(Gtk.Box):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=0)
         self._on_close = on_close
         self._syncing_tabs = False
+        self._last_moves_count = -1
+        self._last_stack_count = -1
         self.add_css_class("history-sidebar")
         self.set_size_request(330, -1)
 
@@ -499,7 +558,6 @@ class GameHistorySidebar(Gtk.Box):
         self._stack_tab_btn.set_group(self._history_tab_btn)
         self._stack_tab_btn.connect("toggled", self._on_tab_toggled, "stack")
         switcher_box.append(self._stack_tab_btn)
-
         header.append(switcher_box)
 
         close_btn = Gtk.Button(icon_name="window-close-symbolic")
@@ -528,24 +586,31 @@ class GameHistorySidebar(Gtk.Box):
         self.history_view.set_active_tab(tab_name)
         self._sync_tab_buttons(tab_name)
 
+    def set_counts(self, moves_count: int, stack_count: int):
+        if moves_count != self._last_moves_count:
+            self._last_moves_count = moves_count
+            self._history_tab_btn.set_label(
+                _("History ({count})").format(count=moves_count) if moves_count else _("History")
+            )
+        if stack_count != self._last_stack_count:
+            self._last_stack_count = stack_count
+            self._stack_tab_btn.set_label(
+                _("Pile ({count})").format(count=stack_count) if stack_count else _("Pile")
+            )
+
     def set_data(
         self,
-        moves: list[MoveRecord],
-        stack: list[Card],
+        moves: Sequence[MoveRecord],
+        stack: Sequence[Card],
         *,
         colorblind_mode: bool = False,
     ):
-        self._history_tab_btn.set_label(
-            _("History ({count})").format(count=len(moves))
-            if moves
-            else _("History")
-        )
-        self._stack_tab_btn.set_label(
-            _("Pile ({count})").format(count=len(stack))
-            if stack
-            else _("Pile")
-        )
+        self.set_counts(len(moves), len(stack))
         self.history_view.set_data(moves, stack, colorblind_mode=colorblind_mode)
+
+    def clear(self):
+        self.set_counts(0, 0)
+        self.history_view.clear()
 
     def _sync_tab_buttons(self, tab_name: str):
         self._syncing_tabs = True
@@ -571,8 +636,8 @@ class GameHistorySidebar(Gtk.Box):
 def show_match_history_dialog(
     parent: Optional[Gtk.Window],
     *,
-    moves: list[MoveRecord],
-    stack: list[Card],
+    moves: Sequence[MoveRecord],
+    stack: Sequence[Card],
     initial_tab: str = "history",
     colorblind_mode: bool = False,
 ) -> Adw.Dialog:
@@ -598,5 +663,6 @@ def show_match_history_dialog(
     toolbar_view.set_content(history_view)
     dialog.set_child(toolbar_view)
 
+    dialog.connect("closed", lambda _d: history_view.clear())
     dialog.present(parent)
     return dialog

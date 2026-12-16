@@ -7,7 +7,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gtk
 from stackslib.exceptions import InvalidRulesError
 from stackslib.rules import DEFAULT_RULES, normalize_rules
-from ..game.feedback import parse_multiplayer_info
+from ..multiplayer.info_parser import parse_multiplayer_info
 from ..i18n import _
 from .views.game_view import GameView
 from .views.main_view import MultiplayerRulesSetupView
@@ -102,10 +102,12 @@ class MultiplayerCoordinator:
         if self.room_view is not None:
             self.room_view.disconnect()
             self.room_view = None
+        self.room_slot.set_child(None)
         self._awaiting_game_end_reason = False
         self._game_ended_reason_shown = False
         self.chat_popover.popdown()
         self.chat_popover.set_connected(False)
+        self.chat_popover.reset("", "", on_send=None)
         self.chat_menu_btn.set_visible(False)
         self.chat_unread_dot.set_visible(False)
         self.chat_notification.dismiss()

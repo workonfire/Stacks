@@ -1,4 +1,3 @@
-import re
 from dataclasses import dataclass, field
 from typing import Any, Optional
 from stackslib.enums import CardColor, CardType
@@ -6,15 +5,8 @@ from stackslib.game import Card
 from .cards import format_card, format_card_type, format_color
 from ..i18n import _, _n
 
-_DREW_MULTIPLE_RE = re.compile(r"^(.+?)\s+drew\s+(\d+)\s+cards$", re.IGNORECASE)
-_SKIPPED_TURNS_RE = re.compile(r"^(.+?)\s+was skipped for (\d+) turns?$", re.IGNORECASE)
-_SKIPPED_PLAYERS_RE = re.compile(
-    r"^(\d+)\s+turns? were skipped starting with (.+?)$",
-    re.IGNORECASE,
-)
 
-
-@dataclass
+@dataclass(slots=True)
 class PlayFeedback:
     message: str
     icon_name: str
@@ -22,15 +14,25 @@ class PlayFeedback:
     effects: list[tuple[Any, str, int]] = field(default_factory=list)
 
 
-@dataclass
-class MultiplayerInfoFeedback:
-    kind: str  # "draw", "pass", "skip", "ended", "left"
-    message: str
-    icon_name: str
-    style: str
-    actor: str = ""
-    count: int = 1
-    is_penalty: bool = False
+@dataclass(slots=True)
+class _PlayContext:
+    actor_key: Any
+    actor_name: str
+    card: Card
+    total_played: int
+    target_key: Any
+    target_name: str
+    target_added: int
+    chosen_color: Optional[CardColor]
+    player_count: int
+    prompt_color_when_missing: bool
+    pending_draw: int
+    pending_skips: int
+    skip_multiple_turns: bool
+    skip_multiple_players: bool
+    skipped_targets: Optional[list[Any]]
+    actor_is_you: bool
+    target_is_you: bool
 
 
 def _fmt_actor(actor_is_you: bool, you_msg: str, other_msg: str, **kwargs: Any) -> str:
@@ -45,12 +47,7 @@ def _fmt_actor_target(
     other_msg: str,
     **kwargs: Any,
 ) -> str:
-    if actor_is_you:
-        template = you_actor_msg
-    elif target_is_you:
-        template = you_target_msg
-    else:
-        template = other_msg
+    template = you_actor_msg if actor_is_you else (you_target_msg if target_is_you else other_msg)
     return template.format(**kwargs)
 
 
@@ -111,309 +108,199 @@ def format_skip_accepted_message(
     return _fmt_actor(is_you, _("You were skipped"), _("{actor} was skipped"), actor=actor_name)
 
 
-def _build_plus4_feedback(
-    *,
-    actor_key: Any,
-    actor_name: str,
-    total_played: int,
-    target_key: Any,
-    target_name: str,
-    target_added: int,
-    chosen_color: Optional[CardColor],
-    pending_draw: int,
-    actor_is_you: bool,
-    target_is_you: bool,
-) -> PlayFeedback:
-    is_queued = pending_draw > 0 and target_added == 0
+def _draw_effects(ctx: _PlayContext, *, is_queued: bool) -> list[tuple[Any, str, int]]:
     effects: list[tuple[Any, str, int]] = []
-    if total_played > 1:
-        effects.append((actor_key, "stacked", 1000))
-    if not is_queued and target_key:
-        effects.append((target_key, "penalty", 1100))
+    if ctx.total_played > 1:
+        effects.append((ctx.actor_key, "stacked", 1000))
+    if not is_queued and ctx.target_key:
+        effects.append((ctx.target_key, "penalty", 1100))
+    return effects
 
-    color_text = format_color(chosen_color) if chosen_color is not None else None
-    count = target_added or (4 * total_played)
+
+def _build_plus4_feedback(ctx: _PlayContext) -> PlayFeedback:
+    is_queued = ctx.pending_draw > 0 and ctx.target_added == 0
+    color_text = format_color(ctx.chosen_color) if ctx.chosen_color is not None else None
     fmt = dict(
-        actor=actor_name,
-        target=target_name,
-        stacks=total_played,
+        actor=ctx.actor_name,
+        target=ctx.target_name,
+        stacks=ctx.total_played,
         color=color_text,
-        pending=pending_draw,
-        count=count,
+        pending=ctx.pending_draw,
+        count=ctx.target_added or (4 * ctx.total_played),
     )
 
     if is_queued:
-        if total_played > 1:
-            msg = (
-                _fmt_actor(
-                    actor_is_you,
-                    _("You stacked {stacks} × +4 ({color}) — +{pending} queued!"),
-                    _("{actor} stacked {stacks} × +4 ({color}) — +{pending} queued!"),
-                    **fmt,
-                )
+        if ctx.total_played > 1:
+            you_msg, other_msg = (
+                (_("You stacked {stacks} × +4 ({color}) — +{pending} queued!"),
+                 _("{actor} stacked {stacks} × +4 ({color}) — +{pending} queued!"))
                 if color_text is not None
-                else _fmt_actor(
-                    actor_is_you,
-                    _("You stacked {stacks} × +4 — +{pending} queued!"),
-                    _("{actor} stacked {stacks} × +4 — +{pending} queued!"),
-                    **fmt,
-                )
+                else (_("You stacked {stacks} × +4 — +{pending} queued!"),
+                      _("{actor} stacked {stacks} × +4 — +{pending} queued!"))
             )
         else:
-            msg = (
-                _fmt_actor(
-                    actor_is_you,
-                    _("You played +4 ({color}) — +{pending} queued!"),
-                    _("{actor} played +4 ({color}) — +{pending} queued!"),
-                    **fmt,
-                )
+            you_msg, other_msg = (
+                (_("You played +4 ({color}) — +{pending} queued!"),
+                 _("{actor} played +4 ({color}) — +{pending} queued!"))
                 if color_text is not None
-                else _fmt_actor(
-                    actor_is_you,
-                    _("You played +4 — +{pending} queued!"),
-                    _("{actor} played +4 — +{pending} queued!"),
-                    **fmt,
-                )
+                else (_("You played +4 — +{pending} queued!"),
+                      _("{actor} played +4 — +{pending} queued!"))
             )
-    elif total_played > 1:
-        msg = (
-            _fmt_actor_target(
-                actor_is_you,
-                target_is_you,
-                _("You stacked {stacks} × +4 ({color}) — +{count} cards for {target}!"),
-                _("{actor} stacked {stacks} × +4 ({color}) — +{count} cards for you!"),
-                _("{actor} stacked {stacks} × +4 ({color}) — +{count} cards for {target}!"),
-                **fmt,
-            )
-            if color_text is not None
-            else _fmt_actor_target(
-                actor_is_you,
-                target_is_you,
-                _("You stacked {stacks} × +4 — +{count} cards for {target}!"),
-                _("{actor} stacked {stacks} × +4 — +{count} cards for you!"),
-                _("{actor} stacked {stacks} × +4 — +{count} cards for {target}!"),
-                **fmt,
-            )
-        )
+        msg = _fmt_actor(ctx.actor_is_you, you_msg, other_msg, **fmt)
     else:
-        msg = (
-            _fmt_actor_target(
-                actor_is_you,
-                target_is_you,
-                _("You played +4 ({color}) — +{count} cards for {target}!"),
-                _("{actor} played +4 ({color}) — +{count} cards for you!"),
-                _("{actor} played +4 ({color}) — +{count} cards for {target}!"),
-                **fmt,
+        if ctx.total_played > 1:
+            templates = (
+                (_("You stacked {stacks} × +4 ({color}) — +{count} cards for {target}!"),
+                 _("{actor} stacked {stacks} × +4 ({color}) — +{count} cards for you!"),
+                 _("{actor} stacked {stacks} × +4 ({color}) — +{count} cards for {target}!"))
+                if color_text is not None
+                else (_("You stacked {stacks} × +4 — +{count} cards for {target}!"),
+                      _("{actor} stacked {stacks} × +4 — +{count} cards for you!"),
+                      _("{actor} stacked {stacks} × +4 — +{count} cards for {target}!"))
             )
-            if color_text is not None
-            else _fmt_actor_target(
-                actor_is_you,
-                target_is_you,
-                _("You played +4 — +{count} cards for {target}!"),
-                _("{actor} played +4 — +{count} cards for you!"),
-                _("{actor} played +4 — +{count} cards for {target}!"),
-                **fmt,
+        else:
+            templates = (
+                (_("You played +4 ({color}) — +{count} cards for {target}!"),
+                 _("{actor} played +4 ({color}) — +{count} cards for you!"),
+                 _("{actor} played +4 ({color}) — +{count} cards for {target}!"))
+                if color_text is not None
+                else (_("You played +4 — +{count} cards for {target}!"),
+                      _("{actor} played +4 — +{count} cards for you!"),
+                      _("{actor} played +4 — +{count} cards for {target}!"))
             )
-        )
-    return PlayFeedback(msg, "list-add-symbolic", "penalty", effects)
+        msg = _fmt_actor_target(ctx.actor_is_you, ctx.target_is_you, *templates, **fmt)
+
+    return PlayFeedback(msg, "list-add-symbolic", "penalty", _draw_effects(ctx, is_queued=is_queued))
 
 
-def _build_plus2_feedback(
-    *,
-    actor_key: Any,
-    actor_name: str,
-    total_played: int,
-    target_key: Any,
-    target_name: str,
-    target_added: int,
-    pending_draw: int,
-    actor_is_you: bool,
-    target_is_you: bool,
-) -> PlayFeedback:
-    is_queued = pending_draw > 0 and target_added == 0
-    effects: list[tuple[Any, str, int]] = []
-    if total_played > 1:
-        effects.append((actor_key, "stacked", 1000))
-    if not is_queued and target_key:
-        effects.append((target_key, "penalty", 1100))
-
+def _build_plus2_feedback(ctx: _PlayContext) -> PlayFeedback:
+    is_queued = ctx.pending_draw > 0 and ctx.target_added == 0
     fmt = dict(
-        actor=actor_name,
-        target=target_name,
-        stacks=total_played,
-        pending=pending_draw,
-        count=target_added or (2 * total_played),
+        actor=ctx.actor_name,
+        target=ctx.target_name,
+        stacks=ctx.total_played,
+        pending=ctx.pending_draw,
+        count=ctx.target_added or (2 * ctx.total_played),
     )
 
     if is_queued:
-        msg = (
-            _fmt_actor(
-                actor_is_you,
-                _("You stacked {stacks} × +2 — +{pending} queued!"),
-                _("{actor} stacked {stacks} × +2 — +{pending} queued!"),
-                **fmt,
-            )
-            if total_played > 1
-            else _fmt_actor(
-                actor_is_you,
-                _("You played +2 — +{pending} queued!"),
-                _("{actor} played +2 — +{pending} queued!"),
-                **fmt,
-            )
+        you_msg, other_msg = (
+            (_("You stacked {stacks} × +2 — +{pending} queued!"),
+             _("{actor} stacked {stacks} × +2 — +{pending} queued!"))
+            if ctx.total_played > 1
+            else (_("You played +2 — +{pending} queued!"),
+                  _("{actor} played +2 — +{pending} queued!"))
         )
-    elif total_played > 1:
-        msg = _fmt_actor_target(
-            actor_is_you,
-            target_is_you,
-            _("You stacked {stacks} × +2 — +{count} cards for {target}!"),
-            _("{actor} stacked {stacks} × +2 — +{count} cards for you!"),
-            _("{actor} stacked {stacks} × +2 — +{count} cards for {target}!"),
-            **fmt,
-        )
+        msg = _fmt_actor(ctx.actor_is_you, you_msg, other_msg, **fmt)
     else:
-        msg = _fmt_actor_target(
-            actor_is_you,
-            target_is_you,
-            _("You played +2 — +{count} cards for {target}!"),
-            _("{actor} played +2 — +{count} cards for you!"),
-            _("{actor} played +2 — +{count} cards for {target}!"),
-            **fmt,
+        templates = (
+            (_("You stacked {stacks} × +2 — +{count} cards for {target}!"),
+             _("{actor} stacked {stacks} × +2 — +{count} cards for you!"),
+             _("{actor} stacked {stacks} × +2 — +{count} cards for {target}!"))
+            if ctx.total_played > 1
+            else (_("You played +2 — +{count} cards for {target}!"),
+                  _("{actor} played +2 — +{count} cards for you!"),
+                  _("{actor} played +2 — +{count} cards for {target}!"))
         )
-    return PlayFeedback(msg, "list-add-symbolic", "penalty", effects)
+        msg = _fmt_actor_target(ctx.actor_is_you, ctx.target_is_you, *templates, **fmt)
+
+    return PlayFeedback(msg, "list-add-symbolic", "penalty", _draw_effects(ctx, is_queued=is_queued))
 
 
-def _build_skip_feedback(
-    *,
-    actor_key: Any,
-    actor_name: str,
-    total_played: int,
-    target_key: Any,
-    target_name: str,
-    pending_skips: int,
-    skip_multiple_turns: bool,
-    skip_multiple_players: bool,
-    skipped_targets: Optional[list[Any]],
-    actor_is_you: bool,
-    target_is_you: bool,
-) -> PlayFeedback:
+def _build_skip_feedback(ctx: _PlayContext) -> PlayFeedback:
     effects: list[tuple[Any, str, int]] = []
     fmt = dict(
-        actor=actor_name,
-        target=target_name,
-        stacks=total_played,
-        turns=total_played,
-        pending=pending_skips,
+        actor=ctx.actor_name,
+        target=ctx.target_name,
+        stacks=ctx.total_played,
+        turns=ctx.total_played,
+        pending=ctx.pending_skips,
     )
 
-    if pending_skips > 0:
-        if total_played > 1:
-            effects.append((actor_key, "stacked", 1000))
+    if ctx.pending_skips > 0:
+        if ctx.total_played > 1:
+            effects.append((ctx.actor_key, "stacked", 1000))
             msg = _fmt_actor(
-                actor_is_you,
+                ctx.actor_is_you,
                 _("You stacked {stacks} × Skip — {pending} queued!"),
                 _("{actor} stacked {stacks} × Skip — {pending} queued!"),
                 **fmt,
             )
         else:
             msg = _fmt_actor(
-                actor_is_you,
+                ctx.actor_is_you,
                 _("You played Skip — {pending} queued!"),
                 _("{actor} played Skip — {pending} queued!"),
                 **fmt,
             )
         return PlayFeedback(msg, "cross-symbolic", "skip", effects)
 
-    if total_played > 1 and skip_multiple_turns:
-        if target_key:
-            effects.append((target_key, "blocked", 1000))
-        effects.append((actor_key, "stacked", 1000))
+    if ctx.total_played > 1 and ctx.skip_multiple_turns:
+        if ctx.target_key:
+            effects.append((ctx.target_key, "blocked", 1000))
+        effects.append((ctx.actor_key, "stacked", 1000))
         msg = _fmt_actor_target(
-            actor_is_you,
-            target_is_you,
-            _n(
-                "You stacked {stacks} × Skip — {target} blocked for {turns} turn!",
-                "You stacked {stacks} × Skip — {target} blocked for {turns} turns!",
-                total_played,
-            ),
-            _n(
-                "{actor} stacked {stacks} × Skip — you are blocked for {turns} turn!",
-                "{actor} stacked {stacks} × Skip — you are blocked for {turns} turns!",
-                total_played,
-            ),
-            _n(
-                "{actor} stacked {stacks} × Skip — {target} blocked for {turns} turn!",
-                "{actor} stacked {stacks} × Skip — {target} blocked for {turns} turns!",
-                total_played,
-            ),
+            ctx.actor_is_you,
+            ctx.target_is_you,
+            _n("You stacked {stacks} × Skip — {target} blocked for {turns} turn!",
+               "You stacked {stacks} × Skip — {target} blocked for {turns} turns!",
+               ctx.total_played),
+            _n("{actor} stacked {stacks} × Skip — you are blocked for {turns} turn!",
+               "{actor} stacked {stacks} × Skip — you are blocked for {turns} turns!",
+               ctx.total_played),
+            _n("{actor} stacked {stacks} × Skip — {target} blocked for {turns} turn!",
+               "{actor} stacked {stacks} × Skip — {target} blocked for {turns} turns!",
+               ctx.total_played),
             **fmt,
         )
         return PlayFeedback(msg, "cross-symbolic", "skip", effects)
 
-    if total_played > 1 and skip_multiple_players:
-        effects.append((actor_key, "stacked", 1000))
-        blocked_keys = skipped_targets if skipped_targets else ([target_key] if target_key else [])
-        for key in dict.fromkeys(blocked_keys):
+    if ctx.total_played > 1 and ctx.skip_multiple_players:
+        effects.append((ctx.actor_key, "stacked", 1000))
+        blocked = ctx.skipped_targets if ctx.skipped_targets else ([ctx.target_key] if ctx.target_key else [])
+        for key in dict.fromkeys(blocked):
             effects.append((key, "blocked", 1000))
         msg = _fmt_actor(
-            actor_is_you,
-            _n(
-                "You stacked {stacks} × Skip — {turns} turn skipped!",
-                "You stacked {stacks} × Skip — {turns} turns skipped!",
-                total_played,
-            ),
-            _n(
-                "{actor} stacked {stacks} × Skip — {turns} turn skipped!",
-                "{actor} stacked {stacks} × Skip — {turns} turns skipped!",
-                total_played,
-            ),
+            ctx.actor_is_you,
+            _n("You stacked {stacks} × Skip — {turns} turn skipped!",
+               "You stacked {stacks} × Skip — {turns} turns skipped!",
+               ctx.total_played),
+            _n("{actor} stacked {stacks} × Skip — {turns} turn skipped!",
+               "{actor} stacked {stacks} × Skip — {turns} turns skipped!",
+               ctx.total_played),
             **fmt,
         )
         return PlayFeedback(msg, "cross-symbolic", "skip", effects)
 
-    if target_key:
-        effects.append((target_key, "blocked", 1000))
-    if total_played > 1:
-        effects.append((actor_key, "stacked", 1000))
-        msg = _fmt_actor_target(
-            actor_is_you,
-            target_is_you,
+    if ctx.target_key:
+        effects.append((ctx.target_key, "blocked", 1000))
+    if ctx.total_played > 1:
+        effects.append((ctx.actor_key, "stacked", 1000))
+        templates = (
             _("You stacked {stacks} × Skip — {target} blocked!"),
             _("{actor} stacked {stacks} × Skip — you are blocked!"),
             _("{actor} stacked {stacks} × Skip — {target} blocked!"),
-            **fmt,
         )
     else:
-        msg = _fmt_actor_target(
-            actor_is_you,
-            target_is_you,
+        templates = (
             _("You played Skip — {target} blocked!"),
             _("{actor} played Skip — you are blocked!"),
             _("{actor} played Skip — {target} blocked!"),
-            **fmt,
         )
+    msg = _fmt_actor_target(ctx.actor_is_you, ctx.target_is_you, *templates, **fmt)
     return PlayFeedback(msg, "cross-symbolic", "skip", effects)
 
 
-def _build_reverse_feedback(
-    *,
-    actor_key: Any,
-    actor_name: str,
-    total_played: int,
-    target_key: Any,
-    target_name: str,
-    player_count: int,
-    actor_is_you: bool,
-    target_is_you: bool,
-) -> PlayFeedback:
-    effects: list[tuple[Any, str, int]] = [(actor_key, "reversed", 1000)]
-    fmt = dict(actor=actor_name, target=target_name, stacks=total_played)
+def _build_reverse_feedback(ctx: _PlayContext) -> PlayFeedback:
+    effects: list[tuple[Any, str, int]] = [(ctx.actor_key, "reversed", 1000)]
+    fmt = dict(actor=ctx.actor_name, target=ctx.target_name, stacks=ctx.total_played)
 
-    if player_count == 2 and target_key:
-        effects.append((target_key, "blocked", 1000))
-        if total_played > 1:
+    if ctx.player_count == 2 and ctx.target_key:
+        effects.append((ctx.target_key, "blocked", 1000))
+        if ctx.total_played > 1:
             msg = _fmt_actor_target(
-                actor_is_you,
-                target_is_you,
+                ctx.actor_is_you,
+                ctx.target_is_you,
                 _("You stacked {stacks} × Reverse — {target} blocked!"),
                 _("{actor} stacked {stacks} × Reverse — you are blocked!"),
                 _("{actor} stacked {stacks} × Reverse — {target} blocked!"),
@@ -421,26 +308,34 @@ def _build_reverse_feedback(
             )
         else:
             msg = _fmt_actor(
-                actor_is_you,
+                ctx.actor_is_you,
                 _("You reversed the turn — extra turn for you!"),
                 _("{actor} reversed the turn — extra turn for {actor}!"),
                 **fmt,
             )
-    elif total_played > 1:
+    elif ctx.total_played > 1:
         msg = _fmt_actor(
-            actor_is_you,
+            ctx.actor_is_you,
             _("You stacked {stacks} × Reverse — turn order reversed!"),
             _("{actor} stacked {stacks} × Reverse — turn order reversed!"),
             **fmt,
         )
     else:
         msg = _fmt_actor(
-            actor_is_you,
+            ctx.actor_is_you,
             _("You reversed the turn order!"),
             _("{actor} reversed the turn order!"),
             **fmt,
         )
     return PlayFeedback(msg, "arrows-bidirectional-symbolic", "reverse", effects)
+
+
+_SPECIAL_FEEDBACK_BUILDERS = {
+    CardType.CARD_PLUS_4: _build_plus4_feedback,
+    CardType.CARD_PLUS_2: _build_plus2_feedback,
+    CardType.CARD_SKIP: _build_skip_feedback,
+    CardType.CARD_REVERSE: _build_reverse_feedback,
+}
 
 
 def build_play_feedback(
@@ -463,73 +358,39 @@ def build_play_feedback(
     actor_is_you: bool = False,
     target_is_you: bool = False,
 ) -> PlayFeedback:
-    if card.card_type == CardType.CARD_PLUS_4:
-        return _build_plus4_feedback(
-            actor_key=actor_key,
-            actor_name=actor_name,
-            total_played=total_played,
-            target_key=target_key,
-            target_name=target_name,
-            target_added=target_added,
-            chosen_color=chosen_color,
-            pending_draw=pending_draw,
-            actor_is_you=actor_is_you,
-            target_is_you=target_is_you,
-        )
-
-    if card.card_type == CardType.CARD_PLUS_2:
-        return _build_plus2_feedback(
-            actor_key=actor_key,
-            actor_name=actor_name,
-            total_played=total_played,
-            target_key=target_key,
-            target_name=target_name,
-            target_added=target_added,
-            pending_draw=pending_draw,
-            actor_is_you=actor_is_you,
-            target_is_you=target_is_you,
-        )
-
-    if card.card_type == CardType.CARD_SKIP:
-        return _build_skip_feedback(
-            actor_key=actor_key,
-            actor_name=actor_name,
-            total_played=total_played,
-            target_key=target_key,
-            target_name=target_name,
-            pending_skips=pending_skips,
-            skip_multiple_turns=skip_multiple_turns,
-            skip_multiple_players=skip_multiple_players,
-            skipped_targets=skipped_targets,
-            actor_is_you=actor_is_you,
-            target_is_you=target_is_you,
-        )
-
-    if card.card_type == CardType.CARD_REVERSE:
-        return _build_reverse_feedback(
-            actor_key=actor_key,
-            actor_name=actor_name,
-            total_played=total_played,
-            target_key=target_key,
-            target_name=target_name,
-            player_count=player_count,
-            actor_is_you=actor_is_you,
-            target_is_you=target_is_you,
+    builder = _SPECIAL_FEEDBACK_BUILDERS.get(card.card_type) if card.card_type is not None else None
+    if builder is not None:
+        return builder(
+            _PlayContext(
+                actor_key=actor_key,
+                actor_name=actor_name,
+                card=card,
+                total_played=total_played,
+                target_key=target_key,
+                target_name=target_name,
+                target_added=target_added,
+                chosen_color=chosen_color,
+                player_count=player_count,
+                prompt_color_when_missing=prompt_color_when_missing,
+                pending_draw=pending_draw,
+                pending_skips=pending_skips,
+                skip_multiple_turns=skip_multiple_turns,
+                skip_multiple_players=skip_multiple_players,
+                skipped_targets=skipped_targets,
+                actor_is_you=actor_is_you,
+                target_is_you=target_is_you,
+            )
         )
 
     if total_played > 1:
         msg = _fmt_actor(
             actor_is_you,
-            _n(
-                "You stacked {stacks} card ({card} ×{stacks})!",
-                "You stacked {stacks} cards ({card} ×{stacks})!",
-                total_played,
-            ),
-            _n(
-                "{actor} stacked {stacks} card ({card} ×{stacks})!",
-                "{actor} stacked {stacks} cards ({card} ×{stacks})!",
-                total_played,
-            ),
+            _n("You stacked {stacks} card ({card} ×{stacks})!",
+               "You stacked {stacks} cards ({card} ×{stacks})!",
+               total_played),
+            _n("{actor} stacked {stacks} card ({card} ×{stacks})!",
+               "{actor} stacked {stacks} cards ({card} ×{stacks})!",
+               total_played),
             actor=actor_name,
             stacks=total_played,
             card=format_card_type(card.card_type),
@@ -569,79 +430,3 @@ def build_play_feedback(
         card=format_card(card),
     )
     return PlayFeedback(msg, "dialog-information-symbolic", "neutral", [])
-
-
-def parse_multiplayer_info(
-    message: str,
-    you_name: str = "",
-) -> Optional[MultiplayerInfoFeedback]:
-    stripped = message.strip().rstrip(".")
-    lower = stripped.lower()
-    you_key = you_name.lower()
-
-    def _is_you(actor: str) -> bool:
-        return bool(you_key and actor and actor.lower() == you_key)
-
-    if lower.endswith(" drew a card"):
-        actor = stripped[: -len(" drew a card")].strip()
-        banner = format_draw_message(actor, 1, is_you=_is_you(actor)) if actor else message
-        return MultiplayerInfoFeedback("draw", banner, "list-add-symbolic", "neutral", actor, count=1)
-
-    if (drew_multi := _DREW_MULTIPLE_RE.match(stripped)) is not None:
-        actor = drew_multi.group(1).strip()
-        count = int(drew_multi.group(2))
-        banner = format_draw_message(actor, count, is_you=_is_you(actor))
-        return MultiplayerInfoFeedback("draw", banner, "list-add-symbolic", "neutral", actor, count=count)
-
-    if lower.endswith(" passed"):
-        actor = stripped[: -len(" passed")].strip()
-        banner = format_pass_message(actor, is_you=_is_you(actor)) if actor else message
-        return MultiplayerInfoFeedback("pass", banner, "dialog-information-symbolic", "neutral", actor)
-
-    if (skipped_turns_match := _SKIPPED_TURNS_RE.match(stripped)) is not None:
-        actor = skipped_turns_match.group(1).strip()
-        count = int(skipped_turns_match.group(2))
-        banner = format_skip_accepted_message(
-            actor, count, skip_multiple_turns=True, is_you=_is_you(actor)
-        )
-        return MultiplayerInfoFeedback("skip", banner, "cross-symbolic", "skip", actor, count=count)
-
-    if (skipped_players_match := _SKIPPED_PLAYERS_RE.match(stripped)) is not None:
-        count = int(skipped_players_match.group(1))
-        actor = skipped_players_match.group(2).strip()
-        banner = format_skip_accepted_message(
-            actor, count, skip_multiple_players=True, is_you=_is_you(actor)
-        )
-        return MultiplayerInfoFeedback("skip", banner, "cross-symbolic", "skip", actor, count=count)
-
-    if lower.endswith(" was skipped"):
-        actor = stripped[: -len(" was skipped")].strip()
-        banner = format_skip_accepted_message(actor, 1, is_you=_is_you(actor)) if actor else message
-        return MultiplayerInfoFeedback("skip", banner, "cross-symbolic", "skip", actor, count=1)
-
-    if stripped == "Game ended because fewer than two players remain":
-        return MultiplayerInfoFeedback(
-            "ended",
-            _("Game ended because fewer than two players remain."),
-            "dialog-information-symbolic",
-            "skip",
-        )
-
-    if stripped == "Game ended because no human players remain":
-        return MultiplayerInfoFeedback(
-            "ended",
-            _("Game ended because no human players remain."),
-            "dialog-information-symbolic",
-            "skip",
-        )
-
-    if " left " in lower:
-        actor, _sep, room = stripped.partition(" left ")
-        banner = (
-            _("{name} left {room}.").format(name=actor.strip(), room=room.strip())
-            if actor.strip() and room.strip()
-            else message
-        )
-        return MultiplayerInfoFeedback("left", banner, "dialog-information-symbolic", "skip", actor.strip())
-
-    return None

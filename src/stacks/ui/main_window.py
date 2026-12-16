@@ -4,9 +4,8 @@ import gi
 
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
-gi.require_version('Gdk', '4.0')
 
-from gi.repository import Gtk, Adw, Gdk, Gio, GLib
+from gi.repository import Gtk, Adw, Gio, GLib
 from stackslib.exceptions import InvalidRulesError
 from stackslib.game import Game, Player
 from stackslib.rules import DEFAULT_RULES, normalize_rules
@@ -24,7 +23,6 @@ from .views.game_summary_view import GameSummaryView
 from .views.game_view import GameView
 from .views.main_view import MainView, MultiplayerRulesSetupView, SingleplayerSetupView
 from .views.multiplayer_room_view import MultiplayerRoomView
-from .widgets.about_dialog import show_about
 from .widgets.chat_popover import ChatNotificationCard, ChatPopover
 from .widgets.dialogs import (
     show_confirm_dialog,
@@ -32,12 +30,11 @@ from .widgets.dialogs import (
     show_multiplayer_connect_dialog,
 )
 from .widgets.how_to_play_dialog import show_how_to_play_dialog
-from .widgets.preferences_dialog import show_preferences_dialog
-from .widgets.shortcuts_dialog import show_shortcuts
+from .window_actions import NO_BACK_TAGS, WindowActionsController
 
 logging.basicConfig(level=logging.WARNING)
 
-_NO_BACK_TAGS = ("main", "multiplayer_room", "game", "game_summary")
+_NO_BACK_TAGS = NO_BACK_TAGS
 
 
 def _make_nav_page(
@@ -81,8 +78,8 @@ class MainWindow(Adw.ApplicationWindow):
             )
         self.setup_ui()
         self.apply_preferences(self.preferences)
-        self.setup_actions()
-        self.setup_shortcuts()
+        self.actions_controller = WindowActionsController(self)
+        self.actions_controller.install()
         self.updater.start()
 
     @property
@@ -255,48 +252,8 @@ class MainWindow(Adw.ApplicationWindow):
         self.header_bar.pack_end(self.chat_menu_btn)
         self.header_bar.pack_end(self.history_toggle_btn)
 
-    def setup_actions(self):
-        actions = (
-            ("preferences", self.on_preferences_action),
-            ("show-shortcuts", lambda _a, _p: None if self._has_open_dialog() else show_shortcuts(self)),
-            ("about", lambda _a, _p: show_about(self)),
-            ("close", lambda _a, _p: self.close()),
-            ("singleplayer", self.on_singleplayer_action),
-            ("multiplayer", self.on_multiplayer_action),
-            ("confirm-primary", self.on_confirm_primary_action),
-            ("go-back", self.on_go_back_action),
-            ("leave", self.on_leave_action),
-            ("toggle-chat", self.on_toggle_chat_action),
-            ("room-rules", self.on_room_rules_action),
-        )
-        for name, callback in actions:
-            action = Gio.SimpleAction.new(name, None)
-            action.connect("activate", callback)
-            self.add_action(action)
-
-        if self.updater.supported:
-            check_action = Gio.SimpleAction.new("check-updates", None)
-            check_action.connect("activate", lambda _a, _p: self.updater.check_for_updates(manual=True))
-            self.add_action(check_action)
-            self.updater.bind_check_action(check_action)
-
-    def setup_shortcuts(self):
-        key_controller = Gtk.EventControllerKey()
-        key_controller.connect("key-pressed", self.on_key_pressed)
-        self.add_controller(key_controller)
-
     def _has_open_dialog(self) -> bool:
-        if hasattr(self, "get_visible_dialog") and self.get_visible_dialog() is not None:
-            return True
-        return self.game_view.has_active_color_dialog()
-
-    def _is_editable_focused(self) -> bool:
-        focus = self.get_focus()
-        if focus is None:
-            return False
-        if isinstance(focus, (Gtk.Editable, Gtk.TextView, Gtk.Text)):
-            return True
-        return focus.get_ancestor(Gtk.Editable) is not None
+        return self.actions_controller.has_open_dialog()
 
     def _sync_theme_class(self, style_manager: Adw.StyleManager, _param=None):
         if style_manager.get_dark():
@@ -332,139 +289,15 @@ class MainWindow(Adw.ApplicationWindow):
         if self.navigation_view.get_visible_page_tag() == "game_summary":
             self.game_summary_view.refresh()
 
-    def on_preferences_action(self, _action, _param):
-        if not self._has_open_dialog():
-            show_preferences_dialog(
-                parent=self,
-                preferences=self.preferences,
-                on_preferences_changed=self.apply_preferences,
-                updater=self.updater,
-            )
-
     def on_update_install_started(self):
         self.updater.shutdown()
         self._reset_game_state(disconnect_multiplayer=True)
+        self.game_view.shutdown()
         app = self.get_application()
         if app is not None:
             app.quit()
         else:
             self.close()
-
-    def on_singleplayer_action(self, _action, _param):
-        if not self._has_open_dialog() and self.navigation_view.get_visible_page_tag() == "main":
-            self.on_singleplayer_clicked(self.main_view.singleplayer_btn)
-
-    def on_multiplayer_action(self, _action, _param):
-        if not self._has_open_dialog() and self.navigation_view.get_visible_page_tag() == "main":
-            self.on_multiplayer_clicked(self.main_view.multiplayer_btn)
-
-    def on_confirm_primary_action(self, _action, _param):
-        if self._has_open_dialog() or self.chat_popover.get_visible():
-            return
-        visible_tag = self.navigation_view.get_visible_page_tag()
-        if visible_tag == "singleplayer_setup":
-            self.on_new_game_clicked(self.singleplayer_setup_view.new_game_btn)
-        elif visible_tag == "multiplayer_rules_setup":
-            self.multiplayer.confirm_new_room_rules()
-        elif visible_tag == "multiplayer_room":
-            room = self.multiplayer_room_view
-            if room is not None and room.start_game_btn.get_sensitive():
-                room.on_start_game(room.start_game_btn)
-        elif visible_tag == "game_summary":
-            if self.game_summary_view.play_again_btn is not None:
-                self.on_play_again_clicked()
-            elif self.game_summary_view.back_to_lobby_btn is not None:
-                self.on_back_to_lobby_clicked()
-
-    def on_go_back_action(self, _action, _param):
-        if self._has_open_dialog():
-            return
-        if self.chat_popover.get_visible():
-            self.chat_popover.popdown()
-            return
-        visible_tag = self.navigation_view.get_visible_page_tag()
-        if visible_tag not in _NO_BACK_TAGS:
-            self.navigation_view.pop()
-        elif visible_tag == "game_summary":
-            if self.game_summary_view.back_to_lobby_btn is not None:
-                self.on_back_to_lobby_clicked()
-            else:
-                self.on_back_to_menu_clicked()
-
-    def on_leave_action(self, _action, _param):
-        if self._has_open_dialog():
-            return
-        visible_tag = self.navigation_view.get_visible_page_tag()
-        if visible_tag == "game":
-            self.on_leave_game_clicked(self.leave_game_btn)
-        elif visible_tag == "multiplayer_room":
-            self.on_leave_lobby_clicked(self.leave_lobby_btn)
-
-    def on_toggle_chat_action(self, _action, _param):
-        if self._has_open_dialog():
-            return
-        if self.chat_menu_btn.get_visible():
-            if self.chat_popover.get_visible():
-                self.chat_popover.popdown()
-            else:
-                self.chat_menu_btn.popup()
-        elif (
-            self.navigation_view.get_visible_page_tag() == "multiplayer_room"
-            and self.multiplayer_room_view is not None
-        ):
-            self.multiplayer_room_view.chat_entry.grab_focus()
-
-    def on_room_rules_action(self, _action, _param):
-        if self._has_open_dialog():
-            return
-        room = self.multiplayer_room_view
-        if (
-            self.navigation_view.get_visible_page_tag() == "multiplayer_room"
-            and room is not None
-            and room.rules_btn.get_sensitive()
-        ):
-            room.on_rules_clicked(room.rules_btn)
-
-    def on_key_pressed(
-        self,
-        _controller: Gtk.EventControllerKey,
-        keyval: int,
-        _keycode: int,
-        state: Gdk.ModifierType,
-    ) -> bool:
-        disallowed = (
-            Gdk.ModifierType.CONTROL_MASK
-            | Gdk.ModifierType.ALT_MASK
-            | Gdk.ModifierType.SUPER_MASK
-            | Gdk.ModifierType.META_MASK
-        )
-        if (
-            (state & disallowed)
-            or self._has_open_dialog()
-            or self.chat_popover.get_visible()
-            or self._is_editable_focused()
-            or self.navigation_view.get_visible_page_tag() != "game"
-        ):
-            return False
-
-        if keyval in (Gdk.KEY_h, Gdk.KEY_H):
-            self.game_view.toggle_history_sidebar()
-            return True
-        if keyval == Gdk.KEY_Escape and self.game_view.is_history_sidebar_open():
-            self.game_view.set_history_sidebar_open(False)
-            return True
-        if self.game_view.is_history_sidebar_open():
-            return False
-
-        if Gdk.KEY_1 <= keyval <= Gdk.KEY_9:
-            return self.game_view.play_card_at_index(keyval - Gdk.KEY_1)
-        if Gdk.KEY_KP_1 <= keyval <= Gdk.KEY_KP_9:
-            return self.game_view.play_card_at_index(keyval - Gdk.KEY_KP_1)
-        if keyval in (Gdk.KEY_d, Gdk.KEY_D):
-            return self.game_view.trigger_draw()
-        if keyval in (Gdk.KEY_p, Gdk.KEY_P):
-            return self.game_view.trigger_pass()
-        return False
 
     def _is_page_in_stack(self, tag: str) -> bool:
         stack = self.navigation_view.get_navigation_stack()
@@ -488,6 +321,7 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _reset_game_state(self, *, disconnect_multiplayer: bool = False):
         self.game_view.stop_game()
+        self.game_summary_view.clear()
         self.game = None
         self.human_player = None
         if disconnect_multiplayer:
@@ -496,6 +330,7 @@ class MainWindow(Adw.ApplicationWindow):
     def on_close_request(self, _window) -> bool:
         self.updater.shutdown()
         self._reset_game_state(disconnect_multiplayer=True)
+        self.game_view.shutdown()
         return False
 
     def on_singleplayer_clicked(self, _button):
@@ -674,6 +509,8 @@ class MainWindow(Adw.ApplicationWindow):
         if visible_page_tag != "game":
             self.game_view.set_history_sidebar_open(False)
             self._set_history_toggle_active(False)
+        if visible_page_tag != "game_summary":
+            self.game_summary_view.clear()
         self.updater.on_visible_page_changed(visible_page_tag)
 
         show_chat_btn = (

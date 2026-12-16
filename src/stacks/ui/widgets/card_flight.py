@@ -9,7 +9,7 @@ gi.require_version('Graphene', '1.0')
 
 from gi.repository import Gtk, Adw, GLib, Gsk, Graphene
 from stackslib.game import Card
-from .game_widgets import CARD_HEIGHT, CARD_WIDTH, CardButton, create_flying_card
+from .card_widgets import CARD_HEIGHT, CARD_WIDTH, CardButton, create_flying_card
 
 
 class CardFlightAnimator:
@@ -69,25 +69,27 @@ class CardFlightAnimator:
                 y = max(-CARD_HEIGHT * 0.35, min(y, overlay_h - CARD_HEIGHT * 0.65))
         return x, y
 
-    @staticmethod
+    _HALF_W = CARD_WIDTH / 2.0
+    _HALF_H = CARD_HEIGHT / 2.0
+    _CENTER_PT = Graphene.Point()
+    _NEG_HALF_PT = Graphene.Point()
+    _NEG_HALF_PT.init(-_HALF_W, -_HALF_H)
+
+    @classmethod
     def build_transform(
+        cls,
         x: float,
         y: float,
         scale: float,
         angle_deg: float,
     ) -> Gsk.Transform:
-        half_w = CARD_WIDTH / 2.0
-        half_h = CARD_HEIGHT / 2.0
-        center = Graphene.Point()
-        center.init(x + half_w, y + half_h)
-        neg_half = Graphene.Point()
-        neg_half.init(-half_w, -half_h)
-        transform = Gsk.Transform().translate(center)
+        cls._CENTER_PT.init(x + cls._HALF_W, y + cls._HALF_H)
+        transform = Gsk.Transform().translate(cls._CENTER_PT)
         if abs(angle_deg) > 0.01:
             transform = transform.rotate(angle_deg)
         if abs(scale - 1.0) > 0.001:
             transform = transform.scale(scale, scale)
-        return transform.translate(neg_half)
+        return transform.translate(cls._NEG_HALF_PT)
 
     def _clear_flight_widgets(self):
         for anim, handler_id, _widget in self._active_flights:
