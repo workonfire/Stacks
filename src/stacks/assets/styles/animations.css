@@ -32,6 +32,42 @@
     }
 }
 
+@keyframes card-scale-down {
+    0% {
+        transform: scale(1.20);
+    }
+    100% {
+        transform: scale(1.0);
+    }
+}
+
+@keyframes card-scale-down-large {
+    0% {
+        transform: scale(1.32);
+    }
+    100% {
+        transform: scale(1.0);
+    }
+}
+
+@keyframes card-scale-up {
+    0% {
+        transform: scale(0.83);
+    }
+    100% {
+        transform: scale(1.0);
+    }
+}
+
+@keyframes card-scale-up-large {
+    0% {
+        transform: scale(0.72);
+    }
+    100% {
+        transform: scale(1.0);
+    }
+}
+
 @keyframes card-stack-land {
     0% {
         transform: translateY(-2px) scale(1.04);
@@ -225,6 +261,10 @@
 
 .reduced-motion .card-button.card-drawn,
 .reduced-motion .card-button.card-drawn:disabled,
+.reduced-motion .card-button.card-scale-down,
+.reduced-motion .card-button.card-scale-down-large,
+.reduced-motion .card-button.card-scale-up,
+.reduced-motion .card-button.card-scale-up-large,
 .reduced-motion .card-played,
 .reduced-motion .card-stacked-land,
 .reduced-motion .card-stack-underlay-1-anim,

@@ -5,15 +5,57 @@ import gi
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 
-from gi.repository import GLib, Gtk
+from gi.repository import Adw, GLib, Gtk
 from stackslib.enums import CardColor, CardType
 from stackslib.game import Card
 from ...game.cards import sort_hand_cards
-from .card_widgets import CardButton
+from .card_widgets import (
+    MEDIUM_CARD_WIDTH,
+    NORMAL_CARD_OUTER_WIDTH,
+    CardButton,
+)
+
+HAND_CARD_SPACING = 8
+HAND_LINE_SPACING = 8
+HAND_HORIZONTAL_PADDING = 28
+HAND_COMPACT_HORIZONTAL_PADDING = 24
+DEFAULT_MEDIUM_THRESHOLD = 8
+DEFAULT_COMPACT_THRESHOLD = 10
+MAX_HAND_HEIGHT = 236
+SCALE_ANIM_DURATION_MS = 280
+
+_TIER_RANK = {
+    "normal": 0,
+    "medium": 1,
+    "compact": 2,
+}
+_SCALE_ANIM_CLASSES = (
+    "card-scale-down",
+    "card-scale-down-large",
+    "card-scale-up",
+    "card-scale-up-large",
+)
+_HAND_BOX_TIER_CLASSES = (
+    "hand-box-medium",
+    "hand-box-compact",
+)
+
+
+def _scale_anim_class_for_transition(prev_tier: str, new_tier: str) -> Optional[str]:
+    delta = _TIER_RANK[new_tier] - _TIER_RANK[prev_tier]
+    if delta == 1:
+        return "card-scale-down"
+    if delta >= 2:
+        return "card-scale-down-large"
+    if delta == -1:
+        return "card-scale-up"
+    if delta <= -2:
+        return "card-scale-up-large"
+    return None
 
 
 class HandView(Gtk.ScrolledWindow):
-    """Horizontally scrollable hand container with widget reuse and draw-in animations."""
+    """Multi-row wrapping hand container with progressive scaling, animations, and widget reuse."""
 
     def __init__(self, *, on_card_clicked: Callable[[Card, CardButton], None]):
         super().__init__()
@@ -23,18 +65,45 @@ class HandView(Gtk.ScrolledWindow):
         self._buttons: list[CardButton] = []
         self._last_colorblind_mode: Optional[bool] = None
         self._scroll_idle_id: Optional[int] = None
+        self._size_sync_idle_id: Optional[int] = None
+        self._scale_anim_timer_id: Optional[int] = None
+        self._allocated_width = 0
+        self._size_tier = "normal"
+        self._reduce_animations = False
         self.animate_drawn = False
         self.scroll_to_end = False
 
-        self.hand_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        self.hand_box.set_halign(Gtk.Align.CENTER)
-        self.hand_box.set_valign(Gtk.Align.CENTER)
-        self.hand_box.set_hexpand(True)
-        self.hand_box.set_vexpand(False)
+        self._uses_wrap_box = hasattr(Adw, "WrapBox")
+        if self._uses_wrap_box:
+            wrap_box = Adw.WrapBox()
+            wrap_box.set_child_spacing(HAND_CARD_SPACING)
+            wrap_box.set_line_spacing(HAND_LINE_SPACING)
+            wrap_box.set_align(0.5)
+            wrap_box.set_justify(Adw.JustifyMode.NONE)
+            wrap_box.set_halign(Gtk.Align.FILL)
+            wrap_box.set_valign(Gtk.Align.CENTER)
+            wrap_box.set_hexpand(True)
+            wrap_box.set_vexpand(False)
+            self.hand_box: Gtk.Widget = wrap_box
+        else:
+            flow_box = Gtk.FlowBox()
+            flow_box.set_selection_mode(Gtk.SelectionMode.NONE)
+            flow_box.set_homogeneous(True)
+            flow_box.set_column_spacing(HAND_CARD_SPACING)
+            flow_box.set_row_spacing(HAND_LINE_SPACING)
+            flow_box.set_min_children_per_line(1)
+            flow_box.set_max_children_per_line(30)
+            flow_box.set_halign(Gtk.Align.CENTER)
+            flow_box.set_valign(Gtk.Align.CENTER)
+            flow_box.set_hexpand(True)
+            flow_box.set_vexpand(False)
+            self.hand_box = flow_box
+
         self.hand_box.add_css_class("hand-box")
 
-        self.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.NEVER)
+        self.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
         self.set_propagate_natural_height(True)
+        self.set_max_content_height(MAX_HAND_HEIGHT)
         self.set_overlay_scrolling(True)
         self.set_kinetic_scrolling(True)
         self.set_hexpand(True)
@@ -44,25 +113,140 @@ class HandView(Gtk.ScrolledWindow):
         self.add_css_class("hand-scroll")
         self.set_child(self.hand_box)
 
-        scroll_controller = Gtk.EventControllerScroll.new(
-            Gtk.EventControllerScrollFlags.VERTICAL
+        viewport = self.get_child()
+        if isinstance(viewport, Gtk.Viewport):
+            viewport.set_scroll_to_focus(False)
+
+    def do_size_allocate(self, width: int, height: int, baseline: int) -> None:
+        Gtk.ScrolledWindow.do_size_allocate(self, width, height, baseline)
+        if width > 0 and width != self._allocated_width:
+            self._allocated_width = width
+            if self._buttons:
+                self._schedule_size_sync()
+
+    def _choose_size_tier(self, card_count: int) -> str:
+        if card_count <= 1:
+            return "normal"
+        if self._allocated_width <= 0:
+            if card_count >= DEFAULT_COMPACT_THRESHOLD:
+                return "compact"
+            if card_count >= DEFAULT_MEDIUM_THRESHOLD:
+                return "medium"
+            return "normal"
+
+        available_normal = max(
+            NORMAL_CARD_OUTER_WIDTH,
+            self._allocated_width - HAND_HORIZONTAL_PADDING,
         )
-        scroll_controller.connect("scroll", self._on_wheel_scroll)
-        self.add_controller(scroll_controller)
+        max_normal_per_row = max(
+            1,
+            (available_normal + HAND_CARD_SPACING) // (NORMAL_CARD_OUTER_WIDTH + HAND_CARD_SPACING),
+        )
+        if card_count <= max_normal_per_row:
+            return "normal"
+
+        available_medium = max(
+            MEDIUM_CARD_WIDTH,
+            self._allocated_width - HAND_COMPACT_HORIZONTAL_PADDING,
+        )
+        max_medium_per_row = max(
+            1,
+            (available_medium + HAND_CARD_SPACING) // (MEDIUM_CARD_WIDTH + HAND_CARD_SPACING),
+        )
+        if card_count <= max_medium_per_row:
+            return "medium"
+        return "compact"
+
+    def _apply_hand_box_tier_class(self, size_tier: str):
+        target_cls = f"hand-box-{size_tier}" if size_tier != "normal" else None
+        for cls in _HAND_BOX_TIER_CLASSES:
+            if cls == target_cls:
+                self.hand_box.add_css_class(cls)
+            else:
+                self.hand_box.remove_css_class(cls)
+
+    @staticmethod
+    def _clear_button_scale_classes(btn: CardButton):
+        for cls in _SCALE_ANIM_CLASSES:
+            btn.remove_css_class(cls)
+
+    def _cancel_scale_anim_timer(self):
+        if self._scale_anim_timer_id is not None:
+            GLib.source_remove(self._scale_anim_timer_id)
+            self._scale_anim_timer_id = None
+
+    def _clear_scale_anim_classes(self) -> bool:
+        self._scale_anim_timer_id = None
+        for btn in self._buttons:
+            self._clear_button_scale_classes(btn)
+        return False
+
+    def _schedule_scale_anim_cleanup(self):
+        self._cancel_scale_anim_timer()
+        self._scale_anim_timer_id = GLib.timeout_add(
+            SCALE_ANIM_DURATION_MS,
+            self._clear_scale_anim_classes,
+        )
+
+    def _apply_size_tier(self, size_tier: str, *, animate: bool = False):
+        prev_tier = self._size_tier
+        self._size_tier = size_tier
+        self._apply_hand_box_tier_class(size_tier)
+
+        anim_cls = (
+            _scale_anim_class_for_transition(prev_tier, size_tier)
+            if animate and not self._reduce_animations
+            else None
+        )
+        for btn in self._buttons:
+            btn.set_size_tier(size_tier)
+            self._clear_button_scale_classes(btn)
+            if anim_cls is not None:
+                btn.add_css_class(anim_cls)
+        if anim_cls is not None:
+            self._schedule_scale_anim_cleanup()
+
+    def _schedule_size_sync(self):
+        if self._size_sync_idle_id is not None:
+            return
+        self._size_sync_idle_id = GLib.idle_add(self._run_size_sync)
+
+    def _run_size_sync(self) -> bool:
+        self._size_sync_idle_id = None
+        target_tier = self._choose_size_tier(len(self._buttons))
+        if target_tier != self._size_tier:
+            self._apply_size_tier(target_tier, animate=self.animate_drawn)
+        return False
+
+    def _cancel_pending_size_sync(self):
+        if self._size_sync_idle_id is not None:
+            GLib.source_remove(self._size_sync_idle_id)
+            self._size_sync_idle_id = None
 
     def _on_button_clicked(self, btn: CardButton):
         self._on_card_clicked(btn.card, btn)
 
+    def _remove_button(self, btn: CardButton):
+        if self._uses_wrap_box:
+            if btn.get_parent() is self.hand_box:
+                self.hand_box.remove(btn)  # type: ignore[attr-defined]
+        else:
+            parent = btn.get_parent()
+            if isinstance(parent, Gtk.FlowBoxChild) and parent.get_parent() is self.hand_box:
+                self.hand_box.remove(parent)  # type: ignore[attr-defined]
+
     def _clear_buttons(self):
         for btn in self._buttons:
-            if btn.get_parent() is self.hand_box:
-                self.hand_box.remove(btn)
+            self._remove_button(btn)
         self._buttons.clear()
-        child = self.hand_box.get_first_child()
-        while child is not None:
-            next_child = child.get_next_sibling()
-            self.hand_box.remove(child)
-            child = next_child
+        if self._uses_wrap_box:
+            child = self.hand_box.get_first_child()
+            while child is not None:
+                next_child = child.get_next_sibling()
+                self.hand_box.remove(child)  # type: ignore[attr-defined]
+                child = next_child
+        else:
+            self.hand_box.remove_all()  # type: ignore[attr-defined]
 
     def _cancel_pending_scroll(self):
         if self._scroll_idle_id is not None:
@@ -71,14 +255,18 @@ class HandView(Gtk.ScrolledWindow):
 
     def reset(self, initial_cards: Optional[list[Card]] = None):
         self._cancel_pending_scroll()
+        self._cancel_pending_size_sync()
+        self._cancel_scale_anim_timer()
         self._clear_buttons()
         self._last_colorblind_mode = None
+        self._size_tier = "normal"
+        self._apply_hand_box_tier_class("normal")
         cards = initial_cards or []
         self._prev_len = len(cards)
         self._prev_counts = Counter((c.card_type, c.color) for c in cards)
         self.animate_drawn = False
         self.scroll_to_end = False
-        self.get_hadjustment().set_value(0.0)
+        self.get_vadjustment().set_value(0.0)
 
     def sync_baseline(self, cards: list[Card]):
         self._prev_len = len(cards)
@@ -86,6 +274,14 @@ class HandView(Gtk.ScrolledWindow):
 
     def get_buttons(self) -> list[CardButton]:
         return list(self._buttons)
+
+    def contains_button(self, btn: Optional[CardButton]) -> bool:
+        if btn is None or btn not in self._buttons:
+            return False
+        parent = btn.get_parent()
+        if self._uses_wrap_box:
+            return parent is self.hand_box
+        return isinstance(parent, Gtk.FlowBoxChild) and parent.get_parent() is self.hand_box
 
     def render(
         self,
@@ -97,6 +293,7 @@ class HandView(Gtk.ScrolledWindow):
         colorblind_mode: bool,
         reduce_animations: bool = False,
     ):
+        self._reduce_animations = reduce_animations
         newly_added = (
             len(cards) - self._prev_len
             if not reduce_animations and self.animate_drawn and len(cards) > self._prev_len
@@ -112,13 +309,32 @@ class HandView(Gtk.ScrolledWindow):
         )
         animate_from_index = len(cards) - newly_added if newly_added > 0 else len(cards)
 
+        had_existing_buttons = bool(self._buttons)
         if self._last_colorblind_mode != colorblind_mode:
             self._clear_buttons()
             self._last_colorblind_mode = colorblind_mode
+            had_existing_buttons = False
+
+        prev_tier = self._size_tier
+        target_tier = self._choose_size_tier(len(displayed_cards))
+        self._size_tier = target_tier
+        self._apply_hand_box_tier_class(target_tier)
+
+        scale_anim_cls = (
+            _scale_anim_class_for_transition(prev_tier, target_tier)
+            if (
+                not reduce_animations
+                and self.animate_drawn
+                and had_existing_buttons
+                and prev_tier != target_tier
+            )
+            else None
+        )
 
         assigned = self._reconcile_buttons(displayed_cards)
         new_buttons: list[CardButton] = []
         prev_widget: Optional[Gtk.Widget] = None
+        applied_scale_anim = False
 
         for index, card in enumerate(displayed_cards):
             btn = assigned[index]
@@ -128,32 +344,54 @@ class HandView(Gtk.ScrolledWindow):
                     card,
                     self._on_button_clicked,
                     colorblind_mode=colorblind_mode,
+                    size_tier=target_tier,
                 )
-                self.hand_box.insert_child_after(btn, prev_widget)
+                if self._uses_wrap_box:
+                    self.hand_box.insert_child_after(btn, prev_widget)  # type: ignore[attr-defined]
+                else:
+                    flow_child = Gtk.FlowBoxChild()
+                    flow_child.set_focusable(False)
+                    flow_child.set_child(btn)
+                    self.hand_box.insert(flow_child, index)  # type: ignore[attr-defined]
             else:
+                btn.set_size_tier(target_tier)
                 btn.remove_css_class("card-drawn")
                 btn.remove_css_class("card-flight-hidden")
                 btn.remove_css_class("card-auto-stack-highlight")
+                self._clear_button_scale_classes(btn)
                 if not btn.get_can_target():
                     btn.set_can_target(True)
-                if prev_widget is None:
-                    if self.hand_box.get_first_child() is not btn:
-                        self.hand_box.reorder_child_after(btn, None)
-                elif prev_widget.get_next_sibling() is not btn:
-                    self.hand_box.reorder_child_after(btn, prev_widget)
+                if self._uses_wrap_box:
+                    if prev_widget is None:
+                        if self.hand_box.get_first_child() is not btn:
+                            self.hand_box.reorder_child_after(btn, None)  # type: ignore[attr-defined]
+                    elif prev_widget.get_next_sibling() is not btn:
+                        self.hand_box.reorder_child_after(btn, prev_widget)  # type: ignore[attr-defined]
+                else:
+                    parent = btn.get_parent()
+                    if isinstance(parent, Gtk.FlowBoxChild) and parent.get_index() != index:
+                        self.hand_box.remove(parent)  # type: ignore[attr-defined]
+                        self.hand_box.insert(parent, index)  # type: ignore[attr-defined]
 
             should_be_sensitive = can_interact and is_playable(card)
             if btn.get_sensitive() != should_be_sensitive:
                 btn.set_sensitive(should_be_sensitive)
 
+            is_drawn_anim = False
             if sort_hand:
                 card_key = (card.card_type, card.color)
                 if added_counts[card_key] > 0:
                     if is_new:
                         btn.add_css_class("card-drawn")
+                        is_drawn_anim = True
                     added_counts[card_key] -= 1
             elif index >= animate_from_index and is_new:
                 btn.add_css_class("card-drawn")
+                is_drawn_anim = True
+
+            if scale_anim_cls is not None and not is_drawn_anim:
+                btn.add_css_class(scale_anim_cls)
+                applied_scale_anim = True
 
             prev_widget = btn
             new_buttons.append(btn)
@@ -162,10 +400,13 @@ class HandView(Gtk.ScrolledWindow):
         self._prev_len = len(cards)
         self._prev_counts = cur_counts
 
+        if applied_scale_anim:
+            self._schedule_scale_anim_cleanup()
+
         if self.scroll_to_end:
             self.scroll_to_end = False
             self._cancel_pending_scroll()
-            self._scroll_idle_id = GLib.idle_add(self._scroll_right)
+            self._scroll_idle_id = GLib.idle_add(self._scroll_to_bottom)
 
     def _reconcile_buttons(self, displayed_cards: list[Card]) -> list[Optional[CardButton]]:
         existing = self._buttons
@@ -197,23 +438,12 @@ class HandView(Gtk.ScrolledWindow):
                     used_ids.add(id(match))
 
         for btn in existing:
-            if id(btn) not in used_ids and btn.get_parent() is self.hand_box:
-                self.hand_box.remove(btn)
+            if id(btn) not in used_ids:
+                self._remove_button(btn)
         return assigned
 
-    def _on_wheel_scroll(self, _controller, _dx: float, dy: float) -> bool:
-        if dy == 0:
-            return False
-        adj = self.get_hadjustment()
-        if adj.get_upper() <= adj.get_page_size():
-            return False
-        step = adj.get_step_increment() or 40.0
-        max_value = max(adj.get_lower(), adj.get_upper() - adj.get_page_size())
-        adj.set_value(max(adj.get_lower(), min(adj.get_value() + dy * step, max_value)))
-        return True
-
-    def _scroll_right(self) -> bool:
+    def _scroll_to_bottom(self) -> bool:
         self._scroll_idle_id = None
-        adj = self.get_hadjustment()
+        adj = self.get_vadjustment()
         adj.set_value(max(adj.get_lower(), adj.get_upper() - adj.get_page_size()))
         return False

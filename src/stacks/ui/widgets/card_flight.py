@@ -9,7 +9,13 @@ gi.require_version('Graphene', '1.0')
 
 from gi.repository import Gtk, Adw, GLib, Gsk, Graphene
 from stackslib.game import Card
-from .card_widgets import CARD_HEIGHT, CARD_WIDTH, CardButton, create_flying_card
+from .card_widgets import (
+    CARD_HEIGHT,
+    CARD_WIDTH,
+    NORMAL_CARD_OUTER_WIDTH,
+    CardButton,
+    create_flying_card,
+)
 
 
 class CardFlightAnimator:
@@ -243,7 +249,12 @@ class CardFlightAnimator:
                 else raw_angle
             )
             rest_angle = 0.0 if idx == total_cards - 1 else (-5.0 if idx % 2 == 0 else 5.0)
-            start_scale = 0.62 if from_opponent else 1.02
+            if from_opponent:
+                start_scale = 0.62
+            elif hand_btn is not None and hand_btn.size_tier != "normal":
+                start_scale = (hand_btn.outer_width / NORMAL_CARD_OUTER_WIDTH) * 1.02
+            else:
+                start_scale = 1.02
             mid_boost = 0.06 if from_opponent else 0.07
 
             def _apply_progress(p: float):

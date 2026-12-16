@@ -308,6 +308,20 @@
     padding: 16px 14px 10px 14px;
 }
 
+.hand-box.hand-box-medium {
+    padding: 13px 12px 10px 12px;
+}
+
+.hand-box.hand-box-compact {
+    padding: 10px 12px 10px 12px;
+}
+
+.hand-box flowboxchild {
+    padding: 0;
+    margin: 0;
+    background: transparent;
+}
+
 .turn-status-pill {
     padding: 4px 14px 4px 6px;
     min-height: 24px;

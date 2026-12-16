@@ -197,7 +197,7 @@ class GameView(Gtk.Box):
         return self.mp_state.active
 
     @property
-    def hand_box(self) -> Gtk.Box:
+    def hand_box(self) -> Gtk.Widget:
         return self.hand_view.hand_box
 
     @property
@@ -693,7 +693,7 @@ class GameView(Gtk.Box):
         card_override: Optional[Card] = None,
         keep_hand_hidden: bool = False,
     ):
-        if clicked_btn is None or clicked_btn.get_parent() is not self.hand_box:
+        if not self.hand_view.contains_button(clicked_btn):
             self.flight_animator.cancel()
             on_complete()
             return

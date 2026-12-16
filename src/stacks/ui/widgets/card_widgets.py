@@ -12,6 +12,12 @@ from ...game.cards import CARD_LABELS, format_card, format_color, format_color_s
 __all__ = [
     "CARD_WIDTH",
     "CARD_HEIGHT",
+    "NORMAL_CARD_OUTER_WIDTH",
+    "MEDIUM_CARD_WIDTH",
+    "MEDIUM_CARD_HEIGHT",
+    "COMPACT_CARD_WIDTH",
+    "COMPACT_CARD_HEIGHT",
+    "CARD_SIZE_TIERS",
     "CARD_ICON_NAMES",
     "card_color_css_class",
     "card_icon_name",
@@ -26,6 +32,49 @@ __all__ = [
 
 CARD_WIDTH = 84
 CARD_HEIGHT = 124
+# Normal CardButton CSS adds 5px padding + 3px border on each side (16px total).
+NORMAL_CARD_OUTER_WIDTH = CARD_WIDTH + 16
+MEDIUM_CARD_WIDTH = 80
+MEDIUM_CARD_HEIGHT = 116
+COMPACT_CARD_WIDTH = 66
+COMPACT_CARD_HEIGHT = 96
+CARD_FACE_ICON_SIZE = 40
+MEDIUM_CARD_FACE_ICON_SIZE = 34
+COMPACT_CARD_FACE_ICON_SIZE = 30
+CARD_CORNER_ICON_SIZE = 12
+MEDIUM_CARD_CORNER_ICON_SIZE = 11
+COMPACT_CARD_CORNER_ICON_SIZE = 10
+
+# (request_w, request_h, outer_w, face_icon_size, corner_icon_size, cb_margin_bottom, css_class)
+CARD_SIZE_TIERS: dict[str, tuple[int, int, int, int, int, int, Optional[str]]] = {
+    "normal": (
+        CARD_WIDTH,
+        CARD_HEIGHT,
+        NORMAL_CARD_OUTER_WIDTH,
+        CARD_FACE_ICON_SIZE,
+        CARD_CORNER_ICON_SIZE,
+        10,
+        None,
+    ),
+    "medium": (
+        MEDIUM_CARD_WIDTH,
+        MEDIUM_CARD_HEIGHT,
+        MEDIUM_CARD_WIDTH,
+        MEDIUM_CARD_FACE_ICON_SIZE,
+        MEDIUM_CARD_CORNER_ICON_SIZE,
+        9,
+        "card-medium",
+    ),
+    "compact": (
+        COMPACT_CARD_WIDTH,
+        COMPACT_CARD_HEIGHT,
+        COMPACT_CARD_WIDTH,
+        COMPACT_CARD_FACE_ICON_SIZE,
+        COMPACT_CARD_CORNER_ICON_SIZE,
+        8,
+        "card-compact",
+    ),
+}
 
 CARD_ICON_NAMES = {
     CardType.CARD_REVERSE: "arrows-bidirectional-symbolic",
@@ -89,9 +138,10 @@ def _create_card_corner(card: Card, icon_size: int = 12) -> Gtk.Widget:
 def _build_card_content(
     card: Card,
     *,
-    icon_size: int = 40,
-    corner_icon_size: int = 12,
+    icon_size: int = CARD_FACE_ICON_SIZE,
+    corner_icon_size: int = CARD_CORNER_ICON_SIZE,
     colorblind_mode: bool = False,
+    cb_margin_bottom: int = 10,
 ) -> Gtk.Overlay:
     overlay = Gtk.Overlay()
     overlay.set_halign(Gtk.Align.FILL)
@@ -105,7 +155,7 @@ def _build_card_content(
     face_widget.set_halign(Gtk.Align.CENTER)
     face_widget.set_valign(Gtk.Align.CENTER)
     if show_cb_markers:
-        face_widget.set_margin_bottom(10)
+        face_widget.set_margin_bottom(cb_margin_bottom)
     overlay.set_child(face_widget)
 
     top_corner = _create_card_corner(card, icon_size=corner_icon_size)
@@ -283,25 +333,86 @@ class CardButton(Gtk.Button):
         on_clicked: Callable,
         *,
         colorblind_mode: bool = False,
+        compact: bool = False,
+        size_tier: Optional[str] = None,
     ):
         super().__init__()
         self.card = card
-        self.set_size_request(CARD_WIDTH, CARD_HEIGHT)
+        self._colorblind_mode = colorblind_mode
+        tier = size_tier if size_tier in CARD_SIZE_TIERS else ("compact" if compact else "normal")
+        self.size_tier = tier
         self.set_halign(Gtk.Align.CENTER)
         self.set_valign(Gtk.Align.CENTER)
         self.set_hexpand(False)
         self.set_vexpand(False)
 
-        self.set_child(
-            _build_card_content(
-                card,
-                icon_size=40,
-                colorblind_mode=colorblind_mode,
-            )
-        )
         if colorblind_mode:
             self.set_tooltip_text(format_card(card))
 
         self.add_css_class(card_color_css_class(card))
         self.add_css_class("card-button")
+        self._apply_size_tier(tier, initial=True)
         self.connect("clicked", on_clicked)
+
+    @property
+    def compact(self) -> bool:
+        return self.size_tier == "compact"
+
+    @property
+    def outer_width(self) -> int:
+        return CARD_SIZE_TIERS[self.size_tier][2]
+
+    def _apply_size_tier(self, size_tier: str, *, initial: bool = False):
+        self.size_tier = size_tier
+        (
+            width,
+            height,
+            _outer_w,
+            face_icon_size,
+            corner_icon_size,
+            cb_margin_bottom,
+            css_class,
+        ) = CARD_SIZE_TIERS[size_tier]
+
+        for _name, spec in CARD_SIZE_TIERS.items():
+            cls = spec[6]
+            if cls is not None:
+                if cls == css_class:
+                    self.add_css_class(cls)
+                else:
+                    self.remove_css_class(cls)
+
+        self.set_size_request(width, height)
+        if initial:
+            self.set_child(
+                _build_card_content(
+                    self.card,
+                    icon_size=face_icon_size,
+                    corner_icon_size=corner_icon_size,
+                    colorblind_mode=self._colorblind_mode,
+                    cb_margin_bottom=cb_margin_bottom,
+                )
+            )
+            return
+
+        overlay = self.get_child()
+        if not isinstance(overlay, Gtk.Overlay):
+            return
+        face_widget = overlay.get_child()
+        if isinstance(face_widget, Gtk.Image):
+            face_widget.set_pixel_size(face_icon_size)
+        if face_widget is not None and self._colorblind_mode and self.card.color is not None:
+            face_widget.set_margin_bottom(cb_margin_bottom)
+        child = overlay.get_first_child()
+        while child is not None:
+            if child is not face_widget and isinstance(child, Gtk.Image):
+                child.set_pixel_size(corner_icon_size)
+            child = child.get_next_sibling()
+
+    def set_size_tier(self, size_tier: str):
+        if size_tier not in CARD_SIZE_TIERS or self.size_tier == size_tier:
+            return
+        self._apply_size_tier(size_tier)
+
+    def set_compact(self, compact: bool):
+        self.set_size_tier("compact" if compact else "normal")
