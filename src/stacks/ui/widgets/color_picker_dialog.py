@@ -48,8 +48,6 @@ def show_color_picker_dialog(
     dialog.set_content_width(400)
     dialog.set_follows_content_size(True)
     dialog.set_can_close(False)
-    if hasattr(Adw, "DialogPresentationMode"):
-        dialog.set_presentation_mode(Adw.DialogPresentationMode.BOTTOM_SHEET)
     if colorblind_mode:
         dialog.add_css_class("colorblind-mode")
     if reduce_animations:
