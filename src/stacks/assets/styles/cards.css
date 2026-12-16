@@ -158,6 +158,39 @@
     padding: 4px 12px 6px 12px;
 }
 
+.table-main-pile .table-stack-stage {
+    padding: 4px 14px 8px 14px;
+}
+
+.table-main-pile .card-table {
+    box-shadow:
+        0 16px 32px rgba(0, 0, 0, 0.56),
+        0 6px 14px rgba(0, 0, 0, 0.42),
+        0 2px 5px rgba(0, 0, 0, 0.32),
+        inset 0 1px 0 rgba(255, 255, 255, 0.26);
+}
+
+.table-main-pile .card-stack-underlay {
+    box-shadow:
+        0 12px 24px rgba(0, 0, 0, 0.44),
+        0 4px 10px rgba(0, 0, 0, 0.30);
+}
+
+.light-theme .table-main-pile .card-table {
+    box-shadow:
+        0 0 0 1px rgba(20, 24, 34, 0.24),
+        0 14px 28px rgba(18, 30, 28, 0.24),
+        0 5px 12px rgba(18, 30, 28, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.30);
+}
+
+.light-theme .table-main-pile .card-stack-underlay {
+    box-shadow:
+        0 0 0 1px rgba(20, 24, 34, 0.18),
+        0 10px 20px rgba(18, 30, 28, 0.18),
+        0 3px 8px rgba(18, 30, 28, 0.12);
+}
+
 .card-stack-underlay {
     box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
 }

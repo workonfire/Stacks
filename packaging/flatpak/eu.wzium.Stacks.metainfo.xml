@@ -61,6 +61,11 @@
   </content_rating>
 
   <releases>
+    <release version="1.0.1" date="2026-12-20">
+      <description>
+        <p>Visual improvements, progressive hand card scaling, and performance optimizations.</p>
+      </description>
+    </release>
     <release version="1.0.0" date="2026-12-13">
       <description>
         <p>Initial release of Stacks.</p>

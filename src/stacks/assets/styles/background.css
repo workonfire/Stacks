@@ -1,0 +1,262 @@
+/* --- Seamless card-tabletop background (dark & light themes) --- */
+
+window.dark-theme.tabletop-bg-enabled .app-tabletop-surface {
+    background-color: #141a1b;
+    background-image:
+        radial-gradient(
+            ellipse 80% 72% at 50% 42%,
+            rgba(34, 49, 47, 0.62) 0%,
+            rgba(22, 31, 31, 0.28) 54%,
+            rgba(12, 16, 17, 0.80) 100%
+        ),
+        radial-gradient(
+            circle at 1px 1px,
+            rgba(255, 255, 255, 0.038) 0.85px,
+            transparent 1.1px
+        ),
+        radial-gradient(
+            circle at 5px 5px,
+            rgba(0, 0, 0, 0.18) 0.85px,
+            transparent 1.1px
+        );
+    background-size: 100% 100%, 8px 8px, 8px 8px;
+    background-repeat: no-repeat, repeat, repeat;
+}
+
+window.light-theme.tabletop-bg-enabled .app-tabletop-surface {
+    background-color: #e6ecea;
+    background-image:
+        radial-gradient(
+            ellipse 80% 72% at 50% 42%,
+            rgba(251, 253, 252, 0.78) 0%,
+            rgba(232, 240, 238, 0.28) 56%,
+            rgba(189, 204, 201, 0.56) 100%
+        ),
+        radial-gradient(
+            circle at 1px 1px,
+            rgba(24, 46, 43, 0.055) 0.85px,
+            transparent 1.1px
+        ),
+        radial-gradient(
+            circle at 5px 5px,
+            rgba(255, 255, 255, 0.58) 0.85px,
+            transparent 1.1px
+        );
+    background-size: 100% 100%, 8px 8px, 8px 8px;
+    background-repeat: no-repeat, repeat, repeat;
+}
+
+/* Keep the top navigation bar seamlessly blended into the tabletop texture */
+
+window.tabletop-bg-enabled .app-tabletop-surface > .top-bar,
+window.tabletop-bg-enabled .app-tabletop-surface > .top-bar > box,
+window.tabletop-bg-enabled .app-main-headerbar {
+    background-color: transparent;
+    background-image: none;
+    box-shadow: none;
+}
+
+/* --- Subtle animated reactive halo behind the center card stack --- */
+
+.table-halo-stage {
+    animation: table-halo-breathe 5.4s ease-in-out infinite;
+}
+
+.table-halo-layer {
+    opacity: 0.0;
+    transition: opacity 0.55s ease;
+}
+
+.table-halo-layer.halo-active {
+    opacity: 1.0;
+}
+
+/* Dark theme — standard card palette */
+
+.table-halo-blue {
+    background-image: radial-gradient(
+        ellipse 48% 48% at 50% 50%,
+        rgba(52, 152, 219, 0.16) 0%,
+        rgba(33, 118, 210, 0.08) 42%,
+        rgba(33, 118, 210, 0.0) 72%
+    );
+}
+
+.table-halo-red {
+    background-image: radial-gradient(
+        ellipse 48% 48% at 50% 50%,
+        rgba(231, 76, 60, 0.15) 0%,
+        rgba(214, 40, 40, 0.075) 42%,
+        rgba(214, 40, 40, 0.0) 72%
+    );
+}
+
+.table-halo-green {
+    background-image: radial-gradient(
+        ellipse 48% 48% at 50% 50%,
+        rgba(46, 204, 113, 0.14) 0%,
+        rgba(30, 168, 90, 0.07) 42%,
+        rgba(30, 168, 90, 0.0) 72%
+    );
+}
+
+.table-halo-yellow {
+    background-image: radial-gradient(
+        ellipse 48% 48% at 50% 50%,
+        rgba(243, 156, 18, 0.15) 0%,
+        rgba(235, 176, 20, 0.075) 42%,
+        rgba(235, 176, 20, 0.0) 72%
+    );
+}
+
+.table-halo-wild {
+    background-image:
+        radial-gradient(
+            ellipse 38% 38% at 44% 46%,
+            rgba(52, 152, 219, 0.10) 0%,
+            rgba(52, 152, 219, 0.0) 70%
+        ),
+        radial-gradient(
+            ellipse 38% 38% at 56% 54%,
+            rgba(231, 76, 60, 0.09) 0%,
+            rgba(231, 76, 60, 0.0) 70%
+        ),
+        radial-gradient(
+            ellipse 42% 42% at 50% 50%,
+            rgba(243, 156, 18, 0.075) 0%,
+            rgba(243, 156, 18, 0.0) 72%
+        );
+}
+
+/* Dark theme — colorblind palette (Okabe-Ito) */
+
+.colorblind-mode .table-halo-blue {
+    background-image: radial-gradient(
+        ellipse 48% 48% at 50% 50%,
+        rgba(0, 114, 178, 0.18) 0%,
+        rgba(0, 114, 178, 0.09) 42%,
+        rgba(0, 114, 178, 0.0) 72%
+    );
+}
+
+.colorblind-mode .table-halo-red {
+    background-image: radial-gradient(
+        ellipse 48% 48% at 50% 50%,
+        rgba(204, 82, 0, 0.17) 0%,
+        rgba(204, 82, 0, 0.085) 42%,
+        rgba(204, 82, 0, 0.0) 72%
+    );
+}
+
+.colorblind-mode .table-halo-green {
+    background-image: radial-gradient(
+        ellipse 48% 48% at 50% 50%,
+        rgba(0, 135, 99, 0.16) 0%,
+        rgba(0, 135, 99, 0.08) 42%,
+        rgba(0, 135, 99, 0.0) 72%
+    );
+}
+
+.colorblind-mode .table-halo-yellow {
+    background-image: radial-gradient(
+        ellipse 48% 48% at 50% 50%,
+        rgba(230, 159, 0, 0.16) 0%,
+        rgba(230, 159, 0, 0.08) 42%,
+        rgba(230, 159, 0, 0.0) 72%
+    );
+}
+
+/* Light theme — standard card palette */
+
+.light-theme .table-halo-blue {
+    background-image: radial-gradient(
+        ellipse 48% 48% at 50% 50%,
+        rgba(33, 118, 210, 0.15) 0%,
+        rgba(33, 118, 210, 0.07) 42%,
+        rgba(33, 118, 210, 0.0) 72%
+    );
+}
+
+.light-theme .table-halo-red {
+    background-image: radial-gradient(
+        ellipse 48% 48% at 50% 50%,
+        rgba(214, 40, 40, 0.13) 0%,
+        rgba(214, 40, 40, 0.06) 42%,
+        rgba(214, 40, 40, 0.0) 72%
+    );
+}
+
+.light-theme .table-halo-green {
+    background-image: radial-gradient(
+        ellipse 48% 48% at 50% 50%,
+        rgba(24, 158, 82, 0.13) 0%,
+        rgba(24, 158, 82, 0.06) 42%,
+        rgba(24, 158, 82, 0.0) 72%
+    );
+}
+
+.light-theme .table-halo-yellow {
+    background-image: radial-gradient(
+        ellipse 48% 48% at 50% 50%,
+        rgba(224, 148, 12, 0.16) 0%,
+        rgba(224, 148, 12, 0.075) 42%,
+        rgba(224, 148, 12, 0.0) 72%
+    );
+}
+
+.light-theme .table-halo-wild {
+    background-image:
+        radial-gradient(
+            ellipse 38% 38% at 44% 46%,
+            rgba(33, 118, 210, 0.10) 0%,
+            rgba(33, 118, 210, 0.0) 70%
+        ),
+        radial-gradient(
+            ellipse 38% 38% at 56% 54%,
+            rgba(214, 40, 40, 0.085) 0%,
+            rgba(214, 40, 40, 0.0) 70%
+        ),
+        radial-gradient(
+            ellipse 42% 42% at 50% 50%,
+            rgba(224, 148, 12, 0.08) 0%,
+            rgba(224, 148, 12, 0.0) 72%
+        );
+}
+
+/* Light theme — colorblind palette (Okabe-Ito) */
+
+.light-theme.colorblind-mode .table-halo-blue {
+    background-image: radial-gradient(
+        ellipse 48% 48% at 50% 50%,
+        rgba(0, 114, 178, 0.16) 0%,
+        rgba(0, 114, 178, 0.075) 42%,
+        rgba(0, 114, 178, 0.0) 72%
+    );
+}
+
+.light-theme.colorblind-mode .table-halo-red {
+    background-image: radial-gradient(
+        ellipse 48% 48% at 50% 50%,
+        rgba(204, 82, 0, 0.15) 0%,
+        rgba(204, 82, 0, 0.07) 42%,
+        rgba(204, 82, 0, 0.0) 72%
+    );
+}
+
+.light-theme.colorblind-mode .table-halo-green {
+    background-image: radial-gradient(
+        ellipse 48% 48% at 50% 50%,
+        rgba(0, 135, 99, 0.14) 0%,
+        rgba(0, 135, 99, 0.065) 42%,
+        rgba(0, 135, 99, 0.0) 72%
+    );
+}
+
+.light-theme.colorblind-mode .table-halo-yellow {
+    background-image: radial-gradient(
+        ellipse 48% 48% at 50% 50%,
+        rgba(230, 159, 0, 0.16) 0%,
+        rgba(230, 159, 0, 0.075) 42%,
+        rgba(230, 159, 0, 0.0) 72%
+    );
+}

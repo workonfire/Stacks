@@ -127,11 +127,12 @@ class MainWindow(Adw.ApplicationWindow):
             show_error=self.show_error,
         )
 
-        toolbar_view = Adw.ToolbarView()
-        toolbar_view.add_top_bar(self.header_bar)
-        toolbar_view.add_top_bar(self.updater.banner)
-        toolbar_view.set_content(content_overlay)
-        self.set_content(toolbar_view)
+        self.toolbar_view = Adw.ToolbarView()
+        self.toolbar_view.add_css_class("app-tabletop-surface")
+        self.toolbar_view.add_top_bar(self.header_bar)
+        self.toolbar_view.add_top_bar(self.updater.banner)
+        self.toolbar_view.set_content(content_overlay)
+        self.set_content(self.toolbar_view)
 
     def _build_pages(self):
         self.main_view = MainView()
@@ -246,6 +247,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.menu_btn.set_tooltip_text(_("Main Menu"))
 
         self.header_bar = Adw.HeaderBar()
+        self.header_bar.add_css_class("app-main-headerbar")
         for btn in (self.back_btn, self.leave_lobby_btn, self.leave_game_btn):
             self.header_bar.pack_start(btn)
         self.header_bar.pack_end(self.menu_btn)
@@ -279,6 +281,10 @@ class MainWindow(Adw.ApplicationWindow):
             self.add_css_class("colorblind-mode")
         else:
             self.remove_css_class("colorblind-mode")
+        if preferences.tabletop_background:
+            self.add_css_class("tabletop-bg-enabled")
+        else:
+            self.remove_css_class("tabletop-bg-enabled")
         if self._gtk_settings is not None:
             if preferences.reduce_animations:
                 self._gtk_settings.set_property("gtk-enable-animations", False)

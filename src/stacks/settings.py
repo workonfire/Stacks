@@ -31,6 +31,7 @@ class AppPreferences:
     sort_hand: bool = False
     colorblind_mode: bool = False
     reduce_animations: bool = False
+    tabletop_background: bool = True
 
 
 @dataclass
@@ -244,11 +245,17 @@ def load_app_preferences(path: Optional[Path] = None) -> AppPreferences:
         raw_reduce_animations if isinstance(raw_reduce_animations, bool) else False
     )
 
+    raw_tabletop_background = section.get("tabletop_background")
+    tabletop_background = (
+        raw_tabletop_background if isinstance(raw_tabletop_background, bool) else True
+    )
+
     return AppPreferences(
         computer_speed=computer_speed,
         sort_hand=sort_hand,
         colorblind_mode=colorblind_mode,
         reduce_animations=reduce_animations,
+        tabletop_background=tabletop_background,
     )
 
 
@@ -267,5 +274,6 @@ def save_app_preferences(
         "sort_hand": bool(preferences.sort_hand),
         "colorblind_mode": bool(preferences.colorblind_mode),
         "reduce_animations": bool(preferences.reduce_animations),
+        "tabletop_background": bool(preferences.tabletop_background),
     }
     _write_settings_dict(data, path)

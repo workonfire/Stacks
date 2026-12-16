@@ -2,7 +2,7 @@
 
 _pkgname=Stacks
 pkgname=stacks-game
-pkgver=1.0.0
+pkgver=1.0.1
 pkgrel=1
 pkgdesc="Color-and-number-matching card game for GNOME"
 arch=('any')

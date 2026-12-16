@@ -1042,6 +1042,15 @@ msgstr "Handkarten sortieren"
 msgid "Automatically sort your cards by color and value"
 msgstr "Sortiert deine Karten automatisch nach Farbe und Wert"
 
+msgid "Appearance"
+msgstr "Erscheinungsbild"
+
+msgid "Tabletop background"
+msgstr "Spieltischoberfläche"
+
+msgid "Show the textured card table background and active card halo"
+msgstr "Strukturierten Spieltisch-Hintergrund und Leuchteffekt der aktiven Karte anzeigen"
+
 msgid "Accessibility"
 msgstr "Barrierefreiheit"
 

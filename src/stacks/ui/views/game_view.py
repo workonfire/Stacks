@@ -28,7 +28,7 @@ from ..widgets.history_panel import GameHistorySidebar
 from ..widgets.player_card import PlayerCard
 from ..widgets.players_strip import PlayersStrip
 from ..widgets.table_status_bar import TableStatusBar
-from ..widgets.table_widgets import EventBanner, TableCardView
+from ..widgets.table_widgets import EventBanner, TableCardView, TableHaloBackdrop
 
 
 def _release_unused_heap():
@@ -123,10 +123,27 @@ class GameView(Gtk.Box):
         self.main_scroll.set_vexpand(True)
         self.main_scroll.set_hexpand(True)
 
+        self.table_halo = TableHaloBackdrop(
+            get_anchor_widget=lambda: self.table_card_view.table_card_overlay
+            if hasattr(self, "table_card_view")
+            else None,
+        )
+        self.table_halo.set_enabled(self.preferences.tabletop_background)
+        self.main_scroll.get_vadjustment().connect(
+            "value-changed", lambda _adj: self.table_halo.sync_position()
+        )
+
+        self.table_backdrop_overlay = Gtk.Overlay()
+        self.table_backdrop_overlay.set_vexpand(True)
+        self.table_backdrop_overlay.set_hexpand(True)
+        self.table_backdrop_overlay.set_child(self.table_halo)
+        self.table_backdrop_overlay.add_overlay(self.main_scroll)
+        self.table_backdrop_overlay.set_measure_overlay(self.main_scroll, True)
+
         self.animation_overlay = Gtk.Overlay()
         self.animation_overlay.set_vexpand(True)
         self.animation_overlay.set_hexpand(True)
-        self.animation_overlay.set_child(self.main_scroll)
+        self.animation_overlay.set_child(self.table_backdrop_overlay)
 
         self.history_sidebar = GameHistorySidebar(
             on_close=lambda: self.set_history_sidebar_open(False),
@@ -274,6 +291,7 @@ class GameView(Gtk.Box):
 
     def set_preferences(self, preferences: AppPreferences):
         self.preferences = preferences
+        self.table_halo.set_enabled(preferences.tabletop_background)
         if self._animations_reduced():
             self.flight_animator.cancel()
             self.event_banner.stop_animations()
@@ -344,6 +362,7 @@ class GameView(Gtk.Box):
         self.history_sidebar.clear()
         self.players_strip.clear()
         self.table_card_view.clear()
+        self.table_halo.clear()
         self.status_bar.hide_pills()
         self.hand_view.reset(initial_hand)
         self.main_scroll.get_vadjustment().set_value(0.0)
@@ -396,6 +415,7 @@ class GameView(Gtk.Box):
         self.ai_controller.cancel()
         self.event_banner.stop_animations()
         self.table_card_view.clear()
+        self.table_halo.clear()
         self.flight_animator.cancel()
         self._pending_wild_button = None
         self.action_bar.clear()
@@ -605,6 +625,7 @@ class GameView(Gtk.Box):
             animate=should_animate,
             colorblind_mode=self.preferences.colorblind_mode,
         )
+        self.table_halo.set_card(last_card)
 
     def update_game(self, animate_counts: bool = True):
         snap = self._collect_table_snapshot()

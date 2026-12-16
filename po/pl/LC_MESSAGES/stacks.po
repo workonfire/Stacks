@@ -1063,6 +1063,15 @@ msgstr "Sortuj karty w ręce"
 msgid "Automatically sort your cards by color and value"
 msgstr "Automatycznie porządkuj karty według koloru i wartości"
 
+msgid "Appearance"
+msgstr "Wygląd"
+
+msgid "Tabletop background"
+msgstr "Tło stołu"
+
+msgid "Show the textured card table background and active card halo"
+msgstr "Wyświetlaj teksturowane tło stołu oraz poświatę aktywnej karty"
+
 msgid "Accessibility"
 msgstr "Dostępność"
 

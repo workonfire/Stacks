@@ -59,6 +59,20 @@ def show_preferences_dialog(
 
     page.add(gameplay_group)
 
+    # Appearance group
+    appearance_group = Adw.PreferencesGroup()
+    appearance_group.set_title(_("Appearance"))
+
+    tabletop_bg_row = Adw.SwitchRow()
+    tabletop_bg_row.set_title(_("Tabletop background"))
+    tabletop_bg_row.set_subtitle(
+        _("Show the textured card table background and active card halo")
+    )
+    tabletop_bg_row.set_active(bool(preferences.tabletop_background))
+    appearance_group.add(tabletop_bg_row)
+
+    page.add(appearance_group)
+
     # Accessibility group
     accessibility_group = Adw.PreferencesGroup()
     accessibility_group.set_title(_("Accessibility"))
@@ -110,12 +124,14 @@ def show_preferences_dialog(
             sort_hand=sort_row.get_active(),
             colorblind_mode=colorblind_row.get_active(),
             reduce_animations=reduce_animations_row.get_active(),
+            tabletop_background=tabletop_bg_row.get_active(),
         )
         save_app_preferences(updated)
         on_preferences_changed(updated)
 
     speed_row.connect("notify::selected", _apply_preferences)
     sort_row.connect("notify::active", _apply_preferences)
+    tabletop_bg_row.connect("notify::active", _apply_preferences)
     colorblind_row.connect("notify::active", _apply_preferences)
     reduce_animations_row.connect("notify::active", _apply_preferences)
 

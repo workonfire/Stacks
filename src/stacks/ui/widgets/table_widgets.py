@@ -4,8 +4,10 @@ import gi
 
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
+gi.require_version('Gsk', '4.0')
+gi.require_version('Graphene', '1.0')
 
-from gi.repository import GLib, Gtk
+from gi.repository import GLib, Graphene, Gsk, Gtk
 from stackslib.game import Card
 from ...i18n import _
 from .card_widgets import CARD_HEIGHT, CARD_WIDTH, build_card_box, card_color_css_class
@@ -13,6 +15,7 @@ from .card_widgets import CARD_HEIGHT, CARD_WIDTH, build_card_box, card_color_cs
 __all__ = [
     "EventBanner",
     "TableCardView",
+    "TableHaloBackdrop",
 ]
 
 
@@ -105,6 +108,7 @@ class TableCardView(Gtk.Box):
         self.append(last_card_label)
 
         self.table_card_overlay = Gtk.Overlay()
+        self.table_card_overlay.add_css_class("table-main-pile")
         self.table_card_overlay.set_halign(Gtk.Align.CENTER)
         self.table_card_overlay.set_valign(Gtk.Align.CENTER)
         self.table_card_overlay.set_vexpand(False)
@@ -248,3 +252,169 @@ class TableCardView(Gtk.Box):
             GLib.source_remove(self._badge_timer_id)
             self._badge_timer_id = None
             self.stack_badge.remove_css_class("stack-badge-pop")
+
+
+class TableHaloBackdrop(Gtk.Widget):
+    """Subtle animated radial halo centered behind the active table card stack."""
+
+    HALO_WIDTH = 560
+    HALO_HEIGHT = 440
+    HALO_KEYS = ("blue", "red", "green", "yellow", "wild")
+
+    def __init__(self, get_anchor_widget: Callable[[], Optional[Gtk.Widget]]):
+        super().__init__()
+        self._get_anchor_widget = get_anchor_widget
+        self._enabled = True
+        self._active_key: Optional[str] = None
+        self._last_pos: Optional[tuple[int, int]] = None
+        self._last_size: Optional[tuple[int, int]] = None
+        self._reposition_idle_id: Optional[int] = None
+
+        self.set_can_target(False)
+        self.set_focusable(False)
+        self.set_hexpand(True)
+        self.set_vexpand(True)
+        self.set_overflow(Gtk.Overflow.HIDDEN)
+
+        self._stage: Optional[Gtk.Overlay] = Gtk.Overlay()
+        self._stage.set_size_request(self.HALO_WIDTH, self.HALO_HEIGHT)
+        self._stage.set_can_target(False)
+        self._stage.set_focusable(False)
+        self._stage.add_css_class("table-halo-stage")
+
+        self._layers: dict[str, Gtk.Box] = {}
+        for idx, key in enumerate(self.HALO_KEYS):
+            layer = Gtk.Box()
+            layer.set_hexpand(True)
+            layer.set_vexpand(True)
+            layer.set_can_target(False)
+            layer.set_focusable(False)
+            layer.add_css_class("table-halo-layer")
+            layer.add_css_class(f"table-halo-{key}")
+            if idx == 0:
+                self._stage.set_child(layer)
+            else:
+                self._stage.add_overlay(layer)
+            self._layers[key] = layer
+
+        self._stage.set_visible(False)
+        self._stage.set_parent(self)
+        self.connect("map", self._on_mapped)
+        self.connect("unmap", self._on_unmapped)
+
+    def do_measure(self, _orientation: Gtk.Orientation, _for_size: int):
+        return (0, 0, -1, -1)
+
+    def do_size_allocate(self, width: int, height: int, baseline: int):
+        if self._stage is None or not self._stage.get_visible():
+            return
+
+        anchor = self._get_anchor_widget()
+        cx = width / 2.0
+        cy = height * 0.34
+        anchor_resolved = False
+        if anchor is not None and anchor.get_mapped():
+            ok, bounds = anchor.compute_bounds(self)
+            if ok and bounds.get_width() > 0 and bounds.get_height() > 0:
+                cx = bounds.get_x() + bounds.get_width() / 2.0
+                cy = bounds.get_y() + bounds.get_height() / 2.0
+                anchor_resolved = True
+
+        x = int(round(cx - self.HALO_WIDTH / 2.0))
+        y = int(round(cy - self.HALO_HEIGHT / 2.0))
+        self._last_pos = (x, y)
+
+        pt = Graphene.Point()
+        pt.init(float(x), float(y))
+        self._stage.allocate(
+            self.HALO_WIDTH,
+            self.HALO_HEIGHT,
+            baseline,
+            Gsk.Transform().translate(pt),
+        )
+
+        size_changed = self._last_size != (width, height)
+        self._last_size = (width, height)
+        if not anchor_resolved or size_changed:
+            self.schedule_reposition()
+
+    def do_dispose(self):
+        self._cancel_reposition()
+        if self._stage is not None:
+            self._stage.unparent()
+            self._stage = None
+        Gtk.Widget.do_dispose(self)
+
+    @staticmethod
+    def _halo_key_for_card(card: Optional[Card]) -> Optional[str]:
+        if card is None:
+            return None
+        if card.color is not None:
+            key = card.color.name.lower()
+            if key in ("blue", "red", "green", "yellow"):
+                return key
+        return "wild"
+
+    def set_enabled(self, enabled: bool):
+        self._enabled = bool(enabled)
+        self._sync_visibility()
+        if self._enabled and self._active_key is not None:
+            self.schedule_reposition()
+
+    def set_card(self, card: Optional[Card]):
+        new_key = self._halo_key_for_card(card)
+        if new_key != self._active_key:
+            self._active_key = new_key
+            for key, layer in self._layers.items():
+                if key == new_key:
+                    layer.add_css_class("halo-active")
+                else:
+                    layer.remove_css_class("halo-active")
+        self._sync_visibility()
+        if self._enabled and self._active_key is not None:
+            self.schedule_reposition()
+
+    def clear(self):
+        self._cancel_reposition()
+        self._active_key = None
+        self._last_pos = None
+        for layer in self._layers.values():
+            layer.remove_css_class("halo-active")
+        if self._stage is not None:
+            self._stage.set_visible(False)
+
+    def _sync_visibility(self):
+        if self._stage is None:
+            return
+        should_show = self._enabled and self._active_key is not None
+        if self._stage.get_visible() != should_show:
+            self._stage.set_visible(should_show)
+            if should_show:
+                self.queue_allocate()
+
+    def _on_mapped(self, _widget):
+        if self._enabled and self._active_key is not None:
+            self.schedule_reposition()
+
+    def _on_unmapped(self, _widget):
+        self._cancel_reposition()
+
+    def _cancel_reposition(self):
+        if self._reposition_idle_id is not None:
+            GLib.source_remove(self._reposition_idle_id)
+            self._reposition_idle_id = None
+
+    def schedule_reposition(self):
+        if self._reposition_idle_id is not None:
+            return
+        self._reposition_idle_id = GLib.idle_add(self._run_reposition)
+
+    def _run_reposition(self) -> bool:
+        self._reposition_idle_id = None
+        self.sync_position()
+        return False
+
+    def sync_position(self):
+        if not self._enabled or self._stage is None or not self._stage.get_visible():
+            return
+        self.queue_allocate()
