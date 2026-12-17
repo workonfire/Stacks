@@ -28,6 +28,7 @@ class _PlayContext:
     prompt_color_when_missing: bool
     pending_draw: int
     pending_skips: int
+    skip_card_queuing: bool
     skip_multiple_turns: bool
     skip_multiple_players: bool
     skipped_targets: Optional[list[Any]]
@@ -119,6 +120,7 @@ def _draw_effects(ctx: _PlayContext, *, is_queued: bool) -> list[tuple[Any, str,
 
 def _build_plus4_feedback(ctx: _PlayContext) -> PlayFeedback:
     is_queued = ctx.pending_draw > 0 and ctx.target_added == 0
+    is_cancelled = ctx.pending_draw == 0 and ctx.target_added == 0
     color_text = format_color(ctx.chosen_color) if ctx.chosen_color is not None else None
     fmt = dict(
         actor=ctx.actor_name,
@@ -128,6 +130,29 @@ def _build_plus4_feedback(ctx: _PlayContext) -> PlayFeedback:
         pending=ctx.pending_draw,
         count=ctx.target_added or (4 * ctx.total_played),
     )
+
+    if is_cancelled:
+        if ctx.total_played > 1:
+            you_msg, other_msg = (
+                (_("You stacked {stacks} × +4 ({color}) — penalty cancelled!"),
+                 _("{actor} stacked {stacks} × +4 ({color}) — penalty cancelled!"))
+                if color_text is not None
+                else (_("You stacked {stacks} × +4 — penalty cancelled!"),
+                      _("{actor} stacked {stacks} × +4 — penalty cancelled!"))
+            )
+        else:
+            you_msg, other_msg = (
+                (_("You played +4 ({color}) — penalty cancelled!"),
+                 _("{actor} played +4 ({color}) — penalty cancelled!"))
+                if color_text is not None
+                else (_("You played +4 — penalty cancelled!"),
+                      _("{actor} played +4 — penalty cancelled!"))
+            )
+        msg = _fmt_actor(ctx.actor_is_you, you_msg, other_msg, **fmt)
+        effects: list[tuple[Any, str, int]] = (
+            [(ctx.actor_key, "stacked", 1000)] if ctx.total_played > 1 else []
+        )
+        return PlayFeedback(msg, "color-select-symbolic", "wild", effects)
 
     if is_queued:
         if ctx.total_played > 1:
@@ -175,6 +200,7 @@ def _build_plus4_feedback(ctx: _PlayContext) -> PlayFeedback:
 
 def _build_plus2_feedback(ctx: _PlayContext) -> PlayFeedback:
     is_queued = ctx.pending_draw > 0 and ctx.target_added == 0
+    is_cancelled = ctx.pending_draw == 0 and ctx.target_added == 0
     fmt = dict(
         actor=ctx.actor_name,
         target=ctx.target_name,
@@ -182,6 +208,20 @@ def _build_plus2_feedback(ctx: _PlayContext) -> PlayFeedback:
         pending=ctx.pending_draw,
         count=ctx.target_added or (2 * ctx.total_played),
     )
+
+    if is_cancelled:
+        you_msg, other_msg = (
+            (_("You stacked {stacks} × +2 — penalty cancelled!"),
+             _("{actor} stacked {stacks} × +2 — penalty cancelled!"))
+            if ctx.total_played > 1
+            else (_("You played +2 — penalty cancelled!"),
+                  _("{actor} played +2 — penalty cancelled!"))
+        )
+        msg = _fmt_actor(ctx.actor_is_you, you_msg, other_msg, **fmt)
+        effects: list[tuple[Any, str, int]] = (
+            [(ctx.actor_key, "stacked", 1000)] if ctx.total_played > 1 else []
+        )
+        return PlayFeedback(msg, "dialog-information-symbolic", "neutral", effects)
 
     if is_queued:
         you_msg, other_msg = (
@@ -234,6 +274,24 @@ def _build_skip_feedback(ctx: _PlayContext) -> PlayFeedback:
                 **fmt,
             )
         return PlayFeedback(msg, "cross-symbolic", "skip", effects)
+
+    if ctx.skip_card_queuing:
+        if ctx.total_played > 1:
+            effects.append((ctx.actor_key, "stacked", 1000))
+            msg = _fmt_actor(
+                ctx.actor_is_you,
+                _("You stacked {stacks} × Skip — skip cancelled!"),
+                _("{actor} stacked {stacks} × Skip — skip cancelled!"),
+                **fmt,
+            )
+        else:
+            msg = _fmt_actor(
+                ctx.actor_is_you,
+                _("You played Skip — skip cancelled!"),
+                _("{actor} played Skip — skip cancelled!"),
+                **fmt,
+            )
+        return PlayFeedback(msg, "dialog-information-symbolic", "neutral", effects)
 
     if ctx.total_played > 1 and ctx.skip_multiple_turns:
         if ctx.target_key:
@@ -409,6 +467,7 @@ def build_play_feedback(
     prompt_color_when_missing: bool = False,
     pending_draw: int = 0,
     pending_skips: int = 0,
+    skip_card_queuing: bool = False,
     skip_multiple_turns: bool = False,
     skip_multiple_players: bool = False,
     skipped_targets: Optional[list[Any]] = None,
@@ -435,6 +494,7 @@ def build_play_feedback(
                 prompt_color_when_missing=prompt_color_when_missing,
                 pending_draw=pending_draw,
                 pending_skips=pending_skips,
+                skip_card_queuing=skip_card_queuing,
                 skip_multiple_turns=skip_multiple_turns,
                 skip_multiple_players=skip_multiple_players,
                 skipped_targets=skipped_targets,

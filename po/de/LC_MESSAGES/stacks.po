@@ -563,6 +563,30 @@ msgstr "Du hast {stacks} × +4 gestapelt — +{pending} aufgestaut!"
 msgid "{actor} stacked {stacks} × +4 — +{pending} queued!"
 msgstr "{actor}: {stacks} × +4 gestapelt — +{pending} aufgestaut!"
 
+msgid "You played +4 ({color}) — penalty cancelled!"
+msgstr "Du hast +4 ({color}) gespielt — Strafe aufgehoben!"
+
+msgid "{actor} played +4 ({color}) — penalty cancelled!"
+msgstr "{actor}: +4 ({color}) gespielt — Strafe aufgehoben!"
+
+msgid "You played +4 — penalty cancelled!"
+msgstr "Du hast +4 gespielt — Strafe aufgehoben!"
+
+msgid "{actor} played +4 — penalty cancelled!"
+msgstr "{actor}: +4 gespielt — Strafe aufgehoben!"
+
+msgid "You stacked {stacks} × +4 ({color}) — penalty cancelled!"
+msgstr "Du hast {stacks} × +4 ({color}) gestapelt — Strafe aufgehoben!"
+
+msgid "{actor} stacked {stacks} × +4 ({color}) — penalty cancelled!"
+msgstr "{actor}: {stacks} × +4 ({color}) gestapelt — Strafe aufgehoben!"
+
+msgid "You stacked {stacks} × +4 — penalty cancelled!"
+msgstr "Du hast {stacks} × +4 gestapelt — Strafe aufgehoben!"
+
+msgid "{actor} stacked {stacks} × +4 — penalty cancelled!"
+msgstr "{actor}: {stacks} × +4 gestapelt — Strafe aufgehoben!"
+
 msgid "You stacked {stacks} × +2 — +{count} cards for {target}!"
 msgstr "Du hast {stacks} × +2 gestapelt — +{count} Karten ({target})!"
 
@@ -592,6 +616,18 @@ msgstr "Du hast +2 gespielt — +{pending} aufgestaut!"
 
 msgid "{actor} played +2 — +{pending} queued!"
 msgstr "{actor}: +2 gespielt — +{pending} aufgestaut!"
+
+msgid "You stacked {stacks} × +2 — penalty cancelled!"
+msgstr "Du hast {stacks} × +2 gestapelt — Strafe aufgehoben!"
+
+msgid "{actor} stacked {stacks} × +2 — penalty cancelled!"
+msgstr "{actor}: {stacks} × +2 gestapelt — Strafe aufgehoben!"
+
+msgid "You played +2 — penalty cancelled!"
+msgstr "Du hast +2 gespielt — Strafe aufgehoben!"
+
+msgid "{actor} played +2 — penalty cancelled!"
+msgstr "{actor}: +2 gespielt — Strafe aufgehoben!"
 
 msgid "You stacked {stacks} × Skip — {target} blocked!"
 msgstr "Du hast {stacks} × Aussetzen gestapelt — {target} ausgesetzt!"
@@ -1007,6 +1043,18 @@ msgstr "Du hast Aussetzen gespielt — {pending} aufgestaut!"
 
 msgid "{actor} played Skip — {pending} queued!"
 msgstr "{actor}: Aussetzen gespielt — {pending} aufgestaut!"
+
+msgid "You stacked {stacks} × Skip — skip cancelled!"
+msgstr "Du hast {stacks} × Aussetzen gestapelt — Aussetzen aufgehoben!"
+
+msgid "{actor} stacked {stacks} × Skip — skip cancelled!"
+msgstr "{actor}: {stacks} × Aussetzen gestapelt — Aussetzen aufgehoben!"
+
+msgid "You played Skip — skip cancelled!"
+msgstr "Du hast Aussetzen gespielt — Aussetzen aufgehoben!"
+
+msgid "{actor} played Skip — skip cancelled!"
+msgstr "{actor}: Aussetzen gespielt — Aussetzen aufgehoben!"
 
 msgid "You stacked {stacks} × Skip — {target} blocked for {turns} turn!"
 msgid_plural "You stacked {stacks} × Skip — {target} blocked for {turns} turns!"

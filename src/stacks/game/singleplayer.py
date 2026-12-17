@@ -191,6 +191,28 @@ class SingleplayerSession:
             **extra,
         )
 
+    def _find_draw_target(
+        self,
+        actor: Player,
+        default_target: Player,
+        prev_counts: dict[Player, int],
+    ) -> tuple[Optional[Player], int]:
+        if self.game is None or not self.game.players:
+            return None, 0
+        try:
+            idx = self.game.players.index(actor)
+        except ValueError:
+            added = max(0, len(default_target.hand) - prev_counts.get(default_target, 0))
+            return (default_target, added) if added > 0 else (None, 0)
+        direction = int(getattr(self.game, "direction", 1) or 1)
+        total = len(self.game.players)
+        for step in range(1, total):
+            candidate = self.game.players[(idx + direction * step) % total]
+            added = len(candidate.hand) - prev_counts.get(candidate, 0)
+            if added > 0:
+                return candidate, added
+        return None, 0
+
     def _build_play_result(
         self,
         actor: Player,
@@ -201,13 +223,19 @@ class SingleplayerSession:
     ) -> tuple[PlayFeedback, int, list[Card]]:
         stacked_cards = list(event.payload.get("stacked_cards") or [])
         total_played = 1 + len(stacked_cards)
-        target_added = len(target_player.hand) - prev_counts.get(target_player, 0)
+        if card.card_type in (CardType.CARD_PLUS_2, CardType.CARD_PLUS_4):
+            effective_target, target_added = self._find_draw_target(
+                actor, target_player, prev_counts
+            )
+        else:
+            effective_target = target_player
+            target_added = max(0, len(target_player.hand) - prev_counts.get(target_player, 0))
         stacked_underlays = ([card] + stacked_cards)[:-1] if stacked_cards else []
         actor_is_you = actor == self.human_player
 
         self.stats.record_play(
             actor_is_human=actor_is_you,
-            target_is_human=(target_player == self.human_player),
+            target_is_human=(effective_target == self.human_player),
             card=card,
             total_played=total_played,
             target_added=target_added,
@@ -219,6 +247,7 @@ class SingleplayerSession:
             if chosen_color is not None:
                 self.set_top_card_color(chosen_color)
 
+        skip_card_queuing = bool(self.rules.get("skip_card_queuing", False))
         skip_multiple_turns = bool(self.rules.get("skip_multiple_turns", False))
         skip_multiple_players = bool(self.rules.get("skip_multiple_players", False))
         pending_skips = self.pending_skips
@@ -226,6 +255,7 @@ class SingleplayerSession:
             self._collect_skipped_players(actor, total_played, include_start=False)
             if (
                 card.card_type == CardType.CARD_SKIP
+                and not skip_card_queuing
                 and pending_skips == 0
                 and skip_multiple_players
                 and total_played > 1
@@ -238,19 +268,20 @@ class SingleplayerSession:
             actor_name=actor.name,
             card=card,
             total_played=total_played,
-            target_key=target_player,
-            target_name=target_player.name,
+            target_key=effective_target,
+            target_name=effective_target.name if effective_target is not None else "",
             target_added=target_added,
             chosen_color=chosen_color,
             player_count=len(self.game.players) if self.game is not None else 2,
             prompt_color_when_missing=True,
             pending_draw=self.game.pending_draw if self.game is not None else 0,
             pending_skips=pending_skips,
+            skip_card_queuing=skip_card_queuing,
             skip_multiple_turns=skip_multiple_turns,
             skip_multiple_players=skip_multiple_players,
             skipped_targets=skipped_targets,
             actor_is_you=actor_is_you,
-            target_is_you=(target_player == self.human_player),
+            target_is_you=(effective_target == self.human_player),
         )
         feedback = build_play_feedback(**feedback_kwargs)
 

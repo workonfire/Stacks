@@ -563,6 +563,30 @@ msgstr "Apilaste {stacks} × +4 — ¡+{pending} acumulado!"
 msgid "{actor} stacked {stacks} × +4 — +{pending} queued!"
 msgstr "{actor}: {stacks} × +4 apiladas — ¡+{pending} acumulado!"
 
+msgid "You played +4 ({color}) — penalty cancelled!"
+msgstr "Jugaste +4 ({color}) — ¡penalización cancelada!"
+
+msgid "{actor} played +4 ({color}) — penalty cancelled!"
+msgstr "{actor}: +4 ({color}) — ¡penalización cancelada!"
+
+msgid "You played +4 — penalty cancelled!"
+msgstr "Jugaste +4 — ¡penalización cancelada!"
+
+msgid "{actor} played +4 — penalty cancelled!"
+msgstr "{actor}: +4 — ¡penalización cancelada!"
+
+msgid "You stacked {stacks} × +4 ({color}) — penalty cancelled!"
+msgstr "Apilaste {stacks} × +4 ({color}) — ¡penalización cancelada!"
+
+msgid "{actor} stacked {stacks} × +4 ({color}) — penalty cancelled!"
+msgstr "{actor}: {stacks} × +4 ({color}) apiladas — ¡penalización cancelada!"
+
+msgid "You stacked {stacks} × +4 — penalty cancelled!"
+msgstr "Apilaste {stacks} × +4 — ¡penalización cancelada!"
+
+msgid "{actor} stacked {stacks} × +4 — penalty cancelled!"
+msgstr "{actor}: {stacks} × +4 apiladas — ¡penalización cancelada!"
+
 msgid "You stacked {stacks} × +2 — +{count} cards for {target}!"
 msgstr "Apilaste {stacks} × +2 — ¡+{count} cartas → {target}!"
 
@@ -592,6 +616,18 @@ msgstr "Jugaste +2 — ¡+{pending} acumulado!"
 
 msgid "{actor} played +2 — +{pending} queued!"
 msgstr "{actor}: +2 — ¡+{pending} acumulado!"
+
+msgid "You stacked {stacks} × +2 — penalty cancelled!"
+msgstr "Apilaste {stacks} × +2 — ¡penalización cancelada!"
+
+msgid "{actor} stacked {stacks} × +2 — penalty cancelled!"
+msgstr "{actor}: {stacks} × +2 apiladas — ¡penalización cancelada!"
+
+msgid "You played +2 — penalty cancelled!"
+msgstr "Jugaste +2 — ¡penalización cancelada!"
+
+msgid "{actor} played +2 — penalty cancelled!"
+msgstr "{actor}: +2 — ¡penalización cancelada!"
 
 msgid "You stacked {stacks} × Skip — {target} blocked!"
 msgstr "Apilaste {stacks} × Salto — ¡bloqueo ({target})!"
@@ -1007,6 +1043,18 @@ msgstr "Jugaste Salto — ¡{pending} acumulado!"
 
 msgid "{actor} played Skip — {pending} queued!"
 msgstr "{actor}: Salto — ¡{pending} acumulado!"
+
+msgid "You stacked {stacks} × Skip — skip cancelled!"
+msgstr "Apilaste {stacks} × Salto — ¡salto cancelado!"
+
+msgid "{actor} stacked {stacks} × Skip — skip cancelled!"
+msgstr "{actor}: {stacks} × Salto apiladas — ¡salto cancelado!"
+
+msgid "You played Skip — skip cancelled!"
+msgstr "Jugaste Salto — ¡salto cancelado!"
+
+msgid "{actor} played Skip — skip cancelled!"
+msgstr "{actor}: Salto — ¡salto cancelado!"
 
 msgid "You stacked {stacks} × Skip — {target} blocked for {turns} turn!"
 msgid_plural "You stacked {stacks} × Skip — {target} blocked for {turns} turns!"

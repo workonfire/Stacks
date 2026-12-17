@@ -568,6 +568,30 @@ msgstr "Dołożyłeś(aś) {stacks} × +4 — w kolejce +{pending}!"
 msgid "{actor} stacked {stacks} × +4 — +{pending} queued!"
 msgstr "{actor} dołożył(a) {stacks} × +4 — w kolejce +{pending}!"
 
+msgid "You played +4 ({color}) — penalty cancelled!"
+msgstr "Zagrałeś(aś) +4 ({color}) — kara anulowana!"
+
+msgid "{actor} played +4 ({color}) — penalty cancelled!"
+msgstr "{actor} zagrał(a) +4 ({color}) — kara anulowana!"
+
+msgid "You played +4 — penalty cancelled!"
+msgstr "Zagrałeś(aś) +4 — kara anulowana!"
+
+msgid "{actor} played +4 — penalty cancelled!"
+msgstr "{actor} zagrał(a) +4 — kara anulowana!"
+
+msgid "You stacked {stacks} × +4 ({color}) — penalty cancelled!"
+msgstr "Dołożyłeś(aś) {stacks} × +4 ({color}) — kara anulowana!"
+
+msgid "{actor} stacked {stacks} × +4 ({color}) — penalty cancelled!"
+msgstr "{actor} dołożył(a) {stacks} × +4 ({color}) — kara anulowana!"
+
+msgid "You stacked {stacks} × +4 — penalty cancelled!"
+msgstr "Dołożyłeś(aś) {stacks} × +4 — kara anulowana!"
+
+msgid "{actor} stacked {stacks} × +4 — penalty cancelled!"
+msgstr "{actor} dołożył(a) {stacks} × +4 — kara anulowana!"
+
 msgid "You stacked {stacks} × +2 — +{count} cards for {target}!"
 msgstr "Dołożyłeś(aś) {stacks} × +2 — {target} dobiera +{count}!"
 
@@ -597,6 +621,18 @@ msgstr "Zagrałeś(aś) +2 — w kolejce +{pending}!"
 
 msgid "{actor} played +2 — +{pending} queued!"
 msgstr "{actor} zagrał(a) +2 — w kolejce +{pending}!"
+
+msgid "You stacked {stacks} × +2 — penalty cancelled!"
+msgstr "Dołożyłeś(aś) {stacks} × +2 — kara anulowana!"
+
+msgid "{actor} stacked {stacks} × +2 — penalty cancelled!"
+msgstr "{actor} dołożył(a) {stacks} × +2 — kara anulowana!"
+
+msgid "You played +2 — penalty cancelled!"
+msgstr "Zagrałeś(aś) +2 — kara anulowana!"
+
+msgid "{actor} played +2 — penalty cancelled!"
+msgstr "{actor} zagrał(a) +2 — kara anulowana!"
 
 msgid "You stacked {stacks} × Skip — {target} blocked!"
 msgstr "Dołożyłeś(aś) {stacks} × Postój — {target} zablokowany(a)!"
@@ -1023,6 +1059,18 @@ msgstr "Zagrałeś(aś) Postój — w kolejce {pending}!"
 
 msgid "{actor} played Skip — {pending} queued!"
 msgstr "{actor} zagrał(a) Postój — w kolejce {pending}!"
+
+msgid "You stacked {stacks} × Skip — skip cancelled!"
+msgstr "Dołożyłeś(aś) {stacks} × Postój — postój anulowany!"
+
+msgid "{actor} stacked {stacks} × Skip — skip cancelled!"
+msgstr "{actor} dołożył(a) {stacks} × Postój — postój anulowany!"
+
+msgid "You played Skip — skip cancelled!"
+msgstr "Zagrałeś(aś) Postój — postój anulowany!"
+
+msgid "{actor} played Skip — skip cancelled!"
+msgstr "{actor} zagrał(a) Postój — postój anulowany!"
 
 msgid "You stacked {stacks} × Skip — {target} blocked for {turns} turn!"
 msgid_plural "You stacked {stacks} × Skip — {target} blocked for {turns} turns!"

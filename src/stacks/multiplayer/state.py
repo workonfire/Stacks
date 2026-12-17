@@ -382,15 +382,24 @@ class MultiplayerGameState:
             )
 
         target_name = ""
+        target_added = 0
         if actor_name in prev_players_order and len(prev_players_order) > 1:
             idx = prev_players_order.index(actor_name)
-            target_name = prev_players_order[(idx + prev_direction) % len(prev_players_order)]
+            total_players = len(prev_players_order)
+            if card.card_type in (CardType.CARD_PLUS_2, CardType.CARD_PLUS_4):
+                for step in range(1, total_players):
+                    candidate = prev_players_order[(idx + prev_direction * step) % total_players]
+                    added = self.counts.get(candidate, 0) - prev_counts.get(candidate, 0)
+                    if added > 0:
+                        target_name = candidate
+                        target_added = added
+                        break
+            else:
+                target_name = prev_players_order[(idx + prev_direction) % total_players]
+                target_added = max(
+                    0, self.counts.get(target_name, 0) - prev_counts.get(target_name, 0)
+                )
 
-        target_added = (
-            max(0, self.counts.get(target_name, 0) - prev_counts.get(target_name, 0))
-            if target_name
-            else 0
-        )
         actor_is_you = self._is_you(actor_name)
         target_is_you = self._is_you(target_name)
         stats.record_play(
@@ -404,11 +413,13 @@ class MultiplayerGameState:
         if chosen_color is None and card.is_wild and self.top_card is not None:
             chosen_color = self.top_card.color
 
+        skip_card_queuing = bool(self.rules.get("skip_card_queuing", False))
         skip_multiple_turns = bool(self.rules.get("skip_multiple_turns", False))
         skip_multiple_players = bool(self.rules.get("skip_multiple_players", False))
         skipped_targets: Optional[list[str]] = None
         if (
             card.card_type == CardType.CARD_SKIP
+            and not skip_card_queuing
             and self.pending_skips == 0
             and skip_multiple_players
             and total_played > 1
@@ -434,6 +445,7 @@ class MultiplayerGameState:
             player_count=len(self.players_order),
             pending_draw=self.pending_draw,
             pending_skips=self.pending_skips,
+            skip_card_queuing=skip_card_queuing,
             skip_multiple_turns=skip_multiple_turns,
             skip_multiple_players=skip_multiple_players,
             skipped_targets=skipped_targets,

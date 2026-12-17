@@ -568,6 +568,30 @@ msgstr "Вы сложили {stacks} × +4 — в очереди +{pending}!"
 msgid "{actor} stacked {stacks} × +4 — +{pending} queued!"
 msgstr "{actor}: сложено {stacks} × +4 — в очереди +{pending}!"
 
+msgid "You played +4 ({color}) — penalty cancelled!"
+msgstr "Вы сыграли +4 ({color}) — штраф отменён!"
+
+msgid "{actor} played +4 ({color}) — penalty cancelled!"
+msgstr "{actor}: +4 ({color}) — штраф отменён!"
+
+msgid "You played +4 — penalty cancelled!"
+msgstr "Вы сыграли +4 — штраф отменён!"
+
+msgid "{actor} played +4 — penalty cancelled!"
+msgstr "{actor}: +4 — штраф отменён!"
+
+msgid "You stacked {stacks} × +4 ({color}) — penalty cancelled!"
+msgstr "Вы сложили {stacks} × +4 ({color}) — штраф отменён!"
+
+msgid "{actor} stacked {stacks} × +4 ({color}) — penalty cancelled!"
+msgstr "{actor}: сложено {stacks} × +4 ({color}) — штраф отменён!"
+
+msgid "You stacked {stacks} × +4 — penalty cancelled!"
+msgstr "Вы сложили {stacks} × +4 — штраф отменён!"
+
+msgid "{actor} stacked {stacks} × +4 — penalty cancelled!"
+msgstr "{actor}: сложено {stacks} × +4 — штраф отменён!"
+
 msgid "You stacked {stacks} × +2 — +{count} cards for {target}!"
 msgstr "Вы сложили {stacks} × +2 — +{count} карт ({target})!"
 
@@ -597,6 +621,18 @@ msgstr "Вы сыграли +2 — в очереди +{pending}!"
 
 msgid "{actor} played +2 — +{pending} queued!"
 msgstr "{actor}: +2 — в очереди +{pending}!"
+
+msgid "You stacked {stacks} × +2 — penalty cancelled!"
+msgstr "Вы сложили {stacks} × +2 — штраф отменён!"
+
+msgid "{actor} stacked {stacks} × +2 — penalty cancelled!"
+msgstr "{actor}: сложено {stacks} × +2 — штраф отменён!"
+
+msgid "You played +2 — penalty cancelled!"
+msgstr "Вы сыграли +2 — штраф отменён!"
+
+msgid "{actor} played +2 — penalty cancelled!"
+msgstr "{actor}: +2 — штраф отменён!"
 
 msgid "You stacked {stacks} × Skip — {target} blocked!"
 msgstr "Вы сложили {stacks} × Пропуск хода — блокировка ({target})!"
@@ -1023,6 +1059,18 @@ msgstr "Вы сыграли Пропуск хода — в очереди {pendi
 
 msgid "{actor} played Skip — {pending} queued!"
 msgstr "{actor}: Пропуск хода — в очереди {pending}!"
+
+msgid "You stacked {stacks} × Skip — skip cancelled!"
+msgstr "Вы сложили {stacks} × Пропуск хода — пропуск отменён!"
+
+msgid "{actor} stacked {stacks} × Skip — skip cancelled!"
+msgstr "{actor}: сложено {stacks} × Пропуск хода — пропуск отменён!"
+
+msgid "You played Skip — skip cancelled!"
+msgstr "Вы сыграли Пропуск хода — пропуск отменён!"
+
+msgid "{actor} played Skip — skip cancelled!"
+msgstr "{actor}: Пропуск хода — пропуск отменён!"
 
 msgid "You stacked {stacks} × Skip — {target} blocked for {turns} turn!"
 msgid_plural "You stacked {stacks} × Skip — {target} blocked for {turns} turns!"
