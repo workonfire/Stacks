@@ -1,49 +1,139 @@
-/* --- Seamless card-tabletop background (dark & light themes) --- */
+/* --- Seamless card-tabletop background (dark & light themes, accent-aware) --- */
 
 window.dark-theme.tabletop-bg-enabled .app-tabletop-surface {
-    background-color: #141a1b;
+    /* Universal fallback for custom or unrecognized accent colors */
+    --tabletop-base: color-mix(in srgb, var(--accent-bg-color) 8%, #0b0e0f);
+    --tabletop-glow: color-mix(in srgb, var(--accent-bg-color) 10%, transparent);
+
+    background-color: var(--tabletop-base);
     background-image:
         radial-gradient(
             ellipse 80% 72% at 50% 42%,
-            rgba(34, 49, 47, 0.62) 0%,
-            rgba(22, 31, 31, 0.28) 54%,
-            rgba(12, 16, 17, 0.80) 100%
+            rgba(255, 255, 255, 0.015) 0%,
+            rgba(8, 10, 11, 0.14) 54%,
+            rgba(8, 10, 11, 0.56) 100%
         ),
         radial-gradient(
-            circle at 1px 1px,
-            rgba(255, 255, 255, 0.038) 0.85px,
-            transparent 1.1px
+            ellipse 76% 68% at 50% 42%,
+            var(--tabletop-glow) 0%,
+            transparent 72%
         ),
-        radial-gradient(
-            circle at 5px 5px,
-            rgba(0, 0, 0, 0.18) 0.85px,
-            transparent 1.1px
-        );
-    background-size: 100% 100%, 8px 8px, 8px 8px;
-    background-repeat: no-repeat, repeat, repeat;
+        url("../textures/tabletop_leather_dark.png");
+    background-size: 100% 100%, 100% 100%, 256px 256px;
+    background-repeat: no-repeat, no-repeat, repeat;
+}
+
+window.dark-theme.accent-blue.tabletop-bg-enabled .app-tabletop-surface {
+    --tabletop-base: color-mix(in srgb, var(--accent-bg-color) 8%, #0b0e12);
+    --tabletop-glow: color-mix(in srgb, var(--accent-bg-color) 10%, transparent);
+}
+
+window.dark-theme.accent-teal.tabletop-bg-enabled .app-tabletop-surface {
+    --tabletop-base: color-mix(in srgb, var(--accent-bg-color) 8%, #0a0f10);
+    --tabletop-glow: color-mix(in srgb, var(--accent-bg-color) 10%, transparent);
+}
+
+window.dark-theme.accent-green.tabletop-bg-enabled .app-tabletop-surface {
+    --tabletop-base: color-mix(in srgb, var(--accent-bg-color) 8%, #0a100d);
+    --tabletop-glow: color-mix(in srgb, var(--accent-bg-color) 10%, transparent);
+}
+
+window.dark-theme.accent-yellow.tabletop-bg-enabled .app-tabletop-surface {
+    --tabletop-base: color-mix(in srgb, var(--accent-bg-color) 6%, #100d09);
+    --tabletop-glow: color-mix(in srgb, var(--accent-bg-color) 8%, transparent);
+}
+
+window.dark-theme.accent-orange.tabletop-bg-enabled .app-tabletop-surface {
+    --tabletop-base: color-mix(in srgb, var(--accent-bg-color) 7%, #100c09);
+    --tabletop-glow: color-mix(in srgb, var(--accent-bg-color) 9%, transparent);
+}
+
+window.dark-theme.accent-red.tabletop-bg-enabled .app-tabletop-surface {
+    --tabletop-base: color-mix(in srgb, var(--accent-bg-color) 8%, #100a0c);
+    --tabletop-glow: color-mix(in srgb, var(--accent-bg-color) 11%, transparent);
+}
+
+window.dark-theme.accent-pink.tabletop-bg-enabled .app-tabletop-surface {
+    --tabletop-base: color-mix(in srgb, var(--accent-bg-color) 7%, #0f0b0e);
+    --tabletop-glow: color-mix(in srgb, var(--accent-bg-color) 10%, transparent);
+}
+
+window.dark-theme.accent-purple.tabletop-bg-enabled .app-tabletop-surface {
+    --tabletop-base: color-mix(in srgb, var(--accent-bg-color) 11%, #0d0a10);
+    --tabletop-glow: color-mix(in srgb, var(--accent-bg-color) 14%, transparent);
+}
+
+window.dark-theme.accent-slate.tabletop-bg-enabled .app-tabletop-surface {
+    --tabletop-base: color-mix(in srgb, var(--accent-bg-color) 9%, #0b0d0f);
+    --tabletop-glow: color-mix(in srgb, var(--accent-bg-color) 10%, transparent);
 }
 
 window.light-theme.tabletop-bg-enabled .app-tabletop-surface {
-    background-color: #e6ecea;
+    /* Universal fallback for custom or unrecognized accent colors */
+    --tabletop-base: color-mix(in srgb, var(--accent-bg-color) 8%, #e6eae9);
+    --tabletop-edge: color-mix(in srgb, var(--accent-bg-color) 10%, transparent);
+
+    background-color: var(--tabletop-base);
     background-image:
         radial-gradient(
             ellipse 80% 72% at 50% 42%,
-            rgba(251, 253, 252, 0.78) 0%,
-            rgba(232, 240, 238, 0.28) 56%,
-            rgba(189, 204, 201, 0.56) 100%
+            rgba(255, 255, 255, 0.65) 0%,
+            rgba(255, 255, 255, 0.10) 56%,
+            rgba(20, 28, 28, 0.18) 100%
         ),
         radial-gradient(
-            circle at 1px 1px,
-            rgba(24, 46, 43, 0.055) 0.85px,
-            transparent 1.1px
+            ellipse 80% 72% at 50% 42%,
+            transparent 48%,
+            var(--tabletop-edge) 100%
         ),
-        radial-gradient(
-            circle at 5px 5px,
-            rgba(255, 255, 255, 0.58) 0.85px,
-            transparent 1.1px
-        );
-    background-size: 100% 100%, 8px 8px, 8px 8px;
-    background-repeat: no-repeat, repeat, repeat;
+        url("../textures/tabletop_leather_light.png");
+    background-size: 100% 100%, 100% 100%, 256px 256px;
+    background-repeat: no-repeat, no-repeat, repeat;
+}
+
+window.light-theme.accent-blue.tabletop-bg-enabled .app-tabletop-surface {
+    --tabletop-base: color-mix(in srgb, var(--accent-bg-color) 8%, #e6ebef);
+    --tabletop-edge: color-mix(in srgb, var(--accent-bg-color) 10%, transparent);
+}
+
+window.light-theme.accent-teal.tabletop-bg-enabled .app-tabletop-surface {
+    --tabletop-base: color-mix(in srgb, var(--accent-bg-color) 8%, #e5ecec);
+    --tabletop-edge: color-mix(in srgb, var(--accent-bg-color) 10%, transparent);
+}
+
+window.light-theme.accent-green.tabletop-bg-enabled .app-tabletop-surface {
+    --tabletop-base: color-mix(in srgb, var(--accent-bg-color) 9%, #e5ece8);
+    --tabletop-edge: color-mix(in srgb, var(--accent-bg-color) 11%, transparent);
+}
+
+window.light-theme.accent-yellow.tabletop-bg-enabled .app-tabletop-surface {
+    --tabletop-base: color-mix(in srgb, var(--accent-bg-color) 7%, #edeae1);
+    --tabletop-edge: color-mix(in srgb, var(--accent-bg-color) 10%, transparent);
+}
+
+window.light-theme.accent-orange.tabletop-bg-enabled .app-tabletop-surface {
+    --tabletop-base: color-mix(in srgb, var(--accent-bg-color) 7%, #ede8e3);
+    --tabletop-edge: color-mix(in srgb, var(--accent-bg-color) 10%, transparent);
+}
+
+window.light-theme.accent-red.tabletop-bg-enabled .app-tabletop-surface {
+    --tabletop-base: color-mix(in srgb, var(--accent-bg-color) 7%, #ede6e6);
+    --tabletop-edge: color-mix(in srgb, var(--accent-bg-color) 10%, transparent);
+}
+
+window.light-theme.accent-pink.tabletop-bg-enabled .app-tabletop-surface {
+    --tabletop-base: color-mix(in srgb, var(--accent-bg-color) 8%, #ede6ea);
+    --tabletop-edge: color-mix(in srgb, var(--accent-bg-color) 10%, transparent);
+}
+
+window.light-theme.accent-purple.tabletop-bg-enabled .app-tabletop-surface {
+    --tabletop-base: color-mix(in srgb, var(--accent-bg-color) 9%, #e9e6ed);
+    --tabletop-edge: color-mix(in srgb, var(--accent-bg-color) 11%, transparent);
+}
+
+window.light-theme.accent-slate.tabletop-bg-enabled .app-tabletop-surface {
+    --tabletop-base: color-mix(in srgb, var(--accent-bg-color) 11%, #e5e9ec);
+    --tabletop-edge: color-mix(in srgb, var(--accent-bg-color) 11%, transparent);
 }
 
 /* Keep the top navigation bar seamlessly blended into the tabletop texture */

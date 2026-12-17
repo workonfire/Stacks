@@ -35,6 +35,17 @@ from .window_actions import NO_BACK_TAGS, WindowActionsController
 logging.basicConfig(level=logging.WARNING)
 
 _NO_BACK_TAGS = NO_BACK_TAGS
+_KNOWN_ACCENT_NICKS = frozenset({
+    "blue",
+    "teal",
+    "green",
+    "yellow",
+    "orange",
+    "red",
+    "pink",
+    "purple",
+    "slate",
+})
 
 
 def _make_nav_page(
@@ -67,9 +78,15 @@ class MainWindow(Adw.ApplicationWindow):
             "is_multiplayer": False,
         }
         self.connect("close-request", self.on_close_request)
+        self._active_accent_css_class: Optional[str] = None
         self._style_manager = Adw.StyleManager.get_default()
         self._style_manager.connect("notify::dark", self._sync_theme_class)
         self._sync_theme_class(self._style_manager)
+        if self._style_manager.find_property("accent-color") is not None:
+            self._style_manager.connect("notify::accent-color", self._sync_accent_class)
+        if self._style_manager.find_property("accent-color-rgba") is not None:
+            self._style_manager.connect("notify::accent-color-rgba", self._sync_accent_class)
+        self._sync_accent_class(self._style_manager)
         self._gtk_settings = Gtk.Settings.get_default()
         if self._gtk_settings is not None:
             self._gtk_settings.connect(
@@ -264,6 +281,36 @@ class MainWindow(Adw.ApplicationWindow):
         else:
             self.add_css_class("light-theme")
             self.remove_css_class("dark-theme")
+
+    def _sync_accent_class(self, style_manager: Adw.StyleManager, _param=None):
+        if self._active_accent_css_class is not None:
+            self.remove_css_class(self._active_accent_css_class)
+            self._active_accent_css_class = None
+
+        if not hasattr(style_manager, "get_accent_color"):
+            return
+
+        accent_color = style_manager.get_accent_color()
+        nick = getattr(accent_color, "value_nick", None)
+        if nick not in _KNOWN_ACCENT_NICKS:
+            return
+
+        if (
+            hasattr(style_manager, "get_accent_color_rgba")
+            and hasattr(accent_color, "to_rgba")
+        ):
+            actual_rgba = style_manager.get_accent_color_rgba()
+            expected_rgba = accent_color.to_rgba()
+            if (
+                abs(actual_rgba.red - expected_rgba.red) > 0.02
+                or abs(actual_rgba.green - expected_rgba.green) > 0.02
+                or abs(actual_rgba.blue - expected_rgba.blue) > 0.02
+            ):
+                return
+
+        css_class = f"accent-{nick}"
+        self.add_css_class(css_class)
+        self._active_accent_css_class = css_class
 
     def _sync_reduced_motion_class(self, *_args):
         system_disabled = (
