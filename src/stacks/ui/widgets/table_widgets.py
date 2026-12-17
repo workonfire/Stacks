@@ -10,7 +10,7 @@ gi.require_version('Graphene', '1.0')
 from gi.repository import GLib, Graphene, Gsk, Gtk
 from stackslib.game import Card
 from ...i18n import _
-from .card_widgets import CARD_HEIGHT, CARD_WIDTH, build_card_box, card_color_css_class
+from .card_widgets import CardCanvas, build_card_box
 
 __all__ = [
     "EventBanner",
@@ -136,18 +136,25 @@ class TableCardView(Gtk.Box):
             self._on_activate()
 
     @staticmethod
-    def _build_card_underlay(card: Card, slot: int, animate: bool) -> Gtk.Box:
-        underlay = Gtk.Box()
-        underlay.set_size_request(CARD_WIDTH, CARD_HEIGHT)
-        underlay.set_halign(Gtk.Align.CENTER)
-        underlay.set_valign(Gtk.Align.CENTER)
-        underlay.set_hexpand(False)
-        underlay.set_vexpand(False)
+    def _build_card_underlay(
+        card: Card,
+        slot: int,
+        animate: bool,
+        colorblind_mode: bool = False,
+    ) -> CardCanvas:
+        underlay = CardCanvas(
+            card,
+            size_tier="normal",
+            shadow_profile="table_underlay",
+            colorblind_mode=colorblind_mode,
+            show_face=False,
+            align=Gtk.Align.CENTER,
+        )
         underlay.set_can_target(False)
+        underlay.set_focusable(False)
         underlay.add_css_class("card-table")
         underlay.add_css_class("card-stack-underlay")
         underlay.add_css_class(f"card-stack-underlay-{slot}")
-        underlay.add_css_class(card_color_css_class(card))
         if animate:
             underlay.add_css_class(f"card-stack-underlay-{slot}-anim")
         return underlay
@@ -201,11 +208,21 @@ class TableCardView(Gtk.Box):
             stack_stage.add_css_class("table-stack-stage")
 
             stack_stage.set_child(
-                self._build_card_underlay(underlays[0], slot=1, animate=animate)
+                self._build_card_underlay(
+                    underlays[0],
+                    slot=1,
+                    animate=animate,
+                    colorblind_mode=colorblind_mode,
+                )
             )
             if len(underlays) >= 2:
                 stack_stage.add_overlay(
-                    self._build_card_underlay(underlays[1], slot=2, animate=animate)
+                    self._build_card_underlay(
+                        underlays[1],
+                        slot=2,
+                        animate=animate,
+                        colorblind_mode=colorblind_mode,
+                    )
                 )
             stack_stage.add_overlay(last_card_display)
             stack_stage.set_measure_overlay(last_card_display, True)

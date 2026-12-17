@@ -10,8 +10,7 @@ gi.require_version('Graphene', '1.0')
 from gi.repository import Gtk, Adw, GLib, Gsk, Graphene
 from stackslib.game import Card
 from .card_widgets import (
-    CARD_HEIGHT,
-    CARD_WIDTH,
+    NORMAL_CARD_OUTER_HEIGHT,
     NORMAL_CARD_OUTER_WIDTH,
     CardButton,
     create_flying_card,
@@ -64,19 +63,25 @@ class CardFlightAnimator:
         ok, bounds = widget.compute_bounds(self.overlay)
         if not ok or bounds.get_width() <= 0 or bounds.get_height() <= 0:
             return None
-        x = bounds.get_x() + (bounds.get_width() - CARD_WIDTH) / 2.0
-        y = bounds.get_y() + (bounds.get_height() - CARD_HEIGHT) / 2.0
+        x = bounds.get_x() + (bounds.get_width() - NORMAL_CARD_OUTER_WIDTH) / 2.0
+        y = bounds.get_y() + (bounds.get_height() - NORMAL_CARD_OUTER_HEIGHT) / 2.0
         if clamp_to_overlay:
             overlay_w = float(self.overlay.get_width())
             overlay_h = float(self.overlay.get_height())
-            if overlay_w > CARD_WIDTH:
-                x = max(-CARD_WIDTH * 0.35, min(x, overlay_w - CARD_WIDTH * 0.65))
-            if overlay_h > CARD_HEIGHT:
-                y = max(-CARD_HEIGHT * 0.35, min(y, overlay_h - CARD_HEIGHT * 0.65))
+            if overlay_w > NORMAL_CARD_OUTER_WIDTH:
+                x = max(
+                    -NORMAL_CARD_OUTER_WIDTH * 0.35,
+                    min(x, overlay_w - NORMAL_CARD_OUTER_WIDTH * 0.65),
+                )
+            if overlay_h > NORMAL_CARD_OUTER_HEIGHT:
+                y = max(
+                    -NORMAL_CARD_OUTER_HEIGHT * 0.35,
+                    min(y, overlay_h - NORMAL_CARD_OUTER_HEIGHT * 0.65),
+                )
         return x, y
 
-    _HALF_W = CARD_WIDTH / 2.0
-    _HALF_H = CARD_HEIGHT / 2.0
+    _HALF_W = NORMAL_CARD_OUTER_WIDTH / 2.0
+    _HALF_H = NORMAL_CARD_OUTER_HEIGHT / 2.0
     _CENTER_PT = Graphene.Point()
     _NEG_HALF_PT = Graphene.Point()
     _NEG_HALF_PT.init(-_HALF_W, -_HALF_H)

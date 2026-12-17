@@ -315,9 +315,9 @@ class HandView(Gtk.ScrolledWindow):
 
         had_existing_buttons = bool(self._buttons)
         if self._last_colorblind_mode != colorblind_mode:
-            self._clear_buttons()
             self._last_colorblind_mode = colorblind_mode
-            had_existing_buttons = False
+            for existing_btn in self._buttons:
+                existing_btn.set_colorblind_mode(colorblind_mode)
 
         prev_tier = self._size_tier
         target_tier = self._choose_size_tier(len(displayed_cards))

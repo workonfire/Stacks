@@ -69,6 +69,7 @@ py.install_sources(
     'ui/widgets/__init__.py',
     'ui/widgets/about_dialog.py',
     'ui/widgets/card_flight.py',
+    'ui/widgets/card_texture_cache.py',
     'ui/widgets/card_widgets.py',
     'ui/widgets/chat_panel.py',
     'ui/widgets/chat_popover.py',

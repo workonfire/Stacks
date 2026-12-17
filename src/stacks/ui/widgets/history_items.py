@@ -7,10 +7,10 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, GObject, Gtk, Pango
 from stackslib.enums import CardColor, CardType
 from stackslib.game import Card
-from ...game.cards import format_card, format_color, format_color_symbol
+from ...game.cards import format_card
 from ...game.stats import MoveRecord
 from ...i18n import _
-from .card_widgets import card_color_css_class, card_icon_name, card_text
+from .card_widgets import CardCanvas
 
 __all__ = [
     "MoveListItem",
@@ -46,48 +46,6 @@ def card_signature(card: Card) -> tuple[Optional[CardType], Optional[CardColor]]
     return (card.card_type, card.color)
 
 
-def _build_icon_label_slot(
-    *,
-    icon_size: int,
-    icon_class: str,
-    label_class: Optional[str] = None,
-    wrap_label: bool = False,
-) -> tuple[Gtk.Box, Gtk.Image, Gtk.Label]:
-    box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
-    icon = Gtk.Image()
-    icon.set_pixel_size(icon_size)
-    icon.add_css_class(icon_class)
-    icon.set_visible(False)
-    box.append(icon)
-
-    label = Gtk.Label(label="")
-    if label_class:
-        label.add_css_class(label_class)
-    if wrap_label:
-        label.set_wrap(True)
-        label.set_justify(Gtk.Justification.CENTER)
-    label.set_visible(False)
-    box.append(label)
-    return box, icon, label
-
-
-def _bind_icon_or_text(
-    icon: Gtk.Image,
-    label: Gtk.Label,
-    icon_name: Optional[str],
-    text: Optional[str],
-):
-    if icon_name is not None:
-        icon.set_from_icon_name(icon_name)
-        icon.set_visible(True)
-        label.set_visible(False)
-    else:
-        assert text is not None
-        label.set_label(text)
-        label.set_visible(True)
-        icon.set_visible(False)
-
-
 class MoveListItem(GObject.Object):
     """Lightweight list model wrapper for a MoveRecord."""
 
@@ -116,51 +74,20 @@ class ReusableMiniCard:
 
     __slots__ = (
         "overlay_root",
-        "box",
-        "face_icon",
-        "face_label",
-        "cb_symbol_label",
+        "card_canvas",
         "stack_badge",
-        "_color_class",
     )
 
     def __init__(self):
-        self._color_class: Optional[str] = None
-
-        self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        self.box.set_size_request(30, 44)
-        self.box.set_halign(Gtk.Align.CENTER)
-        self.box.set_valign(Gtk.Align.CENTER)
-        self.box.set_hexpand(False)
-        self.box.set_vexpand(False)
-        self.box.add_css_class("card-mini")
-
-        inner_overlay = Gtk.Overlay()
-        inner_overlay.set_halign(Gtk.Align.FILL)
-        inner_overlay.set_valign(Gtk.Align.FILL)
-        inner_overlay.set_hexpand(True)
-        inner_overlay.set_vexpand(True)
-
-        face_box, self.face_icon, self.face_label = _build_icon_label_slot(
-            icon_size=16,
-            icon_class="card-face-icon",
+        self.card_canvas = CardCanvas(
+            size_tier="mini",
+            shadow_profile="mini",
+            align=Gtk.Align.CENTER,
         )
-        face_box.set_halign(Gtk.Align.CENTER)
-        face_box.set_valign(Gtk.Align.CENTER)
-        inner_overlay.set_child(face_box)
-
-        self.cb_symbol_label = Gtk.Label(label="")
-        self.cb_symbol_label.set_halign(Gtk.Align.END)
-        self.cb_symbol_label.set_valign(Gtk.Align.START)
-        self.cb_symbol_label.add_css_class("card-mini-cb-symbol")
-        self.cb_symbol_label.set_visible(False)
-        inner_overlay.add_overlay(self.cb_symbol_label)
-        inner_overlay.set_measure_overlay(self.cb_symbol_label, False)
-
-        self.box.append(inner_overlay)
+        self.card_canvas.add_css_class("card-mini")
 
         self.overlay_root = Gtk.Overlay()
-        self.overlay_root.set_child(self.box)
+        self.overlay_root.set_child(self.card_canvas)
         self.overlay_root.set_halign(Gtk.Align.CENTER)
         self.overlay_root.set_valign(Gtk.Align.CENTER)
 
@@ -173,29 +100,8 @@ class ReusableMiniCard:
         self.overlay_root.add_overlay(self.stack_badge)
 
     def bind(self, card: Card, stack_count: int, colorblind_mode: bool):
-        color_cls = card_color_css_class(card)
-        if self._color_class != color_cls:
-            if self._color_class is not None:
-                self.box.remove_css_class(self._color_class)
-            self.box.add_css_class(color_cls)
-            self._color_class = color_cls
-
-        self.box.set_tooltip_text(format_card(card))
-
-        icon_name = card_icon_name(card)
-        text = None if icon_name is not None else card_text(card)
-        _bind_icon_or_text(self.face_icon, self.face_label, icon_name, text)
-        if text is not None:
-            is_small = len(text) >= 2
-            self.face_label.add_css_class("card-mini-label-sm" if is_small else "card-mini-label")
-            self.face_label.remove_css_class("card-mini-label" if is_small else "card-mini-label-sm")
-
-        symbol = format_color_symbol(card.color) if (colorblind_mode and card.color is not None) else ""
-        if symbol:
-            self.cb_symbol_label.set_label(symbol)
-            self.cb_symbol_label.set_visible(True)
-        else:
-            self.cb_symbol_label.set_visible(False)
+        self.card_canvas.set_card(card, colorblind_mode=colorblind_mode)
+        self.card_canvas.set_tooltip_text(format_card(card))
 
         if stack_count > 1:
             self.stack_badge.set_label(f"×{stack_count}")
@@ -337,97 +243,27 @@ class PileItemHolder:
 
     __slots__ = (
         "root",
-        "card_box",
-        "face_box",
-        "face_icon",
-        "face_label",
-        "top_icon",
-        "top_label",
-        "bottom_corner",
-        "bottom_icon",
-        "bottom_label",
-        "cb_symbol_label",
-        "cb_color_label",
+        "card_canvas",
         "caption",
-        "_color_class",
         "_caption_mode",
     )
 
     def __init__(self):
-        self._color_class: Optional[str] = None
         self._caption_mode: Optional[str] = None
 
         self.root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=5)
         self.root.set_halign(Gtk.Align.CENTER)
         self.root.set_valign(Gtk.Align.START)
 
-        self.card_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        self.card_box.set_size_request(60, 88)
-        self.card_box.set_halign(Gtk.Align.CENTER)
-        self.card_box.set_valign(Gtk.Align.CENTER)
-        self.card_box.set_hexpand(False)
-        self.card_box.set_vexpand(False)
-        self.card_box.set_focusable(False)
-        self.card_box.add_css_class("card-table")
-        self.card_box.add_css_class("card-preview")
-
-        overlay = Gtk.Overlay()
-        overlay.set_halign(Gtk.Align.FILL)
-        overlay.set_valign(Gtk.Align.FILL)
-        overlay.set_hexpand(True)
-        overlay.set_vexpand(True)
-
-        self.face_box, self.face_icon, self.face_label = _build_icon_label_slot(
-            icon_size=26,
-            icon_class="card-face-icon",
-            wrap_label=True,
+        self.card_canvas = CardCanvas(
+            size_tier="preview",
+            shadow_profile="hand",
+            align=Gtk.Align.CENTER,
         )
-        self.face_box.set_halign(Gtk.Align.CENTER)
-        self.face_box.set_valign(Gtk.Align.CENTER)
-        overlay.set_child(self.face_box)
-
-        top_corner, self.top_icon, self.top_label = _build_icon_label_slot(
-            icon_size=10,
-            icon_class="card-corner-icon",
-            label_class="card-corner-label",
-        )
-        top_corner.set_halign(Gtk.Align.START)
-        top_corner.set_valign(Gtk.Align.START)
-        top_corner.add_css_class("card-corner-top")
-        overlay.add_overlay(top_corner)
-        overlay.set_measure_overlay(top_corner, False)
-
-        self.bottom_corner, self.bottom_icon, self.bottom_label = _build_icon_label_slot(
-            icon_size=10,
-            icon_class="card-corner-icon",
-            label_class="card-corner-label",
-        )
-        self.bottom_corner.set_halign(Gtk.Align.END)
-        self.bottom_corner.set_valign(Gtk.Align.END)
-        self.bottom_corner.add_css_class("card-corner-bottom")
-        overlay.add_overlay(self.bottom_corner)
-        overlay.set_measure_overlay(self.bottom_corner, False)
-
-        self.cb_symbol_label = Gtk.Label(label="")
-        self.cb_symbol_label.set_halign(Gtk.Align.END)
-        self.cb_symbol_label.set_valign(Gtk.Align.START)
-        self.cb_symbol_label.add_css_class("card-color-symbol")
-        self.cb_symbol_label.set_visible(False)
-        overlay.add_overlay(self.cb_symbol_label)
-        overlay.set_measure_overlay(self.cb_symbol_label, False)
-
-        self.cb_color_label = Gtk.Label(label="")
-        self.cb_color_label.set_halign(Gtk.Align.FILL)
-        self.cb_color_label.set_valign(Gtk.Align.END)
-        self.cb_color_label.set_ellipsize(Pango.EllipsizeMode.END)
-        self.cb_color_label.add_css_class("card-color-label")
-        self.cb_color_label.add_css_class("card-color-label-cb")
-        self.cb_color_label.set_visible(False)
-        overlay.add_overlay(self.cb_color_label)
-        overlay.set_measure_overlay(self.cb_color_label, False)
-
-        self.card_box.append(overlay)
-        self.root.append(self.card_box)
+        self.card_canvas.set_focusable(False)
+        self.card_canvas.add_css_class("card-table")
+        self.card_canvas.add_css_class("card-preview")
+        self.root.append(self.card_canvas)
 
         self.caption = Gtk.Label(label="")
         self.caption.set_halign(Gtk.Align.CENTER)
@@ -435,43 +271,8 @@ class PileItemHolder:
 
     def bind(self, item: PileCardListItem, colorblind_mode: bool):
         card = item.card
-        color_cls = card_color_css_class(card)
-        if self._color_class != color_cls:
-            if self._color_class is not None:
-                self.card_box.remove_css_class(self._color_class)
-            self.card_box.add_css_class(color_cls)
-            self._color_class = color_cls
-
-        self.card_box.set_tooltip_text(f"#{item.card_num} — {format_card(card)}")
-
-        show_cb = colorblind_mode and card.color is not None
-        self.face_box.set_margin_bottom(10 if show_cb else 0)
-
-        icon_name = card_icon_name(card)
-        text = None if icon_name is not None else card_text(card)
-        _bind_icon_or_text(self.face_icon, self.face_label, icon_name, text)
-        _bind_icon_or_text(self.top_icon, self.top_label, icon_name, text)
-        _bind_icon_or_text(self.bottom_icon, self.bottom_label, icon_name, text)
-        if text is not None:
-            is_short = len(text) <= 2
-            self.face_label.add_css_class("card-label" if is_short else "card-label-text")
-            self.face_label.remove_css_class("card-label-text" if is_short else "card-label")
-
-        if show_cb:
-            assert card.color is not None
-            self.bottom_corner.set_visible(False)
-            symbol = format_color_symbol(card.color)
-            if symbol:
-                self.cb_symbol_label.set_label(symbol)
-                self.cb_symbol_label.set_visible(True)
-            else:
-                self.cb_symbol_label.set_visible(False)
-            self.cb_color_label.set_label(format_color(card.color).upper())
-            self.cb_color_label.set_visible(True)
-        else:
-            self.bottom_corner.set_visible(True)
-            self.cb_symbol_label.set_visible(False)
-            self.cb_color_label.set_visible(False)
+        self.card_canvas.set_card(card, colorblind_mode=colorblind_mode)
+        self.card_canvas.set_tooltip_text(f"#{item.card_num} — {format_card(card)}")
 
         if item.is_top:
             mode, caption_text = "top", _("Top")

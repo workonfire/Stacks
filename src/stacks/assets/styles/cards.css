@@ -1,98 +1,49 @@
-.card-button,
-.card-table {
-    border-radius: 12px;
-    border: 3px solid rgba(255, 255, 255, 0.94);
-    box-shadow: 0 3px 9px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.24);
-    font-weight: bold;
-    min-width: 84px;
-    min-height: 124px;
-    padding: 5px;
-}
+/* Card faces, gradients, borders, and resting shadows are pre-rendered into
+   cached Gdk.Textures by card_texture_cache.py. CSS here handles only
+   interactive states, focus rings, transforms, and animations. */
 
-.light-theme .card-button,
-.light-theme .card-table {
-    border-color: #f3f5f9;
-    box-shadow: 0 0 0 1px rgba(20, 24, 34, 0.24), 0 3px 8px rgba(20, 24, 34, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+.card-button,
+.card-button:hover,
+.card-button:active,
+.card-button:disabled {
+    background-color: transparent;
+    background-image: none;
+    border: none;
+    padding: 0;
+    min-width: 0;
+    min-height: 0;
 }
 
 .card-button {
-    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, opacity 0.18s ease, filter 0.18s ease;
+    border-radius: 12px;
+    box-shadow: none;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, filter 0.18s ease;
 }
 
 .card-button:hover:not(:disabled) {
     transform: translateY(-6px) scale(1.04);
     filter: brightness(1.06);
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.36);
 }
 
 .card-button.card-medium {
-    min-width: 67px;
-    min-height: 103px;
     border-radius: 11px;
-    border-width: 2.5px;
-    padding: 4px;
 }
 
 .card-button.card-medium:hover:not(:disabled) {
     transform: translateY(-5px) scale(1.04);
 }
 
-.card-medium .card-label {
-    font-size: 27px;
-}
-
-.card-medium .card-label-text {
-    font-size: 13px;
-}
-
-.card-medium .card-corner-label {
-    font-size: 10px;
-}
-
-.card-medium .card-color-symbol {
-    font-size: 11.5px;
-}
-
-.card-medium .card-color-label-cb {
-    font-size: 8.5px;
-    padding: 1.5px 3.5px;
-}
-
 .card-button.card-compact {
-    min-width: 53px;
-    min-height: 83px;
     border-radius: 10px;
-    border-width: 2.5px;
-    padding: 4px;
 }
 
 .card-button.card-compact:hover:not(:disabled) {
     transform: translateY(-5px) scale(1.04);
 }
 
-.card-compact .card-label {
-    font-size: 24px;
-}
-
-.card-compact .card-label-text {
-    font-size: 12px;
-}
-
-.card-compact .card-corner-label {
-    font-size: 9.5px;
-}
-
-.card-compact .card-color-symbol {
-    font-size: 10.5px;
-}
-
-.card-compact .card-color-label-cb {
-    font-size: 8px;
-    padding: 1px 3px;
-}
-
 .light-theme .card-button:hover:not(:disabled) {
-    box-shadow: 0 0 0 1px rgba(20, 24, 34, 0.28), 0 10px 18px rgba(20, 24, 34, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    box-shadow: 0 10px 18px rgba(20, 24, 34, 0.22);
 }
 
 .card-button:active:not(:disabled) {
@@ -138,12 +89,13 @@
     transition: none;
 }
 
+.card-table,
 .card-flying {
-    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.38);
-}
-
-.light-theme .card-flying {
-    box-shadow: 0 0 0 1px rgba(20, 24, 34, 0.24), 0 12px 24px rgba(20, 24, 34, 0.28);
+    background-color: transparent;
+    background-image: none;
+    border: none;
+    padding: 0;
+    box-shadow: none;
 }
 
 .card-played {
@@ -160,39 +112,6 @@
 
 .table-main-pile .table-stack-stage {
     padding: 4px 14px 8px 14px;
-}
-
-.table-main-pile .card-table {
-    box-shadow:
-        0 16px 32px rgba(0, 0, 0, 0.56),
-        0 6px 14px rgba(0, 0, 0, 0.42),
-        0 2px 5px rgba(0, 0, 0, 0.32),
-        inset 0 1px 0 rgba(255, 255, 255, 0.26);
-}
-
-.table-main-pile .card-stack-underlay {
-    box-shadow:
-        0 12px 24px rgba(0, 0, 0, 0.44),
-        0 4px 10px rgba(0, 0, 0, 0.30);
-}
-
-.light-theme .table-main-pile .card-table {
-    box-shadow:
-        0 0 0 1px rgba(20, 24, 34, 0.24),
-        0 14px 28px rgba(18, 30, 28, 0.24),
-        0 5px 12px rgba(18, 30, 28, 0.16),
-        inset 0 1px 0 rgba(255, 255, 255, 0.30);
-}
-
-.light-theme .table-main-pile .card-stack-underlay {
-    box-shadow:
-        0 0 0 1px rgba(20, 24, 34, 0.18),
-        0 10px 20px rgba(18, 30, 28, 0.18),
-        0 3px 8px rgba(18, 30, 28, 0.12);
-}
-
-.card-stack-underlay {
-    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
 }
 
 .card-stack-underlay-1 {
@@ -225,255 +144,4 @@
 
 .stack-badge-pop {
     animation: stack-badge-pop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* --- Card face, corners & typography --- */
-
-.card-label {
-    font-size: 31px;
-    font-weight: 900;
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.34);
-}
-
-.card-label-text {
-    font-size: 14px;
-    font-weight: 800;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.34);
-}
-
-.card-face-icon {
-    -gtk-icon-shadow: 0 2px 4px rgba(0, 0, 0, 0.34);
-}
-
-.card-corner-label {
-    font-size: 11px;
-    font-weight: 800;
-    line-height: 1;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.36);
-}
-
-.card-corner-icon {
-    -gtk-icon-shadow: 0 1px 2px rgba(0, 0, 0, 0.36);
-}
-
-.card-corner-top {
-    margin: 1px 0 0 2px;
-}
-
-.card-corner-bottom {
-    margin: 0 2px 1px 0;
-    transform: rotate(180deg);
-}
-
-.card-color-label {
-    font-size: 9.5px;
-    font-weight: 800;
-    opacity: 0.94;
-}
-
-.card-color-label-cb {
-    font-size: 9px;
-    font-weight: 800;
-    padding: 2px 4px;
-    border-radius: 5px;
-    background-color: rgba(0, 0, 0, 0.34);
-    opacity: 1.0;
-}
-
-.card-color-symbol {
-    font-size: 13px;
-    font-weight: 800;
-    line-height: 1;
-    margin: 0 2px 0 0;
-    opacity: 0.96;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.34);
-}
-
-/* --- Standard palette: shared diagonal prism ribbon + center radial glow + directional gradients --- */
-
-.card-blue,
-.card-red,
-.card-green,
-.card-yellow {
-    --card-glow: rgba(255, 255, 255, 0.28);
-    --card-ribbon-edge: rgba(255, 255, 255, 0.34);
-    --card-ribbon-fill: rgba(255, 255, 255, 0.16);
-    --card-top-sheen: rgba(255, 255, 255, 0.18);
-    background-image:
-        radial-gradient(circle at 50% 50%, var(--card-glow) 0%, rgba(255, 255, 255, 0.0) 62%),
-        linear-gradient(-26deg,
-            transparent 0% 31%,
-            var(--card-ribbon-edge) 31% 32.5%,
-            var(--card-ribbon-fill) 32.5% 67.5%,
-            var(--card-ribbon-edge) 67.5% 69%,
-            transparent 69% 100%
-        ),
-        linear-gradient(180deg, var(--card-top-sheen) 0%, rgba(255, 255, 255, 0.0) 45%),
-        linear-gradient(155deg, var(--card-grad-start) 0%, var(--card-grad-end) 100%);
-    color: white;
-}
-
-.card-blue {
-    background-color: #2176d2;
-    --card-grad-start: #3b9eff;
-    --card-grad-end: #1565c0;
-}
-
-.card-red {
-    background-color: #d62828;
-    --card-grad-start: #ff5f52;
-    --card-grad-end: #c82333;
-}
-
-.card-green {
-    background-color: #1ea85a;
-    --card-glow: rgba(255, 255, 255, 0.26);
-    --card-grad-start: #35d47a;
-    --card-grad-end: #148f4b;
-}
-
-.card-yellow {
-    background-color: #ebb014;
-    --card-glow: rgba(255, 255, 255, 0.30);
-    --card-ribbon-edge: rgba(255, 255, 255, 0.38);
-    --card-ribbon-fill: rgba(255, 255, 255, 0.18);
-    --card-top-sheen: rgba(255, 255, 255, 0.22);
-    --card-grad-start: #ffd43b;
-    --card-grad-end: #e08e00;
-}
-
-.card-wildcard {
-    --wild-c1: #e74c3c;
-    --wild-c2: #3498db;
-    --wild-c3: #2ecc71;
-    --wild-c4: #f39c12;
-    background-color: #20242c;
-    background-image:
-        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.0) 56%),
-        radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.26) 0%, rgba(0, 0, 0, 0.0) 44%),
-        linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.0) 42%),
-        conic-gradient(from 25deg at 50% 50%,
-            var(--wild-c1) 0deg 89.2deg,
-            rgba(255, 255, 255, 0.42) 89.2deg 90.8deg,
-            var(--wild-c2) 90.8deg 179.2deg,
-            rgba(255, 255, 255, 0.42) 179.2deg 180.8deg,
-            var(--wild-c3) 180.8deg 269.2deg,
-            rgba(255, 255, 255, 0.42) 269.2deg 270.8deg,
-            var(--wild-c4) 270.8deg 359.2deg,
-            rgba(255, 255, 255, 0.42) 359.2deg 360deg
-        );
-    color: white;
-}
-
-.card-gray {
-    --gray-c1: rgba(231, 76, 60, 0.90);
-    --gray-c2: rgba(52, 152, 219, 0.90);
-    --gray-c3: rgba(46, 204, 113, 0.90);
-    --gray-c4: rgba(243, 156, 18, 0.90);
-    background-color: #20242c;
-    background-image:
-        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.0) 58%),
-        linear-gradient(-26deg,
-            transparent 0% 26%,
-            var(--gray-c1) 26% 38%,
-            var(--gray-c2) 38% 50%,
-            var(--gray-c3) 50% 62%,
-            var(--gray-c4) 62% 74%,
-            transparent 74% 100%
-        ),
-        linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.0) 42%),
-        linear-gradient(155deg, #343942 0%, #171a20 100%);
-    color: white;
-}
-
-/* --- Colorblind mode (Okabe-Ito gradients + prism + center glow + subtle background patterns) --- */
-
-.colorblind-mode .card-blue,
-.colorblind-mode .card-red,
-.colorblind-mode .card-green {
-    --cb-glow: rgba(255, 255, 255, 0.26);
-    --cb-pat-color: rgba(255, 255, 255, 0.08);
-    background-image:
-        radial-gradient(circle at 50% 47%, var(--cb-glow) 0%, rgba(255, 255, 255, 0.0) 60%),
-        linear-gradient(-26deg,
-            transparent 0% 31%,
-            rgba(255, 255, 255, 0.30) 31% 32.5%,
-            rgba(255, 255, 255, 0.14) 32.5% 67.5%,
-            rgba(255, 255, 255, 0.30) 67.5% 69%,
-            transparent 69% 100%
-        ),
-        repeating-linear-gradient(var(--cb-pat-angle), var(--cb-pat-color) 0px 2px, transparent 2px 10px),
-        linear-gradient(155deg, var(--card-grad-start) 0%, var(--card-grad-end) 100%);
-    color: white;
-}
-
-.colorblind-mode .card-blue {
-    background-color: #0072b2;
-    --cb-pat-angle: -45deg;
-    --card-grad-start: #1b8bd4;
-    --card-grad-end: #005a94;
-}
-
-.colorblind-mode .card-red {
-    background-color: #cc5200;
-    --cb-pat-angle: 45deg;
-    --cb-pat-color: rgba(255, 255, 255, 0.09);
-    --card-grad-start: #e56510;
-    --card-grad-end: #a63e00;
-}
-
-.colorblind-mode .card-green {
-    background-color: #008763;
-    --cb-glow: rgba(255, 255, 255, 0.24);
-    --cb-pat-angle: 0deg;
-    --card-grad-start: #00a67c;
-    --card-grad-end: #00694d;
-}
-
-.colorblind-mode .card-yellow {
-    background-color: #e69f00;
-    background-image:
-        radial-gradient(circle at 50% 47%, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.0) 58%),
-        linear-gradient(-26deg,
-            transparent 0% 31%,
-            rgba(0, 0, 0, 0.18) 31% 32.5%,
-            rgba(0, 0, 0, 0.08) 32.5% 67.5%,
-            rgba(0, 0, 0, 0.18) 67.5% 69%,
-            transparent 69% 100%
-        ),
-        repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.06) 0px 1.5px, transparent 1.5px 12px),
-        repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.06) 0px 1.5px, transparent 1.5px 12px),
-        linear-gradient(155deg, #f5b525 0%, #cc8a00 100%);
-    color: #1a1a1a;
-}
-
-.colorblind-mode .card-yellow .card-label,
-.colorblind-mode .card-yellow .card-label-text,
-.colorblind-mode .card-yellow .card-corner-label,
-.colorblind-mode .card-yellow .card-color-symbol {
-    text-shadow: none;
-}
-
-.colorblind-mode .card-yellow .card-face-icon,
-.colorblind-mode .card-yellow .card-corner-icon {
-    -gtk-icon-shadow: none;
-}
-
-.colorblind-mode .card-yellow .card-color-label-cb {
-    background-color: rgba(255, 255, 255, 0.58);
-    color: #1a1a1a;
-}
-
-.colorblind-mode .card-wildcard {
-    --wild-c1: #cc5200;
-    --wild-c2: #0072b2;
-    --wild-c3: #008763;
-    --wild-c4: #e69f00;
-}
-
-.colorblind-mode .card-gray {
-    --gray-c1: rgba(204, 82, 0, 0.92);
-    --gray-c2: rgba(0, 114, 178, 0.92);
-    --gray-c3: rgba(0, 135, 99, 0.92);
-    --gray-c4: rgba(230, 159, 0, 0.92);
 }

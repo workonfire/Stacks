@@ -43,7 +43,7 @@ class RulesPreferencesGroup(Adw.PreferencesGroup):
             Gtk.Adjustment(
                 value=DEFAULT_RULES["starting_cards"],
                 lower=2,
-                upper=50,
+                upper=500,
                 step_increment=1,
             )
         )

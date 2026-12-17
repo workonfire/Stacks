@@ -28,37 +28,6 @@
     color: color-mix(in srgb, var(--window-fg-color) 82%, transparent);
 }
 
-/* Compact card previews inside the How to Play bottom sheet */
-
-.card-table.card-preview {
-    min-width: 60px;
-    min-height: 88px;
-    border-radius: 9px;
-    border-width: 2.5px;
-    padding: 4px;
-}
-
-.card-preview .card-label {
-    font-size: 22px;
-}
-
-.card-preview .card-label-text {
-    font-size: 11px;
-}
-
-.card-preview .card-corner-label {
-    font-size: 9.5px;
-}
-
-.card-preview .card-color-symbol {
-    font-size: 10px;
-}
-
-.card-preview .card-color-label-cb {
-    font-size: 7.5px;
-    padding: 1px 3px;
-}
-
 /* How to Play sheet layout */
 
 .how-to-play-card {

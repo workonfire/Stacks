@@ -80,7 +80,7 @@ def _make_tip_row(icon_name: str, title: str, description: str) -> Gtk.Box:
 
 
 def _build_card_guide_entries(colorblind_mode: bool) -> list[tuple[Gtk.Widget, str, str]]:
-    def _preview(card_type: CardType, color: CardColor | None) -> Gtk.Box:
+    def _preview(card_type: CardType, color: CardColor | None) -> Gtk.Widget:
         return create_card_preview(
             Card(card_type, color),
             colorblind_mode=colorblind_mode,

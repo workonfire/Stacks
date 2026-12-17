@@ -3,16 +3,26 @@ import gi
 
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
+gi.require_version('Gsk', '4.0')
+gi.require_version('Graphene', '1.0')
 
-from gi.repository import Gtk, Pango
-from stackslib.enums import CardType
+from gi.repository import Graphene, Gsk, Gtk
 from stackslib.game import Card
-from ...game.cards import CARD_LABELS, format_card, format_color, format_color_symbol
+from ...game.cards import format_card
+from .card_texture_cache import (
+    CARD_ICON_NAMES,
+    CARD_SIZE_SPECS,
+    card_color_css_class,
+    card_icon_name,
+    card_text,
+    get_card_texture_cache,
+)
 
 __all__ = [
     "CARD_WIDTH",
     "CARD_HEIGHT",
     "NORMAL_CARD_OUTER_WIDTH",
+    "NORMAL_CARD_OUTER_HEIGHT",
     "MEDIUM_CARD_WIDTH",
     "MEDIUM_CARD_HEIGHT",
     "COMPACT_CARD_WIDTH",
@@ -27,13 +37,15 @@ __all__ = [
     "create_mini_card",
     "create_flying_card",
     "build_card_box",
+    "CardCanvas",
     "CardButton",
 ]
 
 CARD_WIDTH = 84
 CARD_HEIGHT = 124
-# Normal CardButton CSS adds 5px padding + 3px border on each side (16px total).
+# Normal card outer box matches the historical 84x124 content + 5px padding + 3px border on each side.
 NORMAL_CARD_OUTER_WIDTH = CARD_WIDTH + 16
+NORMAL_CARD_OUTER_HEIGHT = CARD_HEIGHT + 16
 MEDIUM_CARD_WIDTH = 80
 MEDIUM_CARD_HEIGHT = 116
 COMPACT_CARD_WIDTH = 66
@@ -45,11 +57,11 @@ CARD_CORNER_ICON_SIZE = 12
 MEDIUM_CARD_CORNER_ICON_SIZE = 11
 COMPACT_CARD_CORNER_ICON_SIZE = 10
 
-# (request_w, request_h, outer_w, face_icon_size, corner_icon_size, cb_margin_bottom, css_class)
+# (outer_w, outer_h, outer_w, face_icon_size, corner_icon_size, cb_margin_bottom, css_class)
 CARD_SIZE_TIERS: dict[str, tuple[int, int, int, int, int, int, Optional[str]]] = {
     "normal": (
-        CARD_WIDTH,
-        CARD_HEIGHT,
+        NORMAL_CARD_OUTER_WIDTH,
+        NORMAL_CARD_OUTER_HEIGHT,
         NORMAL_CARD_OUTER_WIDTH,
         CARD_FACE_ICON_SIZE,
         CARD_CORNER_ICON_SIZE,
@@ -76,30 +88,38 @@ CARD_SIZE_TIERS: dict[str, tuple[int, int, int, int, int, int, Optional[str]]] =
     ),
 }
 
-CARD_ICON_NAMES = {
-    CardType.CARD_REVERSE: "arrows-bidirectional-symbolic",
-    CardType.CARD_SKIP: "cross-symbolic",
-    CardType.CARD_WILDCARD: "starred-symbolic",
-}
+_HAS_SCALED_TEXTURE = hasattr(Gtk.Snapshot, "append_scaled_texture")
 
 
-def card_color_css_class(card: Card) -> str:
-    if card.color is not None:
-        return f"card-{card.color.name.lower()}"
-    if card.card_type in (CardType.CARD_WILDCARD, None):
-        return "card-wildcard"
-    return "card-gray"
-
-
-def card_icon_name(card: Card) -> Optional[str]:
-    if card.card_type is None:
-        return "starred-symbolic"
-    return CARD_ICON_NAMES.get(card.card_type)
-
-
-def card_text(card: Card) -> str:
-    assert card.card_type is not None
-    return CARD_LABELS.get(card.card_type, card.card_type.name.replace('CARD_', ''))
+def _snapshot_card_texture(
+    widget: Gtk.Widget,
+    snapshot: Gtk.Snapshot,
+    card: Card,
+    *,
+    size_tier: str,
+    shadow_profile: str,
+    colorblind_mode: bool,
+    show_face: bool = True,
+) -> None:
+    cached = get_card_texture_cache().get_texture(
+        widget,
+        card,
+        size_tier=size_tier,
+        shadow_profile=shadow_profile,
+        colorblind_mode=colorblind_mode,
+        show_face=show_face,
+    )
+    rect = Graphene.Rect()
+    rect.init(
+        -cached.pad_left,
+        -cached.pad_top,
+        cached.logical_width,
+        cached.logical_height,
+    )
+    if _HAS_SCALED_TEXTURE:
+        snapshot.append_scaled_texture(cached.texture, Gsk.ScalingFilter.TRILINEAR, rect)
+    else:
+        snapshot.append_texture(cached.texture, rect)
 
 
 def create_card_face(card: Card, icon_size: int = 36) -> Gtk.Widget:
@@ -122,77 +142,82 @@ def create_card_face(card: Card, icon_size: int = 36) -> Gtk.Widget:
     return label
 
 
-def _create_card_corner(card: Card, icon_size: int = 12) -> Gtk.Widget:
-    icon_name = card_icon_name(card)
-    if icon_name is not None:
-        icon = Gtk.Image.new_from_icon_name(icon_name)
-        icon.set_pixel_size(icon_size)
-        icon.add_css_class("card-corner-icon")
-        return icon
+class CardCanvas(Gtk.Widget):
+    """Single-widget card surface that draws a pre-rendered cached Gdk.Texture."""
 
-    label = Gtk.Label(label=card_text(card))
-    label.add_css_class("card-corner-label")
-    return label
+    def __init__(
+        self,
+        card: Optional[Card] = None,
+        *,
+        size_tier: str = "normal",
+        shadow_profile: str = "hand",
+        colorblind_mode: bool = False,
+        show_face: bool = True,
+        align: Gtk.Align = Gtk.Align.CENTER,
+    ):
+        super().__init__()
+        self._card: Optional[Card] = card
+        self._size_tier = size_tier if size_tier in CARD_SIZE_SPECS else "normal"
+        self._shadow_profile = shadow_profile
+        self._colorblind_mode = colorblind_mode
+        self._show_face = show_face
 
+        self.set_halign(align)
+        self.set_valign(align)
+        self.set_hexpand(False)
+        self.set_vexpand(False)
+        self.set_overflow(Gtk.Overflow.VISIBLE)
 
-def _build_card_content(
-    card: Card,
-    *,
-    icon_size: int = CARD_FACE_ICON_SIZE,
-    corner_icon_size: int = CARD_CORNER_ICON_SIZE,
-    colorblind_mode: bool = False,
-    cb_margin_bottom: int = 10,
-) -> Gtk.Overlay:
-    overlay = Gtk.Overlay()
-    overlay.set_halign(Gtk.Align.FILL)
-    overlay.set_valign(Gtk.Align.FILL)
-    overlay.set_hexpand(False)
-    overlay.set_vexpand(False)
+    @property
+    def card(self) -> Optional[Card]:
+        return self._card
 
-    show_cb_markers = colorblind_mode and card.color is not None
+    def set_card(
+        self,
+        card: Optional[Card],
+        *,
+        colorblind_mode: Optional[bool] = None,
+        size_tier: Optional[str] = None,
+        shadow_profile: Optional[str] = None,
+        show_face: Optional[bool] = None,
+    ) -> None:
+        changed = False
+        if card is not self._card:
+            self._card = card
+            changed = True
+        if colorblind_mode is not None and colorblind_mode != self._colorblind_mode:
+            self._colorblind_mode = colorblind_mode
+            changed = True
+        if size_tier is not None and size_tier in CARD_SIZE_SPECS and size_tier != self._size_tier:
+            self._size_tier = size_tier
+            self.queue_resize()
+            changed = True
+        if shadow_profile is not None and shadow_profile != self._shadow_profile:
+            self._shadow_profile = shadow_profile
+            changed = True
+        if show_face is not None and show_face != self._show_face:
+            self._show_face = show_face
+            changed = True
+        if changed:
+            self.queue_draw()
 
-    face_widget = create_card_face(card, icon_size=icon_size)
-    face_widget.set_halign(Gtk.Align.CENTER)
-    face_widget.set_valign(Gtk.Align.CENTER)
-    if show_cb_markers:
-        face_widget.set_margin_bottom(cb_margin_bottom)
-    overlay.set_child(face_widget)
+    def do_measure(self, orientation: Gtk.Orientation, _for_size: int):
+        spec = CARD_SIZE_SPECS[self._size_tier]
+        size = spec.width if orientation == Gtk.Orientation.HORIZONTAL else spec.height
+        return (size, size, -1, -1)
 
-    top_corner = _create_card_corner(card, icon_size=corner_icon_size)
-    top_corner.set_halign(Gtk.Align.START)
-    top_corner.set_valign(Gtk.Align.START)
-    top_corner.add_css_class("card-corner-top")
-    overlay.add_overlay(top_corner)
-    overlay.set_measure_overlay(top_corner, False)
-
-    if show_cb_markers:
-        assert card.color is not None
-        symbol = format_color_symbol(card.color)
-        if symbol:
-            symbol_label = Gtk.Label(label=symbol)
-            symbol_label.set_halign(Gtk.Align.END)
-            symbol_label.set_valign(Gtk.Align.START)
-            symbol_label.add_css_class("card-color-symbol")
-            overlay.add_overlay(symbol_label)
-            overlay.set_measure_overlay(symbol_label, False)
-
-        color_label = Gtk.Label(label=format_color(card.color).upper())
-        color_label.set_halign(Gtk.Align.FILL)
-        color_label.set_valign(Gtk.Align.END)
-        color_label.set_ellipsize(Pango.EllipsizeMode.END)
-        color_label.add_css_class("card-color-label")
-        color_label.add_css_class("card-color-label-cb")
-        overlay.add_overlay(color_label)
-        overlay.set_measure_overlay(color_label, False)
-    else:
-        bottom_corner = _create_card_corner(card, icon_size=corner_icon_size)
-        bottom_corner.set_halign(Gtk.Align.END)
-        bottom_corner.set_valign(Gtk.Align.END)
-        bottom_corner.add_css_class("card-corner-bottom")
-        overlay.add_overlay(bottom_corner)
-        overlay.set_measure_overlay(bottom_corner, False)
-
-    return overlay
+    def do_snapshot(self, snapshot: Gtk.Snapshot) -> None:
+        if self._card is None:
+            return
+        _snapshot_card_texture(
+            self,
+            snapshot,
+            self._card,
+            size_tier=self._size_tier,
+            shadow_profile=self._shadow_profile,
+            colorblind_mode=self._colorblind_mode,
+            show_face=self._show_face,
+        )
 
 
 def build_card_box(
@@ -201,32 +226,22 @@ def build_card_box(
     align: Gtk.Align = Gtk.Align.CENTER,
     colorblind_mode: bool = False,
     extra_classes: tuple[str, ...] = (),
-    width: int = CARD_WIDTH,
-    height: int = CARD_HEIGHT,
-    icon_size: int = 40,
-    corner_icon_size: int = 12,
-) -> Gtk.Box:
-    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-    box.set_size_request(width, height)
-    box.set_halign(align)
-    box.set_valign(align)
-    box.set_hexpand(False)
-    box.set_vexpand(False)
-    box.add_css_class("card-table")
-    box.add_css_class(card_color_css_class(card))
-    for css_class in extra_classes:
-        box.add_css_class(css_class)
-
-    content = _build_card_content(
+    size_tier: str = "normal",
+    shadow_profile: str = "table",
+    show_face: bool = True,
+) -> CardCanvas:
+    canvas = CardCanvas(
         card,
-        icon_size=icon_size,
-        corner_icon_size=corner_icon_size,
+        size_tier=size_tier,
+        shadow_profile=shadow_profile,
         colorblind_mode=colorblind_mode,
+        show_face=show_face,
+        align=align,
     )
-    content.set_hexpand(True)
-    content.set_vexpand(True)
-    box.append(content)
-    return box
+    canvas.add_css_class("card-table")
+    for css_class in extra_classes:
+        canvas.add_css_class(css_class)
+    return canvas
 
 
 def create_card_preview(
@@ -234,24 +249,15 @@ def create_card_preview(
     *,
     colorblind_mode: bool = False,
     compact: bool = False,
-) -> Gtk.Box:
-    if compact:
-        widget = build_card_box(
-            card,
-            align=Gtk.Align.CENTER,
-            colorblind_mode=colorblind_mode,
-            extra_classes=("card-preview",),
-            width=60,
-            height=88,
-            icon_size=26,
-            corner_icon_size=10,
-        )
-    else:
-        widget = build_card_box(
-            card,
-            align=Gtk.Align.CENTER,
-            colorblind_mode=colorblind_mode,
-        )
+) -> CardCanvas:
+    widget = build_card_box(
+        card,
+        align=Gtk.Align.CENTER,
+        colorblind_mode=colorblind_mode,
+        extra_classes=("card-preview",) if compact else (),
+        size_tier="preview" if compact else "normal",
+        shadow_profile="hand",
+    )
     widget.set_can_target(False)
     widget.set_focusable(False)
     return widget
@@ -264,62 +270,34 @@ def create_mini_card(
     width: int = 30,
     height: int = 44,
     icon_size: int = 16,
-) -> Gtk.Box:
-    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-    box.set_size_request(width, height)
-    box.set_halign(Gtk.Align.CENTER)
-    box.set_valign(Gtk.Align.CENTER)
-    box.set_hexpand(False)
-    box.set_vexpand(False)
-    box.add_css_class("card-mini")
-    box.add_css_class(card_color_css_class(card))
-    box.set_tooltip_text(format_card(card))
-
-    overlay = Gtk.Overlay()
-    overlay.set_halign(Gtk.Align.FILL)
-    overlay.set_valign(Gtk.Align.FILL)
-    overlay.set_hexpand(True)
-    overlay.set_vexpand(True)
-
-    icon_name = card_icon_name(card)
-    if icon_name is not None:
-        face: Gtk.Widget = Gtk.Image.new_from_icon_name(icon_name)
-        face.set_pixel_size(icon_size)
-        face.set_halign(Gtk.Align.CENTER)
-        face.set_valign(Gtk.Align.CENTER)
-        face.add_css_class("card-face-icon")
-    else:
-        text = card_text(card)
-        face = Gtk.Label(label=text)
-        face.set_halign(Gtk.Align.CENTER)
-        face.set_valign(Gtk.Align.CENTER)
-        face.add_css_class("card-mini-label-sm" if len(text) >= 2 else "card-mini-label")
-    overlay.set_child(face)
-
-    if colorblind_mode and card.color is not None:
-        symbol = format_color_symbol(card.color)
-        if symbol:
-            symbol_label = Gtk.Label(label=symbol)
-            symbol_label.set_halign(Gtk.Align.END)
-            symbol_label.set_valign(Gtk.Align.START)
-            symbol_label.add_css_class("card-mini-cb-symbol")
-            overlay.add_overlay(symbol_label)
-            overlay.set_measure_overlay(symbol_label, False)
-
-    box.append(overlay)
-    return box
+) -> CardCanvas:
+    size_tier = "mini_sm" if (width <= 26 and height <= 38) else "mini"
+    canvas = CardCanvas(
+        card,
+        size_tier=size_tier,
+        shadow_profile="mini",
+        colorblind_mode=colorblind_mode,
+        align=Gtk.Align.CENTER,
+    )
+    if (width, height) != (CARD_SIZE_SPECS[size_tier].width, CARD_SIZE_SPECS[size_tier].height):
+        canvas.set_size_request(width, height)
+    canvas.add_css_class("card-mini")
+    canvas.set_tooltip_text(format_card(card))
+    return canvas
 
 
 def create_flying_card(
     card: Card,
     *,
     colorblind_mode: bool = False,
-) -> Gtk.Box:
+) -> CardCanvas:
     widget = build_card_box(
         card,
         align=Gtk.Align.START,
         colorblind_mode=colorblind_mode,
         extra_classes=("card-flying",),
+        size_tier="normal",
+        shadow_profile="flying",
     )
     widget.set_can_target(False)
     widget.set_focusable(False)
@@ -327,6 +305,8 @@ def create_flying_card(
 
 
 class CardButton(Gtk.Button):
+    """Single-widget interactive hand card backed by cached Gdk.Texture rendering."""
+
     def __init__(
         self,
         card: Card,
@@ -345,13 +325,14 @@ class CardButton(Gtk.Button):
         self.set_valign(Gtk.Align.CENTER)
         self.set_hexpand(False)
         self.set_vexpand(False)
+        self.set_overflow(Gtk.Overflow.VISIBLE)
 
+        self.update_property([Gtk.AccessibleProperty.LABEL], [format_card(card)])
         if colorblind_mode:
             self.set_tooltip_text(format_card(card))
 
-        self.add_css_class(card_color_css_class(card))
         self.add_css_class("card-button")
-        self._apply_size_tier(tier, initial=True)
+        self._apply_size_tier(tier)
         self.connect("clicked", on_clicked)
 
     @property
@@ -362,57 +343,44 @@ class CardButton(Gtk.Button):
     def outer_width(self) -> int:
         return CARD_SIZE_TIERS[self.size_tier][2]
 
-    def _apply_size_tier(self, size_tier: str, *, initial: bool = False):
+    def _apply_size_tier(self, size_tier: str) -> None:
         self.size_tier = size_tier
-        (
-            width,
-            height,
-            _outer_w,
-            face_icon_size,
-            corner_icon_size,
-            cb_margin_bottom,
-            css_class,
-        ) = CARD_SIZE_TIERS[size_tier]
+        spec = CARD_SIZE_SPECS[size_tier]
+        css_class = CARD_SIZE_TIERS[size_tier][6]
 
-        for _name, spec in CARD_SIZE_TIERS.items():
-            cls = spec[6]
+        for _name, tier_spec in CARD_SIZE_TIERS.items():
+            cls = tier_spec[6]
             if cls is not None:
                 if cls == css_class:
                     self.add_css_class(cls)
                 else:
                     self.remove_css_class(cls)
 
-        self.set_size_request(width, height)
-        if initial:
-            self.set_child(
-                _build_card_content(
-                    self.card,
-                    icon_size=face_icon_size,
-                    corner_icon_size=corner_icon_size,
-                    colorblind_mode=self._colorblind_mode,
-                    cb_margin_bottom=cb_margin_bottom,
-                )
-            )
-            return
+        self.set_size_request(spec.width, spec.height)
+        self.queue_draw()
 
-        overlay = self.get_child()
-        if not isinstance(overlay, Gtk.Overlay):
-            return
-        face_widget = overlay.get_child()
-        if isinstance(face_widget, Gtk.Image):
-            face_widget.set_pixel_size(face_icon_size)
-        if face_widget is not None and self._colorblind_mode and self.card.color is not None:
-            face_widget.set_margin_bottom(cb_margin_bottom)
-        child = overlay.get_first_child()
-        while child is not None:
-            if child is not face_widget and isinstance(child, Gtk.Image):
-                child.set_pixel_size(corner_icon_size)
-            child = child.get_next_sibling()
-
-    def set_size_tier(self, size_tier: str):
+    def set_size_tier(self, size_tier: str) -> None:
         if size_tier not in CARD_SIZE_TIERS or self.size_tier == size_tier:
             return
         self._apply_size_tier(size_tier)
 
-    def set_compact(self, compact: bool):
+    def set_compact(self, compact: bool) -> None:
         self.set_size_tier("compact" if compact else "normal")
+
+    def set_colorblind_mode(self, colorblind_mode: bool) -> None:
+        if self._colorblind_mode == colorblind_mode:
+            return
+        self._colorblind_mode = colorblind_mode
+        self.set_tooltip_text(format_card(self.card) if colorblind_mode else None)
+        self.queue_draw()
+
+    def do_snapshot(self, snapshot: Gtk.Snapshot) -> None:
+        _snapshot_card_texture(
+            self,
+            snapshot,
+            self.card,
+            size_tier=self.size_tier,
+            shadow_profile="hand",
+            colorblind_mode=self._colorblind_mode,
+            show_face=True,
+        )
