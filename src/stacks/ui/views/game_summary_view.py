@@ -53,6 +53,7 @@ class GameSummaryView(Gtk.Box):
         self.get_colorblind_mode = get_colorblind_mode
         self._stats: Optional[GameStats] = None
         self._scroll_top_idle_id: Optional[int] = None
+        self._page_transitioning = False
 
         self.content_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=20)
         self.content_box.set_margin_top(24)
@@ -70,33 +71,65 @@ class GameSummaryView(Gtk.Box):
         self.scroll.set_vexpand(True)
         self.scroll.set_hexpand(True)
         self.scroll.set_child(clamp)
+        viewport = self.scroll.get_child()
+        self._viewport: Optional[Gtk.Viewport] = (
+            viewport if isinstance(viewport, Gtk.Viewport) else None
+        )
         self.append(self.scroll)
 
         self.play_again_btn: Optional[Gtk.Button] = None
         self.back_to_menu_btn: Optional[Gtk.Button] = None
         self.back_to_lobby_btn: Optional[Gtk.Button] = None
 
-    def scroll_to_top(self) -> bool:
-        self._scroll_top_idle_id = None
-        adj = self.scroll.get_vadjustment()
-        adj.set_value(adj.get_lower())
-        return False
+    def _set_scroll_to_focus(self, enabled: bool):
+        if self._viewport is not None:
+            self._viewport.set_scroll_to_focus(enabled)
 
-    def _reset_scroll_position(self):
+    def _cancel_scroll_top_idle(self):
         if self._scroll_top_idle_id is not None:
             GLib.source_remove(self._scroll_top_idle_id)
             self._scroll_top_idle_id = None
+
+    def _jump_scroll_to_top(self):
+        if self.scroll.get_kinetic_scrolling():
+            self.scroll.set_kinetic_scrolling(False)
+            self.scroll.set_kinetic_scrolling(True)
         adj = self.scroll.get_vadjustment()
         adj.set_value(adj.get_lower())
-        self._scroll_top_idle_id = GLib.idle_add(self.scroll_to_top)
+
+    def scroll_to_top(self) -> bool:
+        self._scroll_top_idle_id = None
+        self._jump_scroll_to_top()
+        if not self._page_transitioning:
+            self._set_scroll_to_focus(True)
+        return False
+
+    def _reset_scroll_position(self):
+        self._cancel_scroll_top_idle()
+        self._set_scroll_to_focus(False)
+        self._jump_scroll_to_top()
+        self._scroll_top_idle_id = GLib.idle_add(
+            self.scroll_to_top,
+            priority=GLib.PRIORITY_LOW,
+        )
+
+    def on_page_showing(self):
+        self._page_transitioning = True
+        self._set_scroll_to_focus(False)
+        self._jump_scroll_to_top()
+
+    def on_page_shown(self):
+        self._page_transitioning = False
+        self._reset_scroll_position()
 
     def _is_colorblind_mode(self) -> bool:
         return bool(self.get_colorblind_mode()) if self.get_colorblind_mode is not None else False
 
     def clear(self):
-        if self._scroll_top_idle_id is not None:
-            GLib.source_remove(self._scroll_top_idle_id)
-            self._scroll_top_idle_id = None
+        self._page_transitioning = False
+        self._cancel_scroll_top_idle()
+        self._jump_scroll_to_top()
+        self._set_scroll_to_focus(True)
         if self._stats is None and self.content_box.get_first_child() is None:
             return
         self._stats = None
@@ -114,6 +147,7 @@ class GameSummaryView(Gtk.Box):
             self.set_stats(self._stats)
 
     def set_stats(self, stats: GameStats):
+        self._set_scroll_to_focus(False)
         self._stats = stats
         for child in list(self.content_box):
             self.content_box.remove(child)

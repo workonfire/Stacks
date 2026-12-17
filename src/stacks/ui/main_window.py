@@ -194,6 +194,12 @@ class MainWindow(Adw.ApplicationWindow):
         self.game_summary_page = _make_nav_page(
             self.game_summary_view, _("Game Summary"), "game_summary", can_pop=False
         )
+        self.game_summary_page.connect(
+            "showing", lambda _p: self.game_summary_view.on_page_showing()
+        )
+        self.game_summary_page.connect(
+            "shown", lambda _p: self.game_summary_view.on_page_shown()
+        )
 
     def _build_header_bar(self):
         self.back_btn = Gtk.Button()
