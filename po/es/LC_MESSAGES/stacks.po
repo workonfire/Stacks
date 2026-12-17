@@ -1039,8 +1039,8 @@ msgstr "Retraso entre movimientos de la computadora en un jugador"
 msgid "Sort cards in hand"
 msgstr "Ordenar cartas en la mano"
 
-msgid "Automatically sort your cards by color and value"
-msgstr "Ordena automáticamente tus cartas por color y valor"
+msgid "Automatically sort your cards by color and value, with playable cards first"
+msgstr "Ordena automáticamente tus cartas por color y valor, con las cartas jugables primero"
 
 msgid "Appearance"
 msgstr "Apariencia"

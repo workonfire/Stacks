@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Callable, Optional
 from stackslib.enums import CardColor, CardType
 from stackslib.game import Card
 from ..i18n import _
@@ -93,10 +93,14 @@ def format_color_badge(color: Optional[CardColor], *, colorblind: bool = False) 
     return name
 
 
-def sort_hand_cards(cards: list[Card]) -> list[Card]:
+def sort_hand_cards(
+    cards: list[Card],
+    is_playable: Optional[Callable[[Card], bool]] = None,
+) -> list[Card]:
     return sorted(
         cards,
         key=lambda card: (
+            0 if (is_playable is None or is_playable(card)) else 1,
             4 if (card.is_wild or card.color is None) else _COLOR_SORT_ORDER.get(card.color, 4),
             _TYPE_SORT_ORDER.get(card.card_type, 99) if card.card_type is not None else 13,
         ),

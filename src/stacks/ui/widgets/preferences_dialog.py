@@ -53,7 +53,9 @@ def show_preferences_dialog(
 
     sort_row = Adw.SwitchRow()
     sort_row.set_title(_("Sort cards in hand"))
-    sort_row.set_subtitle(_("Automatically sort your cards by color and value"))
+    sort_row.set_subtitle(
+        _("Automatically sort your cards by color and value, with playable cards first")
+    )
     sort_row.set_active(bool(preferences.sort_hand))
     gameplay_group.add(sort_row)
 

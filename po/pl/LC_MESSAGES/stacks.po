@@ -1060,8 +1060,8 @@ msgstr "Opóźnienie między ruchami komputera w trybie jednoosobowym"
 msgid "Sort cards in hand"
 msgstr "Sortuj karty w ręce"
 
-msgid "Automatically sort your cards by color and value"
-msgstr "Automatycznie porządkuj karty według koloru i wartości"
+msgid "Automatically sort your cards by color and value, with playable cards first"
+msgstr "Automatycznie porządkuj karty według koloru i wartości, umieszczając grywalne na początku"
 
 msgid "Appearance"
 msgstr "Wygląd"

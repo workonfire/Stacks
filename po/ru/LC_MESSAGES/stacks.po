@@ -1060,8 +1060,8 @@ msgstr "Задержка между ходами компьютера в оди�
 msgid "Sort cards in hand"
 msgstr "Сортировать карты в руке"
 
-msgid "Automatically sort your cards by color and value"
-msgstr "Автоматически упорядочивать ваши карты по цвету и значению"
+msgid "Automatically sort your cards by color and value, with playable cards first"
+msgstr "Автоматически упорядочивать ваши карты по цвету и значению, помещая доступные для хода первыми"
 
 msgid "Appearance"
 msgstr "Внешний вид"

@@ -1039,8 +1039,8 @@ msgstr "Verzögerung zwischen Computerzügen im Einzelspielermodus"
 msgid "Sort cards in hand"
 msgstr "Handkarten sortieren"
 
-msgid "Automatically sort your cards by color and value"
-msgstr "Sortiert deine Karten automatisch nach Farbe und Wert"
+msgid "Automatically sort your cards by color and value, with playable cards first"
+msgstr "Sortiert deine Karten automatisch nach Farbe und Wert, mit spielbaren Karten zuerst"
 
 msgid "Appearance"
 msgstr "Erscheinungsbild"

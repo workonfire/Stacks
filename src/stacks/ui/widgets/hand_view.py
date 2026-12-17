@@ -300,7 +300,9 @@ class HandView(Gtk.ScrolledWindow):
             else 0
         )
         cur_counts = Counter((card.card_type, card.color) for card in cards)
-        displayed_cards = sort_hand_cards(cards) if sort_hand else cards
+        displayed_cards = (
+            sort_hand_cards(cards, is_playable=is_playable) if sort_hand else cards
+        )
 
         added_counts = (
             cur_counts - self._prev_counts
@@ -406,7 +408,11 @@ class HandView(Gtk.ScrolledWindow):
         if self.scroll_to_end:
             self.scroll_to_end = False
             self._cancel_pending_scroll()
-            self._scroll_idle_id = GLib.idle_add(self._scroll_to_bottom)
+            if sort_hand:
+                if displayed_cards and is_playable(displayed_cards[0]):
+                    self._scroll_idle_id = GLib.idle_add(self._scroll_to_top)
+            else:
+                self._scroll_idle_id = GLib.idle_add(self._scroll_to_bottom)
 
     def _reconcile_buttons(self, displayed_cards: list[Card]) -> list[Optional[CardButton]]:
         existing = self._buttons
@@ -441,6 +447,12 @@ class HandView(Gtk.ScrolledWindow):
             if id(btn) not in used_ids:
                 self._remove_button(btn)
         return assigned
+
+    def _scroll_to_top(self) -> bool:
+        self._scroll_idle_id = None
+        adj = self.get_vadjustment()
+        adj.set_value(adj.get_lower())
+        return False
 
     def _scroll_to_bottom(self) -> bool:
         self._scroll_idle_id = None
