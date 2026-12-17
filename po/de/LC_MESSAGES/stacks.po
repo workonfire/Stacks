@@ -666,6 +666,24 @@ msgstr "Du hast eine Farbwahlkarte gespielt — Farbe wählen"
 msgid "{actor} played Wildcard — choose a color"
 msgstr "{actor}: Farbwahlkarte gespielt — Farbe wählen"
 
+msgid "You stacked {stacks} × Wildcard and chose {color}"
+msgstr "Du hast {stacks} × Farbwahlkarte gestapelt und {color} gewählt"
+
+msgid "{actor} stacked {stacks} × Wildcard and chose {color}"
+msgstr "{actor}: {stacks} × Farbwahlkarte gestapelt und {color} gewählt"
+
+msgid "You stacked {stacks} × Wildcard — choose a color"
+msgstr "Du hast {stacks} × Farbwahlkarte gestapelt — Farbe wählen"
+
+msgid "{actor} stacked {stacks} × Wildcard — choose a color"
+msgstr "{actor}: {stacks} × Farbwahlkarte gestapelt — Farbe wählen"
+
+msgid "You stacked {stacks} × Wildcard!"
+msgstr "Du hast {stacks} × Farbwahlkarte gestapelt!"
+
+msgid "{actor} stacked {stacks} × Wildcard!"
+msgstr "{actor}: {stacks} × Farbwahlkarte gestapelt!"
+
 msgid "Error while playing card: {error}"
 msgstr "Fehler beim Ausspielen der Karte: {error}"
 

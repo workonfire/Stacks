@@ -1,7 +1,4 @@
-import ctypes
 from dataclasses import dataclass
-import gc
-import sys
 from typing import Any, Callable, Optional, Sequence
 import gi
 
@@ -29,15 +26,6 @@ from ..widgets.player_card import PlayerCard
 from ..widgets.players_strip import PlayersStrip
 from ..widgets.table_status_bar import TableStatusBar
 from ..widgets.table_widgets import EventBanner, TableCardView, TableHaloBackdrop
-
-
-def _release_unused_heap():
-    gc.collect()
-    if sys.platform.startswith("linux"):
-        try:
-            ctypes.CDLL("libc.so.6").malloc_trim(0)
-        except Exception:
-            pass
 
 
 @dataclass(slots=True)
@@ -285,7 +273,7 @@ class GameView(Gtk.Box):
         rules = self._active_source.rules
         if card.card_type in (CardType.CARD_PLUS_2, CardType.CARD_PLUS_4):
             return bool(rules.get("draw_card_stacking", False))
-        if not card.is_wild:
+        if card.card_type is not None:
             return bool(rules.get("card_stacking", True))
         return False
 
@@ -411,7 +399,6 @@ class GameView(Gtk.Box):
         self._reset_view_state()
 
     def stop_game(self):
-        was_active = self.sp_session.active or self.mp_state.active or bool(self.player_cards)
         self.ai_controller.cancel()
         self.event_banner.stop_animations()
         self.table_card_view.clear()
@@ -434,8 +421,6 @@ class GameView(Gtk.Box):
         self.status_bar.hide_pills()
         self.mp_state.stop()
         self.stats.reset()
-        if was_active:
-            _release_unused_heap()
 
     def shutdown(self):
         self.stop_game()

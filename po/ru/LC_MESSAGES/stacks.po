@@ -673,6 +673,24 @@ msgstr "Вы сыграли Дикую карту — выберите цвет"
 msgid "{actor} played Wildcard — choose a color"
 msgstr "{actor}: Дикая карта — выберите цвет"
 
+msgid "You stacked {stacks} × Wildcard and chose {color}"
+msgstr "Вы сложили {stacks} × Дикая карта и выбрали цвет: {color}"
+
+msgid "{actor} stacked {stacks} × Wildcard and chose {color}"
+msgstr "{actor}: сложено {stacks} × Дикая карта — выбран цвет {color}"
+
+msgid "You stacked {stacks} × Wildcard — choose a color"
+msgstr "Вы сложили {stacks} × Дикая карта — выберите цвет"
+
+msgid "{actor} stacked {stacks} × Wildcard — choose a color"
+msgstr "{actor}: сложено {stacks} × Дикая карта — выберите цвет"
+
+msgid "You stacked {stacks} × Wildcard!"
+msgstr "Вы сложили {stacks} × Дикая карта!"
+
+msgid "{actor} stacked {stacks} × Wildcard!"
+msgstr "{actor}: сложено {stacks} × Дикая карта!"
+
 msgid "Error while playing card: {error}"
 msgstr "Ошибка при розыгрыше карты: {error}"
 

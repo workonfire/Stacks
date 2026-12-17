@@ -666,6 +666,24 @@ msgstr "Jugaste Comodín — elige un color"
 msgid "{actor} played Wildcard — choose a color"
 msgstr "{actor}: Comodín — elige un color"
 
+msgid "You stacked {stacks} × Wildcard and chose {color}"
+msgstr "Apilaste {stacks} × Comodín y elegiste {color}"
+
+msgid "{actor} stacked {stacks} × Wildcard and chose {color}"
+msgstr "{actor}: {stacks} × Comodín apiladas — color {color}"
+
+msgid "You stacked {stacks} × Wildcard — choose a color"
+msgstr "Apilaste {stacks} × Comodín — elige un color"
+
+msgid "{actor} stacked {stacks} × Wildcard — choose a color"
+msgstr "{actor}: {stacks} × Comodín apiladas — elige un color"
+
+msgid "You stacked {stacks} × Wildcard!"
+msgstr "¡Apilaste {stacks} × Comodín!"
+
+msgid "{actor} stacked {stacks} × Wildcard!"
+msgstr "{actor}: ¡{stacks} × Comodín apiladas!"
+
 msgid "Error while playing card: {error}"
 msgstr "Error al jugar la carta: {error}"
 

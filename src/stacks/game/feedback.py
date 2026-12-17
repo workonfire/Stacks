@@ -330,11 +330,68 @@ def _build_reverse_feedback(ctx: _PlayContext) -> PlayFeedback:
     return PlayFeedback(msg, "arrows-bidirectional-symbolic", "reverse", effects)
 
 
+def _build_wildcard_feedback(ctx: _PlayContext) -> PlayFeedback:
+    effects: list[tuple[Any, str, int]] = (
+        [(ctx.actor_key, "stacked", 1000)] if ctx.total_played > 1 else []
+    )
+    fmt = dict(
+        actor=ctx.actor_name,
+        stacks=ctx.total_played,
+        color=format_color(ctx.chosen_color) if ctx.chosen_color is not None else "",
+    )
+
+    if ctx.total_played > 1:
+        if ctx.chosen_color is not None:
+            msg = _fmt_actor(
+                ctx.actor_is_you,
+                _("You stacked {stacks} × Wildcard and chose {color}"),
+                _("{actor} stacked {stacks} × Wildcard and chose {color}"),
+                **fmt,
+            )
+        elif ctx.prompt_color_when_missing:
+            msg = _fmt_actor(
+                ctx.actor_is_you,
+                _("You stacked {stacks} × Wildcard — choose a color"),
+                _("{actor} stacked {stacks} × Wildcard — choose a color"),
+                **fmt,
+            )
+        else:
+            msg = _fmt_actor(
+                ctx.actor_is_you,
+                _("You stacked {stacks} × Wildcard!"),
+                _("{actor} stacked {stacks} × Wildcard!"),
+                **fmt,
+            )
+    elif ctx.chosen_color is not None:
+        msg = _fmt_actor(
+            ctx.actor_is_you,
+            _("You played Wildcard and chose {color}"),
+            _("{actor} played Wildcard and chose {color}"),
+            **fmt,
+        )
+    elif ctx.prompt_color_when_missing:
+        msg = _fmt_actor(
+            ctx.actor_is_you,
+            _("You played Wildcard — choose a color"),
+            _("{actor} played Wildcard — choose a color"),
+            **fmt,
+        )
+    else:
+        msg = _fmt_actor(
+            ctx.actor_is_you,
+            _("You played Wildcard"),
+            _("{actor} played Wildcard"),
+            **fmt,
+        )
+    return PlayFeedback(msg, "color-select-symbolic", "wild", effects)
+
+
 _SPECIAL_FEEDBACK_BUILDERS = {
     CardType.CARD_PLUS_4: _build_plus4_feedback,
     CardType.CARD_PLUS_2: _build_plus2_feedback,
     CardType.CARD_SKIP: _build_skip_feedback,
     CardType.CARD_REVERSE: _build_reverse_feedback,
+    CardType.CARD_WILDCARD: _build_wildcard_feedback,
 }
 
 
@@ -358,7 +415,11 @@ def build_play_feedback(
     actor_is_you: bool = False,
     target_is_you: bool = False,
 ) -> PlayFeedback:
-    builder = _SPECIAL_FEEDBACK_BUILDERS.get(card.card_type) if card.card_type is not None else None
+    builder = (
+        _build_wildcard_feedback
+        if card.card_type is None
+        else _SPECIAL_FEEDBACK_BUILDERS.get(card.card_type)
+    )
     if builder is not None:
         return builder(
             _PlayContext(
@@ -396,31 +457,6 @@ def build_play_feedback(
             card=format_card_type(card.card_type),
         )
         return PlayFeedback(msg, "edit-copy-symbolic", "stack", [(actor_key, "stacked", 1000)])
-
-    if card.card_type == CardType.CARD_WILDCARD or card.card_type is None:
-        if chosen_color is not None:
-            msg = _fmt_actor(
-                actor_is_you,
-                _("You played Wildcard and chose {color}"),
-                _("{actor} played Wildcard and chose {color}"),
-                actor=actor_name,
-                color=format_color(chosen_color),
-            )
-        elif prompt_color_when_missing:
-            msg = _fmt_actor(
-                actor_is_you,
-                _("You played Wildcard — choose a color"),
-                _("{actor} played Wildcard — choose a color"),
-                actor=actor_name,
-            )
-        else:
-            msg = _fmt_actor(
-                actor_is_you,
-                _("You played Wildcard"),
-                _("{actor} played Wildcard"),
-                actor=actor_name,
-            )
-        return PlayFeedback(msg, "color-select-symbolic", "wild", [])
 
     msg = _fmt_actor(
         actor_is_you,

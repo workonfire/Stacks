@@ -673,6 +673,24 @@ msgstr "Zagrałeś(aś) Dziką kartę — wybierz kolor"
 msgid "{actor} played Wildcard — choose a color"
 msgstr "{actor} zagrał(a) Dziką kartę — wybierz kolor"
 
+msgid "You stacked {stacks} × Wildcard and chose {color}"
+msgstr "Dołożyłeś(aś) {stacks} × Dzika karta i wybrałeś(aś) kolor: {color}"
+
+msgid "{actor} stacked {stacks} × Wildcard and chose {color}"
+msgstr "{actor} dołożył(a) {stacks} × Dzika karta i wybrał(a) kolor: {color}"
+
+msgid "You stacked {stacks} × Wildcard — choose a color"
+msgstr "Dołożyłeś(aś) {stacks} × Dzika karta — wybierz kolor"
+
+msgid "{actor} stacked {stacks} × Wildcard — choose a color"
+msgstr "{actor} dołożył(a) {stacks} × Dzika karta — wybierz kolor"
+
+msgid "You stacked {stacks} × Wildcard!"
+msgstr "Dołożyłeś(aś) {stacks} × Dzika karta!"
+
+msgid "{actor} stacked {stacks} × Wildcard!"
+msgstr "{actor} dołożył(a) {stacks} × Dzika karta!"
+
 msgid "Error while playing card: {error}"
 msgstr "Błąd podczas zagrywania karty: {error}"
 

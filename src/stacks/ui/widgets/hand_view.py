@@ -301,7 +301,9 @@ class HandView(Gtk.ScrolledWindow):
         )
         cur_counts = Counter((card.card_type, card.color) for card in cards)
         displayed_cards = (
-            sort_hand_cards(cards, is_playable=is_playable) if sort_hand else cards
+            sort_hand_cards(cards, is_playable=is_playable if can_interact else None)
+            if sort_hand
+            else cards
         )
 
         added_counts = (
@@ -409,7 +411,7 @@ class HandView(Gtk.ScrolledWindow):
             self.scroll_to_end = False
             self._cancel_pending_scroll()
             if sort_hand:
-                if displayed_cards and is_playable(displayed_cards[0]):
+                if can_interact and displayed_cards and is_playable(displayed_cards[0]):
                     self._scroll_idle_id = GLib.idle_add(self._scroll_to_top)
             else:
                 self._scroll_idle_id = GLib.idle_add(self._scroll_to_bottom)
