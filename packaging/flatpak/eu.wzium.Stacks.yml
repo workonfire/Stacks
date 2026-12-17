@@ -26,8 +26,8 @@ modules:
     sources:
       - type: git
         url: https://github.com/workonfire/stackslib.git
-        tag: '1.2.1'
-        commit: 697a2da099194779398106f1a3cf77e5da4cf07f
+        tag: '1.2.2'
+        commit: b00a7bcb1819316bb41e58789a4de5e8d50b2067
 
   - name: stacks
     buildsystem: meson

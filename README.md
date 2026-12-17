@@ -30,7 +30,7 @@
 
 - **Python** 3.10 or newer
 - **GTK 4** and **Libadwaita 1** system libraries with GObject Introspection bindings (`PyGObject >= 3.42.0`)
-- **[`stackslib`](https://github.com/workonfire/stackslib)** (`>= 1.2.1`)
+- **[`stackslib`](https://github.com/workonfire/stackslib)** (`>= 1.2.2`)
 - **`websockets`** (for multiplayer client/server communication)
 - **Meson** (`>= 1.1.0`), **Ninja**, and **gettext** (for building/installing from source)
 
@@ -124,7 +124,7 @@ Run the following commands inside an **MSYS2 UCRT64** shell:
    python -m venv --system-site-packages venv
    source venv/bin/activate
    pip install websockets pyinstaller
-   git clone --depth 1 --branch 1.2.1 https://github.com/workonfire/stackslib.git /tmp/stackslib
+   git clone --depth 1 --branch 1.2.2 https://github.com/workonfire/stackslib.git /tmp/stackslib
    meson setup /tmp/stackslib/build /tmp/stackslib --prefix="$(python -c 'import sys; print(sys.prefix)')"
    meson install -C /tmp/stackslib/build
    ```
@@ -186,7 +186,7 @@ The Windows installer is built using [`GTKwinInstaller`](https://github.com/oliw
    python -m venv --system-site-packages venv
    source venv/bin/activate
    pip install websockets pyinstaller
-   git clone --depth 1 --branch 1.2.1 https://github.com/workonfire/stackslib.git /tmp/stackslib
+   git clone --depth 1 --branch 1.2.2 https://github.com/workonfire/stackslib.git /tmp/stackslib
    meson setup /tmp/stackslib/build /tmp/stackslib --prefix="$(python -c 'import sys; print(sys.prefix)')"
    meson install -C /tmp/stackslib/build
    ```

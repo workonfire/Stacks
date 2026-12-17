@@ -76,7 +76,7 @@ jobs:
           python -m venv --system-site-packages venv
           source venv/bin/activate
           pip install --no-cache-dir websockets pyinstaller
-          git clone --depth 1 --branch 1.2.1 https://github.com/workonfire/stackslib.git /tmp/stackslib
+          git clone --depth 1 --branch 1.2.2 https://github.com/workonfire/stackslib.git /tmp/stackslib
           meson setup /tmp/stackslib/build /tmp/stackslib --prefix="$(python -c 'import sys; print(sys.prefix)')"
           meson install -C /tmp/stackslib/build
 
