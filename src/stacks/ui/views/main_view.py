@@ -14,7 +14,7 @@ from ...settings import (
     load_singleplayer_settings,
     save_singleplayer_settings,
 )
-from ..widgets.rules_group import RulesPreferencesGroup
+from ..widgets.lobby import RulesPreferencesGroup
 
 __all__ = [
     "MainView",

@@ -8,11 +8,11 @@ gi.require_version('Adw', '1')
 from gi.repository import Adw, GLib, Gtk
 from stackslib.enums import CardColor, CardType
 from stackslib.game import Card
-from ...game.cards import sort_hand_cards
-from .card_widgets import (
+from ....game.cards import sort_hand_cards
+from .button import CardButton
+from .canvas import (
     MEDIUM_CARD_WIDTH,
     NORMAL_CARD_OUTER_WIDTH,
-    CardButton,
 )
 
 HAND_CARD_SPACING = 8
@@ -67,6 +67,8 @@ class HandView(Gtk.ScrolledWindow):
         self._scroll_idle_id: Optional[int] = None
         self._size_sync_idle_id: Optional[int] = None
         self._scale_anim_timer_id: Optional[int] = None
+        self._flip_timer_ids: list[int] = []
+        self._flip_batch_cancelled = False
         self._allocated_width = 0
         self._size_tier = "normal"
         self._reduce_animations = False
@@ -253,7 +255,113 @@ class HandView(Gtk.ScrolledWindow):
             GLib.source_remove(self._scroll_idle_id)
             self._scroll_idle_id = None
 
+    def cancel_deal_reveal(self, *, reveal_face_up: bool = True):
+        self._flip_batch_cancelled = True
+        for timer_id in self._flip_timer_ids:
+            GLib.source_remove(timer_id)
+        self._flip_timer_ids.clear()
+        for btn in self._buttons:
+            if reveal_face_up:
+                btn.cancel_flip(face_down=False)
+                btn.remove_css_class("card-flight-hidden")
+                btn.remove_css_class("card-dealing")
+                btn.set_can_target(True)
+            else:
+                btn.cancel_flip()
+
+    def reveal_dealt_card_back(self, btn: CardButton):
+        if self.contains_button(btn):
+            btn.remove_css_class("card-flight-hidden")
+
+    def animate_flip_buttons_face_up(
+        self,
+        buttons: list[CardButton],
+        *,
+        stagger_ms: int = 45,
+        duration_ms: int = 260,
+        will_be_playable: Optional[Callable[[Card], bool]] = None,
+        on_complete: Optional[Callable[[], None]] = None,
+    ):
+        self.cancel_deal_reveal(reveal_face_up=False)
+        targets = [b for b in buttons if self.contains_button(b)]
+        if not targets:
+            if on_complete is not None:
+                on_complete()
+            return
+
+        if self._reduce_animations:
+            for btn in targets:
+                btn.remove_css_class("card-flight-hidden")
+                btn.set_face_down(False)
+                btn.set_can_target(True)
+            if on_complete is not None:
+                on_complete()
+            return
+
+        self._flip_batch_cancelled = False
+        remaining = [len(targets)]
+
+        def _on_one_done(finished_btn: CardButton) -> None:
+            if self._flip_batch_cancelled:
+                return
+            if will_be_playable is not None and not will_be_playable(finished_btn.card):
+                finished_btn.remove_css_class("card-dealing")
+            remaining[0] -= 1
+            if remaining[0] <= 0:
+                for b in targets:
+                    b.remove_css_class("card-dealing")
+                    b.set_can_target(True)
+                if on_complete is not None:
+                    on_complete()
+
+        def _flip_one(btn: CardButton) -> bool:
+            if self._flip_batch_cancelled:
+                return False
+            btn.remove_css_class("card-flight-hidden")
+            btn.animate_flip_to_face_up(
+                duration_ms=duration_ms,
+                on_complete=lambda _b=btn: _on_one_done(_b),
+            )
+            return False
+
+        effective_stagger = (
+            min(stagger_ms, max(18, 280 // max(1, len(targets) - 1)))
+            if len(targets) > 1
+            else 0
+        )
+        for idx, btn in enumerate(targets):
+            if idx == 0 or effective_stagger <= 0:
+                _flip_one(btn)
+            else:
+                holder: list[int] = []
+
+                def _run_delayed(_holder=holder, _btn=btn) -> bool:
+                    if _holder and _holder[0] in self._flip_timer_ids:
+                        self._flip_timer_ids.remove(_holder[0])
+                    return _flip_one(_btn)
+
+                tid = GLib.timeout_add(idx * effective_stagger, _run_delayed)
+                holder.append(tid)
+                self._flip_timer_ids.append(tid)
+
+    def animate_flip_all_face_up(
+        self,
+        *,
+        stagger_ms: int = 45,
+        duration_ms: int = 260,
+        will_be_playable: Optional[Callable[[Card], bool]] = None,
+        on_complete: Optional[Callable[[], None]] = None,
+    ):
+        self.animate_flip_buttons_face_up(
+            list(self._buttons),
+            stagger_ms=stagger_ms,
+            duration_ms=duration_ms,
+            will_be_playable=will_be_playable,
+            on_complete=on_complete,
+        )
+
     def reset(self, initial_cards: Optional[list[Card]] = None):
+        self.cancel_deal_reveal(reveal_face_up=False)
         self._cancel_pending_scroll()
         self._cancel_pending_size_sync()
         self._cancel_scale_anim_timer()
@@ -292,16 +400,22 @@ class HandView(Gtk.ScrolledWindow):
         sort_hand: bool,
         colorblind_mode: bool,
         reduce_animations: bool = False,
-    ):
+        dealing: bool = False,
+        hide_drawn_for_flight: bool = False,
+        sort_as_playable: Optional[bool] = None,
+    ) -> list[CardButton]:
         self._reduce_animations = reduce_animations
+        if not dealing:
+            self.cancel_deal_reveal(reveal_face_up=True)
         newly_added = (
             len(cards) - self._prev_len
-            if not reduce_animations and self.animate_drawn and len(cards) > self._prev_len
+            if not dealing and not reduce_animations and self.animate_drawn and len(cards) > self._prev_len
             else 0
         )
         cur_counts = Counter((card.card_type, card.color) for card in cards)
+        use_playable_sort = can_interact if sort_as_playable is None else sort_as_playable
         displayed_cards = (
-            sort_hand_cards(cards, is_playable=is_playable if can_interact else None)
+            sort_hand_cards(cards, is_playable=is_playable if use_playable_sort else None)
             if sort_hand
             else cards
         )
@@ -337,18 +451,24 @@ class HandView(Gtk.ScrolledWindow):
 
         assigned = self._reconcile_buttons(displayed_cards)
         new_buttons: list[CardButton] = []
+        drawn_flight_buttons: list[CardButton] = []
         prev_widget: Optional[Gtk.Widget] = None
         applied_scale_anim = False
 
         for index, card in enumerate(displayed_cards):
             btn = assigned[index]
             is_new = btn is None
+            is_draw_flight_card = bool(
+                hide_drawn_for_flight and not dealing and not reduce_animations and newly_added > 0 and is_new
+            )
+            start_face_down = dealing or is_draw_flight_card
             if btn is None:
                 btn = CardButton(
                     card,
                     self._on_button_clicked,
                     colorblind_mode=colorblind_mode,
                     size_tier=target_tier,
+                    face_down=start_face_down,
                 )
                 if self._uses_wrap_box:
                     self.hand_box.insert_child_after(btn, prev_widget)  # type: ignore[attr-defined]
@@ -363,7 +483,8 @@ class HandView(Gtk.ScrolledWindow):
                 btn.remove_css_class("card-flight-hidden")
                 btn.remove_css_class("card-auto-stack-highlight")
                 self._clear_button_scale_classes(btn)
-                if not btn.get_can_target():
+                btn.set_face_down(start_face_down)
+                if not start_face_down and not btn.get_can_target():
                     btn.set_can_target(True)
                 if self._uses_wrap_box:
                     if prev_widget is None:
@@ -377,21 +498,33 @@ class HandView(Gtk.ScrolledWindow):
                         self.hand_box.remove(parent)  # type: ignore[attr-defined]
                         self.hand_box.insert(parent, index)  # type: ignore[attr-defined]
 
-            should_be_sensitive = can_interact and is_playable(card)
-            if btn.get_sensitive() != should_be_sensitive:
-                btn.set_sensitive(should_be_sensitive)
+            if start_face_down:
+                btn.add_css_class("card-flight-hidden")
+                btn.add_css_class("card-dealing")
+                btn.set_can_target(False)
+                btn.set_sensitive(False)
+                if is_draw_flight_card:
+                    drawn_flight_buttons.append(btn)
+            else:
+                btn.remove_css_class("card-dealing")
+                should_be_sensitive = can_interact and is_playable(card)
+                if btn.get_sensitive() != should_be_sensitive:
+                    btn.set_sensitive(should_be_sensitive)
+                if hide_drawn_for_flight:
+                    btn.set_can_target(False)
 
-            is_drawn_anim = False
-            if sort_hand:
-                card_key = (card.card_type, card.color)
-                if added_counts[card_key] > 0:
-                    if is_new:
-                        btn.add_css_class("card-drawn")
-                        is_drawn_anim = True
-                    added_counts[card_key] -= 1
-            elif index >= animate_from_index and is_new:
-                btn.add_css_class("card-drawn")
-                is_drawn_anim = True
+            is_drawn_anim = is_draw_flight_card
+            if not is_draw_flight_card:
+                if sort_hand:
+                    card_key = (card.card_type, card.color)
+                    if added_counts[card_key] > 0:
+                        if is_new:
+                            btn.add_css_class("card-drawn")
+                            is_drawn_anim = True
+                        added_counts[card_key] -= 1
+                elif index >= animate_from_index and is_new:
+                    btn.add_css_class("card-drawn")
+                    is_drawn_anim = True
 
             if scale_anim_cls is not None and not is_drawn_anim:
                 btn.add_css_class(scale_anim_cls)
@@ -411,10 +544,12 @@ class HandView(Gtk.ScrolledWindow):
             self.scroll_to_end = False
             self._cancel_pending_scroll()
             if sort_hand:
-                if can_interact and displayed_cards and is_playable(displayed_cards[0]):
+                if use_playable_sort and displayed_cards and is_playable(displayed_cards[0]):
                     self._scroll_idle_id = GLib.idle_add(self._scroll_to_top)
             else:
                 self._scroll_idle_id = GLib.idle_add(self._scroll_to_bottom)
+
+        return drawn_flight_buttons
 
     def _reconcile_buttons(self, displayed_cards: list[Card]) -> list[Optional[CardButton]]:
         existing = self._buttons

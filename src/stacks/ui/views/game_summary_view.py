@@ -8,8 +8,8 @@ from gi.repository import Gtk, Adw, GLib
 from ...game.difficulty import ai_difficulty_css_class, format_ai_difficulty
 from ...game.stats import GameStats, PlayerStanding
 from ...i18n import _, _n
-from ..widgets.card_widgets import create_mini_card
-from ..widgets.history_panel import show_match_history_dialog
+from ..widgets.cards import create_mini_card
+from ..widgets.history import show_match_history_dialog
 
 
 def format_duration(seconds: float) -> str:

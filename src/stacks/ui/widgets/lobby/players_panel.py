@@ -5,9 +5,9 @@ gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 
 from gi.repository import Adw, Gio, Gtk
-from ...game.difficulty import ai_difficulty_css_class, format_ai_difficulty
-from ...i18n import _
-from ...settings import AI_DIFFICULTY_OPTIONS, DEFAULT_AI_DIFFICULTY
+from ....game.difficulty import ai_difficulty_css_class, format_ai_difficulty
+from ....i18n import _
+from ....settings import AI_DIFFICULTY_OPTIONS, DEFAULT_AI_DIFFICULTY
 
 
 class LobbyPlayersPanel(Gtk.Box):

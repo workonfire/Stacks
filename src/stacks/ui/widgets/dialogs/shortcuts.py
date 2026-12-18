@@ -4,7 +4,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 
 from gi.repository import Adw, Gtk
-from ...i18n import _
+from ....i18n import _
 
 
 def _get_shortcut_sections() -> list[tuple[str, list[tuple[str, str]]]]:

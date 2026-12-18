@@ -5,7 +5,7 @@ gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 
 from gi.repository import Adw, GLib, Gtk, Pango
-from ...i18n import _, _n
+from ....i18n import _, _n
 
 
 class GameActionBar(Gtk.Box):

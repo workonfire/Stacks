@@ -6,12 +6,12 @@ gi.require_version("Adw", "1")
 
 from gi.repository import Adw, Gtk
 from stackslib.exceptions import InvalidRulesError
-from ...game.difficulty import ai_difficulty_labels
-from ...i18n import _
-from ...multiplayer.client import translate_server_error
-from ...settings import AI_DIFFICULTY_OPTIONS, DEFAULT_AI_DIFFICULTY, normalize_ai_difficulty
-from .dialogs import _attach_spin_row_enter_submit
-from .rules_group import RulesPreferencesGroup
+from ....game.difficulty import ai_difficulty_labels
+from ....i18n import _
+from ....multiplayer.client import translate_server_error
+from ....settings import AI_DIFFICULTY_OPTIONS, DEFAULT_AI_DIFFICULTY, normalize_ai_difficulty
+from .common import _attach_spin_row_enter_submit
+from ..lobby.rules_group import RulesPreferencesGroup
 
 
 class RoomRulesDialog:

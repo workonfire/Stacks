@@ -6,8 +6,8 @@ gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 
 from gi.repository import Adw, GLib, Gtk, Pango
-from ...i18n import _
-from ...multiplayer.client import MAX_CHAT_MESSAGE_LENGTH
+from ....i18n import _
+from ....multiplayer.client import MAX_CHAT_MESSAGE_LENGTH
 
 _CHAR_COUNTER_SHOW_THRESHOLD = 200
 _MAX_CHAT_MESSAGES = 200

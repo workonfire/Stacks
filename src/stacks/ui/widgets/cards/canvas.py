@@ -1,3 +1,4 @@
+import math
 from typing import Callable, Optional
 import gi
 
@@ -6,44 +7,20 @@ gi.require_version('Adw', '1')
 gi.require_version('Gsk', '4.0')
 gi.require_version('Graphene', '1.0')
 
-from gi.repository import Graphene, Gsk, Gtk
+from gi.repository import Adw, Graphene, Gsk, Gtk
 from stackslib.game import Card
-from ...game.cards import format_card
-from .card_texture_cache import (
+from ....game.cards import format_card
+from .specs import (
     CARD_ICON_NAMES,
     CARD_SIZE_SPECS,
     card_color_css_class,
     card_icon_name,
     card_text,
-    get_card_texture_cache,
 )
-
-__all__ = [
-    "CARD_WIDTH",
-    "CARD_HEIGHT",
-    "NORMAL_CARD_OUTER_WIDTH",
-    "NORMAL_CARD_OUTER_HEIGHT",
-    "MEDIUM_CARD_WIDTH",
-    "MEDIUM_CARD_HEIGHT",
-    "COMPACT_CARD_WIDTH",
-    "COMPACT_CARD_HEIGHT",
-    "CARD_SIZE_TIERS",
-    "CARD_ICON_NAMES",
-    "card_color_css_class",
-    "card_icon_name",
-    "card_text",
-    "create_card_face",
-    "create_card_preview",
-    "create_mini_card",
-    "create_flying_card",
-    "build_card_box",
-    "CardCanvas",
-    "CardButton",
-]
+from .texture_cache import get_card_texture_cache
 
 CARD_WIDTH = 84
 CARD_HEIGHT = 124
-# Normal card outer box matches the historical 84x124 content + 5px padding + 3px border on each side.
 NORMAL_CARD_OUTER_WIDTH = CARD_WIDTH + 16
 NORMAL_CARD_OUTER_HEIGHT = CARD_HEIGHT + 16
 MEDIUM_CARD_WIDTH = 80
@@ -57,7 +34,6 @@ CARD_CORNER_ICON_SIZE = 12
 MEDIUM_CARD_CORNER_ICON_SIZE = 11
 COMPACT_CARD_CORNER_ICON_SIZE = 10
 
-# (outer_w, outer_h, outer_w, face_icon_size, corner_icon_size, cb_margin_bottom, css_class)
 CARD_SIZE_TIERS: dict[str, tuple[int, int, int, int, int, int, Optional[str]]] = {
     "normal": (
         NORMAL_CARD_OUTER_WIDTH,
@@ -89,18 +65,24 @@ CARD_SIZE_TIERS: dict[str, tuple[int, int, int, int, int, int, Optional[str]]] =
 }
 
 _HAS_SCALED_TEXTURE = hasattr(Gtk.Snapshot, "append_scaled_texture")
+_HAS_3D_FLIP = hasattr(Gsk.Transform, "perspective") and hasattr(Gsk.Transform, "rotate_3d")
+_Y_AXIS = Graphene.Vec3()
+_Y_AXIS.init(0.0, 1.0, 0.0)
 
 
-def _snapshot_card_texture(
+def snapshot_card_texture(
     widget: Gtk.Widget,
     snapshot: Gtk.Snapshot,
-    card: Card,
+    card: Optional[Card],
     *,
     size_tier: str,
     shadow_profile: str,
     colorblind_mode: bool,
     show_face: bool = True,
+    face_down: bool = False,
 ) -> None:
+    if not face_down and card is None:
+        return
     cached = get_card_texture_cache().get_texture(
         widget,
         card,
@@ -108,18 +90,96 @@ def _snapshot_card_texture(
         shadow_profile=shadow_profile,
         colorblind_mode=colorblind_mode,
         show_face=show_face,
+        face_down=face_down,
     )
-    rect = Graphene.Rect()
-    rect.init(
+    bounds = Graphene.Rect()
+    bounds.init(
         -cached.pad_left,
         -cached.pad_top,
         cached.logical_width,
         cached.logical_height,
     )
     if _HAS_SCALED_TEXTURE:
-        snapshot.append_scaled_texture(cached.texture, Gsk.ScalingFilter.TRILINEAR, rect)
+        snapshot.append_scaled_texture(cached.texture, Gsk.ScalingFilter.TRILINEAR, bounds)
     else:
-        snapshot.append_texture(cached.texture, rect)
+        snapshot.append_texture(cached.texture, bounds)
+
+
+def snapshot_card_with_flip(
+    widget: Gtk.Widget,
+    snapshot: Gtk.Snapshot,
+    card: Optional[Card],
+    *,
+    size_tier: str,
+    shadow_profile: str,
+    colorblind_mode: bool,
+    show_face: bool = True,
+    flip_progress: float = 1.0,
+) -> None:
+    if flip_progress <= 0.001:
+        snapshot_card_texture(
+            widget,
+            snapshot,
+            card,
+            size_tier=size_tier,
+            shadow_profile=shadow_profile,
+            colorblind_mode=colorblind_mode,
+            show_face=show_face,
+            face_down=True,
+        )
+        return
+    if flip_progress >= 0.999:
+        snapshot_card_texture(
+            widget,
+            snapshot,
+            card,
+            size_tier=size_tier,
+            shadow_profile=shadow_profile,
+            colorblind_mode=colorblind_mode,
+            show_face=show_face,
+            face_down=False,
+        )
+        return
+
+    spec = CARD_SIZE_SPECS[size_tier]
+    cx = float(spec.width) * 0.5
+    cy = float(spec.height) * 0.5
+    arc = math.sin(math.pi * flip_progress)
+    lift_y = -6.0 * arc
+    pop_scale = 1.0 + 0.03 * arc
+    show_back = flip_progress < 0.5
+
+    center_pt = Graphene.Point()
+    center_pt.init(cx, cy + lift_y)
+    neg_pt = Graphene.Point()
+    neg_pt.init(-cx, -cy)
+
+    transform = Gsk.Transform().translate(center_pt)
+    if _HAS_3D_FLIP:
+        angle_deg = flip_progress * 180.0 if show_back else (flip_progress - 1.0) * 180.0
+        transform = (
+            transform.perspective(650.0)
+            .rotate_3d(angle_deg, _Y_AXIS)
+            .scale(pop_scale, pop_scale)
+        )
+    else:
+        scale_x = max(0.01, abs(math.cos(math.pi * flip_progress)))
+        transform = transform.scale(scale_x * pop_scale, pop_scale)
+    transform = transform.translate(neg_pt)
+
+    snapshot.save()
+    snapshot.transform(transform)
+    snapshot_card_texture(
+        widget,
+        snapshot,
+        card,
+        size_tier=size_tier,
+        shadow_profile=shadow_profile,
+        colorblind_mode=colorblind_mode,
+        show_face=show_face,
+        face_down=show_back,
+    )
+    snapshot.restore()
 
 
 def create_card_face(card: Card, icon_size: int = 36) -> Gtk.Widget:
@@ -153,6 +213,7 @@ class CardCanvas(Gtk.Widget):
         shadow_profile: str = "hand",
         colorblind_mode: bool = False,
         show_face: bool = True,
+        face_down: bool = False,
         align: Gtk.Align = Gtk.Align.CENTER,
     ):
         super().__init__()
@@ -161,6 +222,10 @@ class CardCanvas(Gtk.Widget):
         self._shadow_profile = shadow_profile
         self._colorblind_mode = colorblind_mode
         self._show_face = show_face
+        self._face_down = face_down
+        self._flip_progress = 0.0 if face_down else 1.0
+        self._flip_anim: Optional[Adw.TimedAnimation] = None
+        self._flip_done_handler_id: Optional[int] = None
 
         self.set_halign(align)
         self.set_valign(align)
@@ -172,6 +237,61 @@ class CardCanvas(Gtk.Widget):
     def card(self) -> Optional[Card]:
         return self._card
 
+    @property
+    def face_down(self) -> bool:
+        return self._face_down
+
+    def cancel_flip(self, *, face_down: Optional[bool] = None) -> None:
+        if self._flip_anim is not None:
+            if self._flip_done_handler_id is not None:
+                self._flip_anim.disconnect(self._flip_done_handler_id)
+                self._flip_done_handler_id = None
+            self._flip_anim.pause()
+            self._flip_anim = None
+        if face_down is not None:
+            self._face_down = face_down
+            self._flip_progress = 0.0 if face_down else 1.0
+            self.queue_draw()
+
+    def set_face_down(self, face_down: bool) -> None:
+        self.cancel_flip(face_down=face_down)
+
+    def animate_flip_to_face_up(
+        self,
+        *,
+        duration_ms: int = 260,
+        on_complete: Optional[Callable[[], None]] = None,
+    ) -> None:
+        self.cancel_flip()
+        if not self._face_down and self._flip_progress >= 0.999:
+            if on_complete is not None:
+                on_complete()
+            return
+        start_val = self._flip_progress
+
+        def _on_value(val: float) -> None:
+            self._flip_progress = val
+            self._face_down = val < 0.5
+            self.queue_draw()
+
+        def _on_done(_anim) -> None:
+            if self._flip_anim is not None and self._flip_done_handler_id is not None:
+                self._flip_anim.disconnect(self._flip_done_handler_id)
+            self._flip_done_handler_id = None
+            self._flip_anim = None
+            self._flip_progress = 1.0
+            self._face_down = False
+            self.queue_draw()
+            if on_complete is not None:
+                on_complete()
+
+        target = Adw.CallbackAnimationTarget.new(_on_value)
+        anim = Adw.TimedAnimation.new(self, start_val, 1.0, duration_ms, target)
+        anim.set_easing(Adw.Easing.EASE_IN_OUT_CUBIC)
+        self._flip_anim = anim
+        self._flip_done_handler_id = anim.connect("done", _on_done)
+        anim.play()
+
     def set_card(
         self,
         card: Optional[Card],
@@ -180,6 +300,7 @@ class CardCanvas(Gtk.Widget):
         size_tier: Optional[str] = None,
         shadow_profile: Optional[str] = None,
         show_face: Optional[bool] = None,
+        face_down: Optional[bool] = None,
     ) -> None:
         changed = False
         if card is not self._card:
@@ -198,6 +319,11 @@ class CardCanvas(Gtk.Widget):
         if show_face is not None and show_face != self._show_face:
             self._show_face = show_face
             changed = True
+        if face_down is not None and face_down != self._face_down:
+            self.cancel_flip()
+            self._face_down = face_down
+            self._flip_progress = 0.0 if face_down else 1.0
+            changed = True
         if changed:
             self.queue_draw()
 
@@ -207,9 +333,9 @@ class CardCanvas(Gtk.Widget):
         return (size, size, -1, -1)
 
     def do_snapshot(self, snapshot: Gtk.Snapshot) -> None:
-        if self._card is None:
+        if self._card is None and self._flip_progress >= 0.5:
             return
-        _snapshot_card_texture(
+        snapshot_card_with_flip(
             self,
             snapshot,
             self._card,
@@ -217,11 +343,12 @@ class CardCanvas(Gtk.Widget):
             shadow_profile=self._shadow_profile,
             colorblind_mode=self._colorblind_mode,
             show_face=self._show_face,
+            flip_progress=self._flip_progress,
         )
 
 
 def build_card_box(
-    card: Card,
+    card: Optional[Card],
     *,
     align: Gtk.Align = Gtk.Align.CENTER,
     colorblind_mode: bool = False,
@@ -229,6 +356,7 @@ def build_card_box(
     size_tier: str = "normal",
     shadow_profile: str = "table",
     show_face: bool = True,
+    face_down: bool = False,
 ) -> CardCanvas:
     canvas = CardCanvas(
         card,
@@ -236,6 +364,7 @@ def build_card_box(
         shadow_profile=shadow_profile,
         colorblind_mode=colorblind_mode,
         show_face=show_face,
+        face_down=face_down,
         align=align,
     )
     canvas.add_css_class("card-table")
@@ -287,100 +416,47 @@ def create_mini_card(
 
 
 def create_flying_card(
-    card: Card,
+    card: Optional[Card],
     *,
     colorblind_mode: bool = False,
+    face_down: bool = False,
+    size_tier: str = "normal",
+    shadow_profile: str = "flying",
 ) -> CardCanvas:
     widget = build_card_box(
         card,
         align=Gtk.Align.START,
         colorblind_mode=colorblind_mode,
         extra_classes=("card-flying",),
-        size_tier="normal",
-        shadow_profile="flying",
+        size_tier=size_tier,
+        shadow_profile=shadow_profile,
+        face_down=face_down,
     )
     widget.set_can_target(False)
     widget.set_focusable(False)
     return widget
 
 
-class CardButton(Gtk.Button):
-    """Single-widget interactive hand card backed by cached Gdk.Texture rendering."""
-
-    def __init__(
-        self,
-        card: Card,
-        on_clicked: Callable,
-        *,
-        colorblind_mode: bool = False,
-        compact: bool = False,
-        size_tier: Optional[str] = None,
-    ):
-        super().__init__()
-        self.card = card
-        self._colorblind_mode = colorblind_mode
-        tier = size_tier if size_tier in CARD_SIZE_TIERS else ("compact" if compact else "normal")
-        self.size_tier = tier
-        self.set_halign(Gtk.Align.CENTER)
-        self.set_valign(Gtk.Align.CENTER)
-        self.set_hexpand(False)
-        self.set_vexpand(False)
-        self.set_overflow(Gtk.Overflow.VISIBLE)
-
-        self.update_property([Gtk.AccessibleProperty.LABEL], [format_card(card)])
-        if colorblind_mode:
-            self.set_tooltip_text(format_card(card))
-
-        self.add_css_class("card-button")
-        self._apply_size_tier(tier)
-        self.connect("clicked", on_clicked)
-
-    @property
-    def compact(self) -> bool:
-        return self.size_tier == "compact"
-
-    @property
-    def outer_width(self) -> int:
-        return CARD_SIZE_TIERS[self.size_tier][2]
-
-    def _apply_size_tier(self, size_tier: str) -> None:
-        self.size_tier = size_tier
-        spec = CARD_SIZE_SPECS[size_tier]
-        css_class = CARD_SIZE_TIERS[size_tier][6]
-
-        for _name, tier_spec in CARD_SIZE_TIERS.items():
-            cls = tier_spec[6]
-            if cls is not None:
-                if cls == css_class:
-                    self.add_css_class(cls)
-                else:
-                    self.remove_css_class(cls)
-
-        self.set_size_request(spec.width, spec.height)
-        self.queue_draw()
-
-    def set_size_tier(self, size_tier: str) -> None:
-        if size_tier not in CARD_SIZE_TIERS or self.size_tier == size_tier:
-            return
-        self._apply_size_tier(size_tier)
-
-    def set_compact(self, compact: bool) -> None:
-        self.set_size_tier("compact" if compact else "normal")
-
-    def set_colorblind_mode(self, colorblind_mode: bool) -> None:
-        if self._colorblind_mode == colorblind_mode:
-            return
-        self._colorblind_mode = colorblind_mode
-        self.set_tooltip_text(format_card(self.card) if colorblind_mode else None)
-        self.queue_draw()
-
-    def do_snapshot(self, snapshot: Gtk.Snapshot) -> None:
-        _snapshot_card_texture(
-            self,
-            snapshot,
-            self.card,
-            size_tier=self.size_tier,
-            shadow_profile="hand",
-            colorblind_mode=self._colorblind_mode,
-            show_face=True,
-        )
+__all__ = [
+    "CARD_WIDTH",
+    "CARD_HEIGHT",
+    "NORMAL_CARD_OUTER_WIDTH",
+    "NORMAL_CARD_OUTER_HEIGHT",
+    "MEDIUM_CARD_WIDTH",
+    "MEDIUM_CARD_HEIGHT",
+    "COMPACT_CARD_WIDTH",
+    "COMPACT_CARD_HEIGHT",
+    "CARD_SIZE_TIERS",
+    "CARD_ICON_NAMES",
+    "card_color_css_class",
+    "card_icon_name",
+    "card_text",
+    "snapshot_card_texture",
+    "snapshot_card_with_flip",
+    "create_card_face",
+    "create_card_preview",
+    "create_mini_card",
+    "create_flying_card",
+    "build_card_box",
+    "CardCanvas",
+]

@@ -6,9 +6,9 @@ gi.require_version('Adw', '1')
 
 from gi.repository import Adw, Gtk
 from stackslib.rules import DEFAULT_RULES, normalize_rules
-from ...game.difficulty import ai_difficulty_labels
-from ...i18n import _
-from ...settings import AI_DIFFICULTY_OPTIONS, DEFAULT_AI_DIFFICULTY
+from ....game.difficulty import ai_difficulty_labels
+from ....i18n import _
+from ....settings import AI_DIFFICULTY_OPTIONS, DEFAULT_AI_DIFFICULTY
 
 
 class RulesPreferencesGroup(Adw.PreferencesGroup):
@@ -43,7 +43,7 @@ class RulesPreferencesGroup(Adw.PreferencesGroup):
             Gtk.Adjustment(
                 value=DEFAULT_RULES["starting_cards"],
                 lower=2,
-                upper=500,
+                upper=50,
                 step_increment=1,
             )
         )

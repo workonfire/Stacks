@@ -7,10 +7,10 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, GObject, Gtk, Pango
 from stackslib.enums import CardColor, CardType
 from stackslib.game import Card
-from ...game.cards import format_card
-from ...game.stats import MoveRecord
-from ...i18n import _
-from .card_widgets import CardCanvas
+from ....game.cards import format_card
+from ....game.stats import MoveRecord
+from ....i18n import _
+from ..cards import CardCanvas
 
 __all__ = [
     "MoveListItem",

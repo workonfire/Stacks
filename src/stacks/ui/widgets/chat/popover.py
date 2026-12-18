@@ -5,8 +5,8 @@ gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 
 from gi.repository import Adw, GLib, Gtk, Pango
-from ...i18n import _
-from .chat_panel import ChatPanel, create_chat_message_row, create_system_message_row
+from ....i18n import _
+from .panel import ChatPanel, create_chat_message_row, create_system_message_row
 
 __all__ = [
     "ChatPanel",

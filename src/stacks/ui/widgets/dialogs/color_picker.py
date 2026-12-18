@@ -7,8 +7,8 @@ gi.require_version("Gdk", "4.0")
 
 from gi.repository import Adw, Gdk, Gtk
 from stackslib.enums import CardColor
-from ...game.cards import format_color_symbol
-from ...i18n import _
+from ....game.cards import format_color_symbol
+from ....i18n import _
 
 COLOR_CHOICES = (
     (CardColor.BLUE, "blue", lambda: _("Blue")),

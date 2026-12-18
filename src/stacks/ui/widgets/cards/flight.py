@@ -1,3 +1,4 @@
+from dataclasses import dataclass
 import math
 from typing import Any, Callable, Optional
 import gi
@@ -9,12 +10,20 @@ gi.require_version('Graphene', '1.0')
 
 from gi.repository import Gtk, Adw, GLib, Gsk, Graphene
 from stackslib.game import Card
-from .card_widgets import (
+from .button import CardButton
+from .canvas import (
     NORMAL_CARD_OUTER_HEIGHT,
     NORMAL_CARD_OUTER_WIDTH,
-    CardButton,
     create_flying_card,
 )
+
+
+@dataclass(slots=True)
+class DealFlightStep:
+    target_widget: Gtk.Widget
+    is_human: bool
+    hand_button: Optional[CardButton] = None
+    on_landed: Optional[Callable[[], None]] = None
 
 
 class CardFlightAnimator:
@@ -44,6 +53,7 @@ class CardFlightAnimator:
         self._restore_timer_id: Optional[int] = None
         self._active_flights: list[tuple[Adw.TimedAnimation, int, Gtk.Widget]] = []
         self._flight_widgets: list[Gtk.Widget] = []
+        self._landed_flight_widgets: list[Gtk.Widget] = []
         self._hidden_hand_buttons: list[CardButton] = []
         self._batch_state: Optional[dict[str, Any]] = None
         self.is_animating = False
@@ -102,26 +112,40 @@ class CardFlightAnimator:
             transform = transform.scale(scale, scale)
         return transform.translate(cls._NEG_HALF_PT)
 
-    def _clear_flight_widgets(self):
+    def _clear_landed_flight_widgets(self):
+        for widget in self._landed_flight_widgets:
+            if widget.get_parent() is self.flight_layer:
+                self.flight_layer.remove(widget)
+        self._landed_flight_widgets.clear()
+
+    def _clear_flight_widgets(self, *, keep_landed: bool = False):
         for anim, handler_id, _widget in self._active_flights:
             anim.disconnect(handler_id)
             anim.pause()
         self._active_flights.clear()
+        if keep_landed:
+            self._clear_landed_flight_widgets()
+            self._landed_flight_widgets.extend(self._flight_widgets)
+            self._flight_widgets.clear()
+            return
         for widget in self._flight_widgets:
             if widget.get_parent() is self.flight_layer:
                 self.flight_layer.remove(widget)
         self._flight_widgets.clear()
+        self._clear_landed_flight_widgets()
 
     def clear_hidden_hand_buttons(self):
         if self._restore_timer_id is not None:
             GLib.source_remove(self._restore_timer_id)
             self._restore_timer_id = None
+        self._clear_landed_flight_widgets()
         self._hidden_hand_buttons.clear()
 
     def _restore_hidden_hand_buttons(self):
         if self._restore_timer_id is not None:
             GLib.source_remove(self._restore_timer_id)
             self._restore_timer_id = None
+        self._clear_landed_flight_widgets()
         for btn in self._hidden_hand_buttons:
             btn.remove_css_class("card-flight-hidden")
             btn.remove_css_class("card-auto-stack-highlight")
@@ -328,10 +352,11 @@ class CardFlightAnimator:
             GLib.source_remove(timer_id)
         self._stagger_timer_ids.clear()
         self._batch_state = None
-        self._clear_flight_widgets()
+        hold_visual = bool(keep_hand_hidden and (self._hidden_hand_buttons or self._flight_widgets))
+        self._clear_flight_widgets(keep_landed=hold_visual)
         self.is_animating = False
 
-        if keep_hand_hidden and self._hidden_hand_buttons:
+        if hold_visual:
             if self._restore_timer_id is not None:
                 GLib.source_remove(self._restore_timer_id)
             self._restore_timer_id = GLib.timeout_add(900, self._on_restore_timeout)
@@ -339,3 +364,187 @@ class CardFlightAnimator:
             self._restore_hidden_hand_buttons()
 
         on_complete()
+
+    def deal_cards(
+        self,
+        steps: list[DealFlightStep],
+        on_complete: Callable[[], None],
+        *,
+        duration_ms: int = 230,
+        stagger_ms: int = 55,
+        easing: Adw.Easing = Adw.Easing.EASE_OUT_CUBIC,
+    ):
+        self.cancel()
+        gtk_settings = Gtk.Settings.get_default()
+        if (
+            not steps
+            or self._get_reduce_animations()
+            or (
+                gtk_settings is not None
+                and not gtk_settings.get_property("gtk-enable-animations")
+            )
+        ):
+            for step in steps:
+                if step.on_landed is not None:
+                    step.on_landed()
+            on_complete()
+            return
+
+        origin_pos = self._get_widget_center_box(
+            self._get_target_widget(),
+            clamp_to_overlay=False,
+        )
+        if origin_pos is None:
+            for step in steps:
+                if step.on_landed is not None:
+                    step.on_landed()
+            on_complete()
+            return
+
+        start_x, start_y = origin_pos
+        launches: list[tuple[DealFlightStep, float, float]] = []
+        for step in steps:
+            dest_pos = self._get_widget_center_box(step.target_widget, clamp_to_overlay=True)
+            if dest_pos is not None:
+                launches.append((step, dest_pos[0], dest_pos[1]))
+            elif step.on_landed is not None:
+                step.on_landed()
+
+        if not launches:
+            on_complete()
+            return
+
+        self.is_animating = True
+        batch_state: dict[str, Any] = {"remaining": len(launches), "cancelled": False}
+        self._batch_state = batch_state
+
+        def _remove_single_flight(anim: Adw.TimedAnimation, widget: Gtk.Widget) -> None:
+            for idx_item, (a, handler_id, w) in enumerate(self._active_flights):
+                if a is anim and w is widget:
+                    a.disconnect(handler_id)
+                    self._active_flights.pop(idx_item)
+                    break
+            if widget in self._flight_widgets:
+                self._flight_widgets.remove(widget)
+            if widget.get_parent() is self.flight_layer:
+                self.flight_layer.remove(widget)
+
+        def _launch_deal_one(
+            idx: int,
+            step: DealFlightStep,
+            fallback_x: float,
+            fallback_y: float,
+        ) -> bool:
+            if batch_state["cancelled"]:
+                return False
+
+            live_origin = self._get_widget_center_box(
+                self._get_target_widget(),
+                clamp_to_overlay=False,
+            )
+            sx, sy = live_origin if live_origin is not None else (start_x, start_y)
+            live_dest = self._get_widget_center_box(step.target_widget, clamp_to_overlay=True)
+            ex, ey = live_dest if live_dest is not None else (fallback_x, fallback_y)
+
+            flying_card = create_flying_card(
+                None,
+                colorblind_mode=self._get_colorblind_mode(),
+                face_down=True,
+            )
+            self.flight_layer.put(flying_card, 0.0, 0.0)
+            self._flight_widgets.append(flying_card)
+
+            dx = ex - sx
+            dy = ey - sy
+            dist = math.hypot(dx, dy)
+            arc_lift = min(38.0, max(18.0, dist * 0.14))
+            curve_x = (
+                (10.0 if idx % 2 == 0 else -10.0)
+                if abs(dx) < 20.0
+                else max(-16.0, min(16.0, -dx * 0.05))
+            )
+            raw_angle = max(-14.0, min(14.0, dx * 0.036))
+            peak_angle = (
+                (-5.5 if idx % 2 == 0 else 5.5)
+                if abs(raw_angle) < 3.5
+                else raw_angle
+            )
+            if step.is_human:
+                end_scale = (
+                    (step.hand_button.outer_width / NORMAL_CARD_OUTER_WIDTH)
+                    if step.hand_button is not None
+                    else 1.0
+                )
+                rest_angle = 0.0
+            else:
+                end_scale = 0.60
+                rest_angle = -6.0 if dx < 0 else 6.0
+
+            def _apply_progress(p: float):
+                arc = math.sin(math.pi * p)
+                cur_x = sx + dx * p + curve_x * arc
+                cur_y = sy + dy * p - arc_lift * arc
+                cur_scale = 1.0 + (end_scale - 1.0) * p + 0.06 * arc
+                cur_angle = peak_angle * arc + rest_angle * p
+                self.flight_layer.set_child_transform(
+                    flying_card,
+                    self.build_transform(cur_x, cur_y, cur_scale, cur_angle),
+                )
+                if not step.is_human:
+                    if p < 0.08:
+                        t_in = p / 0.08
+                        flying_card.set_opacity(0.65 + 0.35 * t_in)
+                    elif p > 0.78:
+                        t_out = min(1.0, (p - 0.78) / 0.22)
+                        smooth = t_out * t_out * (3.0 - 2.0 * t_out)
+                        flying_card.set_opacity(max(0.0, 1.0 - smooth))
+                    else:
+                        flying_card.set_opacity(1.0)
+
+            _apply_progress(0.0)
+
+            target = Adw.CallbackAnimationTarget.new(_apply_progress)
+            anim = Adw.TimedAnimation.new(
+                self.overlay,
+                0.0,
+                1.0,
+                duration_ms,
+                target,
+            )
+            anim.set_easing(easing)
+
+            def _on_done(_anim):
+                if batch_state["cancelled"]:
+                    return
+                _remove_single_flight(anim, flying_card)
+                if step.on_landed is not None:
+                    step.on_landed()
+                batch_state["remaining"] -= 1
+                if batch_state["remaining"] <= 0:
+                    self._finish(on_complete, keep_hand_hidden=False)
+
+            handler_id = anim.connect("done", _on_done)
+            self._active_flights.append((anim, handler_id, flying_card))
+            anim.play()
+            return False
+
+        for idx, (step, end_x, end_y) in enumerate(launches):
+            if idx == 0 or stagger_ms <= 0:
+                _launch_deal_one(idx, step, end_x, end_y)
+            else:
+                timer_holder: list[int] = []
+
+                def _launch_delayed(
+                    _holder=timer_holder,
+                    _idx=idx,
+                    _step=step,
+                    _ex=end_x,
+                    _ey=end_y,
+                ) -> bool:
+                    if _holder and _holder[0] in self._stagger_timer_ids:
+                        self._stagger_timer_ids.remove(_holder[0])
+                    return _launch_deal_one(_idx, _step, _ex, _ey)
+
+                timer_id = GLib.timeout_add(idx * stagger_ms, _launch_delayed)
+                timer_holder.append(timer_id)
+                self._stagger_timer_ids.append(timer_id)

@@ -5,9 +5,11 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Gdk", "4.0")
 
 from gi.repository import Gdk, Gio, Gtk
-from .widgets.about_dialog import show_about
-from .widgets.preferences_dialog import show_preferences_dialog
-from .widgets.shortcuts_dialog import show_shortcuts
+from .widgets.dialogs import (
+    show_about,
+    show_preferences_dialog,
+    show_shortcuts,
+)
 
 if TYPE_CHECKING:
     from .main_window import MainWindow

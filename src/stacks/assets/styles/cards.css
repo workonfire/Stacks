@@ -17,7 +17,7 @@
 .card-button {
     border-radius: 12px;
     box-shadow: none;
-    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, filter 0.18s ease;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, filter 0.18s ease, opacity 0.18s ease;
 }
 
 .card-button:hover:not(:disabled) {
@@ -55,6 +55,16 @@
     opacity: 0.48;
 }
 
+.card-button.card-dealing,
+.card-button.card-dealing:disabled {
+    transition: none;
+}
+
+.card-button.card-dealing:disabled:not(.card-flight-hidden) {
+    opacity: 1.0;
+    filter: none;
+}
+
 .card-button.card-auto-stack-highlight {
     transform: translateY(-6px) scale(1.03);
     box-shadow: 0 0 0 2px var(--success-bg-color), 0 8px 16px rgba(0, 0, 0, 0.3);
@@ -84,7 +94,9 @@
     animation: card-scale-up-large 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.card-button.card-flight-hidden {
+.card-button.card-flight-hidden,
+.card-button.card-flight-hidden:disabled,
+.card-button.card-dealing.card-flight-hidden:disabled {
     opacity: 0.0;
     transition: none;
 }

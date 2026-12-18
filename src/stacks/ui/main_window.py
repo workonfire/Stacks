@@ -23,13 +23,13 @@ from .views.game_summary_view import GameSummaryView
 from .views.game_view import GameView
 from .views.main_view import MainView, MultiplayerRulesSetupView, SingleplayerSetupView
 from .views.multiplayer_room_view import MultiplayerRoomView
-from .widgets.chat_popover import ChatNotificationCard, ChatPopover
+from .widgets.chat import ChatNotificationCard, ChatPopover
 from .widgets.dialogs import (
     show_confirm_dialog,
     show_error_dialog,
+    show_how_to_play_dialog,
     show_multiplayer_connect_dialog,
 )
-from .widgets.how_to_play_dialog import show_how_to_play_dialog
 from .window_actions import NO_BACK_TAGS, WindowActionsController
 
 logging.basicConfig(level=logging.WARNING)
@@ -184,6 +184,12 @@ class MainWindow(Adw.ApplicationWindow):
             preferences=self.preferences,
         )
         self.game_page = _make_nav_page(self.game_view, _("Game"), "game", can_pop=False)
+        self.game_page.connect(
+            "showing", lambda _p: self.game_view.on_page_showing()
+        )
+        self.game_page.connect(
+            "shown", lambda _p: self.game_view.on_page_shown()
+        )
 
         self.game_summary_view = GameSummaryView(
             on_play_again=self.on_play_again_clicked,

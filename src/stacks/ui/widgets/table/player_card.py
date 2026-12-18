@@ -6,7 +6,7 @@ gi.require_version('Adw', '1')
 
 from gi.repository import Gtk, Adw, GLib
 from stackslib.game import Player
-from ...i18n import _, _n
+from ....i18n import _, _n
 
 
 class PlayerCard(Gtk.Box):
@@ -26,6 +26,7 @@ class PlayerCard(Gtk.Box):
         self._is_active: Optional[bool] = None
         self._skipped_turns: Optional[int] = None
         self._has_last_card: Optional[bool] = None
+        self._dealing = False
 
         self.set_valign(Gtk.Align.CENTER)
         self.add_css_class("card")
@@ -138,6 +139,17 @@ class PlayerCard(Gtk.Box):
             self.skipped_pill.set_visible(False)
             self.remove_css_class("player-skipped")
 
+    def set_dealing_count(self, count: int, *, bump: bool = False):
+        self._dealing = True
+        self._cancel_timer("count")
+        self._cancel_timer("delta")
+        self.delta_label.remove_css_class("delta-visible")
+        self.displayed_count = max(0, int(count))
+        self._target_count = self.displayed_count
+        self._refresh_count_label()
+        if bump:
+            self._trigger_count_bump(True)
+
     def update_count(
         self,
         target_count: int,
@@ -145,7 +157,9 @@ class PlayerCard(Gtk.Box):
         *,
         reduce_animations: bool = False,
     ):
-        if target_count == self._target_count and "count" not in self._timers:
+        was_dealing = self._dealing
+        self._dealing = False
+        if not was_dealing and target_count == self._target_count and "count" not in self._timers:
             return
 
         delta = target_count - self._target_count
@@ -197,7 +211,7 @@ class PlayerCard(Gtk.Box):
         self._sync_last_card_indicator()
 
     def _sync_last_card_indicator(self):
-        has_last_card = self.displayed_count == 1
+        has_last_card = (not self._dealing) and self.displayed_count == 1
         if self._has_last_card is has_last_card:
             return
         self._has_last_card = has_last_card

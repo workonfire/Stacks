@@ -67,32 +67,82 @@ py.install_sources(
 py.install_sources(
   [
     'ui/widgets/__init__.py',
-    'ui/widgets/about_dialog.py',
-    'ui/widgets/card_flight.py',
-    'ui/widgets/card_texture_cache.py',
-    'ui/widgets/card_widgets.py',
-    'ui/widgets/chat_panel.py',
-    'ui/widgets/chat_popover.py',
-    'ui/widgets/color_picker_dialog.py',
-    'ui/widgets/dialogs.py',
-    'ui/widgets/game_action_bar.py',
-    'ui/widgets/hand_view.py',
-    'ui/widgets/history_items.py',
-    'ui/widgets/history_panel.py',
-    'ui/widgets/how_to_play_dialog.py',
-    'ui/widgets/how_to_play_examples.py',
-    'ui/widgets/lobby_players_panel.py',
-    'ui/widgets/player_card.py',
-    'ui/widgets/players_strip.py',
-    'ui/widgets/preferences_dialog.py',
-    'ui/widgets/room_dialogs.py',
-    'ui/widgets/rules_group.py',
-    'ui/widgets/shortcuts_dialog.py',
-    'ui/widgets/table_status_bar.py',
-    'ui/widgets/table_widgets.py',
-    'ui/widgets/update_dialog.py',
   ],
   subdir: 'stacks/ui/widgets',
+)
+
+py.install_sources(
+  [
+    'ui/widgets/cards/__init__.py',
+    'ui/widgets/cards/back_painter.py',
+    'ui/widgets/cards/backgrounds.py',
+    'ui/widgets/cards/button.py',
+    'ui/widgets/cards/canvas.py',
+    'ui/widgets/cards/face_painter.py',
+    'ui/widgets/cards/flight.py',
+    'ui/widgets/cards/hand_view.py',
+    'ui/widgets/cards/specs.py',
+    'ui/widgets/cards/texture_cache.py',
+  ],
+  subdir: 'stacks/ui/widgets/cards',
+)
+
+py.install_sources(
+  [
+    'ui/widgets/table/__init__.py',
+    'ui/widgets/table/action_bar.py',
+    'ui/widgets/table/event_banner.py',
+    'ui/widgets/table/player_card.py',
+    'ui/widgets/table/players_strip.py',
+    'ui/widgets/table/status_bar.py',
+    'ui/widgets/table/table_card.py',
+    'ui/widgets/table/table_halo.py',
+  ],
+  subdir: 'stacks/ui/widgets/table',
+)
+
+py.install_sources(
+  [
+    'ui/widgets/history/__init__.py',
+    'ui/widgets/history/items.py',
+    'ui/widgets/history/sidebar.py',
+    'ui/widgets/history/view.py',
+  ],
+  subdir: 'stacks/ui/widgets/history',
+)
+
+py.install_sources(
+  [
+    'ui/widgets/chat/__init__.py',
+    'ui/widgets/chat/panel.py',
+    'ui/widgets/chat/popover.py',
+  ],
+  subdir: 'stacks/ui/widgets/chat',
+)
+
+py.install_sources(
+  [
+    'ui/widgets/lobby/__init__.py',
+    'ui/widgets/lobby/players_panel.py',
+    'ui/widgets/lobby/rules_group.py',
+  ],
+  subdir: 'stacks/ui/widgets/lobby',
+)
+
+py.install_sources(
+  [
+    'ui/widgets/dialogs/__init__.py',
+    'ui/widgets/dialogs/about.py',
+    'ui/widgets/dialogs/color_picker.py',
+    'ui/widgets/dialogs/common.py',
+    'ui/widgets/dialogs/how_to_play.py',
+    'ui/widgets/dialogs/how_to_play_examples.py',
+    'ui/widgets/dialogs/preferences.py',
+    'ui/widgets/dialogs/room.py',
+    'ui/widgets/dialogs/shortcuts.py',
+    'ui/widgets/dialogs/update.py',
+  ],
+  subdir: 'stacks/ui/widgets/dialogs',
 )
 
 install_subdir(

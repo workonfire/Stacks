@@ -5,13 +5,13 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 
 from gi.repository import Adw, Gtk
-from ...i18n import _
-from ...settings import (
+from ....i18n import _
+from ....settings import (
     COMPUTER_SPEED_OPTIONS,
     AppPreferences,
     save_app_preferences,
 )
-from ..update_controller import UpdateController
+from ...update_controller import UpdateController
 
 
 def _speed_labels() -> list[str]:

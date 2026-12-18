@@ -7,8 +7,8 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 
 from gi.repository import Adw, GLib, Gtk
-from ...i18n import _
-from ...updater import (
+from ....i18n import _
+from ....updater import (
     UpdateCancelledError,
     UpdateError,
     UpdateInfo,

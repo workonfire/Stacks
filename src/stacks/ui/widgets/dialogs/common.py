@@ -6,9 +6,9 @@ gi.require_version("Adw", "1")
 gi.require_version("Gdk", "4.0")
 
 from gi.repository import Adw, Gdk, Gtk
-from ...i18n import _
-from ...multiplayer.client import build_server_uri
-from ...settings import (
+from ....i18n import _
+from ....multiplayer.client import build_server_uri
+from ....settings import (
     MultiplayerConnectSettings,
     load_multiplayer_settings,
     save_multiplayer_settings,

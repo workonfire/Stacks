@@ -6,8 +6,8 @@ gi.require_version('Adw', '1')
 
 from gi.repository import GLib, Gtk
 from stackslib.enums import CardType
-from ...game.cards import format_card_type
-from ...i18n import _, _n
+from ....game.cards import format_card_type
+from ....i18n import _, _n
 
 
 class TableStatusBar(Gtk.Box):

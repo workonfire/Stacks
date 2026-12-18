@@ -11,9 +11,9 @@ from ...i18n import _, _n
 from ...multiplayer.client import MultiplayerClient, parse_server_uri
 from ...multiplayer.lobby import LobbyState
 from ...settings import AI_DIFFICULTY_OPTIONS
-from ..widgets.chat_panel import ChatPanel
-from ..widgets.lobby_players_panel import LobbyPlayersPanel
-from ..widgets.room_dialogs import RoomRulesDialog, show_add_custom_computer_dialog
+from ..widgets.chat import ChatPanel
+from ..widgets.dialogs import RoomRulesDialog, show_add_custom_computer_dialog
+from ..widgets.lobby import LobbyPlayersPanel
 
 
 @dataclass

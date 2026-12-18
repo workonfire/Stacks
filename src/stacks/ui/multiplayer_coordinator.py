@@ -12,7 +12,7 @@ from ..i18n import _
 from .views.game_view import GameView
 from .views.main_view import MultiplayerRulesSetupView
 from .views.multiplayer_room_view import MultiplayerRoomView, RoomCallbacks
-from .widgets.chat_popover import ChatNotificationCard, ChatPopover
+from .widgets.chat import ChatNotificationCard, ChatPopover
 
 
 class MultiplayerCoordinator:
@@ -262,5 +262,7 @@ class MultiplayerCoordinator:
             self.game_view.handle_multiplayer_info(message)
 
     def _on_game_error(self, message: str):
+        if self.game_view.is_multiplayer_active:
+            self.game_view.handle_multiplayer_error()
         if self.navigation_view.get_visible_page_tag() == "game":
             self._show_error(message)

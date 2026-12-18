@@ -6,8 +6,8 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gtk
 from stackslib.enums import CardColor, CardType
 from stackslib.game import Card
-from ...i18n import _
-from .card_widgets import create_card_preview
+from ....i18n import _
+from ..cards import create_card_preview
 from .how_to_play_examples import (
     build_matching_example,
     build_queuing_example,

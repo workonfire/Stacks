@@ -17,7 +17,7 @@ from ..updater import (
     load_update_settings,
     save_update_settings,
 )
-from .widgets.update_dialog import UpdateDialog, show_update_status_dialog
+from .widgets.dialogs.update import UpdateDialog, show_update_status_dialog
 
 
 class UpdateController:

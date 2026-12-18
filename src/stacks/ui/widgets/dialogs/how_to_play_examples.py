@@ -5,8 +5,8 @@ gi.require_version("Gtk", "4.0")
 from gi.repository import Gtk
 from stackslib.enums import CardColor, CardType
 from stackslib.game import Card
-from ...i18n import _
-from .card_widgets import create_card_preview
+from ....i18n import _
+from ..cards import create_card_preview
 
 __all__ = [
     "make_section_heading",
