@@ -1,5 +1,6 @@
 import asyncio
 import json
+import logging
 import re
 import threading
 from typing import Any, Callable, Optional
@@ -9,6 +10,7 @@ from gi.repository import GLib
 from stackslib.enums import CardColor
 from stackslib.game import Card
 from stackslib.protocol import card_to_dict
+from .. import is_server_version_compatible, normalize_server_version
 from ..i18n import _, _n
 from ..settings import normalize_ai_difficulty
 
@@ -203,16 +205,20 @@ class MultiplayerClient:
         *,
         on_join_succeeded: Callable[[list[str], bool, dict[str, Any]], None],
         on_join_failed: Callable[[str], None],
+        on_version_mismatch: Optional[Callable[[Optional[str]], None]] = None,
         on_raw_message: Callable[[str], None],
         on_disconnected: Callable[[], None],
         on_connection_error: Callable[[str], None],
         on_send_error: Callable[[str], None],
+        allow_version_mismatch: bool = False,
     ):
         self.server_uri = build_server_uri(server_uri)
         self.player_name = player_name.lower()
         self.room_name = room_name or "main"
+        self.allow_version_mismatch = allow_version_mismatch
         self._on_join_succeeded = on_join_succeeded
         self._on_join_failed = on_join_failed
+        self._on_version_mismatch = on_version_mismatch
         self._on_raw_message = on_raw_message
         self._on_disconnected = on_disconnected
         self._on_connection_error = on_connection_error
@@ -222,13 +228,32 @@ class MultiplayerClient:
         self.loop: Optional[asyncio.AbstractEventLoop] = None
         self.active = True
         self._joined = False
+        self._session_id = 0
 
-    def connect(self):
-        thread = threading.Thread(target=self._run_loop, daemon=True)
+    def connect(
+        self,
+        *,
+        join_rules: Optional[dict[str, Any]] = None,
+        allow_version_mismatch: Optional[bool] = None,
+        open_timeout: Optional[float] = None,
+    ):
+        self._session_id += 1
+        session_id = self._session_id
+        self.active = True
+        self._joined = False
+        if allow_version_mismatch is not None:
+            self.allow_version_mismatch = allow_version_mismatch
+        rules_copy = dict(join_rules) if join_rules is not None else None
+        thread = threading.Thread(
+            target=self._run_loop,
+            args=(session_id, rules_copy, open_timeout),
+            daemon=True,
+        )
         thread.start()
 
     def disconnect(self):
         self.active = False
+        self._session_id += 1
         loop = self.loop
         ws = self.websocket
         if loop is not None and ws is not None and not loop.is_closed():
@@ -301,31 +326,57 @@ class MultiplayerClient:
             return
         asyncio.run_coroutine_threadsafe(self._send_async(message), self.loop)
 
-    def _run_loop(self):
-        asyncio.run(self._session())
+    def _is_current_session(self, session_id: int) -> bool:
+        return self.active and self._session_id == session_id
 
-    async def _session(self):
+    def _run_loop(
+        self,
+        session_id: int,
+        join_rules: Optional[dict[str, Any]] = None,
+        open_timeout: Optional[float] = None,
+    ):
+        asyncio.run(self._session(session_id, join_rules, open_timeout))
+
+    async def _session(
+        self,
+        session_id: int,
+        join_rules: Optional[dict[str, Any]] = None,
+        open_timeout: Optional[float] = None,
+    ):
         join_rejected = False
+        joined_this_session = False
         try:
             import websockets
 
-            self.loop = asyncio.get_running_loop()
-            async with websockets.connect(self.server_uri) as websocket:
-                self.websocket = websocket
-                if not self.active:
+            loop = asyncio.get_running_loop()
+            if not self._is_current_session(session_id):
+                return
+            self.loop = loop
+
+            connect_kwargs: dict[str, Any] = {}
+            if open_timeout is not None:
+                connect_kwargs["open_timeout"] = open_timeout
+
+            async with websockets.connect(self.server_uri, **connect_kwargs) as websocket:
+                if not self._is_current_session(session_id):
                     return
-                await self._send_async({
+                self.websocket = websocket
+
+                join_payload: dict[str, Any] = {
                     "action": "join",
                     "name": self.player_name,
                     "room": self.room_name,
-                })
+                }
+                if join_rules:
+                    join_payload["rules"] = join_rules
+                await self._send_async(join_payload)
 
                 initial_messages: list[str] = []
                 lobby_message: Optional[dict[str, Any]] = None
 
                 while lobby_message is None:
                     raw_msg = await websocket.recv()
-                    if not self.active:
+                    if not self._is_current_session(session_id):
                         return
                     try:
                         parsed = json.loads(raw_msg)
@@ -341,13 +392,27 @@ class MultiplayerClient:
                             if raw_error
                             else _("Failed to join room.")
                         )
-                        GLib.idle_add(self._deliver_join_failed, error_text)
+                        GLib.idle_add(self._deliver_join_failed, session_id, error_text)
                         return
 
                     initial_messages.append(raw_msg)
                     if msg_type in ("lobby", "state"):
                         lobby_message = parsed
                         break
+
+                server_version = normalize_server_version(
+                    lobby_message.get("server_version") if lobby_message is not None else None
+                )
+                if not self.allow_version_mismatch and not is_server_version_compatible(
+                    server_version
+                ):
+                    join_rejected = True
+                    await self._disconnect_async(websocket)
+                    if self._is_current_session(session_id):
+                        GLib.idle_add(
+                            self._deliver_version_mismatch, session_id, server_version
+                        )
+                    return
 
                 is_new_room = False
                 initial_rules: dict[str, Any] = {}
@@ -361,34 +426,38 @@ class MultiplayerClient:
                     if isinstance(lobby_message.get("rules"), dict):
                         initial_rules = dict(lobby_message["rules"])
 
+                joined_this_session = True
                 self._joined = True
                 GLib.idle_add(
                     self._deliver_join_succeeded,
+                    session_id,
                     initial_messages,
                     is_new_room,
                     initial_rules,
                 )
 
                 async for raw_message in websocket:
-                    if not self.active:
+                    if not self._is_current_session(session_id):
                         break
-                    GLib.idle_add(self._deliver_raw_message, raw_message)
+                    GLib.idle_add(self._deliver_raw_message, session_id, raw_message)
         except Exception as error:
-            if not self.active:
+            if not self._is_current_session(session_id):
                 return
-            if not self._joined:
+            if not joined_this_session:
                 join_rejected = True
                 GLib.idle_add(
                     self._deliver_join_failed,
+                    session_id,
                     _("Connection error: {message}").format(message=error),
                 )
             else:
-                GLib.idle_add(self._deliver_connection_error, str(error))
+                logging.warning("Multiplayer connection lost: %s", error)
         finally:
-            self.websocket = None
-            self.loop = None
-            if not join_rejected and self._joined:
-                GLib.idle_add(self._deliver_disconnected)
+            if self._session_id == session_id:
+                self.websocket = None
+                self.loop = None
+            if not join_rejected and joined_this_session and self._is_current_session(session_id):
+                GLib.idle_add(self._deliver_disconnected, session_id)
 
     async def _disconnect_async(self, ws: Any):
         try:
@@ -406,28 +475,47 @@ class MultiplayerClient:
 
     def _deliver_join_succeeded(
         self,
+        session_id: int,
         initial_messages: list[str],
         is_new_room: bool,
         initial_rules: dict[str, Any],
     ) -> bool:
-        if self.active:
+        if self._is_current_session(session_id):
             self._on_join_succeeded(initial_messages, is_new_room, initial_rules)
         return False
 
-    def _deliver_join_failed(self, message: str) -> bool:
+    def _deliver_join_failed(self, session_id: int, message: str) -> bool:
+        if not self._is_current_session(session_id):
+            return False
         self.active = False
         self._on_join_failed(message)
         return False
 
-    def _deliver_raw_message(self, raw_message: str) -> bool:
-        if self.active:
+    def _deliver_version_mismatch(
+        self,
+        session_id: int,
+        server_version: Optional[str],
+    ) -> bool:
+        if not self._is_current_session(session_id):
+            return False
+        self.active = False
+        if self._on_version_mismatch is not None:
+            self._on_version_mismatch(server_version)
+        return False
+
+    def _deliver_raw_message(self, session_id: int, raw_message: str) -> bool:
+        if self._is_current_session(session_id):
             self._on_raw_message(raw_message)
         return False
 
-    def _deliver_connection_error(self, message: str) -> bool:
-        self._on_connection_error(message)
+    def _deliver_connection_error(self, session_id: int, message: str) -> bool:
+        if self._is_current_session(session_id):
+            self._on_connection_error(message)
         return False
 
-    def _deliver_disconnected(self) -> bool:
+    def _deliver_disconnected(self, session_id: int) -> bool:
+        if not self._is_current_session(session_id):
+            return False
+        self.active = False
         self._on_disconnected()
         return False

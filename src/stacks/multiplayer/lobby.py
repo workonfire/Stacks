@@ -2,6 +2,7 @@ from dataclasses import dataclass
 import json
 from typing import Any, Optional
 from stackslib.rules import DEFAULT_RULES
+from .. import normalize_server_version
 from ..i18n import _
 from ..settings import normalize_ai_difficulty
 from .client import (
@@ -35,6 +36,7 @@ class LobbyState:
         self.room_name = room_name or "main"
         self.connected = False
         self.game_active = False
+        self.server_version: Optional[str] = None
         self.players: list[dict[str, Any]] = []
         self.rules: dict[str, Any] = dict(DEFAULT_RULES)
 
@@ -161,11 +163,15 @@ class LobbyState:
 
         if message_type == "lobby":
             self.game_active = False
+            if "server_version" in message:
+                self.server_version = normalize_server_version(message.get("server_version"))
             if isinstance(message.get("rules"), dict):
                 outcome.rules_update = self.update_rules(message["rules"])
             self.set_players(message.get("players", []))
             outcome.players_changed = True
         elif message_type == "state":
+            if "server_version" in message:
+                self.server_version = normalize_server_version(message.get("server_version"))
             state = message.get("state", {})
             if isinstance(state.get("rules"), dict):
                 outcome.rules_update = self.update_rules(state["rules"])

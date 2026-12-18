@@ -1401,3 +1401,18 @@ msgid_plural "{count} cards on table"
 msgstr[0] "{count} карта на столе"
 msgstr[1] "{count} карты на столе"
 msgstr[2] "{count} карт на столе"
+
+msgid "Server Version Mismatch"
+msgstr "Несовпадение версии сервера"
+
+msgid "The server you are trying to connect to is running a different version than the one assigned to this release of Stacks. The game may behave unexpectedly."
+msgstr "Сервер, к которому вы пытаетесь подключиться, использует версию, отличную от назначенной для этого выпуска Stacks. Игра может работать некорректно."
+
+msgid "Connect Anyway"
+msgstr "Подключиться всё равно"
+
+msgid "Lost connection to the server"
+msgstr "Соединение с сервером потеряно"
+
+msgid "Reconnected to the server"
+msgstr "Соединение с сервером восстановлено"

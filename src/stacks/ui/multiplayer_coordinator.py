@@ -13,6 +13,7 @@ from .views.game_view import GameView
 from .views.main_view import MultiplayerRulesSetupView
 from .views.multiplayer_room_view import MultiplayerRoomView, RoomCallbacks
 from .widgets.chat import ChatNotificationCard, ChatPopover
+from .widgets.dialogs import show_confirm_dialog
 
 
 class MultiplayerCoordinator:
@@ -59,7 +60,14 @@ class MultiplayerCoordinator:
         self._awaiting_game_end_reason = False
         self._game_ended_reason_shown = False
 
-    def connect(self, server_uri: str, player_name: str, room_name: str):
+    def connect(
+        self,
+        server_uri: str,
+        player_name: str,
+        room_name: str,
+        *,
+        allow_version_mismatch: bool = False,
+    ):
         self.disconnect()
 
         room_view: Optional[MultiplayerRoomView] = None
@@ -68,8 +76,11 @@ class MultiplayerCoordinator:
                 room_view, is_new, rules
             ),
             on_join_failed=lambda msg: self._on_join_failed(room_view, msg),
+            on_version_mismatch=lambda version: self._on_version_mismatch(room_view, version),
             on_connection_error=self._show_error,
-            on_connection_changed=self._on_connection_changed,
+            on_connection_changed=lambda connected: self._on_connection_changed(
+                room_view, connected
+            ),
             on_chat_activity=self._on_chat_activity,
             on_game_state=self._on_game_state,
             on_game_play=self._on_game_play,
@@ -77,7 +88,13 @@ class MultiplayerCoordinator:
             on_game_info=self._on_game_info,
             on_game_error=self._on_game_error,
         )
-        room_view = MultiplayerRoomView(server_uri, player_name, room_name, callbacks=callbacks)
+        room_view = MultiplayerRoomView(
+            server_uri,
+            player_name,
+            room_name,
+            callbacks=callbacks,
+            allow_version_mismatch=allow_version_mismatch,
+        )
         self._pending_room = room_view
         room_view.connect_to_server()
 
@@ -162,8 +179,62 @@ class MultiplayerCoordinator:
             self._pending_room = None
         self._show_error(message)
 
-    def _on_connection_changed(self, connected: bool):
+    def _on_version_mismatch(
+        self,
+        room_view: Optional[MultiplayerRoomView],
+        _server_version: Optional[str],
+    ):
+        if room_view is None:
+            return
+        if self._pending_room is room_view:
+            self._pending_room = None
+            server_uri = room_view.server_uri
+            player_name = room_view.player_name
+            room_name = room_view.room_name
+            on_confirm = lambda: self.connect(
+                server_uri,
+                player_name,
+                room_name,
+                allow_version_mismatch=True,
+            )
+        elif self.room_view is room_view:
+            on_confirm = room_view.reconnect_allowing_version_mismatch
+        else:
+            room_view.disconnect()
+            return
+
+        show_confirm_dialog(
+            parent=self.parent_window,
+            heading=_("Server Version Mismatch"),
+            body=_(
+                "The server you are trying to connect to is running a different version than the one assigned to this release of Stacks. The game may behave unexpectedly."
+            ),
+            confirm_label=_("Connect Anyway"),
+            on_confirm=on_confirm,
+            destructive=True,
+        )
+
+    def _on_connection_changed(
+        self,
+        room_view: Optional[MultiplayerRoomView],
+        connected: bool,
+    ):
+        if room_view is None or self.room_view is not room_view:
+            return
         self.chat_popover.set_connected(connected)
+        if connected:
+            return
+
+        self._awaiting_game_end_reason = False
+        self._game_ended_reason_shown = False
+        if self.game_view.is_multiplayer_active:
+            self.game_view.stop_game()
+        if self.navigation_view.get_visible_page_tag() in (
+            "game",
+            "multiplayer_rules_setup",
+        ):
+            self._return_to_lobby()
+        self._show_error(_("Lost connection to the server"))
 
     def _on_chat_activity(self, activity: dict[str, Any]):
         kind = activity.get("kind")

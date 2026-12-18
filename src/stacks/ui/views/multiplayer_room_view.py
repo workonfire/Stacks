@@ -6,7 +6,7 @@ import gi
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 
-from gi.repository import Gtk, Adw, Gio
+from gi.repository import Gtk, Adw, Gio, GLib
 from ...i18n import _, _n
 from ...multiplayer.client import MultiplayerClient, parse_server_uri
 from ...multiplayer.lobby import LobbyState
@@ -20,6 +20,7 @@ from ..widgets.lobby import LobbyPlayersPanel
 class RoomCallbacks:
     on_join_success: Optional[Callable[[bool, dict[str, Any]], None]] = None
     on_join_failed: Optional[Callable[[str], None]] = None
+    on_version_mismatch: Optional[Callable[[Optional[str]], None]] = None
     on_connection_error: Optional[Callable[[str], None]] = None
     on_connection_changed: Optional[Callable[[bool], None]] = None
     on_chat_activity: Optional[Callable[[dict[str, Any]], None]] = None
@@ -32,6 +33,8 @@ class RoomCallbacks:
 
 class MultiplayerRoomView(Gtk.Box):
     STATUS_CLASSES = ("status-connecting", "status-connected", "status-disconnected")
+    RECONNECT_INTERVAL_SECONDS = 3
+    RECONNECT_OPEN_TIMEOUT = 5.0
 
     def __init__(
         self,
@@ -39,6 +42,7 @@ class MultiplayerRoomView(Gtk.Box):
         player_name: str,
         room_name: str,
         callbacks: Optional[RoomCallbacks] = None,
+        allow_version_mismatch: bool = False,
     ):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=16)
         for setter in (
@@ -56,6 +60,12 @@ class MultiplayerRoomView(Gtk.Box):
         self.callbacks = callbacks or RoomCallbacks()
 
         self._rules_dialog: Optional[RoomRulesDialog] = None
+        self._has_joined_once = False
+        self._disconnected_by_user = False
+        self._reconnect_timer_id: Optional[int] = None
+        self._reconnect_in_progress = False
+        self._saved_rules: Optional[dict[str, Any]] = None
+        self._saved_computers: list[tuple[str, Optional[str]]] = []
 
         self.client = MultiplayerClient(
             server_uri=self.server_uri,
@@ -63,10 +73,12 @@ class MultiplayerRoomView(Gtk.Box):
             room_name=self.room_name,
             on_join_succeeded=self._handle_join_succeeded,
             on_join_failed=self._handle_join_failed,
+            on_version_mismatch=self._handle_version_mismatch,
             on_raw_message=self._handle_message,
-            on_disconnected=lambda: self._set_connected(False),
+            on_disconnected=self._handle_disconnected,
             on_connection_error=self._show_connection_error,
             on_send_error=lambda msg: self._append_system_message(msg, is_error=True),
+            allow_version_mismatch=allow_version_mismatch,
         )
 
         self._setup_lobby_actions()
@@ -242,11 +254,59 @@ class MultiplayerRoomView(Gtk.Box):
         return actions_box
 
     def connect_to_server(self):
+        self._disconnected_by_user = False
         self.client.connect()
 
+    def reconnect_allowing_version_mismatch(self):
+        if self._disconnected_by_user or self.lobby.connected:
+            return
+        self._cancel_reconnect_timer()
+        self._reconnect_in_progress = True
+        self.client.connect(
+            join_rules=self._saved_rules,
+            allow_version_mismatch=True,
+            open_timeout=self.RECONNECT_OPEN_TIMEOUT,
+        )
+
     def disconnect(self):
+        self._disconnected_by_user = True
+        self._reconnect_in_progress = False
+        self._cancel_reconnect_timer()
         self._close_rules_dialog()
         self.client.disconnect()
+
+    def _cancel_reconnect_timer(self):
+        if self._reconnect_timer_id is not None:
+            GLib.source_remove(self._reconnect_timer_id)
+            self._reconnect_timer_id = None
+
+    def _schedule_reconnect(self):
+        if (
+            self._disconnected_by_user
+            or self.lobby.connected
+            or self._reconnect_in_progress
+            or self._reconnect_timer_id is not None
+        ):
+            return
+        self._reconnect_timer_id = GLib.timeout_add_seconds(
+            self.RECONNECT_INTERVAL_SECONDS,
+            self._on_reconnect_timer,
+        )
+
+    def _on_reconnect_timer(self) -> bool:
+        self._reconnect_timer_id = None
+        if (
+            self._disconnected_by_user
+            or self.lobby.connected
+            or self._reconnect_in_progress
+        ):
+            return False
+        self._reconnect_in_progress = True
+        self.client.connect(
+            join_rules=self._saved_rules,
+            open_timeout=self.RECONNECT_OPEN_TIMEOUT,
+        )
+        return False
 
     def _close_rules_dialog(self):
         if self._rules_dialog is not None:
@@ -299,15 +359,56 @@ class MultiplayerRoomView(Gtk.Box):
         is_new_room: bool,
         initial_rules: dict[str, Any],
     ):
-        if self.callbacks.on_join_success is not None:
-            self.callbacks.on_join_success(is_new_room, initial_rules)
+        is_reconnect = self._has_joined_once
+        self._has_joined_once = True
+        self._reconnect_in_progress = False
+        self._cancel_reconnect_timer()
+
+        if not is_reconnect:
+            if self.callbacks.on_join_success is not None:
+                self.callbacks.on_join_success(is_new_room, initial_rules)
+            self._set_connected(True)
+            for raw_message in initial_messages:
+                self._handle_message(raw_message)
+            return
+
+        saved_rules = self._saved_rules
+        saved_computers = list(self._saved_computers)
+        self._saved_rules = None
+        self._saved_computers = []
+
         self._set_connected(True)
+        self._append_system_message(
+            _("Reconnected to the server"),
+            is_error=False,
+            notify=False,
+        )
         for raw_message in initial_messages:
             self._handle_message(raw_message)
 
+        if is_new_room:
+            if saved_rules is not None and self.lobby.rules != saved_rules:
+                self.client.send_set_rules(saved_rules)
+            for comp_name, comp_difficulty in saved_computers:
+                self.client.send_add_computer(
+                    name=comp_name,
+                    difficulty=comp_difficulty,
+                )
+
     def _handle_join_failed(self, message: str):
+        if self._has_joined_once:
+            self._reconnect_in_progress = False
+            if not self._disconnected_by_user and not self.lobby.connected:
+                self._schedule_reconnect()
+            return
         if self.callbacks.on_join_failed is not None:
             self.callbacks.on_join_failed(message)
+
+    def _handle_version_mismatch(self, server_version: Optional[str]):
+        self._reconnect_in_progress = False
+        self._cancel_reconnect_timer()
+        if self.callbacks.on_version_mismatch is not None:
+            self.callbacks.on_version_mismatch(server_version)
 
     def _sync_rules_button_style(self):
         if self.lobby.has_custom_rules():
@@ -407,6 +508,24 @@ class MultiplayerRoomView(Gtk.Box):
             "notify": notify,
             "timestamp": datetime.now().strftime("%H:%M"),
         })
+
+    def _handle_disconnected(self):
+        if self._disconnected_by_user:
+            return
+        self._saved_rules = dict(self.lobby.rules)
+        self._saved_computers = [
+            (str(player["name"]), player.get("ai_difficulty"))
+            for player in self.lobby.players
+            if player.get("is_computer")
+        ]
+        self.lobby.game_active = False
+        self._append_system_message(
+            _("Lost connection to the server"),
+            is_error=True,
+            notify=False,
+        )
+        self._set_connected(False)
+        self._schedule_reconnect()
 
     def _set_connected(self, connected: bool):
         self.lobby.connected = connected

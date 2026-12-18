@@ -50,6 +50,7 @@ class CachedCardTexture:
     pad_top: float
     logical_width: float
     logical_height: float
+    scale: float
 
 
 class CardTextureCache:
@@ -88,7 +89,7 @@ class CardTextureCache:
             if surface is not None and hasattr(surface, "get_scale"):
                 scale = float(surface.get_scale())
                 if scale > 0.0:
-                    return round(scale, 2)
+                    return round(scale, 4)
         return float(max(1, widget.get_scale_factor()))
 
     def get_texture(
@@ -196,20 +197,20 @@ class CardTextureCache:
         spec = CARD_SIZE_SPECS[size_tier]
         shadows = SHADOW_PROFILES[shadow_profile]
 
-        pad_l = shadows.pad_left
-        pad_t = shadows.pad_top
-        pad_r = shadows.pad_right
-        pad_b = shadows.pad_bottom
-        logical_w = float(spec.width) + pad_l + pad_r
-        logical_h = float(spec.height) + pad_t + pad_b
+        pad_l_px = int(math.ceil(shadows.pad_left * scale))
+        pad_t_px = int(math.ceil(shadows.pad_top * scale))
+        pad_r_px = int(math.ceil(shadows.pad_right * scale))
+        pad_b_px = int(math.ceil(shadows.pad_bottom * scale))
 
-        px_w = max(1, int(math.ceil(logical_w * scale)))
-        px_h = max(1, int(math.ceil(logical_h * scale)))
-        sx = px_w / logical_w
-        sy = px_h / logical_h
+        pad_l = pad_l_px / scale
+        pad_t = pad_t_px / scale
+        px_w = max(1, pad_l_px + int(math.ceil(float(spec.width) * scale)) + pad_r_px)
+        px_h = max(1, pad_t_px + int(math.ceil(float(spec.height) * scale)) + pad_b_px)
+        logical_w = px_w / scale
+        logical_h = px_h / scale
 
         snapshot = Gtk.Snapshot.new()
-        snapshot.scale(sx, sy)
+        snapshot.scale(scale, scale)
 
         card_rect = rect(pad_l, pad_t, float(spec.width), float(spec.height))
         outer_rr = rounded_rect(card_rect, spec.border_radius)
@@ -289,6 +290,7 @@ class CardTextureCache:
             pad_top=pad_t,
             logical_width=logical_w,
             logical_height=logical_h,
+            scale=scale,
         )
 
 

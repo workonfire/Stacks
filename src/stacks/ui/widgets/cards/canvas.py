@@ -64,10 +64,34 @@ CARD_SIZE_TIERS: dict[str, tuple[int, int, int, int, int, int, Optional[str]]] =
     ),
 }
 
-_HAS_SCALED_TEXTURE = hasattr(Gtk.Snapshot, "append_scaled_texture")
 _HAS_3D_FLIP = hasattr(Gsk.Transform, "perspective") and hasattr(Gsk.Transform, "rotate_3d")
 _Y_AXIS = Graphene.Vec3()
 _Y_AXIS.init(0.0, 1.0, 0.0)
+
+
+def _pixel_snap_offset(widget: Gtk.Widget, scale: float) -> tuple[float, float]:
+    """Return a sub-pixel logical offset that aligns a 1:1 axis-aligned card to physical pixels."""
+    if scale <= 0.0 or scale == float(int(scale)):
+        return 0.0, 0.0
+    native = widget.get_native()
+    if native is None:
+        return 0.0, 0.0
+    ok, mat = widget.compute_transform(native)
+    if not ok:
+        return 0.0, 0.0
+    is_2d, xx, yx, xy, yy, x0, y0 = mat.to_2d()
+    if (
+        not is_2d
+        or abs(xx - 1.0) > 1e-3
+        or abs(yy - 1.0) > 1e-3
+        or abs(yx) > 1e-3
+        or abs(xy) > 1e-3
+    ):
+        return 0.0, 0.0
+    tx, ty = native.get_surface_transform()
+    phys_x = (x0 + tx) * scale
+    phys_y = (y0 + ty) * scale
+    return (round(phys_x) - phys_x) / scale, (round(phys_y) - phys_y) / scale
 
 
 def snapshot_card_texture(
@@ -80,6 +104,7 @@ def snapshot_card_texture(
     colorblind_mode: bool,
     show_face: bool = True,
     face_down: bool = False,
+    snap_to_pixel: bool = True,
 ) -> None:
     if not face_down and card is None:
         return
@@ -92,17 +117,17 @@ def snapshot_card_texture(
         show_face=show_face,
         face_down=face_down,
     )
+    snap_dx, snap_dy = (
+        _pixel_snap_offset(widget, cached.scale) if snap_to_pixel else (0.0, 0.0)
+    )
     bounds = Graphene.Rect()
     bounds.init(
-        -cached.pad_left,
-        -cached.pad_top,
+        -cached.pad_left + snap_dx,
+        -cached.pad_top + snap_dy,
         cached.logical_width,
         cached.logical_height,
     )
-    if _HAS_SCALED_TEXTURE:
-        snapshot.append_scaled_texture(cached.texture, Gsk.ScalingFilter.TRILINEAR, bounds)
-    else:
-        snapshot.append_texture(cached.texture, bounds)
+    snapshot.append_texture(cached.texture, bounds)
 
 
 def snapshot_card_with_flip(
@@ -178,6 +203,7 @@ def snapshot_card_with_flip(
         colorblind_mode=colorblind_mode,
         show_face=show_face,
         face_down=show_back,
+        snap_to_pixel=False,
     )
     snapshot.restore()
 

@@ -30,8 +30,7 @@ class RoomRulesDialog:
 
         self.dialog = Adw.Dialog()
         self.dialog.set_title(_("Room Rules"))
-        self.dialog.set_content_width(480)
-        self.dialog.set_follows_content_size(True)
+        self.dialog.set_content_width(620)
 
         header_bar = Adw.HeaderBar()
         header_bar.set_show_start_title_buttons(False)
