@@ -10,7 +10,7 @@ from stackslib.game import Card
 
 
 class TableHaloBackdrop(Gtk.Widget):
-    """Subtle animated radial halo centered behind the active table card stack."""
+    """Subtle static radial halo centered behind the active table card stack."""
 
     HALO_WIDTH = 560
     HALO_HEIGHT = 440

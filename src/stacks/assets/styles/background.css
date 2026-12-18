@@ -146,11 +146,7 @@ window.tabletop-bg-enabled .app-main-headerbar {
     box-shadow: none;
 }
 
-/* --- Subtle animated reactive halo behind the center card stack --- */
-
-.table-halo-stage {
-    animation: table-halo-breathe 5.4s ease-in-out infinite;
-}
+/* --- Subtle reactive halo behind the center card stack --- */
 
 .table-halo-layer {
     opacity: 0.0;

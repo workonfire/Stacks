@@ -238,21 +238,6 @@
     }
 }
 
-@keyframes table-halo-breathe {
-    0% {
-        opacity: 0.74;
-        transform: scale(0.96);
-    }
-    50% {
-        opacity: 1.0;
-        transform: scale(1.06);
-    }
-    100% {
-        opacity: 0.74;
-        transform: scale(0.96);
-    }
-}
-
 /* --- Reduced motion overrides --- */
 
 .reduced-motion .card-button,
@@ -295,14 +280,8 @@
 .reduced-motion .card-count-bump-plus,
 .reduced-motion .card-count-bump-minus,
 .reduced-motion .turn-thinking-dot,
-.reduced-motion .status-connecting .lobby-status-dot,
-.reduced-motion .table-halo-stage {
+.reduced-motion .status-connecting .lobby-status-dot {
     animation: none;
-}
-
-.reduced-motion .table-halo-stage {
-    opacity: 0.88;
-    transform: none;
 }
 
 .reduced-motion .turn-thinking-dot {
