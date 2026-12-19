@@ -3,8 +3,9 @@ import gi
 
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
+gi.require_version('Graphene', '1.0')
 
-from gi.repository import Adw, Gtk
+from gi.repository import Adw, Graphene, Gtk
 from stackslib.game import Card
 from ....game.cards import format_card
 from ....i18n import _
@@ -32,6 +33,9 @@ class CardButton(Gtk.Button):
         self._flip_progress = 0.0 if face_down else 1.0
         self._flip_anim: Optional[Adw.TimedAnimation] = None
         self._flip_done_handler_id: Optional[int] = None
+        self._shift_x = 0.0
+        self._shift_y = 0.0
+        self._shift_point = Graphene.Point()
         tier = size_tier if size_tier in CARD_SIZE_TIERS else ("compact" if compact else "normal")
         self.size_tier = tier
         self.set_halign(Gtk.Align.CENTER)
@@ -58,6 +62,31 @@ class CardButton(Gtk.Button):
     @property
     def face_down(self) -> bool:
         return self._face_down
+
+    @property
+    def shift_x(self) -> float:
+        return self._shift_x
+
+    @property
+    def shift_y(self) -> float:
+        return self._shift_y
+
+    def set_shift(self, dx: float, dy: float) -> None:
+        if abs(dx) <= 0.05 and abs(dy) <= 0.05:
+            self.clear_shift()
+            return
+        self._shift_x = dx
+        self._shift_y = dy
+        self.add_css_class("card-layout-shifting")
+        self.queue_draw()
+
+    def clear_shift(self) -> None:
+        was_shifted = self._shift_x != 0.0 or self._shift_y != 0.0
+        self._shift_x = 0.0
+        self._shift_y = 0.0
+        self.remove_css_class("card-layout-shifting")
+        if was_shifted:
+            self.queue_draw()
 
     def _sync_accessibility(self) -> None:
         if self._face_down:
@@ -160,6 +189,11 @@ class CardButton(Gtk.Button):
         self.queue_draw()
 
     def do_snapshot(self, snapshot: Gtk.Snapshot) -> None:
+        has_shift = abs(self._shift_x) > 0.05 or abs(self._shift_y) > 0.05
+        if has_shift:
+            snapshot.save()
+            self._shift_point.init(self._shift_x, self._shift_y)
+            snapshot.translate(self._shift_point)
         snapshot_card_with_flip(
             self,
             snapshot,
@@ -170,3 +204,5 @@ class CardButton(Gtk.Button):
             show_face=True,
             flip_progress=self._flip_progress,
         )
+        if has_shift:
+            snapshot.restore()

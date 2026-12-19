@@ -1,11 +1,13 @@
 from collections import Counter, defaultdict, deque
+import math
 from typing import Callable, Optional
 import gi
 
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
+gi.require_version('Gdk', '4.0')
 
-from gi.repository import Adw, GLib, Gtk
+from gi.repository import Adw, Gdk, GLib, Gtk
 from stackslib.enums import CardColor, CardType
 from stackslib.game import Card
 from ....game.cards import sort_hand_cards
@@ -23,6 +25,7 @@ DEFAULT_MEDIUM_THRESHOLD = 8
 DEFAULT_COMPACT_THRESHOLD = 10
 MAX_HAND_HEIGHT = 236
 SCALE_ANIM_DURATION_MS = 280
+LAYOUT_SHIFT_DURATION_MS = 240
 
 _TIER_RANK = {
     "normal": 0,
@@ -69,6 +72,12 @@ class HandView(Gtk.ScrolledWindow):
         self._scale_anim_timer_id: Optional[int] = None
         self._flip_timer_ids: list[int] = []
         self._flip_batch_cancelled = False
+        self._layout_shift_anim: Optional[Adw.TimedAnimation] = None
+        self._layout_shift_done_id: Optional[int] = None
+        self._layout_shift_entries: list[tuple[CardButton, float, float]] = []
+        self._pending_layout_origins: Optional[dict[CardButton, tuple[float, float]]] = None
+        self._layout_hook_clock: Optional[Gdk.FrameClock] = None
+        self._layout_hook_handler_id: Optional[int] = None
         self._allocated_width = 0
         self._size_tier = "normal"
         self._reduce_animations = False
@@ -118,6 +127,7 @@ class HandView(Gtk.ScrolledWindow):
         viewport = self.get_child()
         if isinstance(viewport, Gtk.Viewport):
             viewport.set_scroll_to_focus(False)
+        self.connect("unmap", lambda _w: self._cancel_layout_shift())
 
     def do_size_allocate(self, width: int, height: int, baseline: int) -> None:
         Gtk.ScrolledWindow.do_size_allocate(self, width, height, baseline)
@@ -360,7 +370,126 @@ class HandView(Gtk.ScrolledWindow):
             on_complete=on_complete,
         )
 
+    def _disconnect_layout_hook(self):
+        if self._layout_hook_clock is not None and self._layout_hook_handler_id is not None:
+            self._layout_hook_clock.disconnect(self._layout_hook_handler_id)
+        self._layout_hook_clock = None
+        self._layout_hook_handler_id = None
+
+    def _stop_layout_shift_anim(self, *, clear_shifts: bool):
+        if self._layout_shift_anim is not None:
+            if self._layout_shift_done_id is not None:
+                self._layout_shift_anim.disconnect(self._layout_shift_done_id)
+                self._layout_shift_done_id = None
+            self._layout_shift_anim.pause()
+            self._layout_shift_anim = None
+        if clear_shifts:
+            for btn, _dx, _dy in self._layout_shift_entries:
+                btn.clear_shift()
+            for btn in self._buttons:
+                btn.clear_shift()
+        self._layout_shift_entries.clear()
+
+    def _cancel_layout_shift(self):
+        self._disconnect_layout_hook()
+        self._pending_layout_origins = None
+        self._stop_layout_shift_anim(clear_shifts=True)
+
+    def _capture_button_centers(self) -> dict[CardButton, tuple[float, float]]:
+        if not self.hand_box.get_mapped():
+            return {}
+        centers: dict[CardButton, tuple[float, float]] = {}
+        for btn in self._buttons:
+            if not btn.get_mapped() or btn.has_css_class("card-flight-hidden"):
+                continue
+            ok, bounds = btn.compute_bounds(self.hand_box)
+            if ok and bounds.get_width() > 0 and bounds.get_height() > 0:
+                centers[btn] = (
+                    bounds.get_x() + bounds.get_width() / 2.0 + btn.shift_x,
+                    bounds.get_y() + bounds.get_height() / 2.0 + btn.shift_y,
+                )
+        return centers
+
+    def _schedule_layout_shift(self, origins: dict[CardButton, tuple[float, float]]):
+        self._disconnect_layout_hook()
+        self._stop_layout_shift_anim(clear_shifts=False)
+        frame_clock = self.get_frame_clock()
+        if frame_clock is None or not origins:
+            self._pending_layout_origins = None
+            for btn in self._buttons:
+                btn.clear_shift()
+            return
+        self._pending_layout_origins = origins
+        self._layout_hook_clock = frame_clock
+        self._layout_hook_handler_id = frame_clock.connect_after(
+            "layout", self._on_after_hand_layout
+        )
+
+    def _on_after_hand_layout(self, _frame_clock: Gdk.FrameClock):
+        self._disconnect_layout_hook()
+        origins = self._pending_layout_origins
+        self._pending_layout_origins = None
+        if not origins or self._reduce_animations or not self.hand_box.get_mapped():
+            for btn in self._buttons:
+                btn.clear_shift()
+            return
+
+        entries: list[tuple[CardButton, float, float]] = []
+        for btn in self._buttons:
+            old_center = origins.get(btn)
+            if old_center is None or not btn.get_mapped() or btn.has_css_class("card-flight-hidden"):
+                btn.clear_shift()
+                continue
+            ok, bounds = btn.compute_bounds(self.hand_box)
+            if not ok or bounds.get_width() <= 0 or bounds.get_height() <= 0:
+                btn.clear_shift()
+                continue
+            new_cx = bounds.get_x() + bounds.get_width() / 2.0
+            new_cy = bounds.get_y() + bounds.get_height() / 2.0
+            dx = old_center[0] - new_cx
+            dy = old_center[1] - new_cy
+            if math.hypot(dx, dy) > 1.0:
+                btn.set_shift(dx, dy)
+                entries.append((btn, dx, dy))
+            else:
+                btn.clear_shift()
+
+        if not entries:
+            return
+
+        self._layout_shift_entries = entries
+        self.hand_box.queue_draw()
+
+        def _apply_shift(progress: float):
+            for btn, dx, dy in self._layout_shift_entries:
+                btn.set_shift(dx * progress, dy * progress)
+            self.hand_box.queue_draw()
+
+        def _on_shift_done(_anim):
+            if self._layout_shift_anim is not None and self._layout_shift_done_id is not None:
+                self._layout_shift_anim.disconnect(self._layout_shift_done_id)
+            self._layout_shift_done_id = None
+            self._layout_shift_anim = None
+            for btn, _dx, _dy in self._layout_shift_entries:
+                btn.clear_shift()
+            self._layout_shift_entries.clear()
+            self.hand_box.queue_draw()
+
+        target = Adw.CallbackAnimationTarget.new(_apply_shift)
+        anim = Adw.TimedAnimation.new(
+            self.hand_box,
+            1.0,
+            0.0,
+            LAYOUT_SHIFT_DURATION_MS,
+            target,
+        )
+        anim.set_easing(Adw.Easing.EASE_OUT_CUBIC)
+        self._layout_shift_anim = anim
+        self._layout_shift_done_id = anim.connect("done", _on_shift_done)
+        anim.play()
+
     def reset(self, initial_cards: Optional[list[Card]] = None):
+        self._cancel_layout_shift()
         self.cancel_deal_reveal(reveal_face_up=False)
         self._cancel_pending_scroll()
         self._cancel_pending_size_sync()
@@ -405,6 +534,14 @@ class HandView(Gtk.ScrolledWindow):
         sort_as_playable: Optional[bool] = None,
     ) -> list[CardButton]:
         self._reduce_animations = reduce_animations
+        if reduce_animations or dealing:
+            self._cancel_layout_shift()
+        prev_buttons = list(self._buttons)
+        prev_centers = (
+            self._capture_button_centers()
+            if not dealing and not reduce_animations and self.animate_drawn and prev_buttons
+            else {}
+        )
         if not dealing:
             self.cancel_deal_reveal(reveal_face_up=True)
         newly_added = (
@@ -475,6 +612,7 @@ class HandView(Gtk.ScrolledWindow):
                 else:
                     flow_child = Gtk.FlowBoxChild()
                     flow_child.set_focusable(False)
+                    flow_child.set_overflow(Gtk.Overflow.VISIBLE)
                     flow_child.set_child(btn)
                     self.hand_box.insert(flow_child, index)  # type: ignore[attr-defined]
             else:
@@ -536,6 +674,20 @@ class HandView(Gtk.ScrolledWindow):
         self._buttons = new_buttons
         self._prev_len = len(cards)
         self._prev_counts = cur_counts
+
+        layout_changed = (new_buttons != prev_buttons) or (prev_tier != target_tier)
+        if prev_centers and layout_changed:
+            surviving_origins = {
+                btn: prev_centers[btn]
+                for btn in new_buttons
+                if btn in prev_centers
+            }
+            if surviving_origins:
+                self._schedule_layout_shift(surviving_origins)
+            else:
+                self._cancel_layout_shift()
+        elif not prev_centers and not reduce_animations:
+            self._cancel_layout_shift()
 
         if applied_scale_anim:
             self._schedule_scale_anim_cleanup()

@@ -57,7 +57,7 @@ class GameSummaryView(Gtk.Box):
 
         self.content_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=20)
         self.content_box.set_margin_top(24)
-        self.content_box.set_margin_bottom(32)
+        self.content_box.set_margin_bottom(24)
         self.content_box.set_margin_start(16)
         self.content_box.set_margin_end(16)
 
@@ -75,7 +75,22 @@ class GameSummaryView(Gtk.Box):
         self._viewport: Optional[Gtk.Viewport] = (
             viewport if isinstance(viewport, Gtk.Viewport) else None
         )
-        self.append(self.scroll)
+
+        self._actions_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        self._actions_box.set_halign(Gtk.Align.CENTER)
+        self._actions_box.set_margin_top(12)
+        self._actions_box.set_margin_bottom(14)
+        self._actions_box.set_margin_start(16)
+        self._actions_box.set_margin_end(16)
+
+        self._toolbar_view = Adw.ToolbarView()
+        self._toolbar_view.set_vexpand(True)
+        self._toolbar_view.set_hexpand(True)
+        self._toolbar_view.set_bottom_bar_style(Adw.ToolbarStyle.RAISED_BORDER)
+        self._toolbar_view.set_content(self.scroll)
+        self._toolbar_view.add_bottom_bar(self._actions_box)
+        self._toolbar_view.set_reveal_bottom_bars(False)
+        self.append(self._toolbar_view)
 
         self.play_again_btn: Optional[Gtk.Button] = None
         self.back_to_menu_btn: Optional[Gtk.Button] = None
@@ -125,22 +140,32 @@ class GameSummaryView(Gtk.Box):
     def _is_colorblind_mode(self) -> bool:
         return bool(self.get_colorblind_mode()) if self.get_colorblind_mode is not None else False
 
+    @staticmethod
+    def _clear_box(box: Gtk.Box):
+        child = box.get_first_child()
+        while child is not None:
+            next_child = child.get_next_sibling()
+            box.remove(child)
+            child = next_child
+
     def clear(self):
         self._page_transitioning = False
         self._cancel_scroll_top_idle()
         self._jump_scroll_to_top()
         self._set_scroll_to_focus(True)
-        if self._stats is None and self.content_box.get_first_child() is None:
+        if (
+            self._stats is None
+            and self.content_box.get_first_child() is None
+            and self._actions_box.get_first_child() is None
+        ):
             return
         self._stats = None
         self.play_again_btn = None
         self.back_to_menu_btn = None
         self.back_to_lobby_btn = None
-        child = self.content_box.get_first_child()
-        while child is not None:
-            next_child = child.get_next_sibling()
-            self.content_box.remove(child)
-            child = next_child
+        self._clear_box(self.content_box)
+        self._clear_box(self._actions_box)
+        self._toolbar_view.set_reveal_bottom_bars(False)
 
     def refresh(self):
         if self._stats is not None:
@@ -149,8 +174,8 @@ class GameSummaryView(Gtk.Box):
     def set_stats(self, stats: GameStats):
         self._set_scroll_to_focus(False)
         self._stats = stats
-        for child in list(self.content_box):
-            self.content_box.remove(child)
+        self._clear_box(self.content_box)
+        self._clear_box(self._actions_box)
 
         self.play_again_btn = None
         self.back_to_menu_btn = None
@@ -339,11 +364,7 @@ class GameSummaryView(Gtk.Box):
 
             self.content_box.append(replay_group)
 
-        # Action buttons
-        actions_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
-        actions_box.set_halign(Gtk.Align.CENTER)
-        actions_box.set_margin_top(4)
-
+        # Pinned bottom action buttons
         if stats.is_multiplayer:
             self.back_to_lobby_btn = self._create_action_button(
                 _("Back to Lobby"),
@@ -351,7 +372,7 @@ class GameSummaryView(Gtk.Box):
                 suggested=True,
                 callback=self._on_back_to_lobby_clicked,
             )
-            actions_box.append(self.back_to_lobby_btn)
+            self._actions_box.append(self.back_to_lobby_btn)
         else:
             self.play_again_btn = self._create_action_button(
                 _("Play Again"),
@@ -359,7 +380,7 @@ class GameSummaryView(Gtk.Box):
                 suggested=True,
                 callback=self._on_play_again_clicked,
             )
-            actions_box.append(self.play_again_btn)
+            self._actions_box.append(self.play_again_btn)
 
             self.back_to_menu_btn = self._create_action_button(
                 _("Back to Menu"),
@@ -367,9 +388,9 @@ class GameSummaryView(Gtk.Box):
                 suggested=False,
                 callback=self._on_back_to_menu_clicked,
             )
-            actions_box.append(self.back_to_menu_btn)
+            self._actions_box.append(self.back_to_menu_btn)
 
-        self.content_box.append(actions_box)
+        self._toolbar_view.set_reveal_bottom_bars(True)
         self._reset_scroll_position()
 
     @staticmethod

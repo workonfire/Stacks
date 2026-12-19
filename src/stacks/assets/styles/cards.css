@@ -101,6 +101,11 @@
     transition: none;
 }
 
+.card-button.card-layout-shifting:hover:not(:disabled) {
+    transform: none;
+    box-shadow: none;
+}
+
 .card-table,
 .card-flying {
     background-color: transparent;
