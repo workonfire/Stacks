@@ -64,10 +64,12 @@ On Arch Linux (and Arch-based distributions), Stacks can be installed directly f
 2. **Build and install with Meson:**
 
    ```bash
-   meson setup build --prefix=/usr/local
+   meson setup build --prefix="$HOME/.local"
    meson compile -C build
-   sudo meson install -C build
+   meson install -C build
    ```
+
+   Make sure `~/.local/bin` is in your `PATH` (for a system-wide installation, use `--prefix=/usr/local` and run `sudo meson install -C build`).
 
 3. **Launch the game:**
 

@@ -1,0 +1,1370 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Stacks\n"
+"PO-Revision-Date: 2026-12-19 15:00+0100\n"
+"Last-Translator: Stacks Contributors\n"
+"Language-Team: Chinese (Simplified)\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Stacks"
+msgstr "Stacks"
+
+msgid "Welcome to Stacks!"
+msgstr "欢迎来到 Stacks！"
+
+msgid "Singleplayer"
+msgstr "单人游戏"
+
+msgid "Multiplayer"
+msgstr "多人游戏"
+
+msgid "Configure your game settings"
+msgstr "配置你的游戏设置"
+
+msgid "Game Settings"
+msgstr "游戏设置"
+
+msgid "Configure how the game starts"
+msgstr "配置游戏的开局方式"
+
+msgid "Create New Room"
+msgstr "创建新房间"
+
+msgid "Configure game rules for the new room"
+msgstr "为新房间配置游戏规则"
+
+msgid "Configure game rules for #{room}"
+msgstr "为 #{room} 配置游戏规则"
+
+msgid "Choose the rules that will apply in this room"
+msgstr "选择适用于此房间的规则"
+
+msgid "Create Room"
+msgstr "创建房间"
+
+msgid "Computer opponents"
+msgstr "电脑对手"
+
+msgid "Number of computer players to play against"
+msgstr "参与对战的电脑玩家数量"
+
+msgid "Starting cards"
+msgstr "起始手牌"
+
+msgid "How many cards to give each player upon game launch"
+msgstr "游戏开始时每位玩家获得的牌数"
+
+msgid "Card stacking"
+msgstr "叠牌"
+
+msgid "Automatically play similar cards"
+msgstr "自动打出相同的牌"
+
+msgid "Automatically play matching non-draw cards"
+msgstr "自动一起打出相同的非罚摸牌"
+
+msgid "Draw card stacking (+2 / +4)"
+msgstr "罚摸牌叠出 (+2 / +4)"
+
+msgid "Automatically play matching +2 and +4 cards together"
+msgstr "自动将相同的 +2 或 +4 牌一起打出"
+
+msgid "Draw card queuing"
+msgstr "罚摸牌累积"
+
+msgid "Chain +2 and +4 penalties onto the next player"
+msgstr "将 +2 和 +4 罚摸效果累积传递给下一位玩家"
+
+msgid "Draw until playable"
+msgstr "摸到可出为止"
+
+msgid "Keep drawing until you get a playable card instead of drawing once"
+msgstr "持续摸牌直到摸到可打出的牌，而不是只摸一张"
+
+msgid "Allow passing"
+msgstr "允许过牌"
+
+msgid "Allow players to pass their turn"
+msgstr "允许玩家在回合中过牌"
+
+msgid "Start New Game"
+msgstr "开始新游戏"
+
+msgid "Start Game"
+msgstr "开始游戏"
+
+msgid "Game"
+msgstr "游戏"
+
+msgid "Game Summary"
+msgstr "游戏总结"
+
+msgid "Back to Menu"
+msgstr "返回菜单"
+
+msgid "Back to Lobby"
+msgstr "返回大厅"
+
+msgid "Play Again"
+msgstr "再来一局"
+
+msgid "Leave lobby"
+msgstr "离开大厅"
+
+msgid "Leave lobby?"
+msgstr "确定离开大厅吗？"
+
+msgid "Are you sure you want to leave the lobby and disconnect from the room?"
+msgstr "确定要离开大厅并断开与房间的连接吗？"
+
+msgid "Leave game"
+msgstr "离开游戏"
+
+msgid "Leave game?"
+msgstr "确定离开游戏吗？"
+
+msgid "Are you sure you want to leave the current game?"
+msgstr "确定要离开当前游戏吗？"
+
+msgid "Are you sure you want to leave the current game and disconnect from the room?"
+msgstr "确定要离开当前游戏并断开与房间的连接吗？"
+
+msgid "About"
+msgstr "关于"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Save"
+msgstr "保存"
+
+msgid "Reset to Defaults"
+msgstr "恢复默认"
+
+msgid "Connect"
+msgstr "连接"
+
+msgid "OK"
+msgstr "确定"
+
+msgid "Add"
+msgstr "添加"
+
+msgid "Error"
+msgstr "错误"
+
+msgid "Notification"
+msgstr "通知"
+
+msgid "Dismiss"
+msgstr "关闭"
+
+msgid "You"
+msgstr "你"
+
+msgid "Bot"
+msgstr "机器人"
+
+msgid "Computer"
+msgstr "电脑"
+
+msgid "Computer {number}"
+msgstr "电脑 {number}"
+
+msgid "Player {number}"
+msgstr "玩家 {number}"
+
+msgid "Connect to Multiplayer"
+msgstr "连接到多人游戏"
+
+msgid "Enter the multiplayer server and room details."
+msgstr "输入多人游戏服务器和房间信息。"
+
+msgid "Server address"
+msgstr "服务器地址"
+
+msgid "Port"
+msgstr "端口"
+
+msgid "Player name"
+msgstr "玩家名称"
+
+msgid "Room name"
+msgstr "房间名称"
+
+msgid "Server address is required."
+msgstr "必须填写服务器地址。"
+
+msgid "Player name is required."
+msgstr "必须填写玩家名称。"
+
+msgid "Connecting..."
+msgstr "正在连接..."
+
+msgid "Connected"
+msgstr "已连接"
+
+msgid "Disconnected"
+msgstr "已断开连接"
+
+msgid "Not connected."
+msgstr "未连接。"
+
+msgid "Connection error: {message}"
+msgstr "连接错误：{message}"
+
+msgid "Server sent invalid data."
+msgstr "服务器发送了无效数据。"
+
+msgid "Failed to join room."
+msgstr "加入房间失败。"
+
+msgid "Rules"
+msgstr "规则"
+
+msgid "Room Rules"
+msgstr "房间规则"
+
+msgid "View room rules"
+msgstr "查看房间规则"
+
+msgid "View or edit room rules"
+msgstr "查看或编辑房间规则"
+
+msgid "On"
+msgstr "开"
+
+msgid "Off"
+msgstr "关"
+
+msgid "Players"
+msgstr "玩家"
+
+msgid "Add Computer"
+msgstr "添加电脑"
+
+msgid "Add a computer player to the room"
+msgstr "向房间中添加一位电脑玩家"
+
+msgid "Add computer with custom name or count"
+msgstr "以自定义名称或数量添加电脑"
+
+msgid "Add Computer Players"
+msgstr "添加电脑玩家"
+
+msgid "Enter an optional custom name for one computer, or choose how many computers to add."
+msgstr "为一台电脑输入可选的自定义名称，或选择要添加的电脑数量。"
+
+msgid "Custom name (optional)"
+msgstr "自定义名称（可选）"
+
+msgid "Count"
+msgstr "数量"
+
+msgid "Remove computer"
+msgstr "移除电脑"
+
+msgid "No players"
+msgstr "暂无玩家"
+
+msgid "Waiting for players to join..."
+msgstr "正在等待玩家加入..."
+
+msgid "Waiting for at least 2 players to start"
+msgstr "至少需要 2 位玩家才能开始"
+
+msgid "Waiting for at least 2 human players to start"
+msgstr "至少需要 2 位真人玩家才能开始"
+
+msgid "{count} player ready in room"
+msgid_plural "{count} players ready in room"
+msgstr[0] "房间内已有 {count} 位玩家准备就绪"
+
+msgid "Chat"
+msgstr "聊天"
+
+msgid "Write a message..."
+msgstr "输入消息..."
+
+msgid "Send"
+msgstr "发送"
+
+msgid "Game started."
+msgstr "游戏已开始。"
+
+msgid "Game ended because fewer than two players remain."
+msgstr "由于剩余玩家不足两位，游戏已结束。"
+
+msgid "Game ended because no human players remain."
+msgstr "由于没有剩余真人玩家，游戏已结束。"
+
+msgid "{name} joined {room}."
+msgstr "{name} 加入了 {room}。"
+
+msgid "{name} left {room}."
+msgstr "{name} 离开了 {room}。"
+
+msgid "{name} updated the room rules."
+msgstr "{name} 更新了房间规则。"
+
+msgid "{name} reset the room rules to server defaults."
+msgstr "{name} 将房间规则重置为服务器默认值。"
+
+msgid "{name} won."
+msgstr "{name} 获胜了。"
+
+msgid "First message must be a join action."
+msgstr "首条消息必须为加入操作。"
+
+msgid "Internal server error."
+msgstr "服务器内部错误。"
+
+msgid "Invalid JSON."
+msgstr "无效的 JSON 数据。"
+
+msgid "Game has already started."
+msgstr "游戏已经开始。"
+
+msgid "This game has already started."
+msgstr "此游戏已经开始。"
+
+msgid "That player name is already taken in this room."
+msgstr "该玩家名称已在此房间中被使用。"
+
+msgid "At least two players are required."
+msgstr "至少需要两位玩家。"
+
+msgid "Chat message cannot be empty."
+msgstr "聊天消息不能为空。"
+
+msgid "It is not your turn."
+msgstr "现在不是你的回合。"
+
+msgid "Wild cards require a color."
+msgstr "万能牌必须指定一种颜色。"
+
+msgid "Invalid card or color."
+msgstr "无效的卡牌或颜色。"
+
+msgid "Game has not started."
+msgstr "游戏尚未开始。"
+
+msgid "Game is over."
+msgstr "游戏已结束。"
+
+msgid "Rules are required."
+msgstr "必须提供规则。"
+
+msgid "Starting cards can't be lower than 2."
+msgstr "起始手牌数量不能少于 2 张。"
+
+msgid "Computer count must be a positive integer."
+msgstr "电脑数量必须为正整数。"
+
+msgid "Cannot specify a single name when adding multiple computers."
+msgstr "添加多台电脑时不能指定单个名称。"
+
+msgid "Computer name cannot be empty."
+msgstr "电脑名称不能为空。"
+
+msgid "Computer player not found."
+msgstr "未找到该电脑玩家。"
+
+msgid "Only computer players can be removed."
+msgstr "只能移除电脑玩家。"
+
+msgid "There are no computer players in this room."
+msgstr "此房间中没有电脑玩家。"
+
+msgid "You already have a playable card."
+msgstr "你手中已有可打出的牌。"
+
+msgid "You can only draw one card per turn."
+msgstr "每回合只能摸一张牌。"
+
+msgid "Passing turns is disabled by the game rules."
+msgstr "游戏规则已禁用过牌。"
+
+msgid "You must play a draw card or draw {count} card."
+msgid_plural "You must play a draw card or draw {count} cards."
+msgstr[0] "你必须打出一张罚摸牌，或摸 {count} 张牌。"
+
+msgid "<b>Cards on table:</b> {count}"
+msgstr "<b>桌面牌数：</b>{count}"
+
+msgid "Queued draw: +{count}"
+msgstr "待摸牌数：+{count}"
+
+msgid "Queued draw: +{count} ({card})"
+msgstr "待摸牌数：+{count}（{card}）"
+
+msgid "<b>Last card:</b>"
+msgstr "<b>上一张牌：</b>"
+
+msgid "<b>Your cards:</b>"
+msgstr "<b>你的手牌：</b>"
+
+msgid "Cards: {count}"
+msgstr "手牌：{count}"
+
+msgid "<b>{name}</b> is thinking"
+msgstr "<b>{name}</b> 正在思考"
+
+msgid "Thinking"
+msgstr "思考中"
+
+msgid "Draw a card"
+msgstr "摸一张牌"
+
+msgid "Draw {count} card"
+msgid_plural "Draw {count} cards"
+msgstr[0] "摸 {count} 张牌"
+
+msgid "Pass"
+msgstr "过牌"
+
+msgid "Waiting for <b>{name}</b>"
+msgstr "正在等待 <b>{name}</b>"
+
+msgid "Waiting for move"
+msgstr "等待出牌"
+
+msgid "Choose color"
+msgstr "选择颜色"
+
+msgid "You played a wildcard. Which color do you choose?"
+msgstr "你打出了万能牌。请选择一种颜色："
+
+msgid "Blue"
+msgstr "蓝色"
+
+msgid "Red"
+msgstr "红色"
+
+msgid "Green"
+msgstr "绿色"
+
+msgid "Yellow"
+msgstr "黄色"
+
+msgid "Wildcard"
+msgstr "万能牌"
+
+msgid "Reverse"
+msgstr "反转"
+
+msgid "Skip"
+msgstr "跳过"
+
+msgid "Game started! Your turn."
+msgstr "游戏开始！轮到你了。"
+
+msgid "Game started! Turn: {name}"
+msgstr "游戏开始！当前回合：{name}"
+
+msgid "You played {card}"
+msgstr "你打出了 {card}"
+
+msgid "{actor} played {card}"
+msgstr "{actor} 打出了 {card}"
+
+msgid "You drew a card"
+msgstr "你摸了一张牌"
+
+msgid "{actor} drew a card"
+msgstr "{actor} 摸了一张牌"
+
+msgid "You drew {count} card"
+msgid_plural "You drew {count} cards"
+msgstr[0] "你摸了 {count} 张牌"
+
+msgid "{actor} drew {count} card"
+msgid_plural "{actor} drew {count} cards"
+msgstr[0] "{actor} 摸了 {count} 张牌"
+
+msgid "You passed"
+msgstr "你过牌了"
+
+msgid "{actor} passed"
+msgstr "{actor} 过牌了"
+
+msgid "You chose {color}"
+msgstr "你选择了{color}"
+
+msgid "{actor} chose {color}"
+msgstr "{actor} 选择了{color}"
+
+msgid "You played +4 ({color}) — +{count} cards for {target}!"
+msgstr "你打出了 +4（{color}）— {target} 需摸 {count} 张牌！"
+
+msgid "{actor} played +4 ({color}) — +{count} cards for you!"
+msgstr "{actor} 打出了 +4（{color}）— 你需摸 {count} 张牌！"
+
+msgid "{actor} played +4 ({color}) — +{count} cards for {target}!"
+msgstr "{actor} 打出了 +4（{color}）— {target} 需摸 {count} 张牌！"
+
+msgid "You played +4 — +{count} cards for {target}!"
+msgstr "你打出了 +4 — {target} 需摸 {count} 张牌！"
+
+msgid "{actor} played +4 — +{count} cards for you!"
+msgstr "{actor} 打出了 +4 — 你需摸 {count} 张牌！"
+
+msgid "{actor} played +4 — +{count} cards for {target}!"
+msgstr "{actor} 打出了 +4 — {target} 需摸 {count} 张牌！"
+
+msgid "You stacked {stacks} × +4 ({color}) — +{count} cards for {target}!"
+msgstr "你叠出了 {stacks} × +4（{color}）— {target} 需摸 {count} 张牌！"
+
+msgid "{actor} stacked {stacks} × +4 ({color}) — +{count} cards for you!"
+msgstr "{actor} 叠出了 {stacks} × +4（{color}）— 你需摸 {count} 张牌！"
+
+msgid "{actor} stacked {stacks} × +4 ({color}) — +{count} cards for {target}!"
+msgstr "{actor} 叠出了 {stacks} × +4（{color}）— {target} 需摸 {count} 张牌！"
+
+msgid "You stacked {stacks} × +4 — +{count} cards for {target}!"
+msgstr "你叠出了 {stacks} × +4 — {target} 需摸 {count} 张牌！"
+
+msgid "{actor} stacked {stacks} × +4 — +{count} cards for you!"
+msgstr "{actor} 叠出了 {stacks} × +4 — 你需摸 {count} 张牌！"
+
+msgid "{actor} stacked {stacks} × +4 — +{count} cards for {target}!"
+msgstr "{actor} 叠出了 {stacks} × +4 — {target} 需摸 {count} 张牌！"
+
+msgid "You played +4 ({color}) — +{pending} queued!"
+msgstr "你打出了 +4（{color}）— 已累积 +{pending}！"
+
+msgid "{actor} played +4 ({color}) — +{pending} queued!"
+msgstr "{actor} 打出了 +4（{color}）— 已累积 +{pending}！"
+
+msgid "You played +4 — +{pending} queued!"
+msgstr "你打出了 +4 — 已累积 +{pending}！"
+
+msgid "{actor} played +4 — +{pending} queued!"
+msgstr "{actor} 打出了 +4 — 已累积 +{pending}！"
+
+msgid "You stacked {stacks} × +4 ({color}) — +{pending} queued!"
+msgstr "你叠出了 {stacks} × +4（{color}）— 已累积 +{pending}！"
+
+msgid "{actor} stacked {stacks} × +4 ({color}) — +{pending} queued!"
+msgstr "{actor} 叠出了 {stacks} × +4（{color}）— 已累积 +{pending}！"
+
+msgid "You stacked {stacks} × +4 — +{pending} queued!"
+msgstr "你叠出了 {stacks} × +4 — 已累积 +{pending}！"
+
+msgid "{actor} stacked {stacks} × +4 — +{pending} queued!"
+msgstr "{actor} 叠出了 {stacks} × +4 — 已累积 +{pending}！"
+
+msgid "You played +4 ({color}) — penalty cancelled!"
+msgstr "你打出了 +4（{color}）— 罚摸已取消！"
+
+msgid "{actor} played +4 ({color}) — penalty cancelled!"
+msgstr "{actor} 打出了 +4（{color}）— 罚摸已取消！"
+
+msgid "You played +4 — penalty cancelled!"
+msgstr "你打出了 +4 — 罚摸已取消！"
+
+msgid "{actor} played +4 — penalty cancelled!"
+msgstr "{actor} 打出了 +4 — 罚摸已取消！"
+
+msgid "You stacked {stacks} × +4 ({color}) — penalty cancelled!"
+msgstr "你叠出了 {stacks} × +4（{color}）— 罚摸已取消！"
+
+msgid "{actor} stacked {stacks} × +4 ({color}) — penalty cancelled!"
+msgstr "{actor} 叠出了 {stacks} × +4（{color}）— 罚摸已取消！"
+
+msgid "You stacked {stacks} × +4 — penalty cancelled!"
+msgstr "你叠出了 {stacks} × +4 — 罚摸已取消！"
+
+msgid "{actor} stacked {stacks} × +4 — penalty cancelled!"
+msgstr "{actor} 叠出了 {stacks} × +4 — 罚摸已取消！"
+
+msgid "You stacked {stacks} × +2 — +{count} cards for {target}!"
+msgstr "你叠出了 {stacks} × +2 — {target} 需摸 {count} 张牌！"
+
+msgid "{actor} stacked {stacks} × +2 — +{count} cards for you!"
+msgstr "{actor} 叠出了 {stacks} × +2 — 你需摸 {count} 张牌！"
+
+msgid "{actor} stacked {stacks} × +2 — +{count} cards for {target}!"
+msgstr "{actor} 叠出了 {stacks} × +2 — {target} 需摸 {count} 张牌！"
+
+msgid "You played +2 — +{count} cards for {target}!"
+msgstr "你打出了 +2 — {target} 需摸 {count} 张牌！"
+
+msgid "{actor} played +2 — +{count} cards for you!"
+msgstr "{actor} 打出了 +2 — 你需摸 {count} 张牌！"
+
+msgid "{actor} played +2 — +{count} cards for {target}!"
+msgstr "{actor} 打出了 +2 — {target} 需摸 {count} 张牌！"
+
+msgid "You stacked {stacks} × +2 — +{pending} queued!"
+msgstr "你叠出了 {stacks} × +2 — 已累积 +{pending}！"
+
+msgid "{actor} stacked {stacks} × +2 — +{pending} queued!"
+msgstr "{actor} 叠出了 {stacks} × +2 — 已累积 +{pending}！"
+
+msgid "You played +2 — +{pending} queued!"
+msgstr "你打出了 +2 — 已累积 +{pending}！"
+
+msgid "{actor} played +2 — +{pending} queued!"
+msgstr "{actor} 打出了 +2 — 已累积 +{pending}！"
+
+msgid "You stacked {stacks} × +2 — penalty cancelled!"
+msgstr "你叠出了 {stacks} × +2 — 罚摸已取消！"
+
+msgid "{actor} stacked {stacks} × +2 — penalty cancelled!"
+msgstr "{actor} 叠出了 {stacks} × +2 — 罚摸已取消！"
+
+msgid "You played +2 — penalty cancelled!"
+msgstr "你打出了 +2 — 罚摸已取消！"
+
+msgid "{actor} played +2 — penalty cancelled!"
+msgstr "{actor} 打出了 +2 — 罚摸已取消！"
+
+msgid "You stacked {stacks} × Skip — {target} blocked!"
+msgstr "你叠出了 {stacks} × 跳过 — {target} 被跳过！"
+
+msgid "{actor} stacked {stacks} × Skip — you are blocked!"
+msgstr "{actor} 叠出了 {stacks} × 跳过 — 你被跳过了！"
+
+msgid "{actor} stacked {stacks} × Skip — {target} blocked!"
+msgstr "{actor} 叠出了 {stacks} × 跳过 — {target} 被跳过！"
+
+msgid "You played Skip — {target} blocked!"
+msgstr "你打出了跳过 — {target} 被跳过！"
+
+msgid "{actor} played Skip — you are blocked!"
+msgstr "{actor} 打出了跳过 — 你被跳过了！"
+
+msgid "{actor} played Skip — {target} blocked!"
+msgstr "{actor} 打出了跳过 — {target} 被跳过！"
+
+msgid "You stacked {stacks} × Reverse — {target} blocked!"
+msgstr "你叠出了 {stacks} × 反转 — {target} 被跳过！"
+
+msgid "{actor} stacked {stacks} × Reverse — you are blocked!"
+msgstr "{actor} 叠出了 {stacks} × 反转 — 你被跳过了！"
+
+msgid "{actor} stacked {stacks} × Reverse — {target} blocked!"
+msgstr "{actor} 叠出了 {stacks} × 反转 — {target} 被跳过！"
+
+msgid "You reversed the turn — extra turn for you!"
+msgstr "你反转了顺序 — 获得额外回合！"
+
+msgid "{actor} reversed the turn — extra turn for {actor}!"
+msgstr "{actor} 反转了顺序 — {actor} 获得额外回合！"
+
+msgid "You stacked {stacks} × Reverse — turn order reversed!"
+msgstr "你叠出了 {stacks} × 反转 — 出牌顺序已反转！"
+
+msgid "{actor} stacked {stacks} × Reverse — turn order reversed!"
+msgstr "{actor} 叠出了 {stacks} × 反转 — 出牌顺序已反转！"
+
+msgid "You reversed the turn order!"
+msgstr "你反转了出牌顺序！"
+
+msgid "{actor} reversed the turn order!"
+msgstr "{actor} 反转了出牌顺序！"
+
+msgid "You stacked {stacks} card ({card} ×{stacks})!"
+msgid_plural "You stacked {stacks} cards ({card} ×{stacks})!"
+msgstr[0] "你叠出了 {stacks} 张牌（{card} ×{stacks}）！"
+
+msgid "{actor} stacked {stacks} card ({card} ×{stacks})!"
+msgid_plural "{actor} stacked {stacks} cards ({card} ×{stacks})!"
+msgstr[0] "{actor} 叠出了 {stacks} 张牌（{card} ×{stacks}）！"
+
+msgid "You played Wildcard and chose {color}"
+msgstr "你打出了万能牌并选择了{color}"
+
+msgid "{actor} played Wildcard and chose {color}"
+msgstr "{actor} 打出了万能牌并选择了{color}"
+
+msgid "You played Wildcard"
+msgstr "你打出了万能牌"
+
+msgid "{actor} played Wildcard"
+msgstr "{actor} 打出了万能牌"
+
+msgid "You played Wildcard — choose a color"
+msgstr "你打出了万能牌 — 请选择一种颜色"
+
+msgid "{actor} played Wildcard — choose a color"
+msgstr "{actor} 打出了万能牌 — 请选择一种颜色"
+
+msgid "You stacked {stacks} × Wildcard and chose {color}"
+msgstr "你叠出了 {stacks} × 万能牌并选择了{color}"
+
+msgid "{actor} stacked {stacks} × Wildcard and chose {color}"
+msgstr "{actor} 叠出了 {stacks} × 万能牌并选择了{color}"
+
+msgid "You stacked {stacks} × Wildcard — choose a color"
+msgstr "你叠出了 {stacks} × 万能牌 — 请选择一种颜色"
+
+msgid "{actor} stacked {stacks} × Wildcard — choose a color"
+msgstr "{actor} 叠出了 {stacks} × 万能牌 — 请选择一种颜色"
+
+msgid "You stacked {stacks} × Wildcard!"
+msgstr "你叠出了 {stacks} × 万能牌！"
+
+msgid "{actor} stacked {stacks} × Wildcard!"
+msgstr "{actor} 叠出了 {stacks} × 万能牌！"
+
+msgid "Error while playing card: {error}"
+msgstr "出牌时出错：{error}"
+
+msgid "Error during computer move: {error}"
+msgstr "电脑操作时出错：{error}"
+
+msgid "You won!"
+msgstr "你赢了！"
+
+msgid "You lost"
+msgstr "你输了"
+
+msgid "Congratulations! You cleared your hand first."
+msgstr "恭喜！你率先出完了所有手牌。"
+
+msgid "{name} won the game."
+msgstr "{name} 赢得了本局游戏。"
+
+msgid "Duration"
+msgstr "用时"
+
+msgid "Turns"
+msgstr "回合数"
+
+msgid "Cards played"
+msgstr "打出牌数"
+
+msgid "Standings"
+msgstr "排名"
+
+msgid "Winner"
+msgstr "胜者"
+
+msgid "1st"
+msgstr "第1名"
+
+msgid "2nd"
+msgstr "第2名"
+
+msgid "3rd"
+msgstr "第3名"
+
+msgid "{rank}st"
+msgstr "第{rank}名"
+
+msgid "{rank}nd"
+msgstr "第{rank}名"
+
+msgid "{rank}rd"
+msgstr "第{rank}名"
+
+msgid "{rank}th"
+msgstr "第{rank}名"
+
+msgid "Cards remaining: {count}"
+msgstr "剩余手牌：{count}"
+
+msgid "Game Statistics"
+msgstr "游戏统计"
+
+msgid "Cards on table"
+msgstr "桌面牌数"
+
+msgid "Cards played by you"
+msgstr "你打出的牌"
+
+msgid "Cards drawn by you"
+msgstr "你摸的牌"
+
+msgid "Card stacks"
+msgstr "叠牌次数"
+
+msgid "Special cards played"
+msgstr "打出的特殊牌"
+
+msgid "Penalty cards dealt (+2/+4)"
+msgstr "发出的罚摸牌 (+2/+4)"
+
+msgid "Launch a separate application instance"
+msgstr "启动独立的应用实例"
+
+msgid "An error occurred during CSS loading: {error}"
+msgstr "加载 CSS 时出错：{error}"
+
+msgid "Main Menu"
+msgstr "主菜单"
+
+msgid "Keyboard shortcuts"
+msgstr "键盘快捷键"
+
+msgid "General"
+msgstr "常规"
+
+msgid "Open main menu"
+msgstr "打开主菜单"
+
+msgid "Close window"
+msgstr "关闭窗口"
+
+msgid "Quit"
+msgstr "退出"
+
+msgid "Navigation"
+msgstr "导航"
+
+msgid "Start game / Confirm"
+msgstr "开始游戏 / 确认"
+
+msgid "Go back"
+msgstr "返回"
+
+msgid "Leave game or lobby"
+msgstr "离开游戏或大厅"
+
+msgid "Gameplay"
+msgstr "游玩"
+
+msgid "Play card 1–9"
+msgstr "打出第 1–9 张牌"
+
+msgid "Pass turn"
+msgstr "过牌"
+
+msgid "Choose wildcard color"
+msgstr "选择万能牌颜色"
+
+msgid "Toggle or focus chat"
+msgstr "切换或聚焦聊天框"
+
+msgid "Open room rules"
+msgstr "打开房间规则"
+
+msgid "Check for Updates"
+msgstr "检查更新"
+
+msgid "Automatic Update Checks"
+msgstr "自动检查更新"
+
+msgid "Update"
+msgstr "更新"
+
+msgid "Software Update"
+msgstr "软件更新"
+
+msgid "Update Available"
+msgstr "有可用更新"
+
+msgid "Stacks {version} is available"
+msgstr "Stacks {version} 现已推出"
+
+msgid "Stacks {new_version} is available (you have {current_version})."
+msgstr "Stacks {new_version} 现已推出（当前版本为 {current_version}）。"
+
+msgid "What's New"
+msgstr "更新内容"
+
+msgid "Automatic installation is only available for installed Windows builds. Open the release page to download the update manually."
+msgstr "自动安装仅适用于通过安装程序安装的 Windows 版本。请打开发布页面手动下载更新。"
+
+msgid "Skip This Version"
+msgstr "跳过此版本"
+
+msgid "Later"
+msgstr "稍后"
+
+msgid "Download and Install"
+msgstr "下载并安装"
+
+msgid "Open Release Page"
+msgstr "打开发布页面"
+
+msgid "Downloading update..."
+msgstr "正在下载更新..."
+
+msgid "Downloading update... {downloaded} / {total}"
+msgstr "正在下载更新... {downloaded} / {total}"
+
+msgid "Cancelling download..."
+msgstr "正在取消下载..."
+
+msgid "Download cancelled."
+msgstr "下载已取消。"
+
+msgid "Starting installer..."
+msgstr "正在启动安装程序..."
+
+msgid "No Updates Available"
+msgstr "暂无可用更新"
+
+msgid "You are already running the latest version of Stacks ({version})."
+msgstr "你已在运行最新版本的 Stacks（{version}）。"
+
+msgid "Update Check Failed"
+msgstr "检查更新失败"
+
+msgid "Could not check for updates."
+msgstr "无法检查更新。"
+
+msgid "Could not check for updates: {error}"
+msgstr "无法检查更新：{error}"
+
+msgid "GitHub API rate limit exceeded. Please try again later."
+msgstr "已超出 GitHub API 请求速率限制，请稍后再试。"
+
+msgid "Update server returned HTTP {code}."
+msgstr "更新服务器返回了 HTTP {code}。"
+
+msgid "Update server returned invalid data."
+msgstr "更新服务器返回了无效数据。"
+
+msgid "No Windows installer was found for this release."
+msgstr "未找到此版本的 Windows 安装程序。"
+
+msgid "Refusing to download update from an untrusted address."
+msgstr "拒绝从不受信任的地址下载更新。"
+
+msgid "Update download redirected to an untrusted address."
+msgstr "更新下载被重定向至不受信任的地址。"
+
+msgid "Downloaded file checksum does not match. The update was aborted."
+msgstr "下载文件的校验和不匹配，更新已中止。"
+
+msgid "Downloaded installer file could not be found."
+msgstr "找不到已下载的安装程序文件。"
+
+msgid "Failed to launch the installer: {error}"
+msgstr "无法启动安装程序：{error}"
+
+msgid "Keep turn after draw penalty"
+msgstr "罚摸后保留回合"
+
+msgid "Allow playing a card right after being forced to draw +2 or +4"
+msgstr "在被迫因 +2 或 +4 摸牌后仍允许立即出牌"
+
+msgid "Skip card queuing"
+msgstr "跳过牌累积"
+
+msgid "Chain Skip cards onto the next player instead of blocking immediately"
+msgstr "将跳过牌累积传递给下一位玩家，而不是立即跳过"
+
+msgid "Stack skips on one player"
+msgstr "跳过回合叠加给同一玩家"
+
+msgid "Block the target player for multiple turns when Skip cards are stacked or queued"
+msgstr "叠出或累积跳过牌时，使目标玩家连续跳过多个回合"
+
+msgid "Stack skips across players"
+msgstr "跳过效果顺延给多位玩家"
+
+msgid "Skip multiple consecutive players for one turn each when Skip cards are stacked or queued"
+msgstr "叠出或累积跳过牌时，依次跳过多位玩家的各一个回合"
+
+msgid "You must play a skip card or pass to accept the skip."
+msgstr "你必须打出一张跳过牌，或选择过牌以接受跳过。"
+
+msgid "Rules 'skip_multiple_turns' and 'skip_multiple_players' cannot both be enabled."
+msgstr "不能同时启用“跳过回合叠加给同一玩家”和“跳过效果顺延给多位玩家”规则。"
+
+msgid "Queued skip: {count} turn"
+msgid_plural "Queued skips: {count} turns"
+msgstr[0] "待跳过：{count} 回合"
+
+msgid "Queued skip: {count} player"
+msgid_plural "Queued skips: {count} players"
+msgstr[0] "待跳过：{count} 位玩家"
+
+msgid "Queued skip: {count}"
+msgid_plural "Queued skips: {count}"
+msgstr[0] "待跳过：{count}"
+
+msgid "Accept skip"
+msgstr "接受跳过"
+
+msgid "Accept skip ({count} turn)"
+msgid_plural "Accept skip ({count} turns)"
+msgstr[0] "接受跳过（{count} 回合）"
+
+msgid "Blocked for {count} turn"
+msgid_plural "Blocked for {count} turns"
+msgstr[0] "被跳过 {count} 回合"
+
+msgid "You were skipped"
+msgstr "你被跳过了"
+
+msgid "{actor} was skipped"
+msgstr "{actor} 被跳过了"
+
+msgid "You were skipped for {count} turn"
+msgid_plural "You were skipped for {count} turns"
+msgstr[0] "你被跳过了 {count} 回合"
+
+msgid "{actor} was skipped for {count} turn"
+msgid_plural "{actor} was skipped for {count} turns"
+msgstr[0] "{actor} 被跳过了 {count} 回合"
+
+msgid "{count} turn was skipped starting with you"
+msgid_plural "{count} turns were skipped starting with you"
+msgstr[0] "从你开始共跳过了 {count} 回合"
+
+msgid "{count} turn was skipped starting with {actor}"
+msgid_plural "{count} turns were skipped starting with {actor}"
+msgstr[0] "从 {actor} 开始共跳过了 {count} 回合"
+
+msgid "You stacked {stacks} × Skip — {pending} queued!"
+msgstr "你叠出了 {stacks} × 跳过 — 已累积 {pending}！"
+
+msgid "{actor} stacked {stacks} × Skip — {pending} queued!"
+msgstr "{actor} 叠出了 {stacks} × 跳过 — 已累积 {pending}！"
+
+msgid "You played Skip — {pending} queued!"
+msgstr "你打出了跳过 — 已累积 {pending}！"
+
+msgid "{actor} played Skip — {pending} queued!"
+msgstr "{actor} 打出了跳过 — 已累积 {pending}！"
+
+msgid "You stacked {stacks} × Skip — skip cancelled!"
+msgstr "你叠出了 {stacks} × 跳过 — 跳过已取消！"
+
+msgid "{actor} stacked {stacks} × Skip — skip cancelled!"
+msgstr "{actor} 叠出了 {stacks} × 跳过 — 跳过已取消！"
+
+msgid "You played Skip — skip cancelled!"
+msgstr "你打出了跳过 — 跳过已取消！"
+
+msgid "{actor} played Skip — skip cancelled!"
+msgstr "{actor} 打出了跳过 — 跳过已取消！"
+
+msgid "You stacked {stacks} × Skip — {target} blocked for {turns} turn!"
+msgid_plural "You stacked {stacks} × Skip — {target} blocked for {turns} turns!"
+msgstr[0] "你叠出了 {stacks} × 跳过 — {target} 被跳过 {turns} 回合！"
+
+msgid "{actor} stacked {stacks} × Skip — you are blocked for {turns} turn!"
+msgid_plural "{actor} stacked {stacks} × Skip — you are blocked for {turns} turns!"
+msgstr[0] "{actor} 叠出了 {stacks} × 跳过 — 你被跳过 {turns} 回合！"
+
+msgid "{actor} stacked {stacks} × Skip — {target} blocked for {turns} turn!"
+msgid_plural "{actor} stacked {stacks} × Skip — {target} blocked for {turns} turns!"
+msgstr[0] "{actor} 叠出了 {stacks} × 跳过 — {target} 被跳过 {turns} 回合！"
+
+msgid "You stacked {stacks} × Skip — {turns} turn skipped!"
+msgid_plural "You stacked {stacks} × Skip — {turns} turns skipped!"
+msgstr[0] "你叠出了 {stacks} × 跳过 — 跳过 {turns} 回合！"
+
+msgid "{actor} stacked {stacks} × Skip — {turns} turn skipped!"
+msgid_plural "{actor} stacked {stacks} × Skip — {turns} turns skipped!"
+msgstr[0] "{actor} 叠出了 {stacks} × 跳过 — 跳过 {turns} 回合！"
+
+msgid "Preferences"
+msgstr "首选项"
+
+msgid "Slow"
+msgstr "慢"
+
+msgid "Normal"
+msgstr "正常"
+
+msgid "Fast"
+msgstr "快"
+
+msgid "Instant"
+msgstr "立即"
+
+msgid "Computer turn speed"
+msgstr "电脑出牌速度"
+
+msgid "Delay between computer moves in singleplayer"
+msgstr "单人游戏中电脑操作之间的延迟"
+
+msgid "Sort cards in hand"
+msgstr "整理手牌"
+
+msgid "Automatically sort your cards by color and value, with playable cards first"
+msgstr "按颜色和数值自动排列手牌，并将可打出的牌排在前面"
+
+msgid "Appearance"
+msgstr "外观"
+
+msgid "Tabletop background"
+msgstr "牌桌背景"
+
+msgid "Show the textured card table background and active card halo"
+msgstr "显示质感牌桌背景和当前卡牌光晕"
+
+msgid "Accessibility"
+msgstr "辅助功能"
+
+msgid "Colorblind mode"
+msgstr "色盲模式"
+
+msgid "Use a colorblind-friendly palette and show color symbols and names on cards"
+msgstr "使用色盲友好配色，并在牌面上显示颜色符号和名称"
+
+msgid "Reduce animations"
+msgstr "减少动画"
+
+msgid "Disable card flight, motion effects, and pulsing animations"
+msgstr "禁用出牌飞行、动态效果和脉冲动画"
+
+msgid "Updates"
+msgstr "更新"
+
+msgid "Automatically check for new versions on startup"
+msgstr "启动时自动检查新版本"
+
+msgid "How to play"
+msgstr "玩法说明"
+
+msgid "How to Play"
+msgstr "玩法说明"
+
+msgid "Objective"
+msgstr "游戏目标"
+
+msgid "Be the first player to play all the cards from your hand. Each player starts with 7 cards by default. On your turn, play a matching card onto the pile or draw from the deck."
+msgstr "率先打完所有手牌。默认情况下每位玩家开局持有 7 张牌。轮到你时，向牌堆打出一张匹配的牌，或从牌库摸牌。"
+
+msgid "Examples"
+msgstr "示例"
+
+msgid "Matching Color or Number"
+msgstr "匹配颜色或数字"
+
+msgid "On the table"
+msgstr "桌面上"
+
+msgid "Playable cards"
+msgstr "可打出的牌"
+
+msgid "Same color"
+msgstr "相同颜色"
+
+msgid "Same number"
+msgstr "相同数字"
+
+msgid "Anytime"
+msgstr "随时可用"
+
+msgid "Match the top card's color or value, or play a Wildcard. If you have no playable card, draw from the deck."
+msgstr "匹配顶牌的颜色或数值，或打出万能牌。如果没有可打出的牌，请从牌库摸牌。"
+
+msgid "Stacking Identical Values"
+msgstr "叠加相同数值"
+
+msgid "In your hand"
+msgstr "你的手牌"
+
+msgid "Played together"
+msgstr "一起打出"
+
+msgid "With Card stacking enabled (on by default), playing one card automatically drops all other cards of the same value from your hand at once."
+msgstr "启用“叠牌”规则（默认开启）时，打出一张牌会自动将手中所有相同数值的牌一并打出。"
+
+msgid "Chaining Draw Penalties"
+msgstr "累积罚摸惩罚"
+
+msgid "Next player draws 4"
+msgstr "下家摸 4 张"
+
+msgid "When Draw card queuing is enabled in Game Settings, you can pass a +2 or +4 penalty to the next player by playing a matching draw card instead of drawing."
+msgstr "在游戏设置中启用“罚摸牌累积”时，你可以打出相应的罚摸牌，将 +2 或 +4 的惩罚传递给下一位玩家，而无需自己摸牌。"
+
+msgid "Cards"
+msgstr "卡牌介绍"
+
+msgid "Number Cards (0–9)"
+msgstr "数字牌 (0–9)"
+
+msgid "Standard cards in four colors. Play one matching the active color or number."
+msgstr "四种颜色的标准牌。打出与当前颜色或数字相匹配的牌。"
+
+msgid "Skips the next player's turn. With Skip card queuing enabled, players can chain Skip cards onto the next player instead of being blocked immediately."
+msgstr "跳过下一位玩家的回合。启用“跳过牌累积”时，玩家可以将跳过牌累积传递给下一位玩家，而不会被立即跳过。"
+
+msgid "Reverses the direction of play. In a two-player game, it acts like a Skip and gives you another turn immediately."
+msgstr "反转出牌方向。在双人游戏中，它的效果等同于跳过，使你立即获得额外一回合。"
+
+msgid "Draw Two (+2)"
+msgstr "摸两张 (+2)"
+
+msgid "Forces the next player to draw 2 cards. Can also be stacked or chained when enabled in Game Settings."
+msgstr "迫使下一位玩家摸 2 张牌。在游戏设置中启用相应规则后，也可叠出或累积传递。"
+
+msgid "Can be played on any card. Lets you choose the next active color."
+msgstr "可在任意牌上打出，并允许你指定接下来的有效颜色。"
+
+msgid "Wild Draw Four (+4)"
+msgstr "万能摸四 (+4)"
+
+msgid "Can be played on any card. Forces the next player to draw 4 cards and lets you choose the next active color."
+msgstr "可在任意牌上打出。迫使下一位玩家摸 4 张牌，并允许你指定接下来的有效颜色。"
+
+msgid "Tips & Controls"
+msgstr "提示与操作"
+
+msgid "Customizable Rules"
+msgstr "自定义规则"
+
+msgid "Before starting a match or creating a room, customize starting cards, stacking, draw and skip queuing, drawing until playable, and passing."
+msgstr "在开始对局或创建房间前，你可以自定义起始手牌、叠牌、罚摸与跳过累积、摸到可出为止以及过牌等规则。"
+
+msgid "Keyboard Shortcuts"
+msgstr "键盘快捷键"
+
+msgid "Press 1–9 to play a card, D to draw, P to pass, and 1–4 to pick a wildcard color. Press Ctrl+? anytime to view all shortcuts."
+msgstr "按 1–9 打出对应手牌，按 D 摸牌，按 P 过牌，按 1–4 选择万能牌颜色。随时按 Ctrl+? 可查看全部快捷键。"
+
+msgid "Game rules"
+msgstr "游戏规则"
+
+msgid "Customize stacking, penalties, skips, and drawing"
+msgstr "自定义叠牌、罚摸、跳过和摸牌规则"
+
+msgid "Turn direction: clockwise (left to right)"
+msgstr "出牌方向：顺时针（从左到右）"
+
+msgid "Turn direction: counter-clockwise (right to left)"
+msgstr "出牌方向：逆时针（从右到左）"
+
+msgid "Last card!"
+msgstr "最后一张牌！"
+
+msgid "Easy"
+msgstr "简单"
+
+msgid "Medium"
+msgstr "中等"
+
+msgid "Hard"
+msgstr "困难"
+
+msgid "AI difficulty"
+msgstr "AI 难度"
+
+msgid "How smart the computer opponents play"
+msgstr "电脑对手的出牌策略水平"
+
+msgid "AI difficulty: {difficulty}"
+msgstr "AI 难度：{difficulty}"
+
+msgid "Computer ({difficulty})"
+msgstr "电脑（{difficulty}）"
+
+msgid "Custom…"
+msgstr "自定义…"
+
+msgid "Choose AI difficulty or custom options"
+msgstr "选择 AI 难度或自定义选项"
+
+msgid "Enter an optional custom name for one computer, or choose how many computers to add and their AI difficulty."
+msgstr "为一台电脑输入可选的自定义名称，或选择要添加的电脑数量及其 AI 难度。"
+
+msgid "Invalid AI difficulty. Choose Easy, Medium, or Hard."
+msgstr "无效的 AI 难度。请选择简单、中等或困难。"
+
+msgid "All"
+msgstr "全部"
+
+msgid "Plays"
+msgstr "出牌"
+
+msgid "Draws"
+msgstr "摸牌"
+
+msgid "Special"
+msgstr "特殊牌"
+
+msgid "Move History"
+msgstr "操作历史"
+
+msgid "Card Pile"
+msgstr "牌堆"
+
+msgid "Newest card on top to starting card"
+msgstr "从顶部最新打出的牌到开局第一张牌"
+
+msgid "No cards on table yet."
+msgstr "桌面上还没有牌。"
+
+msgid "Showing newest first (click for oldest first)"
+msgstr "当前按最新优先显示（点击切换为最早优先）"
+
+msgid "Showing oldest first (click for newest first)"
+msgstr "当前按最早优先显示（点击切换为最新优先）"
+
+msgid "No moves recorded yet."
+msgstr "暂无操作记录。"
+
+msgid "No moves match the selected filter."
+msgstr "没有符合所选筛选条件的操作。"
+
+msgid "Winning move"
+msgstr "制胜一手"
+
+msgid "{count} card"
+msgid_plural "{count} cards"
+msgstr[0] "{count} 张牌"
+
+msgid "Top"
+msgstr "顶部"
+
+msgid "Start"
+msgstr "起始"
+
+msgid "History"
+msgstr "历史"
+
+msgid "Pile"
+msgstr "牌堆"
+
+msgid "History ({count})"
+msgstr "历史 ({count})"
+
+msgid "Pile ({count})"
+msgstr "牌堆 ({count})"
+
+msgid "Close"
+msgstr "关闭"
+
+msgid "Match Replay"
+msgstr "对局回顾"
+
+msgid "View move history"
+msgstr "查看操作历史"
+
+msgid "View card pile"
+msgstr "查看牌堆"
+
+msgid "Move History & Card Pile"
+msgstr "操作历史与牌堆"
+
+msgid "Toggle move history & card pile"
+msgstr "切换操作历史与牌堆"
+
+msgid "{count} move"
+msgid_plural "{count} moves"
+msgstr[0] "{count} 步"
+
+msgid "{count} card on table"
+msgid_plural "{count} cards on table"
+msgstr[0] "桌面上有 {count} 张牌"
+
+msgid "Server Version Mismatch"
+msgstr "服务器版本不匹配"
+
+msgid "The server you are trying to connect to is running a different version than the one assigned to this release of Stacks. The game may behave unexpectedly."
+msgstr "你尝试连接的服务器运行的版本与此 Stacks 发行版所对应的版本不一致，游戏可能出现异常。"
+
+msgid "Connect Anyway"
+msgstr "仍然连接"
+
+msgid "Lost connection to the server"
+msgstr "与服务器的连接已断开"
+
+msgid "Reconnected to the server"
+msgstr "已重新连接到服务器"

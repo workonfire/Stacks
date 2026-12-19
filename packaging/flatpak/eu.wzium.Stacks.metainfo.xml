@@ -6,10 +6,15 @@
 
   <name>Stacks</name>
   <summary>Match colors and numbers in a fast-paced card game</summary>
+  <summary xml:lang="cs">Karetní hra s přiřazováním barev a čísel</summary>
   <summary xml:lang="de">Kartenspiel mit Farb- und Zahlenzuordnung</summary>
   <summary xml:lang="es">Juego de cartas de emparejar colores y números</summary>
+  <summary xml:lang="fr">Jeu de cartes d'association de couleurs et de chiffres</summary>
+  <summary xml:lang="it">Gioco di carte di abbinamento colori e numeri</summary>
+  <summary xml:lang="ja">色と数字を合わせるカードゲーム</summary>
   <summary xml:lang="pl">Gra karciana polegająca na dopasowywaniu kolorów i liczb</summary>
   <summary xml:lang="ru">Карточная игра на подбор цветов и чисел</summary>
+  <summary xml:lang="zh-CN">颜色与数字配对纸牌游戏</summary>
 
   <developer id="eu.wzium">
     <name>workonfire</name>

@@ -1,0 +1,1394 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Stacks\n"
+"PO-Revision-Date: 2026-12-19 15:00+0100\n"
+"Last-Translator: Stacks Contributors\n"
+"Language-Team: Italian\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Stacks"
+msgstr "Stacks"
+
+msgid "Welcome to Stacks!"
+msgstr "Benvenuto in Stacks!"
+
+msgid "Singleplayer"
+msgstr "Giocatore singolo"
+
+msgid "Multiplayer"
+msgstr "Multigiocatore"
+
+msgid "Configure your game settings"
+msgstr "Configura le impostazioni di gioco"
+
+msgid "Game Settings"
+msgstr "Impostazioni di gioco"
+
+msgid "Configure how the game starts"
+msgstr "Configura come inizia la partita"
+
+msgid "Create New Room"
+msgstr "Crea nuova stanza"
+
+msgid "Configure game rules for the new room"
+msgstr "Configura le regole di gioco per la nuova stanza"
+
+msgid "Configure game rules for #{room}"
+msgstr "Configura le regole di gioco per #{room}"
+
+msgid "Choose the rules that will apply in this room"
+msgstr "Scegli le regole da applicare in questa stanza"
+
+msgid "Create Room"
+msgstr "Crea stanza"
+
+msgid "Computer opponents"
+msgstr "Avversari computer"
+
+msgid "Number of computer players to play against"
+msgstr "Numero di giocatori controllati dal computer contro cui giocare"
+
+msgid "Starting cards"
+msgstr "Carte iniziali"
+
+msgid "How many cards to give each player upon game launch"
+msgstr "Quante carte distribuire a ciascun giocatore all'inizio della partita"
+
+msgid "Card stacking"
+msgstr "Impilamento carte"
+
+msgid "Automatically play similar cards"
+msgstr "Gioca automaticamente le carte simili"
+
+msgid "Automatically play matching non-draw cards"
+msgstr "Gioca automaticamente le carte uguali che non fanno pescare"
+
+msgid "Draw card stacking (+2 / +4)"
+msgstr "Impilamento carte pesca (+2 / +4)"
+
+msgid "Automatically play matching +2 and +4 cards together"
+msgstr "Gioca automaticamente insieme le carte +2 e +4 uguali"
+
+msgid "Draw card queuing"
+msgstr "Accodamento carte pesca"
+
+msgid "Chain +2 and +4 penalties onto the next player"
+msgstr "Concatena le penalità +2 e +4 sul giocatore successivo"
+
+msgid "Draw until playable"
+msgstr "Pesca finché giocabile"
+
+msgid "Keep drawing until you get a playable card instead of drawing once"
+msgstr "Continua a pescare finché non trovi una carta giocabile invece di pescare una sola volta"
+
+msgid "Allow passing"
+msgstr "Consenti di passare"
+
+msgid "Allow players to pass their turn"
+msgstr "Consenti ai giocatori di passare il proprio turno"
+
+msgid "Start New Game"
+msgstr "Inizia nuova partita"
+
+msgid "Start Game"
+msgstr "Inizia partita"
+
+msgid "Game"
+msgstr "Partita"
+
+msgid "Game Summary"
+msgstr "Riepilogo partita"
+
+msgid "Back to Menu"
+msgstr "Torna al menu"
+
+msgid "Back to Lobby"
+msgstr "Torna alla lobby"
+
+msgid "Play Again"
+msgstr "Gioca ancora"
+
+msgid "Leave lobby"
+msgstr "Abbandona la lobby"
+
+msgid "Leave lobby?"
+msgstr "Abbandonare la lobby?"
+
+msgid "Are you sure you want to leave the lobby and disconnect from the room?"
+msgstr "Sei sicuro di voler abbandonare la lobby e disconnetterti dalla stanza?"
+
+msgid "Leave game"
+msgstr "Abbandona la partita"
+
+msgid "Leave game?"
+msgstr "Abbandonare la partita?"
+
+msgid "Are you sure you want to leave the current game?"
+msgstr "Sei sicuro di voler abbandonare la partita in corso?"
+
+msgid "Are you sure you want to leave the current game and disconnect from the room?"
+msgstr "Sei sicuro di voler abbandonare la partita in corso e disconnetterti dalla stanza?"
+
+msgid "About"
+msgstr "Informazioni"
+
+msgid "Cancel"
+msgstr "Annulla"
+
+msgid "Save"
+msgstr "Salva"
+
+msgid "Reset to Defaults"
+msgstr "Ripristina predefiniti"
+
+msgid "Connect"
+msgstr "Connetti"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Add"
+msgstr "Aggiungi"
+
+msgid "Error"
+msgstr "Errore"
+
+msgid "Notification"
+msgstr "Notifica"
+
+msgid "Dismiss"
+msgstr "Chiudi"
+
+msgid "You"
+msgstr "Tu"
+
+msgid "Bot"
+msgstr "Bot"
+
+msgid "Computer"
+msgstr "Computer"
+
+msgid "Computer {number}"
+msgstr "Computer {number}"
+
+msgid "Player {number}"
+msgstr "Giocatore {number}"
+
+msgid "Connect to Multiplayer"
+msgstr "Connetti al multigiocatore"
+
+msgid "Enter the multiplayer server and room details."
+msgstr "Inserisci i dettagli del server multigiocatore e della stanza."
+
+msgid "Server address"
+msgstr "Indirizzo del server"
+
+msgid "Port"
+msgstr "Porta"
+
+msgid "Player name"
+msgstr "Nome giocatore"
+
+msgid "Room name"
+msgstr "Nome stanza"
+
+msgid "Server address is required."
+msgstr "L'indirizzo del server è obbligatorio."
+
+msgid "Player name is required."
+msgstr "Il nome del giocatore è obbligatorio."
+
+msgid "Connecting..."
+msgstr "Connessione in corso..."
+
+msgid "Connected"
+msgstr "Connesso"
+
+msgid "Disconnected"
+msgstr "Disconnesso"
+
+msgid "Not connected."
+msgstr "Non connesso."
+
+msgid "Connection error: {message}"
+msgstr "Errore di connessione: {message}"
+
+msgid "Server sent invalid data."
+msgstr "Il server ha inviato dati non validi."
+
+msgid "Failed to join room."
+msgstr "Impossibile unirsi alla stanza."
+
+msgid "Rules"
+msgstr "Regole"
+
+msgid "Room Rules"
+msgstr "Regole della stanza"
+
+msgid "View room rules"
+msgstr "Visualizza le regole della stanza"
+
+msgid "View or edit room rules"
+msgstr "Visualizza o modifica le regole della stanza"
+
+msgid "On"
+msgstr "Attivo"
+
+msgid "Off"
+msgstr "Disattivo"
+
+msgid "Players"
+msgstr "Giocatori"
+
+msgid "Add Computer"
+msgstr "Aggiungi computer"
+
+msgid "Add a computer player to the room"
+msgstr "Aggiungi un giocatore computer alla stanza"
+
+msgid "Add computer with custom name or count"
+msgstr "Aggiungi computer con nome o numero personalizzato"
+
+msgid "Add Computer Players"
+msgstr "Aggiungi giocatori computer"
+
+msgid "Enter an optional custom name for one computer, or choose how many computers to add."
+msgstr "Inserisci un nome personalizzato facoltativo per un computer oppure scegli quanti computer aggiungere."
+
+msgid "Custom name (optional)"
+msgstr "Nome personalizzato (facoltativo)"
+
+msgid "Count"
+msgstr "Quantità"
+
+msgid "Remove computer"
+msgstr "Rimuovi computer"
+
+msgid "No players"
+msgstr "Nessun giocatore"
+
+msgid "Waiting for players to join..."
+msgstr "In attesa che altri giocatori si uniscano..."
+
+msgid "Waiting for at least 2 players to start"
+msgstr "In attesa di almeno 2 giocatori per iniziare"
+
+msgid "Waiting for at least 2 human players to start"
+msgstr "In attesa di almeno 2 giocatori umani per iniziare"
+
+msgid "{count} player ready in room"
+msgid_plural "{count} players ready in room"
+msgstr[0] "{count} giocatore pronto nella stanza"
+msgstr[1] "{count} giocatori pronti nella stanza"
+
+msgid "Chat"
+msgstr "Chat"
+
+msgid "Write a message..."
+msgstr "Scrivi un messaggio..."
+
+msgid "Send"
+msgstr "Invia"
+
+msgid "Game started."
+msgstr "Partita iniziata."
+
+msgid "Game ended because fewer than two players remain."
+msgstr "La partita è terminata perché sono rimasti meno di due giocatori."
+
+msgid "Game ended because no human players remain."
+msgstr "La partita è terminata perché non sono rimasti giocatori umani."
+
+msgid "{name} joined {room}."
+msgstr "{name} è entrato in {room}."
+
+msgid "{name} left {room}."
+msgstr "{name} ha lasciato {room}."
+
+msgid "{name} updated the room rules."
+msgstr "{name} ha aggiornato le regole della stanza."
+
+msgid "{name} reset the room rules to server defaults."
+msgstr "{name} ha ripristinato le regole della stanza ai valori predefiniti del server."
+
+msgid "{name} won."
+msgstr "{name} ha vinto."
+
+msgid "First message must be a join action."
+msgstr "Il primo messaggio deve essere un'azione di ingresso."
+
+msgid "Internal server error."
+msgstr "Errore interno del server."
+
+msgid "Invalid JSON."
+msgstr "JSON non valido."
+
+msgid "Game has already started."
+msgstr "La partita è già iniziata."
+
+msgid "This game has already started."
+msgstr "Questa partita è già iniziata."
+
+msgid "That player name is already taken in this room."
+msgstr "Questo nome giocatore è già in uso in questa stanza."
+
+msgid "At least two players are required."
+msgstr "Sono richiesti almeno due giocatori."
+
+msgid "Chat message cannot be empty."
+msgstr "Il messaggio della chat non può essere vuoto."
+
+msgid "It is not your turn."
+msgstr "Non è il tuo turno."
+
+msgid "Wild cards require a color."
+msgstr "Le carte Jolly richiedono un colore."
+
+msgid "Invalid card or color."
+msgstr "Carta o colore non valido."
+
+msgid "Game has not started."
+msgstr "La partita non è ancora iniziata."
+
+msgid "Game is over."
+msgstr "La partita è terminata."
+
+msgid "Rules are required."
+msgstr "Le regole sono obbligatorie."
+
+msgid "Starting cards can't be lower than 2."
+msgstr "Le carte iniziali non possono essere meno di 2."
+
+msgid "Computer count must be a positive integer."
+msgstr "Il numero di computer deve essere un intero positivo."
+
+msgid "Cannot specify a single name when adding multiple computers."
+msgstr "Impossibile specificare un singolo nome quando si aggiungono più computer."
+
+msgid "Computer name cannot be empty."
+msgstr "Il nome del computer non può essere vuoto."
+
+msgid "Computer player not found."
+msgstr "Giocatore computer non trovato."
+
+msgid "Only computer players can be removed."
+msgstr "È possibile rimuovere solo i giocatori computer."
+
+msgid "There are no computer players in this room."
+msgstr "Non ci sono giocatori computer in questa stanza."
+
+msgid "You already have a playable card."
+msgstr "Hai già una carta giocabile."
+
+msgid "You can only draw one card per turn."
+msgstr "Puoi pescare solo una carta per turno."
+
+msgid "Passing turns is disabled by the game rules."
+msgstr "Passare il turno è disattivato dalle regole di gioco."
+
+msgid "You must play a draw card or draw {count} card."
+msgid_plural "You must play a draw card or draw {count} cards."
+msgstr[0] "Devi giocare una carta pesca o pescare {count} carta."
+msgstr[1] "Devi giocare una carta pesca o pescare {count} carte."
+
+msgid "<b>Cards on table:</b> {count}"
+msgstr "<b>Carte sul tavolo:</b> {count}"
+
+msgid "Queued draw: +{count}"
+msgstr "Pesca in coda: +{count}"
+
+msgid "Queued draw: +{count} ({card})"
+msgstr "Pesca in coda: +{count} ({card})"
+
+msgid "<b>Last card:</b>"
+msgstr "<b>Ultima carta:</b>"
+
+msgid "<b>Your cards:</b>"
+msgstr "<b>Le tue carte:</b>"
+
+msgid "Cards: {count}"
+msgstr "Carte: {count}"
+
+msgid "<b>{name}</b> is thinking"
+msgstr "<b>{name}</b> sta pensando"
+
+msgid "Thinking"
+msgstr "Sta pensando"
+
+msgid "Draw a card"
+msgstr "Pesca una carta"
+
+msgid "Draw {count} card"
+msgid_plural "Draw {count} cards"
+msgstr[0] "Pesca {count} carta"
+msgstr[1] "Pesca {count} carte"
+
+msgid "Pass"
+msgstr "Passa"
+
+msgid "Waiting for <b>{name}</b>"
+msgstr "In attesa di <b>{name}</b>"
+
+msgid "Waiting for move"
+msgstr "In attesa della mossa"
+
+msgid "Choose color"
+msgstr "Scegli colore"
+
+msgid "You played a wildcard. Which color do you choose?"
+msgstr "Hai giocato un Jolly. Quale colore scegli?"
+
+msgid "Blue"
+msgstr "Blu"
+
+msgid "Red"
+msgstr "Rosso"
+
+msgid "Green"
+msgstr "Verde"
+
+msgid "Yellow"
+msgstr "Giallo"
+
+msgid "Wildcard"
+msgstr "Jolly"
+
+msgid "Reverse"
+msgstr "Inverti"
+
+msgid "Skip"
+msgstr "Salta turno"
+
+msgid "Game started! Your turn."
+msgstr "Partita iniziata! Tocca a te."
+
+msgid "Game started! Turn: {name}"
+msgstr "Partita iniziata! Turno di: {name}"
+
+msgid "You played {card}"
+msgstr "Hai giocato {card}"
+
+msgid "{actor} played {card}"
+msgstr "{actor} ha giocato {card}"
+
+msgid "You drew a card"
+msgstr "Hai pescato una carta"
+
+msgid "{actor} drew a card"
+msgstr "{actor} ha pescato una carta"
+
+msgid "You drew {count} card"
+msgid_plural "You drew {count} cards"
+msgstr[0] "Hai pescato {count} carta"
+msgstr[1] "Hai pescato {count} carte"
+
+msgid "{actor} drew {count} card"
+msgid_plural "{actor} drew {count} cards"
+msgstr[0] "{actor} ha pescato {count} carta"
+msgstr[1] "{actor} ha pescato {count} carte"
+
+msgid "You passed"
+msgstr "Hai passato"
+
+msgid "{actor} passed"
+msgstr "{actor} ha passato"
+
+msgid "You chose {color}"
+msgstr "Hai scelto {color}"
+
+msgid "{actor} chose {color}"
+msgstr "{actor} ha scelto {color}"
+
+msgid "You played +4 ({color}) — +{count} cards for {target}!"
+msgstr "Hai giocato +4 ({color}) — +{count} carte per {target}!"
+
+msgid "{actor} played +4 ({color}) — +{count} cards for you!"
+msgstr "{actor} ha giocato +4 ({color}) — +{count} carte per te!"
+
+msgid "{actor} played +4 ({color}) — +{count} cards for {target}!"
+msgstr "{actor} ha giocato +4 ({color}) — +{count} carte per {target}!"
+
+msgid "You played +4 — +{count} cards for {target}!"
+msgstr "Hai giocato +4 — +{count} carte per {target}!"
+
+msgid "{actor} played +4 — +{count} cards for you!"
+msgstr "{actor} ha giocato +4 — +{count} carte per te!"
+
+msgid "{actor} played +4 — +{count} cards for {target}!"
+msgstr "{actor} ha giocato +4 — +{count} carte per {target}!"
+
+msgid "You stacked {stacks} × +4 ({color}) — +{count} cards for {target}!"
+msgstr "Hai impilato {stacks} × +4 ({color}) — +{count} carte per {target}!"
+
+msgid "{actor} stacked {stacks} × +4 ({color}) — +{count} cards for you!"
+msgstr "{actor} ha impilato {stacks} × +4 ({color}) — +{count} carte per te!"
+
+msgid "{actor} stacked {stacks} × +4 ({color}) — +{count} cards for {target}!"
+msgstr "{actor} ha impilato {stacks} × +4 ({color}) — +{count} carte per {target}!"
+
+msgid "You stacked {stacks} × +4 — +{count} cards for {target}!"
+msgstr "Hai impilato {stacks} × +4 — +{count} carte per {target}!"
+
+msgid "{actor} stacked {stacks} × +4 — +{count} cards for you!"
+msgstr "{actor} ha impilato {stacks} × +4 — +{count} carte per te!"
+
+msgid "{actor} stacked {stacks} × +4 — +{count} cards for {target}!"
+msgstr "{actor} ha impilato {stacks} × +4 — +{count} carte per {target}!"
+
+msgid "You played +4 ({color}) — +{pending} queued!"
+msgstr "Hai giocato +4 ({color}) — +{pending} in coda!"
+
+msgid "{actor} played +4 ({color}) — +{pending} queued!"
+msgstr "{actor} ha giocato +4 ({color}) — +{pending} in coda!"
+
+msgid "You played +4 — +{pending} queued!"
+msgstr "Hai giocato +4 — +{pending} in coda!"
+
+msgid "{actor} played +4 — +{pending} queued!"
+msgstr "{actor} ha giocato +4 — +{pending} in coda!"
+
+msgid "You stacked {stacks} × +4 ({color}) — +{pending} queued!"
+msgstr "Hai impilato {stacks} × +4 ({color}) — +{pending} in coda!"
+
+msgid "{actor} stacked {stacks} × +4 ({color}) — +{pending} queued!"
+msgstr "{actor} ha impilato {stacks} × +4 ({color}) — +{pending} in coda!"
+
+msgid "You stacked {stacks} × +4 — +{pending} queued!"
+msgstr "Hai impilato {stacks} × +4 — +{pending} in coda!"
+
+msgid "{actor} stacked {stacks} × +4 — +{pending} queued!"
+msgstr "{actor} ha impilato {stacks} × +4 — +{pending} in coda!"
+
+msgid "You played +4 ({color}) — penalty cancelled!"
+msgstr "Hai giocato +4 ({color}) — penalità annullata!"
+
+msgid "{actor} played +4 ({color}) — penalty cancelled!"
+msgstr "{actor} ha giocato +4 ({color}) — penalità annullata!"
+
+msgid "You played +4 — penalty cancelled!"
+msgstr "Hai giocato +4 — penalità annullata!"
+
+msgid "{actor} played +4 — penalty cancelled!"
+msgstr "{actor} ha giocato +4 — penalità annullata!"
+
+msgid "You stacked {stacks} × +4 ({color}) — penalty cancelled!"
+msgstr "Hai impilato {stacks} × +4 ({color}) — penalità annullata!"
+
+msgid "{actor} stacked {stacks} × +4 ({color}) — penalty cancelled!"
+msgstr "{actor} ha impilato {stacks} × +4 ({color}) — penalità annullata!"
+
+msgid "You stacked {stacks} × +4 — penalty cancelled!"
+msgstr "Hai impilato {stacks} × +4 — penalità annullata!"
+
+msgid "{actor} stacked {stacks} × +4 — penalty cancelled!"
+msgstr "{actor} ha impilato {stacks} × +4 — penalità annullata!"
+
+msgid "You stacked {stacks} × +2 — +{count} cards for {target}!"
+msgstr "Hai impilato {stacks} × +2 — +{count} carte per {target}!"
+
+msgid "{actor} stacked {stacks} × +2 — +{count} cards for you!"
+msgstr "{actor} ha impilato {stacks} × +2 — +{count} carte per te!"
+
+msgid "{actor} stacked {stacks} × +2 — +{count} cards for {target}!"
+msgstr "{actor} ha impilato {stacks} × +2 — +{count} carte per {target}!"
+
+msgid "You played +2 — +{count} cards for {target}!"
+msgstr "Hai giocato +2 — +{count} carte per {target}!"
+
+msgid "{actor} played +2 — +{count} cards for you!"
+msgstr "{actor} ha giocato +2 — +{count} carte per te!"
+
+msgid "{actor} played +2 — +{count} cards for {target}!"
+msgstr "{actor} ha giocato +2 — +{count} carte per {target}!"
+
+msgid "You stacked {stacks} × +2 — +{pending} queued!"
+msgstr "Hai impilato {stacks} × +2 — +{pending} in coda!"
+
+msgid "{actor} stacked {stacks} × +2 — +{pending} queued!"
+msgstr "{actor} ha impilato {stacks} × +2 — +{pending} in coda!"
+
+msgid "You played +2 — +{pending} queued!"
+msgstr "Hai giocato +2 — +{pending} in coda!"
+
+msgid "{actor} played +2 — +{pending} queued!"
+msgstr "{actor} ha giocato +2 — +{pending} in coda!"
+
+msgid "You stacked {stacks} × +2 — penalty cancelled!"
+msgstr "Hai impilato {stacks} × +2 — penalità annullata!"
+
+msgid "{actor} stacked {stacks} × +2 — penalty cancelled!"
+msgstr "{actor} ha impilato {stacks} × +2 — penalità annullata!"
+
+msgid "You played +2 — penalty cancelled!"
+msgstr "Hai giocato +2 — penalità annullata!"
+
+msgid "{actor} played +2 — penalty cancelled!"
+msgstr "{actor} ha giocato +2 — penalità annullata!"
+
+msgid "You stacked {stacks} × Skip — {target} blocked!"
+msgstr "Hai impilato {stacks} × Salta turno — {target} bloccato!"
+
+msgid "{actor} stacked {stacks} × Skip — you are blocked!"
+msgstr "{actor} ha impilato {stacks} × Salta turno — sei bloccato!"
+
+msgid "{actor} stacked {stacks} × Skip — {target} blocked!"
+msgstr "{actor} ha impilato {stacks} × Salta turno — {target} bloccato!"
+
+msgid "You played Skip — {target} blocked!"
+msgstr "Hai giocato Salta turno — {target} bloccato!"
+
+msgid "{actor} played Skip — you are blocked!"
+msgstr "{actor} ha giocato Salta turno — sei bloccato!"
+
+msgid "{actor} played Skip — {target} blocked!"
+msgstr "{actor} ha giocato Salta turno — {target} bloccato!"
+
+msgid "You stacked {stacks} × Reverse — {target} blocked!"
+msgstr "Hai impilato {stacks} × Inverti — {target} bloccato!"
+
+msgid "{actor} stacked {stacks} × Reverse — you are blocked!"
+msgstr "{actor} ha impilato {stacks} × Inverti — sei bloccato!"
+
+msgid "{actor} stacked {stacks} × Reverse — {target} blocked!"
+msgstr "{actor} ha impilato {stacks} × Inverti — {target} bloccato!"
+
+msgid "You reversed the turn — extra turn for you!"
+msgstr "Hai invertito il giro — turno extra per te!"
+
+msgid "{actor} reversed the turn — extra turn for {actor}!"
+msgstr "{actor} ha invertito il giro — turno extra per {actor}!"
+
+msgid "You stacked {stacks} × Reverse — turn order reversed!"
+msgstr "Hai impilato {stacks} × Inverti — ordine dei turni invertito!"
+
+msgid "{actor} stacked {stacks} × Reverse — turn order reversed!"
+msgstr "{actor} ha impilato {stacks} × Inverti — ordine dei turni invertito!"
+
+msgid "You reversed the turn order!"
+msgstr "Hai invertito l'ordine dei turni!"
+
+msgid "{actor} reversed the turn order!"
+msgstr "{actor} ha invertito l'ordine dei turni!"
+
+msgid "You stacked {stacks} card ({card} ×{stacks})!"
+msgid_plural "You stacked {stacks} cards ({card} ×{stacks})!"
+msgstr[0] "Hai impilato {stacks} carta ({card} ×{stacks})!"
+msgstr[1] "Hai impilato {stacks} carte ({card} ×{stacks})!"
+
+msgid "{actor} stacked {stacks} card ({card} ×{stacks})!"
+msgid_plural "{actor} stacked {stacks} cards ({card} ×{stacks})!"
+msgstr[0] "{actor} ha impilato {stacks} carta ({card} ×{stacks})!"
+msgstr[1] "{actor} ha impilato {stacks} carte ({card} ×{stacks})!"
+
+msgid "You played Wildcard and chose {color}"
+msgstr "Hai giocato Jolly e scelto {color}"
+
+msgid "{actor} played Wildcard and chose {color}"
+msgstr "{actor} ha giocato Jolly e scelto {color}"
+
+msgid "You played Wildcard"
+msgstr "Hai giocato Jolly"
+
+msgid "{actor} played Wildcard"
+msgstr "{actor} ha giocato Jolly"
+
+msgid "You played Wildcard — choose a color"
+msgstr "Hai giocato Jolly — scegli un colore"
+
+msgid "{actor} played Wildcard — choose a color"
+msgstr "{actor} ha giocato Jolly — scegli un colore"
+
+msgid "You stacked {stacks} × Wildcard and chose {color}"
+msgstr "Hai impilato {stacks} × Jolly e scelto {color}"
+
+msgid "{actor} stacked {stacks} × Wildcard and chose {color}"
+msgstr "{actor} ha impilato {stacks} × Jolly e scelto {color}"
+
+msgid "You stacked {stacks} × Wildcard — choose a color"
+msgstr "Hai impilato {stacks} × Jolly — scegli un colore"
+
+msgid "{actor} stacked {stacks} × Wildcard — choose a color"
+msgstr "{actor} ha impilato {stacks} × Jolly — scegli un colore"
+
+msgid "You stacked {stacks} × Wildcard!"
+msgstr "Hai impilato {stacks} × Jolly!"
+
+msgid "{actor} stacked {stacks} × Wildcard!"
+msgstr "{actor} ha impilato {stacks} × Jolly!"
+
+msgid "Error while playing card: {error}"
+msgstr "Errore durante la giocata della carta: {error}"
+
+msgid "Error during computer move: {error}"
+msgstr "Errore durante la mossa del computer: {error}"
+
+msgid "You won!"
+msgstr "Hai vinto!"
+
+msgid "You lost"
+msgstr "Hai perso"
+
+msgid "Congratulations! You cleared your hand first."
+msgstr "Congratulazioni! Sei stato il primo a finire le carte in mano."
+
+msgid "{name} won the game."
+msgstr "{name} ha vinto la partita."
+
+msgid "Duration"
+msgstr "Durata"
+
+msgid "Turns"
+msgstr "Turni"
+
+msgid "Cards played"
+msgstr "Carte giocate"
+
+msgid "Standings"
+msgstr "Classifica"
+
+msgid "Winner"
+msgstr "Vincitore"
+
+msgid "1st"
+msgstr "1º"
+
+msgid "2nd"
+msgstr "2º"
+
+msgid "3rd"
+msgstr "3º"
+
+msgid "{rank}st"
+msgstr "{rank}º"
+
+msgid "{rank}nd"
+msgstr "{rank}º"
+
+msgid "{rank}rd"
+msgstr "{rank}º"
+
+msgid "{rank}th"
+msgstr "{rank}º"
+
+msgid "Cards remaining: {count}"
+msgstr "Carte rimaste: {count}"
+
+msgid "Game Statistics"
+msgstr "Statistiche partita"
+
+msgid "Cards on table"
+msgstr "Carte sul tavolo"
+
+msgid "Cards played by you"
+msgstr "Carte giocate da te"
+
+msgid "Cards drawn by you"
+msgstr "Carte pescate da te"
+
+msgid "Card stacks"
+msgstr "Carte impilate"
+
+msgid "Special cards played"
+msgstr "Carte speciali giocate"
+
+msgid "Penalty cards dealt (+2/+4)"
+msgstr "Carte penalità inflitte (+2/+4)"
+
+msgid "Launch a separate application instance"
+msgstr "Avvia un'istanza separata dell'applicazione"
+
+msgid "An error occurred during CSS loading: {error}"
+msgstr "Si è verificato un errore durante il caricamento del CSS: {error}"
+
+msgid "Main Menu"
+msgstr "Menu principale"
+
+msgid "Keyboard shortcuts"
+msgstr "Scorciatoie da tastiera"
+
+msgid "General"
+msgstr "Generale"
+
+msgid "Open main menu"
+msgstr "Apri il menu principale"
+
+msgid "Close window"
+msgstr "Chiudi finestra"
+
+msgid "Quit"
+msgstr "Esci"
+
+msgid "Navigation"
+msgstr "Navigazione"
+
+msgid "Start game / Confirm"
+msgstr "Inizia partita / Conferma"
+
+msgid "Go back"
+msgstr "Torna indietro"
+
+msgid "Leave game or lobby"
+msgstr "Abbandona partita o lobby"
+
+msgid "Gameplay"
+msgstr "Gioco"
+
+msgid "Play card 1–9"
+msgstr "Gioca carta 1–9"
+
+msgid "Pass turn"
+msgstr "Passa il turno"
+
+msgid "Choose wildcard color"
+msgstr "Scegli colore Jolly"
+
+msgid "Toggle or focus chat"
+msgstr "Mostra o attiva la chat"
+
+msgid "Open room rules"
+msgstr "Apri le regole della stanza"
+
+msgid "Check for Updates"
+msgstr "Controlla aggiornamenti"
+
+msgid "Automatic Update Checks"
+msgstr "Controllo automatico aggiornamenti"
+
+msgid "Update"
+msgstr "Aggiorna"
+
+msgid "Software Update"
+msgstr "Aggiornamento software"
+
+msgid "Update Available"
+msgstr "Aggiornamento disponibile"
+
+msgid "Stacks {version} is available"
+msgstr "È disponibile Stacks {version}"
+
+msgid "Stacks {new_version} is available (you have {current_version})."
+msgstr "È disponibile Stacks {new_version} (versione attuale: {current_version})."
+
+msgid "What's New"
+msgstr "Novità"
+
+msgid "Automatic installation is only available for installed Windows builds. Open the release page to download the update manually."
+msgstr "L'installazione automatica è disponibile solo per le versioni installate su Windows. Apri la pagina di rilascio per scaricare manualmente l'aggiornamento."
+
+msgid "Skip This Version"
+msgstr "Salta questa versione"
+
+msgid "Later"
+msgstr "Più tardi"
+
+msgid "Download and Install"
+msgstr "Scarica e installa"
+
+msgid "Open Release Page"
+msgstr "Apri pagina di rilascio"
+
+msgid "Downloading update..."
+msgstr "Download dell'aggiornamento in corso..."
+
+msgid "Downloading update... {downloaded} / {total}"
+msgstr "Download dell'aggiornamento... {downloaded} / {total}"
+
+msgid "Cancelling download..."
+msgstr "Annullamento del download..."
+
+msgid "Download cancelled."
+msgstr "Download annullato."
+
+msgid "Starting installer..."
+msgstr "Avvio del programma di installazione..."
+
+msgid "No Updates Available"
+msgstr "Nessun aggiornamento disponibile"
+
+msgid "You are already running the latest version of Stacks ({version})."
+msgstr "Stai già utilizzando la versione più recente di Stacks ({version})."
+
+msgid "Update Check Failed"
+msgstr "Controllo aggiornamenti non riuscito"
+
+msgid "Could not check for updates."
+msgstr "Impossibile controllare gli aggiornamenti."
+
+msgid "Could not check for updates: {error}"
+msgstr "Impossibile controllare gli aggiornamenti: {error}"
+
+msgid "GitHub API rate limit exceeded. Please try again later."
+msgstr "Limite di richieste dell'API di GitHub superato. Riprova più tardi."
+
+msgid "Update server returned HTTP {code}."
+msgstr "Il server degli aggiornamenti ha restituito HTTP {code}."
+
+msgid "Update server returned invalid data."
+msgstr "Il server degli aggiornamenti ha restituito dati non validi."
+
+msgid "No Windows installer was found for this release."
+msgstr "Nessun programma di installazione per Windows trovato per questa versione."
+
+msgid "Refusing to download update from an untrusted address."
+msgstr "Download dell'aggiornamento rifiutato da un indirizzo non attendibile."
+
+msgid "Update download redirected to an untrusted address."
+msgstr "Il download dell'aggiornamento è stato reindirizzato a un indirizzo non attendibile."
+
+msgid "Downloaded file checksum does not match. The update was aborted."
+msgstr "Il checksum del file scaricato non corrisponde. L'aggiornamento è stato interrotto."
+
+msgid "Downloaded installer file could not be found."
+msgstr "Impossibile trovare il file del programma di installazione scaricato."
+
+msgid "Failed to launch the installer: {error}"
+msgstr "Impossibile avviare il programma di installazione: {error}"
+
+msgid "Keep turn after draw penalty"
+msgstr "Mantieni il turno dopo una penalità di pesca"
+
+msgid "Allow playing a card right after being forced to draw +2 or +4"
+msgstr "Consenti di giocare una carta subito dopo aver dovuto pescare +2 o +4"
+
+msgid "Skip card queuing"
+msgstr "Accodamento carte Salta turno"
+
+msgid "Chain Skip cards onto the next player instead of blocking immediately"
+msgstr "Concatena le carte Salta turno sul giocatore successivo invece di bloccarlo subito"
+
+msgid "Stack skips on one player"
+msgstr "Accumula i salti su un solo giocatore"
+
+msgid "Block the target player for multiple turns when Skip cards are stacked or queued"
+msgstr "Blocca il giocatore bersaglio per più turni quando le carte Salta turno vengono impilate o accodate"
+
+msgid "Stack skips across players"
+msgstr "Distribuisci i salti tra i giocatori"
+
+msgid "Skip multiple consecutive players for one turn each when Skip cards are stacked or queued"
+msgstr "Fai saltare un turno ciascuno a più giocatori consecutivi quando le carte Salta turno vengono impilate o accodate"
+
+msgid "You must play a skip card or pass to accept the skip."
+msgstr "Devi giocare una carta Salta turno o passare per accettare il salto."
+
+msgid "Rules 'skip_multiple_turns' and 'skip_multiple_players' cannot both be enabled."
+msgstr "Le regole 'skip_multiple_turns' e 'skip_multiple_players' non possono essere attive contemporaneamente."
+
+msgid "Queued skip: {count} turn"
+msgid_plural "Queued skips: {count} turns"
+msgstr[0] "Salto in coda: {count} turno"
+msgstr[1] "Salti in coda: {count} turni"
+
+msgid "Queued skip: {count} player"
+msgid_plural "Queued skips: {count} players"
+msgstr[0] "Salto in coda: {count} giocatore"
+msgstr[1] "Salti in coda: {count} giocatori"
+
+msgid "Queued skip: {count}"
+msgid_plural "Queued skips: {count}"
+msgstr[0] "Salto in coda: {count}"
+msgstr[1] "Salti in coda: {count}"
+
+msgid "Accept skip"
+msgstr "Accetta salto"
+
+msgid "Accept skip ({count} turn)"
+msgid_plural "Accept skip ({count} turns)"
+msgstr[0] "Accetta salto ({count} turno)"
+msgstr[1] "Accetta salto ({count} turni)"
+
+msgid "Blocked for {count} turn"
+msgid_plural "Blocked for {count} turns"
+msgstr[0] "Bloccato per {count} turno"
+msgstr[1] "Bloccato per {count} turni"
+
+msgid "You were skipped"
+msgstr "Il tuo turno è stato saltato"
+
+msgid "{actor} was skipped"
+msgstr "Il turno di {actor} è stato saltato"
+
+msgid "You were skipped for {count} turn"
+msgid_plural "You were skipped for {count} turns"
+msgstr[0] "Hai saltato {count} turno"
+msgstr[1] "Hai saltato {count} turni"
+
+msgid "{actor} was skipped for {count} turn"
+msgid_plural "{actor} was skipped for {count} turns"
+msgstr[0] "{actor} ha saltato {count} turno"
+msgstr[1] "{actor} ha saltato {count} turni"
+
+msgid "{count} turn was skipped starting with you"
+msgid_plural "{count} turns were skipped starting with you"
+msgstr[0] "{count} turno è stato saltato a partire da te"
+msgstr[1] "{count} turni sono stati saltati a partire da te"
+
+msgid "{count} turn was skipped starting with {actor}"
+msgid_plural "{count} turns were skipped starting with {actor}"
+msgstr[0] "{count} turno è stato saltato a partire da {actor}"
+msgstr[1] "{count} turni sono stati saltati a partire da {actor}"
+
+msgid "You stacked {stacks} × Skip — {pending} queued!"
+msgstr "Hai impilato {stacks} × Salta turno — {pending} in coda!"
+
+msgid "{actor} stacked {stacks} × Skip — {pending} queued!"
+msgstr "{actor} ha impilato {stacks} × Salta turno — {pending} in coda!"
+
+msgid "You played Skip — {pending} queued!"
+msgstr "Hai giocato Salta turno — {pending} in coda!"
+
+msgid "{actor} played Skip — {pending} queued!"
+msgstr "{actor} ha giocato Salta turno — {pending} in coda!"
+
+msgid "You stacked {stacks} × Skip — skip cancelled!"
+msgstr "Hai impilato {stacks} × Salta turno — salto annullato!"
+
+msgid "{actor} stacked {stacks} × Skip — skip cancelled!"
+msgstr "{actor} ha impilato {stacks} × Salta turno — salto annullato!"
+
+msgid "You played Skip — skip cancelled!"
+msgstr "Hai giocato Salta turno — salto annullato!"
+
+msgid "{actor} played Skip — skip cancelled!"
+msgstr "{actor} ha giocato Salta turno — salto annullato!"
+
+msgid "You stacked {stacks} × Skip — {target} blocked for {turns} turn!"
+msgid_plural "You stacked {stacks} × Skip — {target} blocked for {turns} turns!"
+msgstr[0] "Hai impilato {stacks} × Salta turno — {target} bloccato per {turns} turno!"
+msgstr[1] "Hai impilato {stacks} × Salta turno — {target} bloccato per {turns} turni!"
+
+msgid "{actor} stacked {stacks} × Skip — you are blocked for {turns} turn!"
+msgid_plural "{actor} stacked {stacks} × Skip — you are blocked for {turns} turns!"
+msgstr[0] "{actor} ha impilato {stacks} × Salta turno — sei bloccato per {turns} turno!"
+msgstr[1] "{actor} ha impilato {stacks} × Salta turno — sei bloccato per {turns} turni!"
+
+msgid "{actor} stacked {stacks} × Skip — {target} blocked for {turns} turn!"
+msgid_plural "{actor} stacked {stacks} × Skip — {target} blocked for {turns} turns!"
+msgstr[0] "{actor} ha impilato {stacks} × Salta turno — {target} bloccato per {turns} turno!"
+msgstr[1] "{actor} ha impilato {stacks} × Salta turno — {target} bloccato per {turns} turni!"
+
+msgid "You stacked {stacks} × Skip — {turns} turn skipped!"
+msgid_plural "You stacked {stacks} × Skip — {turns} turns skipped!"
+msgstr[0] "Hai impilato {stacks} × Salta turno — {turns} turno saltato!"
+msgstr[1] "Hai impilato {stacks} × Salta turno — {turns} turni saltati!"
+
+msgid "{actor} stacked {stacks} × Skip — {turns} turn skipped!"
+msgid_plural "{actor} stacked {stacks} × Skip — {turns} turns skipped!"
+msgstr[0] "{actor} ha impilato {stacks} × Salta turno — {turns} turno saltato!"
+msgstr[1] "{actor} ha impilato {stacks} × Salta turno — {turns} turni saltati!"
+
+msgid "Preferences"
+msgstr "Preferenze"
+
+msgid "Slow"
+msgstr "Lenta"
+
+msgid "Normal"
+msgstr "Normale"
+
+msgid "Fast"
+msgstr "Veloce"
+
+msgid "Instant"
+msgstr "Istantanea"
+
+msgid "Computer turn speed"
+msgstr "Velocità turni del computer"
+
+msgid "Delay between computer moves in singleplayer"
+msgstr "Ritardo tra le mosse del computer in giocatore singolo"
+
+msgid "Sort cards in hand"
+msgstr "Ordina carte in mano"
+
+msgid "Automatically sort your cards by color and value, with playable cards first"
+msgstr "Ordina automaticamente le tue carte per colore e valore, mostrando prima quelle giocabili"
+
+msgid "Appearance"
+msgstr "Aspetto"
+
+msgid "Tabletop background"
+msgstr "Sfondo del tavolo"
+
+msgid "Show the textured card table background and active card halo"
+msgstr "Mostra lo sfondo testurizzato del tavolo da gioco e l'alone della carta attiva"
+
+msgid "Accessibility"
+msgstr "Accessibilità"
+
+msgid "Colorblind mode"
+msgstr "Modalità per daltonici"
+
+msgid "Use a colorblind-friendly palette and show color symbols and names on cards"
+msgstr "Usa una tavolozza adatta ai daltonici e mostra simboli e nomi dei colori sulle carte"
+
+msgid "Reduce animations"
+msgstr "Riduci animazioni"
+
+msgid "Disable card flight, motion effects, and pulsing animations"
+msgstr "Disattiva il volo delle carte, gli effetti di movimento e le animazioni pulsanti"
+
+msgid "Updates"
+msgstr "Aggiornamenti"
+
+msgid "Automatically check for new versions on startup"
+msgstr "Controlla automaticamente nuove versioni all'avvio"
+
+msgid "How to play"
+msgstr "Come giocare"
+
+msgid "How to Play"
+msgstr "Come giocare"
+
+msgid "Objective"
+msgstr "Obiettivo"
+
+msgid "Be the first player to play all the cards from your hand. Each player starts with 7 cards by default. On your turn, play a matching card onto the pile or draw from the deck."
+msgstr "Sii il primo giocatore a finire tutte le carte in mano. Per impostazione predefinita ogni giocatore inizia con 7 carte. Nel tuo turno, gioca una carta compatibile sulla pila o pesca dal mazzo."
+
+msgid "Examples"
+msgstr "Esempi"
+
+msgid "Matching Color or Number"
+msgstr "Abbinamento di colore o numero"
+
+msgid "On the table"
+msgstr "Sul tavolo"
+
+msgid "Playable cards"
+msgstr "Carte giocabili"
+
+msgid "Same color"
+msgstr "Stesso colore"
+
+msgid "Same number"
+msgstr "Stesso numero"
+
+msgid "Anytime"
+msgstr "Sempre"
+
+msgid "Match the top card's color or value, or play a Wildcard. If you have no playable card, draw from the deck."
+msgstr "Abbina il colore o il valore della carta in cima, oppure gioca un Jolly. Se non hai carte giocabili, pesca dal mazzo."
+
+msgid "Stacking Identical Values"
+msgstr "Impilamento di valori identici"
+
+msgid "In your hand"
+msgstr "In mano"
+
+msgid "Played together"
+msgstr "Giocate insieme"
+
+msgid "With Card stacking enabled (on by default), playing one card automatically drops all other cards of the same value from your hand at once."
+msgstr "Con l'impilamento carte attivo (predefinito), giocando una carta scarti automaticamente tutte le altre carte dello stesso valore presenti nella tua mano."
+
+msgid "Chaining Draw Penalties"
+msgstr "Concatenazione delle penalità di pesca"
+
+msgid "Next player draws 4"
+msgstr "Il giocatore successivo pesca 4"
+
+msgid "When Draw card queuing is enabled in Game Settings, you can pass a +2 or +4 penalty to the next player by playing a matching draw card instead of drawing."
+msgstr "Quando l'accodamento delle carte pesca è attivo nelle Impostazioni di gioco, puoi trasferire una penalità +2 o +4 al giocatore successivo giocando una carta pesca compatibile invece di pescare."
+
+msgid "Cards"
+msgstr "Carte"
+
+msgid "Number Cards (0–9)"
+msgstr "Carte numeriche (0–9)"
+
+msgid "Standard cards in four colors. Play one matching the active color or number."
+msgstr "Carte standard in quattro colori. Giocane una che corrisponda al colore o al numero attivo."
+
+msgid "Skips the next player's turn. With Skip card queuing enabled, players can chain Skip cards onto the next player instead of being blocked immediately."
+msgstr "Fa saltare il turno del giocatore successivo. Con l'accodamento delle carte Salta turno attivo, i giocatori possono concatenare le carte Salta turno sul giocatore successivo invece di essere bloccati subito."
+
+msgid "Reverses the direction of play. In a two-player game, it acts like a Skip and gives you another turn immediately."
+msgstr "Inverte il senso di gioco. In una partita a due giocatori funziona come un Salta turno e ti assegna subito un altro turno."
+
+msgid "Draw Two (+2)"
+msgstr "Pesca due (+2)"
+
+msgid "Forces the next player to draw 2 cards. Can also be stacked or chained when enabled in Game Settings."
+msgstr "Costringe il giocatore successivo a pescare 2 carte. Può anche essere impilata o concatenata se abilitato nelle Impostazioni di gioco."
+
+msgid "Can be played on any card. Lets you choose the next active color."
+msgstr "Può essere giocata su qualsiasi carta. Ti permette di scegliere il prossimo colore attivo."
+
+msgid "Wild Draw Four (+4)"
+msgstr "Jolly Pesca quattro (+4)"
+
+msgid "Can be played on any card. Forces the next player to draw 4 cards and lets you choose the next active color."
+msgstr "Può essere giocata su qualsiasi carta. Costringe il giocatore successivo a pescare 4 carte e ti permette di scegliere il prossimo colore attivo."
+
+msgid "Tips & Controls"
+msgstr "Suggerimenti e comandi"
+
+msgid "Customizable Rules"
+msgstr "Regole personalizzabili"
+
+msgid "Before starting a match or creating a room, customize starting cards, stacking, draw and skip queuing, drawing until playable, and passing."
+msgstr "Prima di iniziare una partita o creare una stanza, personalizza le carte iniziali, l'impilamento, l'accodamento di carte pesca e Salta turno, la pesca fino a carta giocabile e il passaggio del turno."
+
+msgid "Keyboard Shortcuts"
+msgstr "Scorciatoie da tastiera"
+
+msgid "Press 1–9 to play a card, D to draw, P to pass, and 1–4 to pick a wildcard color. Press Ctrl+? anytime to view all shortcuts."
+msgstr "Premi 1–9 per giocare una carta, D per pescare, P per passare e 1–4 per scegliere il colore del Jolly. Premi Ctrl+? in qualsiasi momento per visualizzare tutte le scorciatoie."
+
+msgid "Game rules"
+msgstr "Regole di gioco"
+
+msgid "Customize stacking, penalties, skips, and drawing"
+msgstr "Personalizza impilamento, penalità, salti e pesca"
+
+msgid "Turn direction: clockwise (left to right)"
+msgstr "Senso dei turni: orario (da sinistra a destra)"
+
+msgid "Turn direction: counter-clockwise (right to left)"
+msgstr "Senso dei turni: antiorario (da destra a sinistra)"
+
+msgid "Last card!"
+msgstr "Ultima carta!"
+
+msgid "Easy"
+msgstr "Facile"
+
+msgid "Medium"
+msgstr "Media"
+
+msgid "Hard"
+msgstr "Difficile"
+
+msgid "AI difficulty"
+msgstr "Difficoltà IA"
+
+msgid "How smart the computer opponents play"
+msgstr "Quanto abilmente giocano gli avversari computer"
+
+msgid "AI difficulty: {difficulty}"
+msgstr "Difficoltà IA: {difficulty}"
+
+msgid "Computer ({difficulty})"
+msgstr "Computer ({difficulty})"
+
+msgid "Custom…"
+msgstr "Personalizzato…"
+
+msgid "Choose AI difficulty or custom options"
+msgstr "Scegli la difficoltà dell'IA o le opzioni personalizzate"
+
+msgid "Enter an optional custom name for one computer, or choose how many computers to add and their AI difficulty."
+msgstr "Inserisci un nome personalizzato facoltativo per un computer oppure scegli quanti computer aggiungere e la loro difficoltà IA."
+
+msgid "Invalid AI difficulty. Choose Easy, Medium, or Hard."
+msgstr "Difficoltà IA non valida. Scegli Facile, Media o Difficile."
+
+msgid "All"
+msgstr "Tutte"
+
+msgid "Plays"
+msgstr "Giocate"
+
+msgid "Draws"
+msgstr "Pescate"
+
+msgid "Special"
+msgstr "Speciali"
+
+msgid "Move History"
+msgstr "Cronologia mosse"
+
+msgid "Card Pile"
+msgstr "Pila di carte"
+
+msgid "Newest card on top to starting card"
+msgstr "Dalla carta più recente in cima alla carta iniziale"
+
+msgid "No cards on table yet."
+msgstr "Nessuna carta ancora sul tavolo."
+
+msgid "Showing newest first (click for oldest first)"
+msgstr "Più recenti prima (clicca per le più vecchie prima)"
+
+msgid "Showing oldest first (click for newest first)"
+msgstr "Più vecchie prima (clicca per le più recenti prima)"
+
+msgid "No moves recorded yet."
+msgstr "Nessuna mossa registrata finora."
+
+msgid "No moves match the selected filter."
+msgstr "Nessuna mossa corrisponde al filtro selezionato."
+
+msgid "Winning move"
+msgstr "Mossa vincente"
+
+msgid "{count} card"
+msgid_plural "{count} cards"
+msgstr[0] "{count} carta"
+msgstr[1] "{count} carte"
+
+msgid "Top"
+msgstr "In cima"
+
+msgid "Start"
+msgstr "Inizio"
+
+msgid "History"
+msgstr "Cronologia"
+
+msgid "Pile"
+msgstr "Pila"
+
+msgid "History ({count})"
+msgstr "Cronologia ({count})"
+
+msgid "Pile ({count})"
+msgstr "Pila ({count})"
+
+msgid "Close"
+msgstr "Chiudi"
+
+msgid "Match Replay"
+msgstr "Replay partita"
+
+msgid "View move history"
+msgstr "Visualizza cronologia mosse"
+
+msgid "View card pile"
+msgstr "Visualizza pila di carte"
+
+msgid "Move History & Card Pile"
+msgstr "Cronologia mosse e pila di carte"
+
+msgid "Toggle move history & card pile"
+msgstr "Mostra o nascondi cronologia mosse e pila di carte"
+
+msgid "{count} move"
+msgid_plural "{count} moves"
+msgstr[0] "{count} mossa"
+msgstr[1] "{count} mosse"
+
+msgid "{count} card on table"
+msgid_plural "{count} cards on table"
+msgstr[0] "{count} carta sul tavolo"
+msgstr[1] "{count} carte sul tavolo"
+
+msgid "Server Version Mismatch"
+msgstr "Versione del server non corrispondente"
+
+msgid "The server you are trying to connect to is running a different version than the one assigned to this release of Stacks. The game may behave unexpectedly."
+msgstr "Il server a cui stai cercando di connetterti utilizza una versione diversa da quella prevista per questo rilascio di Stacks. Il gioco potrebbe comportarsi in modo imprevisto."
+
+msgid "Connect Anyway"
+msgstr "Connetti comunque"
+
+msgid "Lost connection to the server"
+msgstr "Connessione al server persa"
+
+msgid "Reconnected to the server"
+msgstr "Riconnesso al server"

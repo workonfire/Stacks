@@ -1,0 +1,1418 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Stacks\n"
+"PO-Revision-Date: 2026-12-19 15:00+0100\n"
+"Last-Translator: Stacks Contributors\n"
+"Language-Team: Czech\n"
+"Language: cs\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
+
+msgid "Stacks"
+msgstr "Stacks"
+
+msgid "Welcome to Stacks!"
+msgstr "Vítejte ve hře Stacks!"
+
+msgid "Singleplayer"
+msgstr "Hra pro jednoho hráče"
+
+msgid "Multiplayer"
+msgstr "Hra pro více hráčů"
+
+msgid "Configure your game settings"
+msgstr "Upravte nastavení hry"
+
+msgid "Game Settings"
+msgstr "Nastavení hry"
+
+msgid "Configure how the game starts"
+msgstr "Nastavte podmínky začátku hry"
+
+msgid "Create New Room"
+msgstr "Vytvořit novou místnost"
+
+msgid "Configure game rules for the new room"
+msgstr "Nastavte pravidla hry pro novou místnost"
+
+msgid "Configure game rules for #{room}"
+msgstr "Nastavte pravidla hry pro místnost #{room}"
+
+msgid "Choose the rules that will apply in this room"
+msgstr "Vyberte pravidla, která budou platit v této místnosti"
+
+msgid "Create Room"
+msgstr "Vytvořit místnost"
+
+msgid "Computer opponents"
+msgstr "Počítačoví protihráči"
+
+msgid "Number of computer players to play against"
+msgstr "Počet počítačových hráčů, proti kterým hrajete"
+
+msgid "Starting cards"
+msgstr "Počáteční karty"
+
+msgid "How many cards to give each player upon game launch"
+msgstr "Kolik karet rozdat každému hráči na začátku hry"
+
+msgid "Card stacking"
+msgstr "Přikládání karet"
+
+msgid "Automatically play similar cards"
+msgstr "Automaticky hrát podobné karty"
+
+msgid "Automatically play matching non-draw cards"
+msgstr "Automaticky hrát odpovídající nedobírací karty"
+
+msgid "Draw card stacking (+2 / +4)"
+msgstr "Přikládání dobíracích karet (+2 / +4)"
+
+msgid "Automatically play matching +2 and +4 cards together"
+msgstr "Automaticky hrát odpovídající karty +2 a +4 společně"
+
+msgid "Draw card queuing"
+msgstr "Řetězení dobíracích karet"
+
+msgid "Chain +2 and +4 penalties onto the next player"
+msgstr "Předávat a sčítat tresty +2 a +4 na dalšího hráče"
+
+msgid "Draw until playable"
+msgstr "Dobírat do hratelné karty"
+
+msgid "Keep drawing until you get a playable card instead of drawing once"
+msgstr "Dobírat karty, dokud nedostanete hratelnou kartu, místo jednoho dobrání"
+
+msgid "Allow passing"
+msgstr "Povolit pasování"
+
+msgid "Allow players to pass their turn"
+msgstr "Umožnit hráčům vynechat tah"
+
+msgid "Start New Game"
+msgstr "Začít novou hru"
+
+msgid "Start Game"
+msgstr "Spustit hru"
+
+msgid "Game"
+msgstr "Hra"
+
+msgid "Game Summary"
+msgstr "Souhrn hry"
+
+msgid "Back to Menu"
+msgstr "Zpět do nabídky"
+
+msgid "Back to Lobby"
+msgstr "Zpět do lobby"
+
+msgid "Play Again"
+msgstr "Hrát znovu"
+
+msgid "Leave lobby"
+msgstr "Opustit lobby"
+
+msgid "Leave lobby?"
+msgstr "Opustit lobby?"
+
+msgid "Are you sure you want to leave the lobby and disconnect from the room?"
+msgstr "Opravdu chcete opustit lobby a odpojit se z místnosti?"
+
+msgid "Leave game"
+msgstr "Opustit hru"
+
+msgid "Leave game?"
+msgstr "Opustit hru?"
+
+msgid "Are you sure you want to leave the current game?"
+msgstr "Opravdu chcete opustit aktuální hru?"
+
+msgid "Are you sure you want to leave the current game and disconnect from the room?"
+msgstr "Opravdu chcete opustit aktuální hru a odpojit se z místnosti?"
+
+msgid "About"
+msgstr "O aplikaci"
+
+msgid "Cancel"
+msgstr "Zrušit"
+
+msgid "Save"
+msgstr "Uložit"
+
+msgid "Reset to Defaults"
+msgstr "Obnovit výchozí"
+
+msgid "Connect"
+msgstr "Připojit"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Add"
+msgstr "Přidat"
+
+msgid "Error"
+msgstr "Chyba"
+
+msgid "Notification"
+msgstr "Oznámení"
+
+msgid "Dismiss"
+msgstr "Zavřít"
+
+msgid "You"
+msgstr "Vy"
+
+msgid "Bot"
+msgstr "Bot"
+
+msgid "Computer"
+msgstr "Počítač"
+
+msgid "Computer {number}"
+msgstr "Počítač {number}"
+
+msgid "Player {number}"
+msgstr "Hráč {number}"
+
+msgid "Connect to Multiplayer"
+msgstr "Připojit se ke hře pro více hráčů"
+
+msgid "Enter the multiplayer server and room details."
+msgstr "Zadejte údaje o serveru a místnosti."
+
+msgid "Server address"
+msgstr "Adresa serveru"
+
+msgid "Port"
+msgstr "Port"
+
+msgid "Player name"
+msgstr "Jméno hráče"
+
+msgid "Room name"
+msgstr "Název místnosti"
+
+msgid "Server address is required."
+msgstr "Adresa serveru je povinná."
+
+msgid "Player name is required."
+msgstr "Jméno hráče je povinné."
+
+msgid "Connecting..."
+msgstr "Připojování..."
+
+msgid "Connected"
+msgstr "Připojeno"
+
+msgid "Disconnected"
+msgstr "Odpojeno"
+
+msgid "Not connected."
+msgstr "Nepřipojeno."
+
+msgid "Connection error: {message}"
+msgstr "Chyba připojení: {message}"
+
+msgid "Server sent invalid data."
+msgstr "Server odeslal neplatná data."
+
+msgid "Failed to join room."
+msgstr "Nepodařilo se připojit do místnosti."
+
+msgid "Rules"
+msgstr "Pravidla"
+
+msgid "Room Rules"
+msgstr "Pravidla místnosti"
+
+msgid "View room rules"
+msgstr "Zobrazit pravidla místnosti"
+
+msgid "View or edit room rules"
+msgstr "Zobrazit nebo upravit pravidla místnosti"
+
+msgid "On"
+msgstr "Zap."
+
+msgid "Off"
+msgstr "Vyp."
+
+msgid "Players"
+msgstr "Hráči"
+
+msgid "Add Computer"
+msgstr "Přidat počítač"
+
+msgid "Add a computer player to the room"
+msgstr "Přidat počítačového hráče do místnosti"
+
+msgid "Add computer with custom name or count"
+msgstr "Přidat počítač s vlastním jménem nebo počtem"
+
+msgid "Add Computer Players"
+msgstr "Přidat počítačové hráče"
+
+msgid "Enter an optional custom name for one computer, or choose how many computers to add."
+msgstr "Zadejte volitelné vlastní jméno pro jeden počítač, nebo zvolte, kolik počítačů chcete přidat."
+
+msgid "Custom name (optional)"
+msgstr "Vlastní jméno (volitelné)"
+
+msgid "Count"
+msgstr "Počet"
+
+msgid "Remove computer"
+msgstr "Odebrat počítač"
+
+msgid "No players"
+msgstr "Žádní hráči"
+
+msgid "Waiting for players to join..."
+msgstr "Čekání na připojení hráčů..."
+
+msgid "Waiting for at least 2 players to start"
+msgstr "Pro spuštění jsou potřeba alespoň 2 hráči"
+
+msgid "Waiting for at least 2 human players to start"
+msgstr "Pro spuštění jsou potřeba alespoň 2 lidští hráči"
+
+msgid "{count} player ready in room"
+msgid_plural "{count} players ready in room"
+msgstr[0] "{count} hráč připraven v místnosti"
+msgstr[1] "{count} hráči připraveni v místnosti"
+msgstr[2] "{count} hráčů připraveno v místnosti"
+
+msgid "Chat"
+msgstr "Chat"
+
+msgid "Write a message..."
+msgstr "Napište zprávu..."
+
+msgid "Send"
+msgstr "Odeslat"
+
+msgid "Game started."
+msgstr "Hra začala."
+
+msgid "Game ended because fewer than two players remain."
+msgstr "Hra skončila, protože zůstali méně než dva hráči."
+
+msgid "Game ended because no human players remain."
+msgstr "Hra skončila, protože nezůstal žádný lidský hráč."
+
+msgid "{name} joined {room}."
+msgstr "{name} se připojil(a) do místnosti {room}."
+
+msgid "{name} left {room}."
+msgstr "{name} opustil(a) místnost {room}."
+
+msgid "{name} updated the room rules."
+msgstr "{name} upravil(a) pravidla místnosti."
+
+msgid "{name} reset the room rules to server defaults."
+msgstr "{name} obnovil(a) výchozí pravidla serveru."
+
+msgid "{name} won."
+msgstr "{name} vyhrál(a)."
+
+msgid "First message must be a join action."
+msgstr "První zprávou musí být požadavek na připojení."
+
+msgid "Internal server error."
+msgstr "Vnitřní chyba serveru."
+
+msgid "Invalid JSON."
+msgstr "Neplatný formát JSON."
+
+msgid "Game has already started."
+msgstr "Hra již začala."
+
+msgid "This game has already started."
+msgstr "Tato hra již začala."
+
+msgid "That player name is already taken in this room."
+msgstr "Toto jméno hráče je již v této místnosti obsazeno."
+
+msgid "At least two players are required."
+msgstr "Jsou vyžadováni alespoň dva hráči."
+
+msgid "Chat message cannot be empty."
+msgstr "Zpráva v chatu nemůže být prázdná."
+
+msgid "It is not your turn."
+msgstr "Nejste na tahu."
+
+msgid "Wild cards require a color."
+msgstr "Divoká karta vyžaduje zvolení barvy."
+
+msgid "Invalid card or color."
+msgstr "Neplatná karta nebo barva."
+
+msgid "Game has not started."
+msgstr "Hra ještě nezačala."
+
+msgid "Game is over."
+msgstr "Hra skončila."
+
+msgid "Rules are required."
+msgstr "Pravidla jsou povinná."
+
+msgid "Starting cards can't be lower than 2."
+msgstr "Počet počátečních karet nesmí být menší než 2."
+
+msgid "Computer count must be a positive integer."
+msgstr "Počet počítačů musí být kladné celé číslo."
+
+msgid "Cannot specify a single name when adding multiple computers."
+msgstr "Při přidávání více počítačů nelze zadat jedno jméno."
+
+msgid "Computer name cannot be empty."
+msgstr "Jméno počítače nemůže být prázdné."
+
+msgid "Computer player not found."
+msgstr "Počítačový hráč nebyl nalezen."
+
+msgid "Only computer players can be removed."
+msgstr "Odebrat lze pouze počítačové hráče."
+
+msgid "There are no computer players in this room."
+msgstr "V této místnosti nejsou žádní počítačoví hráči."
+
+msgid "You already have a playable card."
+msgstr "Už máte kartu, kterou můžete zahrát."
+
+msgid "You can only draw one card per turn."
+msgstr "Za tah si můžete dobrat pouze jednu kartu."
+
+msgid "Passing turns is disabled by the game rules."
+msgstr "Pasování tahů je pravidly hry zakázáno."
+
+msgid "You must play a draw card or draw {count} card."
+msgid_plural "You must play a draw card or draw {count} cards."
+msgstr[0] "Musíte zahrát dobírací kartu, nebo dobrat {count} kartu."
+msgstr[1] "Musíte zahrát dobírací kartu, nebo dobrat {count} karty."
+msgstr[2] "Musíte zahrát dobírací kartu, nebo dobrat {count} karet."
+
+msgid "<b>Cards on table:</b> {count}"
+msgstr "<b>Karty na stole:</b> {count}"
+
+msgid "Queued draw: +{count}"
+msgstr "Fronta dobírání: +{count}"
+
+msgid "Queued draw: +{count} ({card})"
+msgstr "Fronta dobírání: +{count} ({card})"
+
+msgid "<b>Last card:</b>"
+msgstr "<b>Poslední karta:</b>"
+
+msgid "<b>Your cards:</b>"
+msgstr "<b>Vaše karty:</b>"
+
+msgid "Cards: {count}"
+msgstr "Karty: {count}"
+
+msgid "<b>{name}</b> is thinking"
+msgstr "<b>{name}</b> přemýšlí"
+
+msgid "Thinking"
+msgstr "Přemýšlí"
+
+msgid "Draw a card"
+msgstr "Dobrat kartu"
+
+msgid "Draw {count} card"
+msgid_plural "Draw {count} cards"
+msgstr[0] "Dobrat {count} kartu"
+msgstr[1] "Dobrat {count} karty"
+msgstr[2] "Dobrat {count} karet"
+
+msgid "Pass"
+msgstr "Pasovat"
+
+msgid "Waiting for <b>{name}</b>"
+msgstr "Čekání na tah hráče <b>{name}</b>"
+
+msgid "Waiting for move"
+msgstr "Čekání na tah"
+
+msgid "Choose color"
+msgstr "Vyberte barvu"
+
+msgid "You played a wildcard. Which color do you choose?"
+msgstr "Zahrál(a) jste divokou kartu. Jakou barvu zvolíte?"
+
+msgid "Blue"
+msgstr "Modrá"
+
+msgid "Red"
+msgstr "Červená"
+
+msgid "Green"
+msgstr "Zelená"
+
+msgid "Yellow"
+msgstr "Žlutá"
+
+msgid "Wildcard"
+msgstr "Divoká karta"
+
+msgid "Reverse"
+msgstr "Změna směru"
+
+msgid "Skip"
+msgstr "Přeskočení"
+
+msgid "Game started! Your turn."
+msgstr "Hra začala! Jste na tahu."
+
+msgid "Game started! Turn: {name}"
+msgstr "Hra začala! Na tahu: {name}"
+
+msgid "You played {card}"
+msgstr "Zahrál(a) jste {card}"
+
+msgid "{actor} played {card}"
+msgstr "{actor} zahrál(a) {card}"
+
+msgid "You drew a card"
+msgstr "Dobral(a) jste kartu"
+
+msgid "{actor} drew a card"
+msgstr "{actor} dobral(a) kartu"
+
+msgid "You drew {count} card"
+msgid_plural "You drew {count} cards"
+msgstr[0] "Dobral(a) jste {count} kartu"
+msgstr[1] "Dobral(a) jste {count} karty"
+msgstr[2] "Dobral(a) jste {count} karet"
+
+msgid "{actor} drew {count} card"
+msgid_plural "{actor} drew {count} cards"
+msgstr[0] "{actor} dobral(a) {count} kartu"
+msgstr[1] "{actor} dobral(a) {count} karty"
+msgstr[2] "{actor} dobral(a) {count} karet"
+
+msgid "You passed"
+msgstr "Pasoval(a) jste"
+
+msgid "{actor} passed"
+msgstr "{actor} pasoval(a)"
+
+msgid "You chose {color}"
+msgstr "Zvolil(a) jste barvu: {color}"
+
+msgid "{actor} chose {color}"
+msgstr "{actor} zvolil(a) barvu: {color}"
+
+msgid "You played +4 ({color}) — +{count} cards for {target}!"
+msgstr "Zahrál(a) jste +4 ({color}) — {target} dobírá +{count}!"
+
+msgid "{actor} played +4 ({color}) — +{count} cards for you!"
+msgstr "{actor} zahrál(a) +4 ({color}) — dobíráte +{count}!"
+
+msgid "{actor} played +4 ({color}) — +{count} cards for {target}!"
+msgstr "{actor} zahrál(a) +4 ({color}) — {target} dobírá +{count}!"
+
+msgid "You played +4 — +{count} cards for {target}!"
+msgstr "Zahrál(a) jste +4 — {target} dobírá +{count}!"
+
+msgid "{actor} played +4 — +{count} cards for you!"
+msgstr "{actor} zahrál(a) +4 — dobíráte +{count}!"
+
+msgid "{actor} played +4 — +{count} cards for {target}!"
+msgstr "{actor} zahrál(a) +4 — {target} dobírá +{count}!"
+
+msgid "You stacked {stacks} × +4 ({color}) — +{count} cards for {target}!"
+msgstr "Přiložil(a) jste {stacks} × +4 ({color}) — {target} dobírá +{count}!"
+
+msgid "{actor} stacked {stacks} × +4 ({color}) — +{count} cards for you!"
+msgstr "{actor} přiložil(a) {stacks} × +4 ({color}) — dobíráte +{count}!"
+
+msgid "{actor} stacked {stacks} × +4 ({color}) — +{count} cards for {target}!"
+msgstr "{actor} přiložil(a) {stacks} × +4 ({color}) — {target} dobírá +{count}!"
+
+msgid "You stacked {stacks} × +4 — +{count} cards for {target}!"
+msgstr "Přiložil(a) jste {stacks} × +4 — {target} dobírá +{count}!"
+
+msgid "{actor} stacked {stacks} × +4 — +{count} cards for you!"
+msgstr "{actor} přiložil(a) {stacks} × +4 — dobíráte +{count}!"
+
+msgid "{actor} stacked {stacks} × +4 — +{count} cards for {target}!"
+msgstr "{actor} přiložil(a) {stacks} × +4 — {target} dobírá +{count}!"
+
+msgid "You played +4 ({color}) — +{pending} queued!"
+msgstr "Zahrál(a) jste +4 ({color}) — ve frontě +{pending}!"
+
+msgid "{actor} played +4 ({color}) — +{pending} queued!"
+msgstr "{actor} zahrál(a) +4 ({color}) — ve frontě +{pending}!"
+
+msgid "You played +4 — +{pending} queued!"
+msgstr "Zahrál(a) jste +4 — ve frontě +{pending}!"
+
+msgid "{actor} played +4 — +{pending} queued!"
+msgstr "{actor} zahrál(a) +4 — ve frontě +{pending}!"
+
+msgid "You stacked {stacks} × +4 ({color}) — +{pending} queued!"
+msgstr "Přiložil(a) jste {stacks} × +4 ({color}) — ve frontě +{pending}!"
+
+msgid "{actor} stacked {stacks} × +4 ({color}) — +{pending} queued!"
+msgstr "{actor} přiložil(a) {stacks} × +4 ({color}) — ve frontě +{pending}!"
+
+msgid "You stacked {stacks} × +4 — +{pending} queued!"
+msgstr "Přiložil(a) jste {stacks} × +4 — ve frontě +{pending}!"
+
+msgid "{actor} stacked {stacks} × +4 — +{pending} queued!"
+msgstr "{actor} přiložil(a) {stacks} × +4 — ve frontě +{pending}!"
+
+msgid "You played +4 ({color}) — penalty cancelled!"
+msgstr "Zahrál(a) jste +4 ({color}) — trest zrušen!"
+
+msgid "{actor} played +4 ({color}) — penalty cancelled!"
+msgstr "{actor} zahrál(a) +4 ({color}) — trest zrušen!"
+
+msgid "You played +4 — penalty cancelled!"
+msgstr "Zahrál(a) jste +4 — trest zrušen!"
+
+msgid "{actor} played +4 — penalty cancelled!"
+msgstr "{actor} zahrál(a) +4 — trest zrušen!"
+
+msgid "You stacked {stacks} × +4 ({color}) — penalty cancelled!"
+msgstr "Přiložil(a) jste {stacks} × +4 ({color}) — trest zrušen!"
+
+msgid "{actor} stacked {stacks} × +4 ({color}) — penalty cancelled!"
+msgstr "{actor} přiložil(a) {stacks} × +4 ({color}) — trest zrušen!"
+
+msgid "You stacked {stacks} × +4 — penalty cancelled!"
+msgstr "Přiložil(a) jste {stacks} × +4 — trest zrušen!"
+
+msgid "{actor} stacked {stacks} × +4 — penalty cancelled!"
+msgstr "{actor} přiložil(a) {stacks} × +4 — trest zrušen!"
+
+msgid "You stacked {stacks} × +2 — +{count} cards for {target}!"
+msgstr "Přiložil(a) jste {stacks} × +2 — {target} dobírá +{count}!"
+
+msgid "{actor} stacked {stacks} × +2 — +{count} cards for you!"
+msgstr "{actor} přiložil(a) {stacks} × +2 — dobíráte +{count}!"
+
+msgid "{actor} stacked {stacks} × +2 — +{count} cards for {target}!"
+msgstr "{actor} přiložil(a) {stacks} × +2 — {target} dobírá +{count}!"
+
+msgid "You played +2 — +{count} cards for {target}!"
+msgstr "Zahrál(a) jste +2 — {target} dobírá +{count}!"
+
+msgid "{actor} played +2 — +{count} cards for you!"
+msgstr "{actor} zahrál(a) +2 — dobíráte +{count}!"
+
+msgid "{actor} played +2 — +{count} cards for {target}!"
+msgstr "{actor} zahrál(a) +2 — {target} dobírá +{count}!"
+
+msgid "You stacked {stacks} × +2 — +{pending} queued!"
+msgstr "Přiložil(a) jste {stacks} × +2 — ve frontě +{pending}!"
+
+msgid "{actor} stacked {stacks} × +2 — +{pending} queued!"
+msgstr "{actor} přiložil(a) {stacks} × +2 — ve frontě +{pending}!"
+
+msgid "You played +2 — +{pending} queued!"
+msgstr "Zahrál(a) jste +2 — ve frontě +{pending}!"
+
+msgid "{actor} played +2 — +{pending} queued!"
+msgstr "{actor} zahrál(a) +2 — ve frontě +{pending}!"
+
+msgid "You stacked {stacks} × +2 — penalty cancelled!"
+msgstr "Přiložil(a) jste {stacks} × +2 — trest zrušen!"
+
+msgid "{actor} stacked {stacks} × +2 — penalty cancelled!"
+msgstr "{actor} přiložil(a) {stacks} × +2 — trest zrušen!"
+
+msgid "You played +2 — penalty cancelled!"
+msgstr "Zahrál(a) jste +2 — trest zrušen!"
+
+msgid "{actor} played +2 — penalty cancelled!"
+msgstr "{actor} zahrál(a) +2 — trest zrušen!"
+
+msgid "You stacked {stacks} × Skip — {target} blocked!"
+msgstr "Přiložil(a) jste {stacks} × Přeskočení — {target} je zablokován(a)!"
+
+msgid "{actor} stacked {stacks} × Skip — you are blocked!"
+msgstr "{actor} přiložil(a) {stacks} × Přeskočení — jste zablokován(a)!"
+
+msgid "{actor} stacked {stacks} × Skip — {target} blocked!"
+msgstr "{actor} přiložil(a) {stacks} × Přeskočení — {target} je zablokován(a)!"
+
+msgid "You played Skip — {target} blocked!"
+msgstr "Zahrál(a) jste Přeskočení — {target} je zablokován(a)!"
+
+msgid "{actor} played Skip — you are blocked!"
+msgstr "{actor} zahrál(a) Přeskočení — jste zablokován(a)!"
+
+msgid "{actor} played Skip — {target} blocked!"
+msgstr "{actor} zahrál(a) Přeskočení — {target} je zablokován(a)!"
+
+msgid "You stacked {stacks} × Reverse — {target} blocked!"
+msgstr "Přiložil(a) jste {stacks} × Změna směru — {target} je zablokován(a)!"
+
+msgid "{actor} stacked {stacks} × Reverse — you are blocked!"
+msgstr "{actor} přiložil(a) {stacks} × Změna směru — jste zablokován(a)!"
+
+msgid "{actor} stacked {stacks} × Reverse — {target} blocked!"
+msgstr "{actor} přiložil(a) {stacks} × Změna směru — {target} je zablokován(a)!"
+
+msgid "You reversed the turn — extra turn for you!"
+msgstr "Otočil(a) jste směr — máte tah navíc!"
+
+msgid "{actor} reversed the turn — extra turn for {actor}!"
+msgstr "{actor} otočil(a) směr — tah navíc pro {actor}!"
+
+msgid "You stacked {stacks} × Reverse — turn order reversed!"
+msgstr "Přiložil(a) jste {stacks} × Změna směru — směr hry obrácen!"
+
+msgid "{actor} stacked {stacks} × Reverse — turn order reversed!"
+msgstr "{actor} přiložil(a) {stacks} × Změna směru — směr hry obrácen!"
+
+msgid "You reversed the turn order!"
+msgstr "Obrátil(a) jste směr hry!"
+
+msgid "{actor} reversed the turn order!"
+msgstr "{actor} obrátil(a) směr hry!"
+
+msgid "You stacked {stacks} card ({card} ×{stacks})!"
+msgid_plural "You stacked {stacks} cards ({card} ×{stacks})!"
+msgstr[0] "Přiložil(a) jste {stacks} kartu ({card} ×{stacks})!"
+msgstr[1] "Přiložil(a) jste {stacks} karty ({card} ×{stacks})!"
+msgstr[2] "Přiložil(a) jste {stacks} karet ({card} ×{stacks})!"
+
+msgid "{actor} stacked {stacks} card ({card} ×{stacks})!"
+msgid_plural "{actor} stacked {stacks} cards ({card} ×{stacks})!"
+msgstr[0] "{actor} přiložil(a) {stacks} kartu ({card} ×{stacks})!"
+msgstr[1] "{actor} přiložil(a) {stacks} karty ({card} ×{stacks})!"
+msgstr[2] "{actor} přiložil(a) {stacks} karet ({card} ×{stacks})!"
+
+msgid "You played Wildcard and chose {color}"
+msgstr "Zahrál(a) jste Divokou kartu a zvolil(a) barvu: {color}"
+
+msgid "{actor} played Wildcard and chose {color}"
+msgstr "{actor} zahrál(a) Divokou kartu a zvolil(a) barvu: {color}"
+
+msgid "You played Wildcard"
+msgstr "Zahrál(a) jste Divokou kartu"
+
+msgid "{actor} played Wildcard"
+msgstr "{actor} zahrál(a) Divokou kartu"
+
+msgid "You played Wildcard — choose a color"
+msgstr "Zahrál(a) jste Divokou kartu — vyberte barvu"
+
+msgid "{actor} played Wildcard — choose a color"
+msgstr "{actor} zahrál(a) Divokou kartu — vyberte barvu"
+
+msgid "You stacked {stacks} × Wildcard and chose {color}"
+msgstr "Přiložil(a) jste {stacks} × Divoká karta a zvolil(a) barvu: {color}"
+
+msgid "{actor} stacked {stacks} × Wildcard and chose {color}"
+msgstr "{actor} přiložil(a) {stacks} × Divoká karta a zvolil(a) barvu: {color}"
+
+msgid "You stacked {stacks} × Wildcard — choose a color"
+msgstr "Přiložil(a) jste {stacks} × Divoká karta — vyberte barvu"
+
+msgid "{actor} stacked {stacks} × Wildcard — choose a color"
+msgstr "{actor} přiložil(a) {stacks} × Divoká karta — vyberte barvu"
+
+msgid "You stacked {stacks} × Wildcard!"
+msgstr "Přiložil(a) jste {stacks} × Divoká karta!"
+
+msgid "{actor} stacked {stacks} × Wildcard!"
+msgstr "{actor} přiložil(a) {stacks} × Divoká karta!"
+
+msgid "Error while playing card: {error}"
+msgstr "Chyba při hraní karty: {error}"
+
+msgid "Error during computer move: {error}"
+msgstr "Chyba při tahu počítače: {error}"
+
+msgid "You won!"
+msgstr "Výhra!"
+
+msgid "You lost"
+msgstr "Prohra"
+
+msgid "Congratulations! You cleared your hand first."
+msgstr "Gratulujeme! Zbavil(a) jste se všech karet jako první."
+
+msgid "{name} won the game."
+msgstr "{name} vyhrál(a) hru."
+
+msgid "Duration"
+msgstr "Doba hry"
+
+msgid "Turns"
+msgstr "Tahy"
+
+msgid "Cards played"
+msgstr "Zahrané karty"
+
+msgid "Standings"
+msgstr "Pořadí"
+
+msgid "Winner"
+msgstr "Vítěz"
+
+msgid "1st"
+msgstr "1."
+
+msgid "2nd"
+msgstr "2."
+
+msgid "3rd"
+msgstr "3."
+
+msgid "{rank}st"
+msgstr "{rank}."
+
+msgid "{rank}nd"
+msgstr "{rank}."
+
+msgid "{rank}rd"
+msgstr "{rank}."
+
+msgid "{rank}th"
+msgstr "{rank}."
+
+msgid "Cards remaining: {count}"
+msgstr "Zbývající karty: {count}"
+
+msgid "Game Statistics"
+msgstr "Statistiky hry"
+
+msgid "Cards on table"
+msgstr "Karty na stole"
+
+msgid "Cards played by you"
+msgstr "Vámi zahrané karty"
+
+msgid "Cards drawn by you"
+msgstr "Vámi dobrané karty"
+
+msgid "Card stacks"
+msgstr "Přiložení karet"
+
+msgid "Special cards played"
+msgstr "Zahrané speciální karty"
+
+msgid "Penalty cards dealt (+2/+4)"
+msgstr "Rozdané trestné karty (+2/+4)"
+
+msgid "Launch a separate application instance"
+msgstr "Spustit samostatnou instanci aplikace"
+
+msgid "An error occurred during CSS loading: {error}"
+msgstr "Při načítání CSS došlo k chybě: {error}"
+
+msgid "Main Menu"
+msgstr "Hlavní nabídka"
+
+msgid "Keyboard shortcuts"
+msgstr "Klávesové zkratky"
+
+msgid "General"
+msgstr "Obecné"
+
+msgid "Open main menu"
+msgstr "Otevřít hlavní nabídku"
+
+msgid "Close window"
+msgstr "Zavřít okno"
+
+msgid "Quit"
+msgstr "Ukončit"
+
+msgid "Navigation"
+msgstr "Navigace"
+
+msgid "Start game / Confirm"
+msgstr "Spustit hru / Potvrdit"
+
+msgid "Go back"
+msgstr "Zpět"
+
+msgid "Leave game or lobby"
+msgstr "Opustit hru nebo lobby"
+
+msgid "Gameplay"
+msgstr "Hraní"
+
+msgid "Play card 1–9"
+msgstr "Zahrát kartu 1–9"
+
+msgid "Pass turn"
+msgstr "Pasovat tah"
+
+msgid "Choose wildcard color"
+msgstr "Vybrat barvu divoké karty"
+
+msgid "Toggle or focus chat"
+msgstr "Přepnout nebo zaměřit chat"
+
+msgid "Open room rules"
+msgstr "Otevřít pravidla místnosti"
+
+msgid "Check for Updates"
+msgstr "Zkontrolovat aktualizace"
+
+msgid "Automatic Update Checks"
+msgstr "Automatická kontrola aktualizací"
+
+msgid "Update"
+msgstr "Aktualizovat"
+
+msgid "Software Update"
+msgstr "Aktualizace softwaru"
+
+msgid "Update Available"
+msgstr "Je dostupná aktualizace"
+
+msgid "Stacks {version} is available"
+msgstr "Je dostupná verze Stacks {version}"
+
+msgid "Stacks {new_version} is available (you have {current_version})."
+msgstr "Je dostupná verze Stacks {new_version} (aktuálně máte {current_version})."
+
+msgid "What's New"
+msgstr "Co je nového"
+
+msgid "Automatic installation is only available for installed Windows builds. Open the release page to download the update manually."
+msgstr "Automatická instalace je dostupná pouze pro nainstalované verze ve Windows. Otevřete stránku vydání a stáhněte aktualizaci ručně."
+
+msgid "Skip This Version"
+msgstr "Přeskočit tuto verzi"
+
+msgid "Later"
+msgstr "Později"
+
+msgid "Download and Install"
+msgstr "Stáhnout a nainstalovat"
+
+msgid "Open Release Page"
+msgstr "Otevřít stránku vydání"
+
+msgid "Downloading update..."
+msgstr "Stahování aktualizace..."
+
+msgid "Downloading update... {downloaded} / {total}"
+msgstr "Stahování aktualizace... {downloaded} / {total}"
+
+msgid "Cancelling download..."
+msgstr "Rušení stahování..."
+
+msgid "Download cancelled."
+msgstr "Stahování bylo zrušeno."
+
+msgid "Starting installer..."
+msgstr "Spouštění instalačního programu..."
+
+msgid "No Updates Available"
+msgstr "Žádné aktualizace nejsou dostupné"
+
+msgid "You are already running the latest version of Stacks ({version})."
+msgstr "Již používáte nejnovější verzi aplikace Stacks ({version})."
+
+msgid "Update Check Failed"
+msgstr "Kontrola aktualizací selhala"
+
+msgid "Could not check for updates."
+msgstr "Nepodařilo se zkontrolovat aktualizace."
+
+msgid "Could not check for updates: {error}"
+msgstr "Nepodařilo se zkontrolovat aktualizace: {error}"
+
+msgid "GitHub API rate limit exceeded. Please try again later."
+msgstr "Byl překročen limit požadavků GitHub API. Zkuste to prosím později."
+
+msgid "Update server returned HTTP {code}."
+msgstr "Aktualizační server vrátil kód HTTP {code}."
+
+msgid "Update server returned invalid data."
+msgstr "Aktualizační server vrátil neplatná data."
+
+msgid "No Windows installer was found for this release."
+msgstr "Pro toto vydání nebyl nalezen instalační program pro Windows."
+
+msgid "Refusing to download update from an untrusted address."
+msgstr "Stažení aktualizace z nedůvěryhodné adresy bylo odmítnuto."
+
+msgid "Update download redirected to an untrusted address."
+msgstr "Stahování aktualizace bylo přesměrováno na nedůvěryhodnou adresu."
+
+msgid "Downloaded file checksum does not match. The update was aborted."
+msgstr "Kontrolní součet staženého souboru nesouhlasí. Aktualizace byla přerušena."
+
+msgid "Downloaded installer file could not be found."
+msgstr "Stažený instalační soubor nebyl nalezen."
+
+msgid "Failed to launch the installer: {error}"
+msgstr "Nepodařilo se spustit instalační program: {error}"
+
+msgid "Keep turn after draw penalty"
+msgstr "Ponechat tah po trestu dobírání"
+
+msgid "Allow playing a card right after being forced to draw +2 or +4"
+msgstr "Umožnit zahrát kartu hned po nuceném dobrání +2 nebo +4"
+
+msgid "Skip card queuing"
+msgstr "Řetězení karet Přeskočení"
+
+msgid "Chain Skip cards onto the next player instead of blocking immediately"
+msgstr "Předávat a sčítat karty Přeskočení na dalšího hráče místo okamžitého zablokování"
+
+msgid "Stack skips on one player"
+msgstr "Hromadit přeskočení na jednom hráči"
+
+msgid "Block the target player for multiple turns when Skip cards are stacked or queued"
+msgstr "Zablokovat cílového hráče na více tahů při přiložení nebo řetězení karet Přeskočení"
+
+msgid "Stack skips across players"
+msgstr "Rozložit přeskočení na další hráče"
+
+msgid "Skip multiple consecutive players for one turn each when Skip cards are stacked or queued"
+msgstr "Přeskočit více po sobě jdoucích hráčů po jednom tahu při přiložení nebo řetězení karet Přeskočení"
+
+msgid "You must play a skip card or pass to accept the skip."
+msgstr "Musíte zahrát kartu Přeskočení, nebo pasovat a přijmout přeskočení."
+
+msgid "Rules 'skip_multiple_turns' and 'skip_multiple_players' cannot both be enabled."
+msgstr "Pravidla pro hromadění přeskočení na jednom hráči a rozložení na další hráče nemohou být zapnuta současně."
+
+msgid "Queued skip: {count} turn"
+msgid_plural "Queued skips: {count} turns"
+msgstr[0] "Fronta přeskočení: {count} tah"
+msgstr[1] "Fronta přeskočení: {count} tahy"
+msgstr[2] "Fronta přeskočení: {count} tahů"
+
+msgid "Queued skip: {count} player"
+msgid_plural "Queued skips: {count} players"
+msgstr[0] "Fronta přeskočení: {count} hráč"
+msgstr[1] "Fronta přeskočení: {count} hráči"
+msgstr[2] "Fronta přeskočení: {count} hráčů"
+
+msgid "Queued skip: {count}"
+msgid_plural "Queued skips: {count}"
+msgstr[0] "Fronta přeskočení: {count}"
+msgstr[1] "Fronta přeskočení: {count}"
+msgstr[2] "Fronta přeskočení: {count}"
+
+msgid "Accept skip"
+msgstr "Přijmout přeskočení"
+
+msgid "Accept skip ({count} turn)"
+msgid_plural "Accept skip ({count} turns)"
+msgstr[0] "Přijmout přeskočení ({count} tah)"
+msgstr[1] "Přijmout přeskočení ({count} tahy)"
+msgstr[2] "Přijmout přeskočení ({count} tahů)"
+
+msgid "Blocked for {count} turn"
+msgid_plural "Blocked for {count} turns"
+msgstr[0] "Zablokován(a) na {count} tah"
+msgstr[1] "Zablokován(a) na {count} tahy"
+msgstr[2] "Zablokován(a) na {count} tahů"
+
+msgid "You were skipped"
+msgstr "Váš tah byl přeskočen"
+
+msgid "{actor} was skipped"
+msgstr "{actor} byl(a) přeskočen(a)"
+
+msgid "You were skipped for {count} turn"
+msgid_plural "You were skipped for {count} turns"
+msgstr[0] "Byl(a) jste přeskočen(a) na {count} tah"
+msgstr[1] "Byl(a) jste přeskočen(a) na {count} tahy"
+msgstr[2] "Byl(a) jste přeskočen(a) na {count} tahů"
+
+msgid "{actor} was skipped for {count} turn"
+msgid_plural "{actor} was skipped for {count} turns"
+msgstr[0] "{actor} byl(a) přeskočen(a) na {count} tah"
+msgstr[1] "{actor} byl(a) přeskočen(a) na {count} tahy"
+msgstr[2] "{actor} byl(a) přeskočen(a) na {count} tahů"
+
+msgid "{count} turn was skipped starting with you"
+msgid_plural "{count} turns were skipped starting with you"
+msgstr[0] "Byl přeskočen {count} tah počínaje vámi"
+msgstr[1] "Byly přeskočeny {count} tahy počínaje vámi"
+msgstr[2] "Bylo přeskočeno {count} tahů počínaje vámi"
+
+msgid "{count} turn was skipped starting with {actor}"
+msgid_plural "{count} turns were skipped starting with {actor}"
+msgstr[0] "Byl přeskočen {count} tah počínaje hráčem {actor}"
+msgstr[1] "Byly přeskočeny {count} tahy počínaje hráčem {actor}"
+msgstr[2] "Bylo přeskočeno {count} tahů počínaje hráčem {actor}"
+
+msgid "You stacked {stacks} × Skip — {pending} queued!"
+msgstr "Přiložil(a) jste {stacks} × Přeskočení — ve frontě {pending}!"
+
+msgid "{actor} stacked {stacks} × Skip — {pending} queued!"
+msgstr "{actor} přiložil(a) {stacks} × Přeskočení — ve frontě {pending}!"
+
+msgid "You played Skip — {pending} queued!"
+msgstr "Zahrál(a) jste Přeskočení — ve frontě {pending}!"
+
+msgid "{actor} played Skip — {pending} queued!"
+msgstr "{actor} zahrál(a) Přeskočení — ve frontě {pending}!"
+
+msgid "You stacked {stacks} × Skip — skip cancelled!"
+msgstr "Přiložil(a) jste {stacks} × Přeskočení — přeskočení zrušeno!"
+
+msgid "{actor} stacked {stacks} × Skip — skip cancelled!"
+msgstr "{actor} přiložil(a) {stacks} × Přeskočení — přeskočení zrušeno!"
+
+msgid "You played Skip — skip cancelled!"
+msgstr "Zahrál(a) jste Přeskočení — přeskočení zrušeno!"
+
+msgid "{actor} played Skip — skip cancelled!"
+msgstr "{actor} zahrál(a) Přeskočení — přeskočení zrušeno!"
+
+msgid "You stacked {stacks} × Skip — {target} blocked for {turns} turn!"
+msgid_plural "You stacked {stacks} × Skip — {target} blocked for {turns} turns!"
+msgstr[0] "Přiložil(a) jste {stacks} × Přeskočení — {target} zablokován(a) na {turns} tah!"
+msgstr[1] "Přiložil(a) jste {stacks} × Přeskočení — {target} zablokován(a) na {turns} tahy!"
+msgstr[2] "Přiložil(a) jste {stacks} × Přeskočení — {target} zablokován(a) na {turns} tahů!"
+
+msgid "{actor} stacked {stacks} × Skip — you are blocked for {turns} turn!"
+msgid_plural "{actor} stacked {stacks} × Skip — you are blocked for {turns} turns!"
+msgstr[0] "{actor} přiložil(a) {stacks} × Přeskočení — jste zablokován(a) na {turns} tah!"
+msgstr[1] "{actor} přiložil(a) {stacks} × Přeskočení — jste zablokován(a) na {turns} tahy!"
+msgstr[2] "{actor} přiložil(a) {stacks} × Přeskočení — jste zablokován(a) na {turns} tahů!"
+
+msgid "{actor} stacked {stacks} × Skip — {target} blocked for {turns} turn!"
+msgid_plural "{actor} stacked {stacks} × Skip — {target} blocked for {turns} turns!"
+msgstr[0] "{actor} přiložil(a) {stacks} × Přeskočení — {target} zablokován(a) na {turns} tah!"
+msgstr[1] "{actor} přiložil(a) {stacks} × Přeskočení — {target} zablokován(a) na {turns} tahy!"
+msgstr[2] "{actor} přiložil(a) {stacks} × Přeskočení — {target} zablokován(a) na {turns} tahů!"
+
+msgid "You stacked {stacks} × Skip — {turns} turn skipped!"
+msgid_plural "You stacked {stacks} × Skip — {turns} turns skipped!"
+msgstr[0] "Přiložil(a) jste {stacks} × Přeskočení — přeskočen {turns} tah!"
+msgstr[1] "Přiložil(a) jste {stacks} × Přeskočení — přeskočeny {turns} tahy!"
+msgstr[2] "Přiložil(a) jste {stacks} × Přeskočení — přeskočeno {turns} tahů!"
+
+msgid "{actor} stacked {stacks} × Skip — {turns} turn skipped!"
+msgid_plural "{actor} stacked {stacks} × Skip — {turns} turns skipped!"
+msgstr[0] "{actor} přiložil(a) {stacks} × Přeskočení — přeskočen {turns} tah!"
+msgstr[1] "{actor} přiložil(a) {stacks} × Přeskočení — přeskočeny {turns} tahy!"
+msgstr[2] "{actor} přiložil(a) {stacks} × Přeskočení — přeskočeno {turns} tahů!"
+
+msgid "Preferences"
+msgstr "Předvolby"
+
+msgid "Slow"
+msgstr "Pomalu"
+
+msgid "Normal"
+msgstr "Normálně"
+
+msgid "Fast"
+msgstr "Rychle"
+
+msgid "Instant"
+msgstr "Okamžitě"
+
+msgid "Computer turn speed"
+msgstr "Rychlost tahů počítače"
+
+msgid "Delay between computer moves in singleplayer"
+msgstr "Prodleva mezi tahy počítače ve hře pro jednoho hráče"
+
+msgid "Sort cards in hand"
+msgstr "Seřadit karty v ruce"
+
+msgid "Automatically sort your cards by color and value, with playable cards first"
+msgstr "Automaticky řadit vaše karty podle barvy a hodnoty, přičemž hratelné karty jsou první"
+
+msgid "Appearance"
+msgstr "Vzhled"
+
+msgid "Tabletop background"
+msgstr "Pozadí herního stolu"
+
+msgid "Show the textured card table background and active card halo"
+msgstr "Zobrazovat texturované pozadí karetního stolu a zvýraznění aktivní karty"
+
+msgid "Accessibility"
+msgstr "Přístupnost"
+
+msgid "Colorblind mode"
+msgstr "Režim pro barvoslepé"
+
+msgid "Use a colorblind-friendly palette and show color symbols and names on cards"
+msgstr "Použít paletu přívětivou pro barvoslepé a zobrazovat na kartách symboly a názvy barev"
+
+msgid "Reduce animations"
+msgstr "Omezit animace"
+
+msgid "Disable card flight, motion effects, and pulsing animations"
+msgstr "Vypnout let karet, pohybové efekty a pulzující animace"
+
+msgid "Updates"
+msgstr "Aktualizace"
+
+msgid "Automatically check for new versions on startup"
+msgstr "Automaticky kontrolovat nové verze při spuštění"
+
+msgid "How to play"
+msgstr "Jak hrát"
+
+msgid "How to Play"
+msgstr "Jak hrát"
+
+msgid "Objective"
+msgstr "Cíl hry"
+
+msgid "Be the first player to play all the cards from your hand. Each player starts with 7 cards by default. On your turn, play a matching card onto the pile or draw from the deck."
+msgstr "Buďte prvním hráčem, který zahraje všechny karty ze své ruky. Každý hráč začíná ve výchozím nastavení se 7 kartami. Ve svém tahu zahrajte odpovídající kartu na hromádku, nebo si doberte z balíčku."
+
+msgid "Examples"
+msgstr "Příklady"
+
+msgid "Matching Color or Number"
+msgstr "Shoda barvy nebo čísla"
+
+msgid "On the table"
+msgstr "Na stole"
+
+msgid "Playable cards"
+msgstr "Hratelné karty"
+
+msgid "Same color"
+msgstr "Stejná barva"
+
+msgid "Same number"
+msgstr "Stejné číslo"
+
+msgid "Anytime"
+msgstr "Kdykoli"
+
+msgid "Match the top card's color or value, or play a Wildcard. If you have no playable card, draw from the deck."
+msgstr "Přiřaďte barvu nebo hodnotu vrchní karty, případně zahrajte Divokou kartu. Pokud nemáte žádnou hratelnou kartu, doberte si z balíčku."
+
+msgid "Stacking Identical Values"
+msgstr "Přikládání stejných hodnot"
+
+msgid "In your hand"
+msgstr "Ve vaší ruce"
+
+msgid "Played together"
+msgstr "Zahráno společně"
+
+msgid "With Card stacking enabled (on by default), playing one card automatically drops all other cards of the same value from your hand at once."
+msgstr "Když je zapnuto přikládání karet (ve výchozím nastavení zapnuto), zahráním jedné karty se z vaší ruky najednou automaticky vyloží i všechny ostatní karty stejné hodnoty."
+
+msgid "Chaining Draw Penalties"
+msgstr "Řetězení dobíracích trestů"
+
+msgid "Next player draws 4"
+msgstr "Další hráč dobírá 4"
+
+msgid "When Draw card queuing is enabled in Game Settings, you can pass a +2 or +4 penalty to the next player by playing a matching draw card instead of drawing."
+msgstr "Když je v nastavení hry zapnuto řetězení dobíracích karet, můžete trest +2 nebo +4 předat dalšímu hráči zahráním odpovídající dobírací karty místo dobírání."
+
+msgid "Cards"
+msgstr "Karty"
+
+msgid "Number Cards (0–9)"
+msgstr "Číselné karty (0–9)"
+
+msgid "Standard cards in four colors. Play one matching the active color or number."
+msgstr "Standardní karty ve čtyřech barvách. Zahrajte kartu odpovídající aktivní barvě nebo číslu."
+
+msgid "Skips the next player's turn. With Skip card queuing enabled, players can chain Skip cards onto the next player instead of being blocked immediately."
+msgstr "Přeskočí tah dalšího hráče. Při zapnutém řetězení karet Přeskočení mohou hráči předávat další karty Přeskočení místo okamžitého zablokování."
+
+msgid "Reverses the direction of play. In a two-player game, it acts like a Skip and gives you another turn immediately."
+msgstr "Obrátí směr hry. Ve hře dvou hráčů funguje jako Přeskočení a okamžitě vám dá další tah."
+
+msgid "Draw Two (+2)"
+msgstr "Dobrat dvě (+2)"
+
+msgid "Forces the next player to draw 2 cards. Can also be stacked or chained when enabled in Game Settings."
+msgstr "Donutí dalšího hráče dobrat 2 karty. Lze je také přikládat nebo řetězit, pokud je to povoleno v nastavení hry."
+
+msgid "Can be played on any card. Lets you choose the next active color."
+msgstr "Lze ji zahrát na jakoukoli kartu. Umožňuje zvolit další aktivní barvu."
+
+msgid "Wild Draw Four (+4)"
+msgstr "Divoká +4"
+
+msgid "Can be played on any card. Forces the next player to draw 4 cards and lets you choose the next active color."
+msgstr "Lze ji zahrát na jakoukoli kartu. Donutí dalšího hráče dobrat 4 karty a umožňuje zvolit další aktivní barvu."
+
+msgid "Tips & Controls"
+msgstr "Tipy a ovládání"
+
+msgid "Customizable Rules"
+msgstr "Přizpůsobitelná pravidla"
+
+msgid "Before starting a match or creating a room, customize starting cards, stacking, draw and skip queuing, drawing until playable, and passing."
+msgstr "Před začátkem hry nebo vytvořením místnosti si můžete přizpůsobit počet počátečních karet, přikládání, řetězení dobírání a přeskočení, dobírání do hratelné karty i pasování."
+
+msgid "Keyboard Shortcuts"
+msgstr "Klávesové zkratky"
+
+msgid "Press 1–9 to play a card, D to draw, P to pass, and 1–4 to pick a wildcard color. Press Ctrl+? anytime to view all shortcuts."
+msgstr "Stisknutím 1–9 zahrajete kartu, D doberete, P pasujete a 1–4 vyberete barvu divoké karty. Stisknutím Ctrl+? kdykoli zobrazíte všechny zkratky."
+
+msgid "Game rules"
+msgstr "Pravidla hry"
+
+msgid "Customize stacking, penalties, skips, and drawing"
+msgstr "Přizpůsobte přikládání, tresty, přeskočení a dobírání"
+
+msgid "Turn direction: clockwise (left to right)"
+msgstr "Směr hry: po směru hodinových ručiček (zleva doprava)"
+
+msgid "Turn direction: counter-clockwise (right to left)"
+msgstr "Směr hry: proti směru hodinových ručiček (zprava doleva)"
+
+msgid "Last card!"
+msgstr "Poslední karta!"
+
+msgid "Easy"
+msgstr "Snadná"
+
+msgid "Medium"
+msgstr "Střední"
+
+msgid "Hard"
+msgstr "Těžká"
+
+msgid "AI difficulty"
+msgstr "Obtížnost AI"
+
+msgid "How smart the computer opponents play"
+msgstr "Jak chytře hrají počítačoví protihráči"
+
+msgid "AI difficulty: {difficulty}"
+msgstr "Obtížnost AI: {difficulty}"
+
+msgid "Computer ({difficulty})"
+msgstr "Počítač ({difficulty})"
+
+msgid "Custom…"
+msgstr "Vlastní…"
+
+msgid "Choose AI difficulty or custom options"
+msgstr "Vyberte obtížnost AI nebo vlastní možnosti"
+
+msgid "Enter an optional custom name for one computer, or choose how many computers to add and their AI difficulty."
+msgstr "Zadejte volitelné vlastní jméno pro jeden počítač, nebo zvolte, kolik počítačů přidat a jakou obtížnost AI mají mít."
+
+msgid "Invalid AI difficulty. Choose Easy, Medium, or Hard."
+msgstr "Neplatná obtížnost AI. Zvolte Snadná, Střední nebo Těžká."
+
+msgid "All"
+msgstr "Vše"
+
+msgid "Plays"
+msgstr "Zahrání"
+
+msgid "Draws"
+msgstr "Dobírání"
+
+msgid "Special"
+msgstr "Speciální"
+
+msgid "Move History"
+msgstr "Historie tahů"
+
+msgid "Card Pile"
+msgstr "Hromádka karet"
+
+msgid "Newest card on top to starting card"
+msgstr "Od nejnovější karty nahoře po počáteční kartu"
+
+msgid "No cards on table yet."
+msgstr "Na stole zatím nejsou žádné karty."
+
+msgid "Showing newest first (click for oldest first)"
+msgstr "Od nejnovějších (kliknutím zobrazíte od nejstarších)"
+
+msgid "Showing oldest first (click for newest first)"
+msgstr "Od nejstarších (kliknutím zobrazíte od nejnovějších)"
+
+msgid "No moves recorded yet."
+msgstr "Zatím nebyly zaznamenány žádné tahy."
+
+msgid "No moves match the selected filter."
+msgstr "Vybranému filtru neodpovídají žádné tahy."
+
+msgid "Winning move"
+msgstr "Vítězný tah"
+
+msgid "{count} card"
+msgid_plural "{count} cards"
+msgstr[0] "{count} karta"
+msgstr[1] "{count} karty"
+msgstr[2] "{count} karet"
+
+msgid "Top"
+msgstr "Vrchní"
+
+msgid "Start"
+msgstr "Počáteční"
+
+msgid "History"
+msgstr "Historie"
+
+msgid "Pile"
+msgstr "Hromádka"
+
+msgid "History ({count})"
+msgstr "Historie ({count})"
+
+msgid "Pile ({count})"
+msgstr "Hromádka ({count})"
+
+msgid "Close"
+msgstr "Zavřít"
+
+msgid "Match Replay"
+msgstr "Průběh hry"
+
+msgid "View move history"
+msgstr "Zobrazit historii tahů"
+
+msgid "View card pile"
+msgstr "Zobrazit hromádku karet"
+
+msgid "Move History & Card Pile"
+msgstr "Historie tahů a hromádka karet"
+
+msgid "Toggle move history & card pile"
+msgstr "Přepnout historii tahů a hromádku karet"
+
+msgid "{count} move"
+msgid_plural "{count} moves"
+msgstr[0] "{count} tah"
+msgstr[1] "{count} tahy"
+msgstr[2] "{count} tahů"
+
+msgid "{count} card on table"
+msgid_plural "{count} cards on table"
+msgstr[0] "{count} karta na stole"
+msgstr[1] "{count} karty na stole"
+msgstr[2] "{count} karet na stole"
+
+msgid "Server Version Mismatch"
+msgstr "Nesoulad verze serveru"
+
+msgid "The server you are trying to connect to is running a different version than the one assigned to this release of Stacks. The game may behave unexpectedly."
+msgstr "Server, ke kterému se pokoušíte připojit, běží na jiné verzi, než jaká je přiřazena tomuto vydání Stacks. Hra se může chovat neočekávaně."
+
+msgid "Connect Anyway"
+msgstr "Přesto připojit"
+
+msgid "Lost connection to the server"
+msgstr "Spojení se serverem bylo ztraceno"
+
+msgid "Reconnected to the server"
+msgstr "Znovu připojeno k serveru"

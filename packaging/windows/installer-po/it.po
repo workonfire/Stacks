@@ -1,0 +1,192 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: gtkwininstaller\n"
+"PO-Revision-Date: 2026-12-19 15:00+0100\n"
+"Last-Translator: Stacks Contributors\n"
+"Language-Team: Italian\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Color-and-number-matching card game"
+msgstr "Gioco di carte basato sull'abbinamento di colori e numeri"
+
+#, c-format
+msgid "%s is still running"
+msgstr "%s è ancora in esecuzione"
+
+#, c-format
+msgid "Please close %s and try again."
+msgstr "Chiudi %s e riprova."
+
+#, c-format
+msgid "%s Uninstaller"
+msgstr "Programma di disinstallazione di %s"
+
+#, c-format
+msgid "%s Installer"
+msgstr "Programma di installazione di %s"
+
+msgid "A GTK-based Windows installer"
+msgstr "Un programma di installazione per Windows basato su GTK"
+
+msgid "Next"
+msgstr "Avanti"
+
+msgid "License Agreement"
+msgstr "Contratto di licenza"
+
+msgid "I have read and accept the license agreement"
+msgstr "Ho letto e accetto il contratto di licenza"
+
+msgid "Previous"
+msgstr "Indietro"
+
+msgid "Install location:"
+msgstr "Percorso di installazione:"
+
+msgid "Browse..."
+msgstr "Sfoglia..."
+
+msgid "Create desktop shortcut"
+msgstr "Crea collegamento sul desktop"
+
+msgid "Create Start Menu shortcut"
+msgstr "Crea collegamento nel menu Start"
+
+msgid "Install"
+msgstr "Installa"
+
+msgid "Installation complete!"
+msgstr "Installazione completata!"
+
+msgid "Close"
+msgstr "Chiudi"
+
+msgid "Launch"
+msgstr "Avvia"
+
+msgid "Installation failed"
+msgstr "Installazione non riuscita"
+
+msgid "Try again"
+msgstr "Riprova"
+
+msgid "Update"
+msgstr "Aggiorna"
+
+msgid "Reinstall"
+msgstr "Reinstalla"
+
+msgid "Downgrade"
+msgstr "Downgrade"
+
+#, c-format
+msgid "Uninstalling %s"
+msgstr "Disinstallazione di %s"
+
+#, c-format
+msgid "%s is already installed"
+msgstr "%s è già installato"
+
+#, c-format
+msgid "Reinstalling %s"
+msgstr "Reinstallazione di %s"
+
+#, c-format
+msgid "Downgrading %s to version %s"
+msgstr "Downgrade di %s alla versione %s"
+
+#, c-format
+msgid "Updating %s to version %s"
+msgstr "Aggiornamento di %s alla versione %s"
+
+#, c-format
+msgid "Uninstall %s?"
+msgstr "Disinstallare %s?"
+
+#, c-format
+msgid "Downgrade %s to version %s?"
+msgstr "Eseguire il downgrade di %s alla versione %s?"
+
+#, c-format
+msgid "Update %s to version %s?"
+msgstr "Aggiornare %s alla versione %s?"
+
+#, c-format
+msgid "(version %s)"
+msgstr "(versione %s)"
+
+msgid "Uninstall"
+msgstr "Disinstalla"
+
+msgid "Choose install folder"
+msgstr "Scegli la cartella di installazione"
+
+msgid "Choose an install folder"
+msgstr "Scegli una cartella di installazione"
+
+msgid "Enter a full folder path."
+msgstr "Inserisci il percorso completo di una cartella."
+
+msgid "The folder is not empty"
+msgstr "La cartella non è vuota"
+
+msgid "Choose an empty or new folder."
+msgstr "Scegli una cartella vuota o nuova."
+
+msgid "Installing..."
+msgstr "Installazione in corso..."
+
+msgid "Reinstalling..."
+msgstr "Reinstallazione in corso..."
+
+msgid "Reinstallation complete!"
+msgstr "Reinstallazione completata!"
+
+msgid "Downgrading..."
+msgstr "Downgrade in corso..."
+
+msgid "Downgrade complete!"
+msgstr "Downgrade completato!"
+
+msgid "Updating..."
+msgstr "Aggiornamento in corso..."
+
+msgid "Update complete!"
+msgstr "Aggiornamento completato!"
+
+#, c-format
+msgid "Downgrade %s?"
+msgstr "Eseguire il downgrade di %s?"
+
+#, c-format
+msgid "The installed version %s is newer than this installer's version %s."
+msgstr "La versione installata %s è più recente della versione %s di questo programma di installazione."
+
+msgid "Cancel"
+msgstr "Annulla"
+
+msgid "Uninstalling..."
+msgstr "Disinstallazione in corso..."
+
+#, c-format
+msgid "%s has been uninstalled."
+msgstr "%s è stato disinstallato."
+
+msgid "Uninstallation failed"
+msgstr "Disinstallazione non riuscita"
+
+#, c-format
+msgid "%s is already running."
+msgstr "%s è già in esecuzione."
+
+#, c-format
+msgid "Could not unpack %s: %s"
+msgstr "Impossibile estrarre %s: %s"
+
+#, c-format
+msgid "Could not start the %s uninstaller."
+msgstr "Impossibile avviare il programma di disinstallazione di %s."

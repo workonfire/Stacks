@@ -56,7 +56,7 @@ a = Analysis(
         "gi": {
             "icons": ["Adwaita", "hicolor"],
             "themes": ["Default"],
-            "languages": ["de", "en", "es", "pl", "ru"],
+            "languages": ["cs", "de", "en", "es", "fr", "it", "ja", "pl", "ru", "zh_CN"],
             "module-versions": {
                 "Gtk": "4.0",
                 "Gdk": "4.0",

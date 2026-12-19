@@ -1,0 +1,1370 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Stacks\n"
+"PO-Revision-Date: 2026-12-19 15:00+0100\n"
+"Last-Translator: Stacks Contributors\n"
+"Language-Team: Japanese\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Stacks"
+msgstr "Stacks"
+
+msgid "Welcome to Stacks!"
+msgstr "Stacksへようこそ！"
+
+msgid "Singleplayer"
+msgstr "シングルプレイヤー"
+
+msgid "Multiplayer"
+msgstr "マルチプレイヤー"
+
+msgid "Configure your game settings"
+msgstr "ゲーム設定を構成"
+
+msgid "Game Settings"
+msgstr "ゲーム設定"
+
+msgid "Configure how the game starts"
+msgstr "ゲームの開始方法を設定"
+
+msgid "Create New Room"
+msgstr "新しいルームを作成"
+
+msgid "Configure game rules for the new room"
+msgstr "新しいルームのゲームルールを設定"
+
+msgid "Configure game rules for #{room}"
+msgstr "#{room} のゲームルールを設定"
+
+msgid "Choose the rules that will apply in this room"
+msgstr "このルームに適用するルールを選択"
+
+msgid "Create Room"
+msgstr "ルームを作成"
+
+msgid "Computer opponents"
+msgstr "コンピューター対戦相手"
+
+msgid "Number of computer players to play against"
+msgstr "対戦するコンピュータープレイヤーの人数"
+
+msgid "Starting cards"
+msgstr "初期手札の枚数"
+
+msgid "How many cards to give each player upon game launch"
+msgstr "ゲーム開始時に各プレイヤーへ配るカードの枚数"
+
+msgid "Card stacking"
+msgstr "カードの重ね出し"
+
+msgid "Automatically play similar cards"
+msgstr "同じ種類のカードを自動でまとめて出す"
+
+msgid "Automatically play matching non-draw cards"
+msgstr "ドローカード以外の同じカードを自動でまとめて出す"
+
+msgid "Draw card stacking (+2 / +4)"
+msgstr "ドローカードの重ね出し (+2 / +4)"
+
+msgid "Automatically play matching +2 and +4 cards together"
+msgstr "同じ+2や+4カードを自動でまとめて出す"
+
+msgid "Draw card queuing"
+msgstr "ドローカードの連鎖"
+
+msgid "Chain +2 and +4 penalties onto the next player"
+msgstr "+2や+4のペナルティを次のプレイヤーへ連鎖させる"
+
+msgid "Draw until playable"
+msgstr "出せるまで引く"
+
+msgid "Keep drawing until you get a playable card instead of drawing once"
+msgstr "1枚引くだけでなく、出せるカードが出るまで引き続ける"
+
+msgid "Allow passing"
+msgstr "パスを許可"
+
+msgid "Allow players to pass their turn"
+msgstr "プレイヤーが自分のターンをパスできるようにする"
+
+msgid "Start New Game"
+msgstr "新しいゲームを開始"
+
+msgid "Start Game"
+msgstr "ゲームを開始"
+
+msgid "Game"
+msgstr "ゲーム"
+
+msgid "Game Summary"
+msgstr "ゲーム結果"
+
+msgid "Back to Menu"
+msgstr "メニューに戻る"
+
+msgid "Back to Lobby"
+msgstr "ロビーに戻る"
+
+msgid "Play Again"
+msgstr "もう一度プレイ"
+
+msgid "Leave lobby"
+msgstr "ロビーを退出"
+
+msgid "Leave lobby?"
+msgstr "ロビーを退出しますか？"
+
+msgid "Are you sure you want to leave the lobby and disconnect from the room?"
+msgstr "ロビーを退出してルームから切断してもよろしいですか？"
+
+msgid "Leave game"
+msgstr "ゲームを終了"
+
+msgid "Leave game?"
+msgstr "ゲームを終了しますか？"
+
+msgid "Are you sure you want to leave the current game?"
+msgstr "現在のゲームを終了してもよろしいですか？"
+
+msgid "Are you sure you want to leave the current game and disconnect from the room?"
+msgstr "現在のゲームを終了してルームから切断してもよろしいですか？"
+
+msgid "About"
+msgstr "このアプリについて"
+
+msgid "Cancel"
+msgstr "キャンセル"
+
+msgid "Save"
+msgstr "保存"
+
+msgid "Reset to Defaults"
+msgstr "デフォルトに戻す"
+
+msgid "Connect"
+msgstr "接続"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Add"
+msgstr "追加"
+
+msgid "Error"
+msgstr "エラー"
+
+msgid "Notification"
+msgstr "通知"
+
+msgid "Dismiss"
+msgstr "閉じる"
+
+msgid "You"
+msgstr "あなた"
+
+msgid "Bot"
+msgstr "ボット"
+
+msgid "Computer"
+msgstr "コンピューター"
+
+msgid "Computer {number}"
+msgstr "コンピューター {number}"
+
+msgid "Player {number}"
+msgstr "プレイヤー {number}"
+
+msgid "Connect to Multiplayer"
+msgstr "マルチプレイヤーに接続"
+
+msgid "Enter the multiplayer server and room details."
+msgstr "マルチプレイヤーサーバーとルーム情報を入力してください。"
+
+msgid "Server address"
+msgstr "サーバーアドレス"
+
+msgid "Port"
+msgstr "ポート"
+
+msgid "Player name"
+msgstr "プレイヤー名"
+
+msgid "Room name"
+msgstr "ルーム名"
+
+msgid "Server address is required."
+msgstr "サーバーアドレスを入力してください。"
+
+msgid "Player name is required."
+msgstr "プレイヤー名を入力してください。"
+
+msgid "Connecting..."
+msgstr "接続中..."
+
+msgid "Connected"
+msgstr "接続済み"
+
+msgid "Disconnected"
+msgstr "切断されました"
+
+msgid "Not connected."
+msgstr "接続されていません。"
+
+msgid "Connection error: {message}"
+msgstr "接続エラー: {message}"
+
+msgid "Server sent invalid data."
+msgstr "サーバーから無効なデータが送信されました。"
+
+msgid "Failed to join room."
+msgstr "ルームへの参加に失敗しました。"
+
+msgid "Rules"
+msgstr "ルール"
+
+msgid "Room Rules"
+msgstr "ルームルール"
+
+msgid "View room rules"
+msgstr "ルームルールを表示"
+
+msgid "View or edit room rules"
+msgstr "ルームルールを表示または編集"
+
+msgid "On"
+msgstr "オン"
+
+msgid "Off"
+msgstr "オフ"
+
+msgid "Players"
+msgstr "プレイヤー"
+
+msgid "Add Computer"
+msgstr "コンピューターを追加"
+
+msgid "Add a computer player to the room"
+msgstr "ルームにコンピュータープレイヤーを追加"
+
+msgid "Add computer with custom name or count"
+msgstr "カスタム名または人数を指定してコンピューターを追加"
+
+msgid "Add Computer Players"
+msgstr "コンピュータープレイヤーを追加"
+
+msgid "Enter an optional custom name for one computer, or choose how many computers to add."
+msgstr "1体のコンピューターに任意の名前を付けるか、追加するコンピューターの人数を選択してください。"
+
+msgid "Custom name (optional)"
+msgstr "カスタム名（任意）"
+
+msgid "Count"
+msgstr "人数"
+
+msgid "Remove computer"
+msgstr "コンピューターを削除"
+
+msgid "No players"
+msgstr "プレイヤーなし"
+
+msgid "Waiting for players to join..."
+msgstr "プレイヤーの参加を待っています..."
+
+msgid "Waiting for at least 2 players to start"
+msgstr "開始するには2人以上のプレイヤーが必要です"
+
+msgid "Waiting for at least 2 human players to start"
+msgstr "開始するには2人以上の人間プレイヤーが必要です"
+
+msgid "{count} player ready in room"
+msgid_plural "{count} players ready in room"
+msgstr[0] "ルームに {count} 人が待機中"
+
+msgid "Chat"
+msgstr "チャット"
+
+msgid "Write a message..."
+msgstr "メッセージを入力..."
+
+msgid "Send"
+msgstr "送信"
+
+msgid "Game started."
+msgstr "ゲームが始まりました。"
+
+msgid "Game ended because fewer than two players remain."
+msgstr "残りのプレイヤーが2人未満になったため、ゲームが終了しました。"
+
+msgid "Game ended because no human players remain."
+msgstr "人間プレイヤーがいなくなったため、ゲームが終了しました。"
+
+msgid "{name} joined {room}."
+msgstr "{name} が {room} に参加しました。"
+
+msgid "{name} left {room}."
+msgstr "{name} が {room} から退出しました。"
+
+msgid "{name} updated the room rules."
+msgstr "{name} がルームルールを更新しました。"
+
+msgid "{name} reset the room rules to server defaults."
+msgstr "{name} がルームルールをサーバーのデフォルトに戻しました。"
+
+msgid "{name} won."
+msgstr "{name} が勝利しました。"
+
+msgid "First message must be a join action."
+msgstr "最初のメッセージは参加アクションである必要があります。"
+
+msgid "Internal server error."
+msgstr "サーバー内部エラーが発生しました。"
+
+msgid "Invalid JSON."
+msgstr "無効なJSONです。"
+
+msgid "Game has already started."
+msgstr "ゲームはすでに開始されています。"
+
+msgid "This game has already started."
+msgstr "このゲームはすでに開始されています。"
+
+msgid "That player name is already taken in this room."
+msgstr "そのプレイヤー名はこのルームですでに使用されています。"
+
+msgid "At least two players are required."
+msgstr "少なくとも2人のプレイヤーが必要です。"
+
+msgid "Chat message cannot be empty."
+msgstr "チャットメッセージは空にできません。"
+
+msgid "It is not your turn."
+msgstr "あなたのターンではありません。"
+
+msgid "Wild cards require a color."
+msgstr "ワイルドカードには色の指定が必要です。"
+
+msgid "Invalid card or color."
+msgstr "無効なカードまたは色です。"
+
+msgid "Game has not started."
+msgstr "ゲームはまだ開始されていません。"
+
+msgid "Game is over."
+msgstr "ゲームは終了しています。"
+
+msgid "Rules are required."
+msgstr "ルールの指定が必要です。"
+
+msgid "Starting cards can't be lower than 2."
+msgstr "初期手札の枚数は2枚以上にする必要があります。"
+
+msgid "Computer count must be a positive integer."
+msgstr "コンピューターの人数は正の整数である必要があります。"
+
+msgid "Cannot specify a single name when adding multiple computers."
+msgstr "複数のコンピューターを追加するときは、単一の名前を指定できません。"
+
+msgid "Computer name cannot be empty."
+msgstr "コンピューター名は空にできません。"
+
+msgid "Computer player not found."
+msgstr "コンピュータープレイヤーが見つかりません。"
+
+msgid "Only computer players can be removed."
+msgstr "削除できるのはコンピュータープレイヤーのみです。"
+
+msgid "There are no computer players in this room."
+msgstr "このルームにコンピュータープレイヤーはいません。"
+
+msgid "You already have a playable card."
+msgstr "すでに出せるカードを持っています。"
+
+msgid "You can only draw one card per turn."
+msgstr "1ターンに引けるカードは1枚だけです。"
+
+msgid "Passing turns is disabled by the game rules."
+msgstr "ゲームルールによりターンのパスは無効になっています。"
+
+msgid "You must play a draw card or draw {count} card."
+msgid_plural "You must play a draw card or draw {count} cards."
+msgstr[0] "ドローカードを出すか、{count}枚引く必要があります。"
+
+msgid "<b>Cards on table:</b> {count}"
+msgstr "<b>場のカード:</b> {count}"
+
+msgid "Queued draw: +{count}"
+msgstr "累積ドロー: +{count}"
+
+msgid "Queued draw: +{count} ({card})"
+msgstr "累積ドロー: +{count} ({card})"
+
+msgid "<b>Last card:</b>"
+msgstr "<b>場のカード:</b>"
+
+msgid "<b>Your cards:</b>"
+msgstr "<b>あなたの手札:</b>"
+
+msgid "Cards: {count}"
+msgstr "手札: {count}"
+
+msgid "<b>{name}</b> is thinking"
+msgstr "<b>{name}</b> が思考中"
+
+msgid "Thinking"
+msgstr "思考中"
+
+msgid "Draw a card"
+msgstr "カードを引く"
+
+msgid "Draw {count} card"
+msgid_plural "Draw {count} cards"
+msgstr[0] "{count}枚引く"
+
+msgid "Pass"
+msgstr "パス"
+
+msgid "Waiting for <b>{name}</b>"
+msgstr "<b>{name}</b> の番を待っています"
+
+msgid "Waiting for move"
+msgstr "相手の番を待っています"
+
+msgid "Choose color"
+msgstr "色を選択"
+
+msgid "You played a wildcard. Which color do you choose?"
+msgstr "ワイルドカードを出しました。どの色を選びますか？"
+
+msgid "Blue"
+msgstr "青"
+
+msgid "Red"
+msgstr "赤"
+
+msgid "Green"
+msgstr "緑"
+
+msgid "Yellow"
+msgstr "黄"
+
+msgid "Wildcard"
+msgstr "ワイルド"
+
+msgid "Reverse"
+msgstr "リバース"
+
+msgid "Skip"
+msgstr "スキップ"
+
+msgid "Game started! Your turn."
+msgstr "ゲーム開始！あなたのターンです。"
+
+msgid "Game started! Turn: {name}"
+msgstr "ゲーム開始！{name} のターンです。"
+
+msgid "You played {card}"
+msgstr "あなたは {card} を出しました"
+
+msgid "{actor} played {card}"
+msgstr "{actor} が {card} を出しました"
+
+msgid "You drew a card"
+msgstr "あなたはカードを1枚引きました"
+
+msgid "{actor} drew a card"
+msgstr "{actor} がカードを1枚引きました"
+
+msgid "You drew {count} card"
+msgid_plural "You drew {count} cards"
+msgstr[0] "あなたは{count}枚引きました"
+
+msgid "{actor} drew {count} card"
+msgid_plural "{actor} drew {count} cards"
+msgstr[0] "{actor} が{count}枚引きました"
+
+msgid "You passed"
+msgstr "あなたはパスしました"
+
+msgid "{actor} passed"
+msgstr "{actor} がパスしました"
+
+msgid "You chose {color}"
+msgstr "あなたは{color}を選びました"
+
+msgid "{actor} chose {color}"
+msgstr "{actor} が{color}を選びました"
+
+msgid "You played +4 ({color}) — +{count} cards for {target}!"
+msgstr "あなたは +4 ({color}) を出しました — {target} に+{count}枚！"
+
+msgid "{actor} played +4 ({color}) — +{count} cards for you!"
+msgstr "{actor} が +4 ({color}) を出しました — あなたに+{count}枚！"
+
+msgid "{actor} played +4 ({color}) — +{count} cards for {target}!"
+msgstr "{actor} が +4 ({color}) を出しました — {target} に+{count}枚！"
+
+msgid "You played +4 — +{count} cards for {target}!"
+msgstr "あなたは +4 を出しました — {target} に+{count}枚！"
+
+msgid "{actor} played +4 — +{count} cards for you!"
+msgstr "{actor} が +4 を出しました — あなたに+{count}枚！"
+
+msgid "{actor} played +4 — +{count} cards for {target}!"
+msgstr "{actor} が +4 を出しました — {target} に+{count}枚！"
+
+msgid "You stacked {stacks} × +4 ({color}) — +{count} cards for {target}!"
+msgstr "あなたは +4 ({color}) を{stacks}枚重ね出ししました — {target} に+{count}枚！"
+
+msgid "{actor} stacked {stacks} × +4 ({color}) — +{count} cards for you!"
+msgstr "{actor} が +4 ({color}) を{stacks}枚重ね出ししました — あなたに+{count}枚！"
+
+msgid "{actor} stacked {stacks} × +4 ({color}) — +{count} cards for {target}!"
+msgstr "{actor} が +4 ({color}) を{stacks}枚重ね出ししました — {target} に+{count}枚！"
+
+msgid "You stacked {stacks} × +4 — +{count} cards for {target}!"
+msgstr "あなたは +4 を{stacks}枚重ね出ししました — {target} に+{count}枚！"
+
+msgid "{actor} stacked {stacks} × +4 — +{count} cards for you!"
+msgstr "{actor} が +4 を{stacks}枚重ね出ししました — あなたに+{count}枚！"
+
+msgid "{actor} stacked {stacks} × +4 — +{count} cards for {target}!"
+msgstr "{actor} が +4 を{stacks}枚重ね出ししました — {target} に+{count}枚！"
+
+msgid "You played +4 ({color}) — +{pending} queued!"
+msgstr "あなたは +4 ({color}) を出しました — +{pending}枚が累積！"
+
+msgid "{actor} played +4 ({color}) — +{pending} queued!"
+msgstr "{actor} が +4 ({color}) を出しました — +{pending}枚が累積！"
+
+msgid "You played +4 — +{pending} queued!"
+msgstr "あなたは +4 を出しました — +{pending}枚が累積！"
+
+msgid "{actor} played +4 — +{pending} queued!"
+msgstr "{actor} が +4 を出しました — +{pending}枚が累積！"
+
+msgid "You stacked {stacks} × +4 ({color}) — +{pending} queued!"
+msgstr "あなたは +4 ({color}) を{stacks}枚重ね出ししました — +{pending}枚が累積！"
+
+msgid "{actor} stacked {stacks} × +4 ({color}) — +{pending} queued!"
+msgstr "{actor} が +4 ({color}) を{stacks}枚重ね出ししました — +{pending}枚が累積！"
+
+msgid "You stacked {stacks} × +4 — +{pending} queued!"
+msgstr "あなたは +4 を{stacks}枚重ね出ししました — +{pending}枚が累積！"
+
+msgid "{actor} stacked {stacks} × +4 — +{pending} queued!"
+msgstr "{actor} が +4 を{stacks}枚重ね出ししました — +{pending}枚が累積！"
+
+msgid "You played +4 ({color}) — penalty cancelled!"
+msgstr "あなたは +4 ({color}) を出しました — ペナルティ解除！"
+
+msgid "{actor} played +4 ({color}) — penalty cancelled!"
+msgstr "{actor} が +4 ({color}) を出しました — ペナルティ解除！"
+
+msgid "You played +4 — penalty cancelled!"
+msgstr "あなたは +4 を出しました — ペナルティ解除！"
+
+msgid "{actor} played +4 — penalty cancelled!"
+msgstr "{actor} が +4 を出しました — ペナルティ解除！"
+
+msgid "You stacked {stacks} × +4 ({color}) — penalty cancelled!"
+msgstr "あなたは +4 ({color}) を{stacks}枚重ね出ししました — ペナルティ解除！"
+
+msgid "{actor} stacked {stacks} × +4 ({color}) — penalty cancelled!"
+msgstr "{actor} が +4 ({color}) を{stacks}枚重ね出ししました — ペナルティ解除！"
+
+msgid "You stacked {stacks} × +4 — penalty cancelled!"
+msgstr "あなたは +4 を{stacks}枚重ね出ししました — ペナルティ解除！"
+
+msgid "{actor} stacked {stacks} × +4 — penalty cancelled!"
+msgstr "{actor} が +4 を{stacks}枚重ね出ししました — ペナルティ解除！"
+
+msgid "You stacked {stacks} × +2 — +{count} cards for {target}!"
+msgstr "あなたは +2 を{stacks}枚重ね出ししました — {target} に+{count}枚！"
+
+msgid "{actor} stacked {stacks} × +2 — +{count} cards for you!"
+msgstr "{actor} が +2 を{stacks}枚重ね出ししました — あなたに+{count}枚！"
+
+msgid "{actor} stacked {stacks} × +2 — +{count} cards for {target}!"
+msgstr "{actor} が +2 を{stacks}枚重ね出ししました — {target} に+{count}枚！"
+
+msgid "You played +2 — +{count} cards for {target}!"
+msgstr "あなたは +2 を出しました — {target} に+{count}枚！"
+
+msgid "{actor} played +2 — +{count} cards for you!"
+msgstr "{actor} が +2 を出しました — あなたに+{count}枚！"
+
+msgid "{actor} played +2 — +{count} cards for {target}!"
+msgstr "{actor} が +2 を出しました — {target} に+{count}枚！"
+
+msgid "You stacked {stacks} × +2 — +{pending} queued!"
+msgstr "あなたは +2 を{stacks}枚重ね出ししました — +{pending}枚が累積！"
+
+msgid "{actor} stacked {stacks} × +2 — +{pending} queued!"
+msgstr "{actor} が +2 を{stacks}枚重ね出ししました — +{pending}枚が累積！"
+
+msgid "You played +2 — +{pending} queued!"
+msgstr "あなたは +2 を出しました — +{pending}枚が累積！"
+
+msgid "{actor} played +2 — +{pending} queued!"
+msgstr "{actor} が +2 を出しました — +{pending}枚が累積！"
+
+msgid "You stacked {stacks} × +2 — penalty cancelled!"
+msgstr "あなたは +2 を{stacks}枚重ね出ししました — ペナルティ解除！"
+
+msgid "{actor} stacked {stacks} × +2 — penalty cancelled!"
+msgstr "{actor} が +2 を{stacks}枚重ね出ししました — ペナルティ解除！"
+
+msgid "You played +2 — penalty cancelled!"
+msgstr "あなたは +2 を出しました — ペナルティ解除！"
+
+msgid "{actor} played +2 — penalty cancelled!"
+msgstr "{actor} が +2 を出しました — ペナルティ解除！"
+
+msgid "You stacked {stacks} × Skip — {target} blocked!"
+msgstr "あなたはスキップを{stacks}枚重ね出ししました — {target} はスキップ！"
+
+msgid "{actor} stacked {stacks} × Skip — you are blocked!"
+msgstr "{actor} がスキップを{stacks}枚重ね出ししました — あなたはスキップ！"
+
+msgid "{actor} stacked {stacks} × Skip — {target} blocked!"
+msgstr "{actor} がスキップを{stacks}枚重ね出ししました — {target} はスキップ！"
+
+msgid "You played Skip — {target} blocked!"
+msgstr "あなたはスキップを出しました — {target} はスキップ！"
+
+msgid "{actor} played Skip — you are blocked!"
+msgstr "{actor} がスキップを出しました — あなたはスキップ！"
+
+msgid "{actor} played Skip — {target} blocked!"
+msgstr "{actor} がスキップを出しました — {target} はスキップ！"
+
+msgid "You stacked {stacks} × Reverse — {target} blocked!"
+msgstr "あなたはリバースを{stacks}枚重ね出ししました — {target} はスキップ！"
+
+msgid "{actor} stacked {stacks} × Reverse — you are blocked!"
+msgstr "{actor} がリバースを{stacks}枚重ね出ししました — あなたはスキップ！"
+
+msgid "{actor} stacked {stacks} × Reverse — {target} blocked!"
+msgstr "{actor} がリバースを{stacks}枚重ね出ししました — {target} はスキップ！"
+
+msgid "You reversed the turn — extra turn for you!"
+msgstr "あなたは順番を反転しました — もう1ターン！"
+
+msgid "{actor} reversed the turn — extra turn for {actor}!"
+msgstr "{actor} が順番を反転しました — {actor} のもう1ターン！"
+
+msgid "You stacked {stacks} × Reverse — turn order reversed!"
+msgstr "あなたはリバースを{stacks}枚重ね出ししました — 順番が反転！"
+
+msgid "{actor} stacked {stacks} × Reverse — turn order reversed!"
+msgstr "{actor} がリバースを{stacks}枚重ね出ししました — 順番が反転！"
+
+msgid "You reversed the turn order!"
+msgstr "あなたは順番を反転しました！"
+
+msgid "{actor} reversed the turn order!"
+msgstr "{actor} が順番を反転しました！"
+
+msgid "You stacked {stacks} card ({card} ×{stacks})!"
+msgid_plural "You stacked {stacks} cards ({card} ×{stacks})!"
+msgstr[0] "あなたは{stacks}枚重ね出ししました ({card} ×{stacks})！"
+
+msgid "{actor} stacked {stacks} card ({card} ×{stacks})!"
+msgid_plural "{actor} stacked {stacks} cards ({card} ×{stacks})!"
+msgstr[0] "{actor} が{stacks}枚重ね出ししました ({card} ×{stacks})！"
+
+msgid "You played Wildcard and chose {color}"
+msgstr "あなたはワイルドを出し、{color}を選びました"
+
+msgid "{actor} played Wildcard and chose {color}"
+msgstr "{actor} がワイルドを出し、{color}を選びました"
+
+msgid "You played Wildcard"
+msgstr "あなたはワイルドを出しました"
+
+msgid "{actor} played Wildcard"
+msgstr "{actor} がワイルドを出しました"
+
+msgid "You played Wildcard — choose a color"
+msgstr "あなたはワイルドを出しました — 色を選んでください"
+
+msgid "{actor} played Wildcard — choose a color"
+msgstr "{actor} がワイルドを出しました — 色を選択中"
+
+msgid "You stacked {stacks} × Wildcard and chose {color}"
+msgstr "あなたはワイルドを{stacks}枚重ね出しし、{color}を選びました"
+
+msgid "{actor} stacked {stacks} × Wildcard and chose {color}"
+msgstr "{actor} がワイルドを{stacks}枚重ね出しし、{color}を選びました"
+
+msgid "You stacked {stacks} × Wildcard — choose a color"
+msgstr "あなたはワイルドを{stacks}枚重ね出ししました — 色を選んでください"
+
+msgid "{actor} stacked {stacks} × Wildcard — choose a color"
+msgstr "{actor} がワイルドを{stacks}枚重ね出ししました — 色を選択中"
+
+msgid "You stacked {stacks} × Wildcard!"
+msgstr "あなたはワイルドを{stacks}枚重ね出ししました！"
+
+msgid "{actor} stacked {stacks} × Wildcard!"
+msgstr "{actor} がワイルドを{stacks}枚重ね出ししました！"
+
+msgid "Error while playing card: {error}"
+msgstr "カードのプレイ中にエラーが発生しました: {error}"
+
+msgid "Error during computer move: {error}"
+msgstr "コンピューターのターン中にエラーが発生しました: {error}"
+
+msgid "You won!"
+msgstr "勝利！"
+
+msgid "You lost"
+msgstr "敗北"
+
+msgid "Congratulations! You cleared your hand first."
+msgstr "おめでとうございます！最初に手札をすべて出し切りました。"
+
+msgid "{name} won the game."
+msgstr "{name} がゲームに勝利しました。"
+
+msgid "Duration"
+msgstr "プレイ時間"
+
+msgid "Turns"
+msgstr "ターン数"
+
+msgid "Cards played"
+msgstr "出したカード"
+
+msgid "Standings"
+msgstr "順位"
+
+msgid "Winner"
+msgstr "勝者"
+
+msgid "1st"
+msgstr "1位"
+
+msgid "2nd"
+msgstr "2位"
+
+msgid "3rd"
+msgstr "3位"
+
+msgid "{rank}st"
+msgstr "{rank}位"
+
+msgid "{rank}nd"
+msgstr "{rank}位"
+
+msgid "{rank}rd"
+msgstr "{rank}位"
+
+msgid "{rank}th"
+msgstr "{rank}位"
+
+msgid "Cards remaining: {count}"
+msgstr "残り手札: {count}枚"
+
+msgid "Game Statistics"
+msgstr "ゲーム統計"
+
+msgid "Cards on table"
+msgstr "場のカード"
+
+msgid "Cards played by you"
+msgstr "あなたが出したカード"
+
+msgid "Cards drawn by you"
+msgstr "あなたが引いたカード"
+
+msgid "Card stacks"
+msgstr "重ね出し回数"
+
+msgid "Special cards played"
+msgstr "出した特殊カード"
+
+msgid "Penalty cards dealt (+2/+4)"
+msgstr "与えたペナルティ枚数 (+2/+4)"
+
+msgid "Launch a separate application instance"
+msgstr "別のアプリケーションインスタンスを起動"
+
+msgid "An error occurred during CSS loading: {error}"
+msgstr "CSSの読み込み中にエラーが発生しました: {error}"
+
+msgid "Main Menu"
+msgstr "メインメニュー"
+
+msgid "Keyboard shortcuts"
+msgstr "キーボードショートカット"
+
+msgid "General"
+msgstr "一般"
+
+msgid "Open main menu"
+msgstr "メインメニューを開く"
+
+msgid "Close window"
+msgstr "ウィンドウを閉じる"
+
+msgid "Quit"
+msgstr "終了"
+
+msgid "Navigation"
+msgstr "ナビゲーション"
+
+msgid "Start game / Confirm"
+msgstr "ゲーム開始 / 決定"
+
+msgid "Go back"
+msgstr "戻る"
+
+msgid "Leave game or lobby"
+msgstr "ゲームまたはロビーを退出"
+
+msgid "Gameplay"
+msgstr "ゲームプレイ"
+
+msgid "Play card 1–9"
+msgstr "1〜9番目のカードを出す"
+
+msgid "Pass turn"
+msgstr "ターンをパス"
+
+msgid "Choose wildcard color"
+msgstr "ワイルドカードの色を選択"
+
+msgid "Toggle or focus chat"
+msgstr "チャットの表示切替・フォーカス"
+
+msgid "Open room rules"
+msgstr "ルームルールを開く"
+
+msgid "Check for Updates"
+msgstr "アップデートを確認"
+
+msgid "Automatic Update Checks"
+msgstr "自動アップデート確認"
+
+msgid "Update"
+msgstr "アップデート"
+
+msgid "Software Update"
+msgstr "ソフトウェアアップデート"
+
+msgid "Update Available"
+msgstr "アップデートが利用可能"
+
+msgid "Stacks {version} is available"
+msgstr "Stacks {version} が利用可能です"
+
+msgid "Stacks {new_version} is available (you have {current_version})."
+msgstr "Stacks {new_version} が利用可能です（現在のバージョン: {current_version}）。"
+
+msgid "What's New"
+msgstr "新機能・変更点"
+
+msgid "Automatic installation is only available for installed Windows builds. Open the release page to download the update manually."
+msgstr "自動インストールはインストール版のWindowsビルドでのみ利用できます。リリースページを開いて手動でアップデートをダウンロードしてください。"
+
+msgid "Skip This Version"
+msgstr "このバージョンをスキップ"
+
+msgid "Later"
+msgstr "後で"
+
+msgid "Download and Install"
+msgstr "ダウンロードしてインストール"
+
+msgid "Open Release Page"
+msgstr "リリースページを開く"
+
+msgid "Downloading update..."
+msgstr "アップデートをダウンロード中..."
+
+msgid "Downloading update... {downloaded} / {total}"
+msgstr "アップデートをダウンロード中... {downloaded} / {total}"
+
+msgid "Cancelling download..."
+msgstr "ダウンロードをキャンセル中..."
+
+msgid "Download cancelled."
+msgstr "ダウンロードがキャンセルされました。"
+
+msgid "Starting installer..."
+msgstr "インストーラーを起動中..."
+
+msgid "No Updates Available"
+msgstr "アップデートはありません"
+
+msgid "You are already running the latest version of Stacks ({version})."
+msgstr "すでに最新バージョンの Stacks ({version}) を使用しています。"
+
+msgid "Update Check Failed"
+msgstr "アップデートの確認に失敗"
+
+msgid "Could not check for updates."
+msgstr "アップデートを確認できませんでした。"
+
+msgid "Could not check for updates: {error}"
+msgstr "アップデートを確認できませんでした: {error}"
+
+msgid "GitHub API rate limit exceeded. Please try again later."
+msgstr "GitHub APIのレート制限を超過しました。しばらくしてからもう一度お試しください。"
+
+msgid "Update server returned HTTP {code}."
+msgstr "アップデートサーバーがHTTP {code}を返しました。"
+
+msgid "Update server returned invalid data."
+msgstr "アップデートサーバーが無効なデータを返しました。"
+
+msgid "No Windows installer was found for this release."
+msgstr "このリリースのWindowsインストーラーが見つかりませんでした。"
+
+msgid "Refusing to download update from an untrusted address."
+msgstr "信頼できないアドレスからのアップデートダウンロードを拒否しました。"
+
+msgid "Update download redirected to an untrusted address."
+msgstr "アップデートのダウンロードが信頼できないアドレスにリダイレクトされました。"
+
+msgid "Downloaded file checksum does not match. The update was aborted."
+msgstr "ダウンロードしたファイルのチェックサムが一致しません。アップデートを中止しました。"
+
+msgid "Downloaded installer file could not be found."
+msgstr "ダウンロードしたインストーラーファイルが見つかりませんでした。"
+
+msgid "Failed to launch the installer: {error}"
+msgstr "インストーラーの起動に失敗しました: {error}"
+
+msgid "Keep turn after draw penalty"
+msgstr "ドローペナルティ後もターン継続"
+
+msgid "Allow playing a card right after being forced to draw +2 or +4"
+msgstr "+2や+4でカードを引かされた直後にもカードを出せるようにする"
+
+msgid "Skip card queuing"
+msgstr "スキップカードの連鎖"
+
+msgid "Chain Skip cards onto the next player instead of blocking immediately"
+msgstr "即座にスキップせず、スキップカードを次のプレイヤーへ連鎖させる"
+
+msgid "Stack skips on one player"
+msgstr "1人にスキップを累積"
+
+msgid "Block the target player for multiple turns when Skip cards are stacked or queued"
+msgstr "スキップカードが重ね出し・連鎖されたとき、対象プレイヤーを複数ターン休みにする"
+
+msgid "Stack skips across players"
+msgstr "複数人にスキップを適用"
+
+msgid "Skip multiple consecutive players for one turn each when Skip cards are stacked or queued"
+msgstr "スキップカードが重ね出し・連鎖されたとき、連続する複数のプレイヤーを1ターンずつ休みにする"
+
+msgid "You must play a skip card or pass to accept the skip."
+msgstr "スキップカードを出すか、パスしてスキップを受け入れる必要があります。"
+
+msgid "Rules 'skip_multiple_turns' and 'skip_multiple_players' cannot both be enabled."
+msgstr "「1人にスキップを累積」と「複数人にスキップを適用」は同時に有効にできません。"
+
+msgid "Queued skip: {count} turn"
+msgid_plural "Queued skips: {count} turns"
+msgstr[0] "累積スキップ: {count}ターン"
+
+msgid "Queued skip: {count} player"
+msgid_plural "Queued skips: {count} players"
+msgstr[0] "累積スキップ: {count}人"
+
+msgid "Queued skip: {count}"
+msgid_plural "Queued skips: {count}"
+msgstr[0] "累積スキップ: {count}"
+
+msgid "Accept skip"
+msgstr "スキップを受け入れる"
+
+msgid "Accept skip ({count} turn)"
+msgid_plural "Accept skip ({count} turns)"
+msgstr[0] "スキップを受け入れる ({count}ターン)"
+
+msgid "Blocked for {count} turn"
+msgid_plural "Blocked for {count} turns"
+msgstr[0] "{count}ターン休み"
+
+msgid "You were skipped"
+msgstr "あなたはスキップされました"
+
+msgid "{actor} was skipped"
+msgstr "{actor} はスキップされました"
+
+msgid "You were skipped for {count} turn"
+msgid_plural "You were skipped for {count} turns"
+msgstr[0] "あなたは{count}ターンスキップされました"
+
+msgid "{actor} was skipped for {count} turn"
+msgid_plural "{actor} was skipped for {count} turns"
+msgstr[0] "{actor} は{count}ターンスキップされました"
+
+msgid "{count} turn was skipped starting with you"
+msgid_plural "{count} turns were skipped starting with you"
+msgstr[0] "あなたから{count}ターン分スキップされました"
+
+msgid "{count} turn was skipped starting with {actor}"
+msgid_plural "{count} turns were skipped starting with {actor}"
+msgstr[0] "{actor} から{count}ターン分スキップされました"
+
+msgid "You stacked {stacks} × Skip — {pending} queued!"
+msgstr "あなたはスキップを{stacks}枚重ね出ししました — 累積スキップ {pending}！"
+
+msgid "{actor} stacked {stacks} × Skip — {pending} queued!"
+msgstr "{actor} がスキップを{stacks}枚重ね出ししました — 累積スキップ {pending}！"
+
+msgid "You played Skip — {pending} queued!"
+msgstr "あなたはスキップを出しました — 累積スキップ {pending}！"
+
+msgid "{actor} played Skip — {pending} queued!"
+msgstr "{actor} がスキップを出しました — 累積スキップ {pending}！"
+
+msgid "You stacked {stacks} × Skip — skip cancelled!"
+msgstr "あなたはスキップを{stacks}枚重ね出ししました — スキップ解除！"
+
+msgid "{actor} stacked {stacks} × Skip — skip cancelled!"
+msgstr "{actor} がスキップを{stacks}枚重ね出ししました — スキップ解除！"
+
+msgid "You played Skip — skip cancelled!"
+msgstr "あなたはスキップを出しました — スキップ解除！"
+
+msgid "{actor} played Skip — skip cancelled!"
+msgstr "{actor} がスキップを出しました — スキップ解除！"
+
+msgid "You stacked {stacks} × Skip — {target} blocked for {turns} turn!"
+msgid_plural "You stacked {stacks} × Skip — {target} blocked for {turns} turns!"
+msgstr[0] "あなたはスキップを{stacks}枚重ね出ししました — {target} は{turns}ターン休み！"
+
+msgid "{actor} stacked {stacks} × Skip — you are blocked for {turns} turn!"
+msgid_plural "{actor} stacked {stacks} × Skip — you are blocked for {turns} turns!"
+msgstr[0] "{actor} がスキップを{stacks}枚重ね出ししました — あなたは{turns}ターン休み！"
+
+msgid "{actor} stacked {stacks} × Skip — {target} blocked for {turns} turn!"
+msgid_plural "{actor} stacked {stacks} × Skip — {target} blocked for {turns} turns!"
+msgstr[0] "{actor} がスキップを{stacks}枚重ね出ししました — {target} は{turns}ターン休み！"
+
+msgid "You stacked {stacks} × Skip — {turns} turn skipped!"
+msgid_plural "You stacked {stacks} × Skip — {turns} turns skipped!"
+msgstr[0] "あなたはスキップを{stacks}枚重ね出ししました — {turns}ターン分スキップ！"
+
+msgid "{actor} stacked {stacks} × Skip — {turns} turn skipped!"
+msgid_plural "{actor} stacked {stacks} × Skip — {turns} turns skipped!"
+msgstr[0] "{actor} がスキップを{stacks}枚重ね出ししました — {turns}ターン分スキップ！"
+
+msgid "Preferences"
+msgstr "設定"
+
+msgid "Slow"
+msgstr "遅い"
+
+msgid "Normal"
+msgstr "普通"
+
+msgid "Fast"
+msgstr "速い"
+
+msgid "Instant"
+msgstr "即時"
+
+msgid "Computer turn speed"
+msgstr "コンピューターの思考速度"
+
+msgid "Delay between computer moves in singleplayer"
+msgstr "シングルプレイヤーでのコンピューターの行動間隔"
+
+msgid "Sort cards in hand"
+msgstr "手札を自動で並べ替え"
+
+msgid "Automatically sort your cards by color and value, with playable cards first"
+msgstr "手札を色と値で自動的に並べ替え、出せるカードを先頭に表示する"
+
+msgid "Appearance"
+msgstr "外観"
+
+msgid "Tabletop background"
+msgstr "テーブル背景"
+
+msgid "Show the textured card table background and active card halo"
+msgstr "質感のあるカードテーブルの背景とアクティブカードの光彩を表示する"
+
+msgid "Accessibility"
+msgstr "アクセシビリティ"
+
+msgid "Colorblind mode"
+msgstr "色覚サポートモード"
+
+msgid "Use a colorblind-friendly palette and show color symbols and names on cards"
+msgstr "色覚多様性に配慮した配色を使用し、カードに色の記号と名前を表示する"
+
+msgid "Reduce animations"
+msgstr "アニメーションを減らす"
+
+msgid "Disable card flight, motion effects, and pulsing animations"
+msgstr "カードの移動アニメーションやモーション効果、点滅演出を無効にする"
+
+msgid "Updates"
+msgstr "アップデート"
+
+msgid "Automatically check for new versions on startup"
+msgstr "起動時に新しいバージョンを自動で確認する"
+
+msgid "How to play"
+msgstr "遊び方"
+
+msgid "How to Play"
+msgstr "遊び方"
+
+msgid "Objective"
+msgstr "ゲームの目的"
+
+msgid "Be the first player to play all the cards from your hand. Each player starts with 7 cards by default. On your turn, play a matching card onto the pile or draw from the deck."
+msgstr "手札のカードを最も早くすべて出し切ったプレイヤーが勝者です。デフォルトでは各プレイヤー7枚の手札からスタートします。自分のターンでは、場札に合うカードを出すか、山札からカードを引きます。"
+
+msgid "Examples"
+msgstr "例"
+
+msgid "Matching Color or Number"
+msgstr "色または数字を合わせる"
+
+msgid "On the table"
+msgstr "場のカード"
+
+msgid "Playable cards"
+msgstr "出せるカード"
+
+msgid "Same color"
+msgstr "同じ色"
+
+msgid "Same number"
+msgstr "同じ数字"
+
+msgid "Anytime"
+msgstr "いつでも出せる"
+
+msgid "Match the top card's color or value, or play a Wildcard. If you have no playable card, draw from the deck."
+msgstr "一番上のカードと同じ色か同じ値のカード、またはワイルドを出します。出せるカードがない場合は山札から引きます。"
+
+msgid "Stacking Identical Values"
+msgstr "同じ値の重ね出し"
+
+msgid "In your hand"
+msgstr "手札"
+
+msgid "Played together"
+msgstr "まとめて出す"
+
+msgid "With Card stacking enabled (on by default), playing one card automatically drops all other cards of the same value from your hand at once."
+msgstr "「カードの重ね出し」が有効な場合（デフォルトでオン）、1枚のカードを出すと手札にある同じ値のカードがすべてまとめて場に出ます。"
+
+msgid "Chaining Draw Penalties"
+msgstr "ドローペナルティの連鎖"
+
+msgid "Next player draws 4"
+msgstr "次のプレイヤーは4枚引く"
+
+msgid "When Draw card queuing is enabled in Game Settings, you can pass a +2 or +4 penalty to the next player by playing a matching draw card instead of drawing."
+msgstr "ゲーム設定で「ドローカードの連鎖」を有効にすると、カードを引く代わりに同じ種類のドローカードを出すことで、+2や+4のペナルティを次のプレイヤーへ押し付けられます。"
+
+msgid "Cards"
+msgstr "カード一覧"
+
+msgid "Number Cards (0–9)"
+msgstr "数字カード (0–9)"
+
+msgid "Standard cards in four colors. Play one matching the active color or number."
+msgstr "4色の基本カードです。現在の色または数字と一致するカードを出せます。"
+
+msgid "Skips the next player's turn. With Skip card queuing enabled, players can chain Skip cards onto the next player instead of being blocked immediately."
+msgstr "次のプレイヤーのターンをスキップします。「スキップカードの連鎖」が有効な場合は、すぐにスキップされる代わりにスキップカードを出して次のプレイヤーへ連鎖できます。"
+
+msgid "Reverses the direction of play. In a two-player game, it acts like a Skip and gives you another turn immediately."
+msgstr "ターンの進行方向を反転します。2人プレイではスキップと同じ働きになり、すぐにもう1ターン自分の番になります。"
+
+msgid "Draw Two (+2)"
+msgstr "ドロー2 (+2)"
+
+msgid "Forces the next player to draw 2 cards. Can also be stacked or chained when enabled in Game Settings."
+msgstr "次のプレイヤーにカードを2枚引かせます。ゲーム設定で有効にすると重ね出しや連鎖も可能です。"
+
+msgid "Can be played on any card. Lets you choose the next active color."
+msgstr "どのカードの上にも出せます。次の色を指定できます。"
+
+msgid "Wild Draw Four (+4)"
+msgstr "ワイルドドロー4 (+4)"
+
+msgid "Can be played on any card. Forces the next player to draw 4 cards and lets you choose the next active color."
+msgstr "どのカードの上にも出せます。次のプレイヤーにカードを4枚引かせ、次の色を指定できます。"
+
+msgid "Tips & Controls"
+msgstr "ヒントと操作方法"
+
+msgid "Customizable Rules"
+msgstr "カスタマイズ可能なルール"
+
+msgid "Before starting a match or creating a room, customize starting cards, stacking, draw and skip queuing, drawing until playable, and passing."
+msgstr "対戦開始前やルーム作成時に、初期手札の枚数、重ね出し、ドロー・スキップの連鎖、出せるまで引くルール、パスなどを自由に設定できます。"
+
+msgid "Keyboard Shortcuts"
+msgstr "キーボードショートカット"
+
+msgid "Press 1–9 to play a card, D to draw, P to pass, and 1–4 to pick a wildcard color. Press Ctrl+? anytime to view all shortcuts."
+msgstr "1〜9キーでカードを出す、Dキーで引く、Pキーでパス、1〜4キーでワイルドの色選択ができます。いつでも Ctrl+? で全ショートカットを確認できます。"
+
+msgid "Game rules"
+msgstr "ゲームルール"
+
+msgid "Customize stacking, penalties, skips, and drawing"
+msgstr "重ね出し、ペナルティ、スキップ、ドローを設定"
+
+msgid "Turn direction: clockwise (left to right)"
+msgstr "進行方向: 時計回り（左から右）"
+
+msgid "Turn direction: counter-clockwise (right to left)"
+msgstr "進行方向: 反時計回り（右から左）"
+
+msgid "Last card!"
+msgstr "残り1枚！"
+
+msgid "Easy"
+msgstr "簡単"
+
+msgid "Medium"
+msgstr "普通"
+
+msgid "Hard"
+msgstr "難しい"
+
+msgid "AI difficulty"
+msgstr "AIの強さ"
+
+msgid "How smart the computer opponents play"
+msgstr "コンピューター対戦相手の強さ"
+
+msgid "AI difficulty: {difficulty}"
+msgstr "AIの強さ: {difficulty}"
+
+msgid "Computer ({difficulty})"
+msgstr "コンピューター ({difficulty})"
+
+msgid "Custom…"
+msgstr "カスタム…"
+
+msgid "Choose AI difficulty or custom options"
+msgstr "AIの強さまたはカスタム設定を選択"
+
+msgid "Enter an optional custom name for one computer, or choose how many computers to add and their AI difficulty."
+msgstr "1体のコンピューターに任意の名前を付けるか、追加するコンピューターの人数とAIの強さを選択してください。"
+
+msgid "Invalid AI difficulty. Choose Easy, Medium, or Hard."
+msgstr "AIの強さが無効です。「簡単」「普通」「難しい」から選択してください。"
+
+msgid "All"
+msgstr "すべて"
+
+msgid "Plays"
+msgstr "出した手"
+
+msgid "Draws"
+msgstr "ドロー"
+
+msgid "Special"
+msgstr "特殊"
+
+msgid "Move History"
+msgstr "行動履歴"
+
+msgid "Card Pile"
+msgstr "場札"
+
+msgid "Newest card on top to starting card"
+msgstr "一番上の最新カードから最初のカードまで"
+
+msgid "No cards on table yet."
+msgstr "場にカードはまだありません。"
+
+msgid "Showing newest first (click for oldest first)"
+msgstr "新しい順に表示中（クリックで古い順に切替）"
+
+msgid "Showing oldest first (click for newest first)"
+msgstr "古い順に表示中（クリックで新しい順に切替）"
+
+msgid "No moves recorded yet."
+msgstr "まだ行動が記録されていません。"
+
+msgid "No moves match the selected filter."
+msgstr "選択したフィルターに一致する行動はありません。"
+
+msgid "Winning move"
+msgstr "勝利の一手"
+
+msgid "{count} card"
+msgid_plural "{count} cards"
+msgstr[0] "{count}枚"
+
+msgid "Top"
+msgstr "最新"
+
+msgid "Start"
+msgstr "最初"
+
+msgid "History"
+msgstr "履歴"
+
+msgid "Pile"
+msgstr "場札"
+
+msgid "History ({count})"
+msgstr "履歴 ({count})"
+
+msgid "Pile ({count})"
+msgstr "場札 ({count})"
+
+msgid "Close"
+msgstr "閉じる"
+
+msgid "Match Replay"
+msgstr "対戦リプレイ"
+
+msgid "View move history"
+msgstr "行動履歴を表示"
+
+msgid "View card pile"
+msgstr "場札を表示"
+
+msgid "Move History & Card Pile"
+msgstr "行動履歴と場札"
+
+msgid "Toggle move history & card pile"
+msgstr "行動履歴と場札の表示を切り替え"
+
+msgid "{count} move"
+msgid_plural "{count} moves"
+msgstr[0] "{count}手"
+
+msgid "{count} card on table"
+msgid_plural "{count} cards on table"
+msgstr[0] "場のカード {count}枚"
+
+msgid "Server Version Mismatch"
+msgstr "サーバーバージョンの不一致"
+
+msgid "The server you are trying to connect to is running a different version than the one assigned to this release of Stacks. The game may behave unexpectedly."
+msgstr "接続しようとしているサーバーは、このバージョンのStacksに対応したバージョンとは異なるバージョンで動作しています。ゲームが予期しない動作をする可能性があります。"
+
+msgid "Connect Anyway"
+msgstr "そのまま接続"
+
+msgid "Lost connection to the server"
+msgstr "サーバーとの接続が切れました"
+
+msgid "Reconnected to the server"
+msgstr "サーバーに再接続しました"
