@@ -1,4 +1,4 @@
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 import logging
 from typing import Any, Callable, Optional, Sequence
 from stackslib.ai import AIDecision, AIStrategy, PublicGameView, build_public_view
@@ -10,7 +10,6 @@ from ..multiplayer.client import translate_server_error
 from .feedback import (
     PlayFeedback,
     build_play_feedback,
-    format_color_choice_message,
     format_draw_message,
     format_pass_message,
     format_skip_accepted_message,
@@ -39,7 +38,6 @@ class SingleplayerActionResult:
     played_cards: list[Card] = field(default_factory=list)
     animate_table_card: bool = False
     scroll_hand_to_end: bool = False
-    await_color: bool = False
     finished_stats: Optional[GameStats] = None
     schedule_computer: bool = False
 
@@ -56,7 +54,7 @@ class SingleplayerSession:
         self.human_player: Optional[Player] = None
         self.is_multiplayer = False
         self.computer_thinking = False
-        self._pending_wild_feedback_kwargs: Optional[dict[str, Any]] = None
+        self.pending_wild_card: Optional[Card] = None
 
     @property
     def table_stack(self) -> list[Card]:
@@ -115,16 +113,32 @@ class SingleplayerSession:
         self.human_player = human_player
         self.is_multiplayer = is_multiplayer
         self.computer_thinking = False
-        self._pending_wild_feedback_kwargs = None
+        self.pending_wild_card = None
 
     def stop(self):
         self.game = None
         self.human_player = None
         self.computer_thinking = False
-        self._pending_wild_feedback_kwargs = None
+        self.pending_wild_card = None
 
     def is_card_playable(self, card: Card) -> bool:
         return self.game is not None and self.game.is_card_playable(card)
+
+    def will_play_empty_hand(self, card: Card) -> bool:
+        if self.game is None or self.human_player is None:
+            return False
+        hand = self.human_player.hand
+        if not hand:
+            return False
+        if card.card_type in (CardType.CARD_PLUS_2, CardType.CARD_PLUS_4):
+            should_stack = bool(self.rules.get("draw_card_stacking", False))
+        elif card.card_type is not None:
+            should_stack = bool(self.rules.get("card_stacking", True))
+        else:
+            should_stack = False
+        if should_stack:
+            return all(hand_card.card_type == card.card_type for hand_card in hand)
+        return len(hand) == 1
 
     def set_top_card_color(self, color: CardColor):
         if self.game is None or not self.game.stack:
@@ -273,7 +287,6 @@ class SingleplayerSession:
             target_added=target_added,
             chosen_color=chosen_color,
             player_count=len(self.game.players) if self.game is not None else 2,
-            prompt_color_when_missing=True,
             pending_draw=self.game.pending_draw if self.game is not None else 0,
             pending_skips=pending_skips,
             skip_card_queuing=skip_card_queuing,
@@ -302,21 +315,20 @@ class SingleplayerSession:
             chosen_color=chosen_color,
             was_penalty=is_draw_penalty,
         )
-        self._pending_wild_feedback_kwargs = (
-            feedback_kwargs
-            if event.type == GameEventType.AWAIT_COLOR_INPUT and actor_is_you
-            else None
-        )
         return feedback, total_played, stacked_underlays
 
-    def play_human_card(self, card: Card) -> SingleplayerActionResult:
+    def play_human_card(
+        self,
+        card: Card,
+        chosen_color: Optional[CardColor] = None,
+    ) -> SingleplayerActionResult:
         if self.game is None or self.human_player is None:
             return SingleplayerActionResult(ok=False)
 
         prev_counts = {p: len(p.hand) for p in self.game.players}
         target_player = self.game.next_turn
         try:
-            event = self.game.play(card, self.human_player)
+            event = self.game.play(card, self.human_player, chosen_color=chosen_color)
         except Exception as e:
             logging.error(_("Error while playing card: {error}").format(error=e))
             return SingleplayerActionResult(ok=False, error=translate_server_error(str(e)))
@@ -325,7 +337,6 @@ class SingleplayerSession:
             self.human_player, card, event, target_player, prev_counts
         )
         finished = self.check_winner()
-        await_color = finished is None and event.type == GameEventType.AWAIT_COLOR_INPUT
         return SingleplayerActionResult(
             ok=True,
             play_feedback=feedback,
@@ -333,48 +344,7 @@ class SingleplayerSession:
             stacked_underlays=underlays,
             animate_table_card=True,
             finished_stats=finished,
-            await_color=await_color,
-            schedule_computer=(finished is None and not await_color and self.should_schedule_computer),
-        )
-
-    def apply_human_color(self, color: CardColor) -> SingleplayerActionResult:
-        if self.game is None or self.human_player is None:
-            return SingleplayerActionResult(ok=False)
-
-        logging.debug(f"[COLOR] Player chose color: {color.name}")
-        self.set_top_card_color(color)
-        if (
-            hasattr(self.game, "history")
-            and self.game.history
-            and self.game.history[-1].action == "play"
-            and self.game.history[-1].player_name == self.human_player.name
-            and self.game.history[-1].chosen_color is None
-        ):
-            self.game.history[-1] = replace(self.game.history[-1], chosen_color=color)
-
-        updated_move_message: Optional[str] = None
-        if self._pending_wild_feedback_kwargs is not None:
-            kwargs = dict(self._pending_wild_feedback_kwargs)
-            kwargs["chosen_color"] = color
-            kwargs["prompt_color_when_missing"] = False
-            updated_move_message = build_play_feedback(**kwargs).message
-            self._pending_wild_feedback_kwargs = None
-        self.stats.update_last_move_color(
-            player_name=self.human_player.name,
-            color=color,
-            message=updated_move_message,
-        )
-        banner = BannerFeedback(
-            message=format_color_choice_message(self.human_player.name, color, is_you=True),
-            icon_name="color-select-symbolic",
-            style="wild",
-        )
-        finished = self.check_winner()
-        return SingleplayerActionResult(
-            ok=True,
-            banner=banner,
-            finished_stats=finished,
-            schedule_computer=finished is None and self.should_schedule_computer,
+            schedule_computer=(finished is None and self.should_schedule_computer),
         )
 
     def _execute_draw(

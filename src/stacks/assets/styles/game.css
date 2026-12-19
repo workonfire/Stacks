@@ -262,6 +262,11 @@
     animation: counter-bump 0.16s ease;
 }
 
+.card-count-bump-neutral {
+    font-weight: 800;
+    animation: counter-bump 0.16s ease;
+}
+
 .card-delta {
     border-radius: 9999px;
     padding: 1px 6px;

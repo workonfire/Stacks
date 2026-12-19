@@ -45,6 +45,8 @@ py.install_sources(
   [
     'ui/__init__.py',
     'ui/ai_turn_controller.py',
+    'ui/deal_controller.py',
+    'ui/game_session_controller.py',
     'ui/main_window.py',
     'ui/multiplayer_coordinator.py',
     'ui/update_controller.py',

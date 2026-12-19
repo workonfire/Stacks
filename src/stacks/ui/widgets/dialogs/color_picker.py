@@ -40,6 +40,7 @@ COLOR_KEY_MAP = {
 def show_color_picker_dialog(
     parent: Optional[Gtk.Window],
     on_color_selected: Callable[[CardColor], None],
+    on_cancelled: Optional[Callable[[], None]] = None,
     colorblind_mode: bool = False,
     reduce_animations: bool = False,
 ) -> Adw.Dialog:
@@ -47,15 +48,12 @@ def show_color_picker_dialog(
     dialog.set_title(_("Choose color"))
     dialog.set_content_width(400)
     dialog.set_follows_content_size(True)
-    dialog.set_can_close(False)
     if colorblind_mode:
         dialog.add_css_class("colorblind-mode")
     if reduce_animations:
         dialog.add_css_class("reduced-motion")
 
     header_bar = Adw.HeaderBar()
-    header_bar.set_show_start_title_buttons(False)
-    header_bar.set_show_end_title_buttons(False)
 
     content_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
     content_box.set_margin_top(8)
@@ -86,6 +84,16 @@ def show_color_picker_dialog(
         handled = True
         dialog.force_close()
         on_color_selected(color)
+
+    def _on_closed(_dialog: Adw.Dialog):
+        nonlocal handled
+        if handled:
+            return
+        handled = True
+        if on_cancelled is not None:
+            on_cancelled()
+
+    dialog.connect("closed", _on_closed)
 
     for idx, (card_color, css_key, label_fn) in enumerate(COLOR_CHOICES):
         btn = Gtk.Button()

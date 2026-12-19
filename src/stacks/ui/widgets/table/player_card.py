@@ -139,7 +139,7 @@ class PlayerCard(Gtk.Box):
             self.skipped_pill.set_visible(False)
             self.remove_css_class("player-skipped")
 
-    def set_dealing_count(self, count: int, *, bump: bool = False):
+    def set_dealing_count(self, count: int, *, bump: bool = False, neutral: bool = False):
         self._dealing = True
         self._cancel_timer("count")
         self._cancel_timer("delta")
@@ -148,7 +148,7 @@ class PlayerCard(Gtk.Box):
         self._target_count = self.displayed_count
         self._refresh_count_label()
         if bump:
-            self._trigger_count_bump(True)
+            self._trigger_count_bump(True, neutral=neutral)
 
     def update_count(
         self,
@@ -221,19 +221,24 @@ class PlayerCard(Gtk.Box):
         else:
             self.remove_css_class("player-last-card")
 
-    def _trigger_count_bump(self, adding: bool):
-        self._cancel_timer("bump")
+    def _remove_count_bump_classes(self):
         self.cards_count_label.remove_css_class("card-count-bump-plus")
         self.cards_count_label.remove_css_class("card-count-bump-minus")
-        self.cards_count_label.add_css_class(
-            "card-count-bump-plus" if adding else "card-count-bump-minus"
-        )
+        self.cards_count_label.remove_css_class("card-count-bump-neutral")
+
+    def _trigger_count_bump(self, adding: bool, *, neutral: bool = False):
+        self._cancel_timer("bump")
+        self._remove_count_bump_classes()
+        if neutral:
+            bump_class = "card-count-bump-neutral"
+        else:
+            bump_class = "card-count-bump-plus" if adding else "card-count-bump-minus"
+        self.cards_count_label.add_css_class(bump_class)
         self._schedule_timer("bump", 160, self._clear_count_bump)
 
     def _clear_count_bump(self) -> bool:
         self._timers.pop("bump", None)
-        self.cards_count_label.remove_css_class("card-count-bump-plus")
-        self.cards_count_label.remove_css_class("card-count-bump-minus")
+        self._remove_count_bump_classes()
         return False
 
     def _show_delta(self, delta: int):

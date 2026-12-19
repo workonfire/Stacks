@@ -279,6 +279,7 @@
 .reduced-motion .player-last-card-pill,
 .reduced-motion .card-count-bump-plus,
 .reduced-motion .card-count-bump-minus,
+.reduced-motion .card-count-bump-neutral,
 .reduced-motion .turn-thinking-dot,
 .reduced-motion .status-connecting .lobby-status-dot {
     animation: none;
