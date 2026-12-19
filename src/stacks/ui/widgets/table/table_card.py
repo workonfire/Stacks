@@ -15,6 +15,7 @@ class TableCardView(Gtk.Box):
         self._badge_timer_id: Optional[int] = None
         self._card_display: Optional[Gtk.Widget] = None
         self._last_render_key: Optional[tuple] = None
+        self._last_render_state: Optional[tuple[Card, int, list[Card], bool, bool]] = None
         self._on_activate = on_activate
 
         self.set_halign(Gtk.Align.CENTER)
@@ -77,6 +78,58 @@ class TableCardView(Gtk.Box):
             underlay.add_css_class(f"card-stack-underlay-{slot}-anim")
         return underlay
 
+    @classmethod
+    def _build_stage_widget(
+        cls,
+        last_card: Card,
+        stack_count: int,
+        underlays: list[Card],
+        *,
+        animate: bool = False,
+        colorblind_mode: bool = False,
+        face_down: bool = False,
+    ) -> tuple[Gtk.Widget, Gtk.Widget]:
+        last_card_display = build_card_box(
+            last_card,
+            align=Gtk.Align.CENTER,
+            colorblind_mode=colorblind_mode,
+            face_down=face_down,
+        )
+
+        if stack_count > 1:
+            stack_stage = Gtk.Overlay()
+            stack_stage.set_halign(Gtk.Align.CENTER)
+            stack_stage.set_valign(Gtk.Align.CENTER)
+            stack_stage.add_css_class("table-stack-stage")
+
+            stack_stage.set_child(
+                cls._build_card_underlay(
+                    underlays[0],
+                    slot=1,
+                    animate=animate,
+                    colorblind_mode=colorblind_mode,
+                )
+            )
+            if len(underlays) >= 2:
+                stack_stage.add_overlay(
+                    cls._build_card_underlay(
+                        underlays[1],
+                        slot=2,
+                        animate=animate,
+                        colorblind_mode=colorblind_mode,
+                    )
+                )
+            stack_stage.add_overlay(last_card_display)
+            stack_stage.set_measure_overlay(last_card_display, True)
+            return stack_stage, last_card_display
+
+        single_stage = Gtk.Box()
+        single_stage.set_halign(Gtk.Align.CENTER)
+        single_stage.set_valign(Gtk.Align.CENTER)
+        single_stage.add_css_class("table-stack-stage")
+        single_stage.append(last_card_display)
+        return single_stage, last_card_display
+
     def render(
         self,
         last_card: Card,
@@ -103,58 +156,76 @@ class TableCardView(Gtk.Box):
             return
         self._last_render_key = render_key
 
-        last_card_display = build_card_box(
+        underlays = (
+            list(stacked_underlays[-2:])
+            if stack_count > 1 and stacked_underlays
+            else ([last_card] * min(2, stack_count - 1) if stack_count > 1 else [])
+        )
+        self._last_render_state = (
             last_card,
-            align=Gtk.Align.CENTER,
+            stack_count,
+            underlays,
+            colorblind_mode,
+            face_down,
+        )
+
+        stage, last_card_display = self._build_stage_widget(
+            last_card,
+            stack_count,
+            underlays,
+            animate=animate,
             colorblind_mode=colorblind_mode,
             face_down=face_down,
         )
         self._card_display = last_card_display
+        self.table_card_overlay.set_child(stage)
 
         if stack_count > 1:
-            underlays = (
-                stacked_underlays[-2:]
-                if stacked_underlays
-                else [last_card] * min(2, stack_count - 1)
-            )
-            stack_stage = Gtk.Overlay()
-            stack_stage.set_halign(Gtk.Align.CENTER)
-            stack_stage.set_valign(Gtk.Align.CENTER)
-            stack_stage.add_css_class("table-stack-stage")
-
-            stack_stage.set_child(
-                self._build_card_underlay(
-                    underlays[0],
-                    slot=1,
-                    animate=animate,
-                    colorblind_mode=colorblind_mode,
-                )
-            )
-            if len(underlays) >= 2:
-                stack_stage.add_overlay(
-                    self._build_card_underlay(
-                        underlays[1],
-                        slot=2,
-                        animate=animate,
-                        colorblind_mode=colorblind_mode,
-                    )
-                )
-            stack_stage.add_overlay(last_card_display)
-            stack_stage.set_measure_overlay(last_card_display, True)
-
-            self.table_card_overlay.set_child(stack_stage)
             self.stack_badge.set_label(f"×{stack_count}")
             self.stack_badge.set_visible(True)
             if animate:
                 self._pulse_stack_badge()
         else:
-            single_stage = Gtk.Box()
-            single_stage.set_halign(Gtk.Align.CENTER)
-            single_stage.set_valign(Gtk.Align.CENTER)
-            single_stage.add_css_class("table-stack-stage")
-            single_stage.append(last_card_display)
-            self.table_card_overlay.set_child(single_stage)
             self.stack_badge.set_visible(False)
+
+    def create_cover_widget(self) -> Optional[Gtk.Widget]:
+        """Build a non-interactive visual clone of the current table pile for flight masking."""
+        if self._last_render_state is None:
+            return None
+        last_card, stack_count, underlays, colorblind_mode, face_down = self._last_render_state
+        stage, last_card_display = self._build_stage_widget(
+            last_card,
+            stack_count,
+            underlays,
+            animate=False,
+            colorblind_mode=colorblind_mode,
+            face_down=face_down,
+        )
+        last_card_display.set_can_target(False)
+        last_card_display.set_focusable(False)
+        stage.set_can_target(False)
+        stage.set_focusable(False)
+
+        cover = Gtk.Overlay()
+        cover.add_css_class("table-main-pile")
+        cover.set_can_target(False)
+        cover.set_focusable(False)
+        cover.set_halign(Gtk.Align.START)
+        cover.set_valign(Gtk.Align.START)
+        cover.set_child(stage)
+
+        if stack_count > 1:
+            badge = Gtk.Label(label=f"×{stack_count}")
+            badge.set_halign(Gtk.Align.END)
+            badge.set_valign(Gtk.Align.START)
+            badge.set_margin_top(4)
+            badge.set_margin_end(4)
+            badge.add_css_class("stack-badge")
+            badge.set_can_target(False)
+            badge.set_focusable(False)
+            cover.add_overlay(badge)
+
+        return cover
 
     def reveal_card(
         self,
@@ -165,6 +236,8 @@ class TableCardView(Gtk.Box):
     ):
         if self._last_render_key is not None and len(self._last_render_key) == 6:
             self._last_render_key = self._last_render_key[:5] + (False,)
+        if self._last_render_state is not None:
+            self._last_render_state = self._last_render_state[:4] + (False,)
         if isinstance(self._card_display, CardCanvas):
             if animate:
                 self._card_display.animate_flip_to_face_up(
@@ -181,7 +254,9 @@ class TableCardView(Gtk.Box):
     def clear(self):
         self.stop_animations()
         self._last_render_key = None
+        self._last_render_state = None
         self._card_display = None
+        self.table_card_overlay.set_opacity(1.0)
         self.table_card_overlay.set_child(None)
         self.stack_badge.set_visible(False)
 

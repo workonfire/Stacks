@@ -94,6 +94,8 @@ class GameView(Gtk.Box):
             get_target_widget=self.table_card_view.get_card_target_widget,
             get_colorblind_mode=lambda: self.preferences.colorblind_mode,
             get_reduce_animations=self._animations_reduced,
+            get_stack_cover_anchor=lambda: self.table_card_view.table_card_overlay,
+            create_stack_cover=self.table_card_view.create_cover_widget,
         )
 
     def _build_shell(self):
@@ -951,16 +953,17 @@ class GameView(Gtk.Box):
         only_opponent = all(not s.is_human for s in steps)
         if total_steps == 1:
             stagger_ms = 0
-            duration_ms = 360 if only_opponent else 270
+            duration_ms = 360 if only_opponent else 310
         else:
             stagger_ms = max(50, min(82, 420 // max(1, total_steps - 1)))
-            duration_ms = 290 if only_opponent else 250
+            duration_ms = 300 if only_opponent else 275
         self.flight_animator.deal_cards(
             steps,
             on_complete=lambda t=token, btns=drawn_buttons: self._on_drawn_cards_landed(t, btns),
             duration_ms=duration_ms,
             stagger_ms=stagger_ms,
             easing=Adw.Easing.EASE_IN_OUT_CUBIC,
+            from_under_stack=True,
         )
         return False
 

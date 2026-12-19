@@ -35,11 +35,15 @@ class CardFlightAnimator:
         get_target_widget: Callable[[], Gtk.Widget],
         get_colorblind_mode: Callable[[], bool],
         get_reduce_animations: Callable[[], bool] = lambda: False,
+        get_stack_cover_anchor: Optional[Callable[[], Optional[Gtk.Widget]]] = None,
+        create_stack_cover: Optional[Callable[[], Optional[Gtk.Widget]]] = None,
     ):
         self.overlay = overlay
         self._get_target_widget = get_target_widget
         self._get_colorblind_mode = get_colorblind_mode
         self._get_reduce_animations = get_reduce_animations
+        self._get_stack_cover_anchor = get_stack_cover_anchor
+        self._create_stack_cover = create_stack_cover
 
         self.flight_layer = Gtk.Fixed()
         self.flight_layer.set_can_target(False)
@@ -49,12 +53,24 @@ class CardFlightAnimator:
         self.overlay.add_overlay(self.flight_layer)
         self.overlay.set_measure_overlay(self.flight_layer, False)
 
+        self.cover_layer = Gtk.Fixed()
+        self.cover_layer.set_can_target(False)
+        self.cover_layer.set_focusable(False)
+        self.cover_layer.set_halign(Gtk.Align.FILL)
+        self.cover_layer.set_valign(Gtk.Align.FILL)
+        self.overlay.add_overlay(self.cover_layer)
+        self.overlay.set_measure_overlay(self.cover_layer, False)
+
         self._stagger_timer_ids: list[int] = []
         self._restore_timer_id: Optional[int] = None
         self._active_flights: list[tuple[Adw.TimedAnimation, int, Gtk.Widget]] = []
         self._flight_widgets: list[Gtk.Widget] = []
         self._landed_flight_widgets: list[Gtk.Widget] = []
         self._hidden_hand_buttons: list[CardButton] = []
+        self._stack_cover: Optional[Gtk.Widget] = None
+        self._hidden_stack_widget: Optional[Gtk.Widget] = None
+        self._last_cover_pos: Optional[tuple[float, float]] = None
+        self._cover_pt = Graphene.Point()
         self._batch_state: Optional[dict[str, Any]] = None
         self.is_animating = False
 
@@ -112,6 +128,57 @@ class CardFlightAnimator:
             transform = transform.scale(scale, scale)
         return transform.translate(cls._NEG_HALF_PT)
 
+    def _attach_stack_cover(self) -> None:
+        self._clear_stack_cover()
+        if (
+            self._get_stack_cover_anchor is None
+            or self._create_stack_cover is None
+            or not self.overlay.get_mapped()
+        ):
+            return
+        anchor = self._get_stack_cover_anchor()
+        if anchor is None or not anchor.get_mapped():
+            return
+        ok, bounds = anchor.compute_bounds(self.overlay)
+        if not ok or bounds.get_width() <= 0 or bounds.get_height() <= 0:
+            return
+        cover = self._create_stack_cover()
+        if cover is None:
+            return
+        self.cover_layer.put(cover, 0.0, 0.0)
+        self._stack_cover = cover
+        self._hidden_stack_widget = anchor
+        anchor.set_opacity(0.0)
+        self._sync_stack_cover_transform()
+
+    def _sync_stack_cover_transform(self) -> None:
+        if self._stack_cover is None or self._hidden_stack_widget is None:
+            return
+        if not self._hidden_stack_widget.get_mapped() or not self.overlay.get_mapped():
+            return
+        ok, bounds = self._hidden_stack_widget.compute_bounds(self.overlay)
+        if not ok:
+            return
+        pos = (bounds.get_x(), bounds.get_y())
+        if pos == self._last_cover_pos:
+            return
+        self._last_cover_pos = pos
+        self._cover_pt.init(pos[0], pos[1])
+        self.cover_layer.set_child_transform(
+            self._stack_cover,
+            Gsk.Transform().translate(self._cover_pt),
+        )
+
+    def _clear_stack_cover(self) -> None:
+        self._last_cover_pos = None
+        if self._stack_cover is not None:
+            if self._stack_cover.get_parent() is self.cover_layer:
+                self.cover_layer.remove(self._stack_cover)
+            self._stack_cover = None
+        if self._hidden_stack_widget is not None:
+            self._hidden_stack_widget.set_opacity(1.0)
+            self._hidden_stack_widget = None
+
     def _clear_landed_flight_widgets(self):
         for widget in self._landed_flight_widgets:
             if widget.get_parent() is self.flight_layer:
@@ -119,6 +186,7 @@ class CardFlightAnimator:
         self._landed_flight_widgets.clear()
 
     def _clear_flight_widgets(self, *, keep_landed: bool = False):
+        self._clear_stack_cover()
         for anim, handler_id, _widget in self._active_flights:
             anim.disconnect(handler_id)
             anim.pause()
@@ -373,6 +441,7 @@ class CardFlightAnimator:
         duration_ms: int = 230,
         stagger_ms: int = 55,
         easing: Adw.Easing = Adw.Easing.EASE_OUT_CUBIC,
+        from_under_stack: bool = False,
     ):
         self.cancel()
         gtk_settings = Gtk.Settings.get_default()
@@ -417,6 +486,8 @@ class CardFlightAnimator:
         self.is_animating = True
         batch_state: dict[str, Any] = {"remaining": len(launches), "cancelled": False}
         self._batch_state = batch_state
+        if from_under_stack:
+            self._attach_stack_cover()
 
         def _remove_single_flight(anim: Adw.TimedAnimation, widget: Gtk.Widget) -> None:
             for idx_item, (a, handler_id, w) in enumerate(self._active_flights):
@@ -457,18 +528,6 @@ class CardFlightAnimator:
             dx = ex - sx
             dy = ey - sy
             dist = math.hypot(dx, dy)
-            arc_lift = min(38.0, max(18.0, dist * 0.14))
-            curve_x = (
-                (10.0 if idx % 2 == 0 else -10.0)
-                if abs(dx) < 20.0
-                else max(-16.0, min(16.0, -dx * 0.05))
-            )
-            raw_angle = max(-14.0, min(14.0, dx * 0.036))
-            peak_angle = (
-                (-5.5 if idx % 2 == 0 else 5.5)
-                if abs(raw_angle) < 3.5
-                else raw_angle
-            )
             if step.is_human:
                 end_scale = (
                     (step.hand_button.outer_width / NORMAL_CARD_OUTER_WIDTH)
@@ -480,26 +539,102 @@ class CardFlightAnimator:
                 end_scale = 0.60
                 rest_angle = -6.0 if dx < 0 else 6.0
 
-            def _apply_progress(p: float):
-                arc = math.sin(math.pi * p)
-                cur_x = sx + dx * p + curve_x * arc
-                cur_y = sy + dy * p - arc_lift * arc
-                cur_scale = 1.0 + (end_scale - 1.0) * p + 0.06 * arc
-                cur_angle = peak_angle * arc + rest_angle * p
-                self.flight_layer.set_child_transform(
-                    flying_card,
-                    self.build_transform(cur_x, cur_y, cur_scale, cur_angle),
-                )
-                if not step.is_human:
-                    if p < 0.08:
-                        t_in = p / 0.08
-                        flying_card.set_opacity(0.65 + 0.35 * t_in)
-                    elif p > 0.78:
+            if from_under_stack:
+                if dx < -24.0:
+                    slide_dir = -1.0
+                elif dx > 24.0:
+                    slide_dir = 1.0
+                else:
+                    slide_dir = -1.0 if idx % 2 == 0 else 1.0
+
+                if step.is_human:
+                    p1_x = sx + slide_dir * min(72.0, max(36.0, abs(dx) * 0.34))
+                    p1_y = sy + min(96.0, max(60.0, max(0.0, dy) * 0.38))
+                    p2_x = ex - slide_dir * min(22.0, max(6.0, abs(dx) * 0.08))
+                    p2_y = ey - min(42.0, max(16.0, abs(dy) * 0.14))
+                    mid_scale_boost = 0.09
+                else:
+                    p1_x = sx + slide_dir * min(96.0, max(54.0, abs(dx) * 0.45))
+                    p1_y = sy + (
+                        min(66.0, max(38.0, dy * 0.45)) if dy >= 0.0 else (dy * 0.35 + 24.0)
+                    )
+                    p2_x = sx + dx * 0.80
+                    p2_y = sy + dy * 0.85
+                    mid_scale_boost = 0.14
+
+                start_scale = 0.92
+                peek_angle = -slide_dir * min(11.0, max(5.5, abs(dx) * 0.032))
+
+                def _apply_progress(p: float):
+                    u = 1.0 - p
+                    u2 = u * u
+                    p2 = p * p
+                    cur_x = (
+                        u2 * u * sx
+                        + 3.0 * u2 * p * p1_x
+                        + 3.0 * u * p2 * p2_x
+                        + p2 * p * ex
+                    )
+                    cur_y = (
+                        u2 * u * sy
+                        + 3.0 * u2 * p * p1_y
+                        + 3.0 * u * p2 * p2_y
+                        + p2 * p * ey
+                    )
+                    arc = math.sin(math.pi * p)
+                    emerge_boost = (arc ** 1.4) * mid_scale_boost if arc > 0.0 else 0.0
+                    cur_scale = start_scale + (end_scale - start_scale) * p + emerge_boost
+                    cur_angle = peek_angle * arc + rest_angle * p
+                    self.flight_layer.set_child_transform(
+                        flying_card,
+                        self.build_transform(cur_x, cur_y, cur_scale, cur_angle),
+                    )
+                    if p < 0.24:
+                        base_opacity = 0.84 + 0.16 * (p / 0.24)
+                    else:
+                        base_opacity = 1.0
+                    if not step.is_human and p > 0.78:
                         t_out = min(1.0, (p - 0.78) / 0.22)
                         smooth = t_out * t_out * (3.0 - 2.0 * t_out)
-                        flying_card.set_opacity(max(0.0, 1.0 - smooth))
+                        flying_card.set_opacity(max(0.0, base_opacity * (1.0 - smooth)))
                     else:
-                        flying_card.set_opacity(1.0)
+                        flying_card.set_opacity(base_opacity)
+
+                    self._sync_stack_cover_transform()
+            else:
+                arc_lift = min(38.0, max(18.0, dist * 0.14))
+                curve_x = (
+                    (10.0 if idx % 2 == 0 else -10.0)
+                    if abs(dx) < 20.0
+                    else max(-16.0, min(16.0, -dx * 0.05))
+                )
+                raw_angle = max(-14.0, min(14.0, dx * 0.036))
+                peak_angle = (
+                    (-5.5 if idx % 2 == 0 else 5.5)
+                    if abs(raw_angle) < 3.5
+                    else raw_angle
+                )
+
+                def _apply_progress(p: float):
+                    arc = math.sin(math.pi * p)
+                    cur_x = sx + dx * p + curve_x * arc
+                    cur_y = sy + dy * p - arc_lift * arc
+                    cur_scale = 1.0 + (end_scale - 1.0) * p + 0.06 * arc
+                    cur_angle = peak_angle * arc + rest_angle * p
+                    self.flight_layer.set_child_transform(
+                        flying_card,
+                        self.build_transform(cur_x, cur_y, cur_scale, cur_angle),
+                    )
+                    if not step.is_human:
+                        if p < 0.08:
+                            t_in = p / 0.08
+                            flying_card.set_opacity(0.65 + 0.35 * t_in)
+                        elif p > 0.78:
+                            t_out = min(1.0, (p - 0.78) / 0.22)
+                            smooth = t_out * t_out * (3.0 - 2.0 * t_out)
+                            flying_card.set_opacity(max(0.0, 1.0 - smooth))
+                        else:
+                            flying_card.set_opacity(1.0)
 
             _apply_progress(0.0)
 
