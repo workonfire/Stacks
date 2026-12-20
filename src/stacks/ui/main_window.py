@@ -4,8 +4,9 @@ import gi
 
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
+gi.require_version('Gsk', '4.0')
 
-from gi.repository import Gtk, Adw, Gio, GLib
+from gi.repository import Gtk, Adw, Gio, GLib, Gsk
 from stackslib.exceptions import InvalidRulesError
 from stackslib.game import Game, Player
 from stackslib.rules import DEFAULT_RULES, normalize_rules
@@ -115,6 +116,7 @@ class MainWindow(Adw.ApplicationWindow):
                 self._sync_reduced_motion_class,
             )
         self.setup_ui()
+        self.connect_after("realize", self._sync_tabletop_backdrop_mode)
         self._setup_responsive_breakpoints()
         self.apply_preferences(self.preferences)
         self.actions_controller = WindowActionsController(self)
@@ -174,7 +176,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.toolbar_view.set_content(content_overlay)
 
         self.tabletop_backdrop = TabletopBackdrop()
-        self.tabletop_backdrop.set_enabled(self.preferences.tabletop_background)
+        self.tabletop_backdrop.set_enabled(False)
 
         window_overlay = Gtk.Overlay()
         window_overlay.set_child(self.tabletop_backdrop)
@@ -412,6 +414,17 @@ class MainWindow(Adw.ApplicationWindow):
         else:
             self.remove_css_class("reduced-motion")
 
+    def _uses_software_renderer(self) -> bool:
+        return isinstance(self.get_renderer(), Gsk.CairoRenderer)
+
+    def _sync_tabletop_backdrop_mode(self, *_args):
+        use_cached = bool(self.preferences.tabletop_background) and self._uses_software_renderer()
+        if use_cached:
+            self.add_css_class("tabletop-bg-cached")
+        else:
+            self.remove_css_class("tabletop-bg-cached")
+        self.tabletop_backdrop.set_enabled(use_cached)
+
     def apply_preferences(self, preferences: AppPreferences):
         self.preferences = preferences
         if preferences.colorblind_mode:
@@ -422,7 +435,7 @@ class MainWindow(Adw.ApplicationWindow):
             self.add_css_class("tabletop-bg-enabled")
         else:
             self.remove_css_class("tabletop-bg-enabled")
-        self.tabletop_backdrop.set_enabled(preferences.tabletop_background)
+        self._sync_tabletop_backdrop_mode()
         if self._gtk_settings is not None:
             if preferences.reduce_animations:
                 self._gtk_settings.set_property("gtk-enable-animations", False)
