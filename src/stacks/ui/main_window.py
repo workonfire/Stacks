@@ -32,6 +32,7 @@ from .views.game_view import GameView
 from .views.main_view import MainView, MultiplayerRulesSetupView, SingleplayerSetupView
 from .views.multiplayer_room_view import MultiplayerRoomView
 from .widgets.chat import ChatNotificationCard, ChatPopover
+from .widgets.table import TabletopBackdrop
 from .widgets.dialogs import (
     show_confirm_dialog,
     show_error_dialog,
@@ -171,7 +172,15 @@ class MainWindow(Adw.ApplicationWindow):
         self.toolbar_view.add_top_bar(self.header_bar)
         self.toolbar_view.add_top_bar(self.updater.banner)
         self.toolbar_view.set_content(content_overlay)
-        self.set_content(self.toolbar_view)
+
+        self.tabletop_backdrop = TabletopBackdrop()
+        self.tabletop_backdrop.set_enabled(self.preferences.tabletop_background)
+
+        window_overlay = Gtk.Overlay()
+        window_overlay.set_child(self.tabletop_backdrop)
+        window_overlay.add_overlay(self.toolbar_view)
+        window_overlay.set_measure_overlay(self.toolbar_view, True)
+        self.set_content(window_overlay)
 
     def _setup_responsive_breakpoints(self):
         if not hasattr(Adw, "Breakpoint") or not hasattr(self, "add_breakpoint"):
@@ -413,6 +422,7 @@ class MainWindow(Adw.ApplicationWindow):
             self.add_css_class("tabletop-bg-enabled")
         else:
             self.remove_css_class("tabletop-bg-enabled")
+        self.tabletop_backdrop.set_enabled(preferences.tabletop_background)
         if self._gtk_settings is not None:
             if preferences.reduce_animations:
                 self._gtk_settings.set_property("gtk-enable-animations", False)

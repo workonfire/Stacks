@@ -5,6 +5,7 @@ from .players_strip import PlayersStrip
 from .status_bar import TableStatusBar
 from .table_card import TableCardView
 from .table_halo import TableHaloBackdrop
+from .tabletop_backdrop import TabletopBackdrop
 
 __all__ = [
     "EventBanner",
@@ -14,4 +15,5 @@ __all__ = [
     "TableCardView",
     "TableHaloBackdrop",
     "TableStatusBar",
+    "TabletopBackdrop",
 ]

@@ -134,6 +134,8 @@ class GameView(Gtk.Box):
             else None,
         )
         self.table_halo.set_enabled(self.preferences.tabletop_background)
+        self.table_halo.set_colorblind_mode(self.preferences.colorblind_mode)
+        self.table_halo.set_reduce_animations(self.preferences.reduce_animations)
         self.main_scroll.get_vadjustment().connect(
             "value-changed", lambda _adj: self.table_halo.sync_position()
         )
@@ -408,6 +410,8 @@ class GameView(Gtk.Box):
     def set_preferences(self, preferences: AppPreferences):
         self.preferences = preferences
         self.table_halo.set_enabled(preferences.tabletop_background)
+        self.table_halo.set_colorblind_mode(preferences.colorblind_mode)
+        self.table_halo.set_reduce_animations(preferences.reduce_animations)
         post_cb = self.deal_controller.post_deal_callback
         was_dealing = self.deal_controller.cancel(reveal_immediately=True)
         if (

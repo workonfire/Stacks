@@ -257,8 +257,7 @@
 .reduced-motion .card-delta,
 .reduced-motion .lobby-status-pill,
 .reduced-motion .turn-status-pill,
-.reduced-motion .how-to-play-link,
-.reduced-motion .table-halo-layer {
+.reduced-motion .how-to-play-link {
     transition: none;
 }
 

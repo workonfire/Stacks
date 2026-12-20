@@ -100,6 +100,7 @@ py.install_sources(
     'ui/widgets/table/status_bar.py',
     'ui/widgets/table/table_card.py',
     'ui/widgets/table/table_halo.py',
+    'ui/widgets/table/tabletop_backdrop.py',
   ],
   subdir: 'stacks/ui/widgets/table',
 )
