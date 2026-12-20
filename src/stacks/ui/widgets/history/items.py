@@ -79,6 +79,7 @@ class ReusableMiniCard:
         "_card",
         "_stack_count",
         "_badge_visible",
+        "_tooltip_handler_id",
     )
 
     def __init__(self):
@@ -94,7 +95,9 @@ class ReusableMiniCard:
         self.card_picture.add_css_class("card-mini")
         self.card_picture.add_css_class("card-mini-picture")
         self.card_picture.set_has_tooltip(True)
-        self.card_picture.connect("query-tooltip", self._on_query_tooltip)
+        self._tooltip_handler_id: Optional[int] = self.card_picture.connect(
+            "query-tooltip", self._on_query_tooltip
+        )
 
         self.overlay_root = Gtk.Overlay()
         self.overlay_root.set_child(self.card_picture)
@@ -169,6 +172,12 @@ class ReusableMiniCard:
         self._stack_count = 0
         self.card_picture.clear_card()
 
+    def teardown(self):
+        self.clear()
+        if self._tooltip_handler_id is not None:
+            self.card_picture.disconnect(self._tooltip_handler_id)
+            self._tooltip_handler_id = None
+
 
 class MoveRowHolder:
     """Reusable Move History row widget tree bound on demand by Gtk.ListView."""
@@ -193,6 +202,7 @@ class MoveRowHolder:
         "_show_action_pill",
         "_bound",
         "_has_mini_card",
+        "_tooltip_handler_id",
     )
 
     def __init__(self):
@@ -245,7 +255,9 @@ class MoveRowHolder:
         self.msg_label.set_lines(2)
         self.msg_label.set_ellipsize(Pango.EllipsizeMode.END)
         self.msg_label.set_has_tooltip(True)
-        self.msg_label.connect("query-tooltip", self._on_msg_query_tooltip)
+        self._tooltip_handler_id: Optional[int] = self.msg_label.connect(
+            "query-tooltip", self._on_msg_query_tooltip
+        )
         text_box.append(self.msg_label)
         self.row.append(text_box)
 
@@ -377,8 +389,11 @@ class MoveRowHolder:
         self._bound = False
         self._has_mini_card = False
         self._message = ""
+        if self._tooltip_handler_id is not None:
+            self.msg_label.disconnect(self._tooltip_handler_id)
+            self._tooltip_handler_id = None
         self.avatar.clear_avatar()
-        self.mini_card.clear()
+        self.mini_card.teardown()
 
     def refresh_texture(
         self,
@@ -410,6 +425,7 @@ class PileItemHolder:
         "_caption_text",
         "_caption_mode",
         "_bound",
+        "_tooltip_handler_id",
     )
 
     def __init__(self):
@@ -432,7 +448,9 @@ class PileItemHolder:
         self.card_picture.add_css_class("card-preview")
         self.card_picture.add_css_class("card-preview-picture")
         self.card_picture.set_has_tooltip(True)
-        self.card_picture.connect("query-tooltip", self._on_query_tooltip)
+        self._tooltip_handler_id: Optional[int] = self.card_picture.connect(
+            "query-tooltip", self._on_query_tooltip
+        )
         self.root.append(self.card_picture)
 
         self.caption = Gtk.Label(label="")
@@ -499,6 +517,9 @@ class PileItemHolder:
     def teardown(self):
         self._bound = False
         self._card = None
+        if self._tooltip_handler_id is not None:
+            self.card_picture.disconnect(self._tooltip_handler_id)
+            self._tooltip_handler_id = None
         self.card_picture.clear_card()
 
     def refresh_texture(

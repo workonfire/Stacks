@@ -15,6 +15,7 @@ class TableHaloBackdrop(Gtk.Widget):
     HALO_WIDTH = 560
     HALO_HEIGHT = 440
     HALO_KEYS = ("blue", "red", "green", "yellow", "wild")
+    _MAX_UNRESOLVED_RETRIES = 6
 
     def __init__(self, get_anchor_widget: Callable[[], Optional[Gtk.Widget]]):
         super().__init__()
@@ -24,6 +25,8 @@ class TableHaloBackdrop(Gtk.Widget):
         self._last_pos: Optional[tuple[int, int]] = None
         self._last_size: Optional[tuple[int, int]] = None
         self._reposition_idle_id: Optional[int] = None
+        self._unresolved_retries = 0
+        self._alloc_point = Graphene.Point()
 
         self.set_can_target(False)
         self.set_focusable(False)
@@ -60,10 +63,7 @@ class TableHaloBackdrop(Gtk.Widget):
     def do_measure(self, _orientation: Gtk.Orientation, _for_size: int):
         return (0, 0, -1, -1)
 
-    def do_size_allocate(self, width: int, height: int, baseline: int):
-        if self._stage is None or not self._stage.get_visible():
-            return
-
+    def _compute_target_pos(self, width: int, height: int) -> tuple[tuple[int, int], bool]:
         anchor = self._get_anchor_widget()
         cx = width / 2.0
         cy = height * 0.34
@@ -77,20 +77,31 @@ class TableHaloBackdrop(Gtk.Widget):
 
         x = int(round(cx - self.HALO_WIDTH / 2.0))
         y = int(round(cy - self.HALO_HEIGHT / 2.0))
-        self._last_pos = (x, y)
+        return (x, y), anchor_resolved
 
-        pt = Graphene.Point()
-        pt.init(float(x), float(y))
+    def do_size_allocate(self, width: int, height: int, baseline: int):
+        if self._stage is None or not self._stage.get_visible():
+            return
+
+        pos, anchor_resolved = self._compute_target_pos(width, height)
+        self._last_pos = pos
+
+        self._alloc_point.init(float(pos[0]), float(pos[1]))
         self._stage.allocate(
             self.HALO_WIDTH,
             self.HALO_HEIGHT,
             baseline,
-            Gsk.Transform().translate(pt),
+            Gsk.Transform().translate(self._alloc_point),
         )
 
         size_changed = self._last_size != (width, height)
         self._last_size = (width, height)
-        if not anchor_resolved or size_changed:
+        if anchor_resolved:
+            self._unresolved_retries = 0
+            if size_changed:
+                self.schedule_reposition()
+        elif self.get_mapped() and self._unresolved_retries < self._MAX_UNRESOLVED_RETRIES:
+            self._unresolved_retries += 1
             self.schedule_reposition()
 
     def do_dispose(self):
@@ -112,6 +123,7 @@ class TableHaloBackdrop(Gtk.Widget):
 
     def set_enabled(self, enabled: bool):
         self._enabled = bool(enabled)
+        self._unresolved_retries = 0
         self._sync_visibility()
         if self._enabled and self._active_key is not None:
             self.schedule_reposition()
@@ -125,6 +137,7 @@ class TableHaloBackdrop(Gtk.Widget):
                     layer.add_css_class("halo-active")
                 else:
                     layer.remove_css_class("halo-active")
+        self._unresolved_retries = 0
         self._sync_visibility()
         if self._enabled and self._active_key is not None:
             self.schedule_reposition()
@@ -133,6 +146,7 @@ class TableHaloBackdrop(Gtk.Widget):
         self._cancel_reposition()
         self._active_key = None
         self._last_pos = None
+        self._unresolved_retries = 0
         for layer in self._layers.values():
             layer.remove_css_class("halo-active")
         if self._stage is not None:
@@ -148,6 +162,7 @@ class TableHaloBackdrop(Gtk.Widget):
                 self.queue_allocate()
 
     def _on_mapped(self, _widget):
+        self._unresolved_retries = 0
         if self._enabled and self._active_key is not None:
             self.schedule_reposition()
 
@@ -160,7 +175,7 @@ class TableHaloBackdrop(Gtk.Widget):
             self._reposition_idle_id = None
 
     def schedule_reposition(self):
-        if self._reposition_idle_id is not None:
+        if self._reposition_idle_id is not None or not self.get_mapped():
             return
         self._reposition_idle_id = GLib.idle_add(self._run_reposition)
 
@@ -170,6 +185,23 @@ class TableHaloBackdrop(Gtk.Widget):
         return False
 
     def sync_position(self):
-        if not self._enabled or self._stage is None or not self._stage.get_visible():
+        if (
+            not self._enabled
+            or self._stage is None
+            or not self._stage.get_visible()
+            or not self.get_mapped()
+        ):
             return
-        self.queue_allocate()
+        width = self.get_width()
+        height = self.get_height()
+        if width <= 0 or height <= 0:
+            return
+        new_pos, anchor_resolved = self._compute_target_pos(width, height)
+        if anchor_resolved:
+            self._unresolved_retries = 0
+            if new_pos == self._last_pos:
+                return
+            self.queue_allocate()
+            return
+        if self._last_pos is None or new_pos != self._last_pos:
+            self.queue_allocate()

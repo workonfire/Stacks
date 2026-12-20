@@ -76,24 +76,45 @@ def show_color_picker_dialog(
     grid.add_css_class("color-picker-grid")
 
     handled = False
+    button_handlers: list[tuple[Gtk.Button, int]] = []
+    key_controller = Gtk.EventControllerKey()
+    key_handler_id: Optional[int] = None
+    closed_handler_id: Optional[int] = None
 
-    def choose_color(color: CardColor):
+    def choose_color(color: CardColor, source_widget: Optional[Gtk.Widget]):
         nonlocal handled
         if handled:
             return
         handled = True
-        dialog.force_close()
+        dlg = (
+            source_widget
+            if isinstance(source_widget, Adw.Dialog)
+            else (source_widget.get_ancestor(Adw.Dialog) if source_widget is not None else None)
+        )
+        if isinstance(dlg, Adw.Dialog):
+            dlg.force_close()
         on_color_selected(color)
 
-    def _on_closed(_dialog: Adw.Dialog):
-        nonlocal handled
+    def _on_closed(closed_dialog: Adw.Dialog):
+        nonlocal handled, key_handler_id, closed_handler_id
+        for btn, handler_id in button_handlers:
+            btn.disconnect(handler_id)
+        button_handlers.clear()
+        if key_handler_id is not None:
+            key_controller.disconnect(key_handler_id)
+            key_handler_id = None
+        closed_dialog.remove_controller(key_controller)
+        if closed_handler_id is not None:
+            closed_dialog.disconnect(closed_handler_id)
+            closed_handler_id = None
+        closed_dialog.set_child(None)
         if handled:
             return
         handled = True
         if on_cancelled is not None:
             on_cancelled()
 
-    dialog.connect("closed", _on_closed)
+    closed_handler_id = dialog.connect("closed", _on_closed)
 
     for idx, (card_color, css_key, label_fn) in enumerate(COLOR_CHOICES):
         btn = Gtk.Button()
@@ -120,7 +141,9 @@ def show_color_picker_dialog(
         content.append(label)
 
         btn.set_child(content)
-        btn.connect("clicked", lambda _b, c=card_color: choose_color(c))
+        button_handlers.append(
+            (btn, btn.connect("clicked", lambda b, c=card_color: choose_color(c, b)))
+        )
         grid.attach(btn, idx % 2, idx // 2, 1, 1)
 
     content_box.append(grid)
@@ -147,12 +170,11 @@ def show_color_picker_dialog(
         chosen = COLOR_KEY_MAP.get(keyval)
         if chosen is None:
             return False
-        choose_color(chosen)
+        choose_color(chosen, _ctrl.get_widget())
         return True
 
-    key_controller = Gtk.EventControllerKey()
     key_controller.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
-    key_controller.connect("key-pressed", _on_key_pressed)
+    key_handler_id = key_controller.connect("key-pressed", _on_key_pressed)
     dialog.add_controller(key_controller)
 
     dialog.present(parent)

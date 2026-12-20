@@ -237,9 +237,32 @@ class MultiplayerClient:
 
         self.websocket: Any | None = None
         self.loop: Optional[asyncio.AbstractEventLoop] = None
+        self._session_task: Optional[asyncio.Task[Any]] = None
+        self._state_lock = threading.Lock()
         self.active = True
         self._joined = False
         self._session_id = 0
+
+    def _stop_active_session(self):
+        with self._state_lock:
+            loop = self.loop
+            ws = self.websocket
+            task = self._session_task
+            self.loop = None
+            self.websocket = None
+            self._session_task = None
+        if loop is not None and not loop.is_closed():
+            if ws is not None:
+                try:
+                    asyncio.run_coroutine_threadsafe(self._disconnect_async(ws, task), loop)
+                    return
+                except Exception:
+                    pass
+            if task is not None:
+                try:
+                    loop.call_soon_threadsafe(task.cancel)
+                except Exception:
+                    pass
 
     def connect(
         self,
@@ -248,6 +271,7 @@ class MultiplayerClient:
         allow_version_mismatch: Optional[bool] = None,
         open_timeout: Optional[float] = None,
     ):
+        self._stop_active_session()
         self._session_id += 1
         session_id = self._session_id
         self.active = True
@@ -265,14 +289,7 @@ class MultiplayerClient:
     def disconnect(self):
         self.active = False
         self._session_id += 1
-        loop = self.loop
-        ws = self.websocket
-        if loop is not None and ws is not None and not loop.is_closed():
-            try:
-                future = asyncio.run_coroutine_threadsafe(self._disconnect_async(ws), loop)
-                future.result(timeout=0.5)
-            except Exception:
-                pass
+        self._stop_active_session()
 
     def send_start(self):
         self.send({"action": "start"})
@@ -332,10 +349,20 @@ class MultiplayerClient:
         self.send({"action": "pass"})
 
     def send(self, message: dict[str, Any]):
-        if self.loop is None or self.websocket is None or self.loop.is_closed():
+        with self._state_lock:
+            loop = self.loop
+            ws = self.websocket
+            session_id = self._session_id
+        if loop is None or ws is None or loop.is_closed():
             self._on_send_error(_("Not connected."))
             return
-        asyncio.run_coroutine_threadsafe(self._send_async(message), self.loop)
+        try:
+            asyncio.run_coroutine_threadsafe(
+                self._send_async(message, ws=ws, session_id=session_id),
+                loop,
+            )
+        except Exception as error:
+            self._on_send_error(_("Connection error: {message}").format(message=error))
 
     def _is_current_session(self, session_id: int) -> bool:
         return self.active and self._session_id == session_id
@@ -362,7 +389,11 @@ class MultiplayerClient:
             loop = asyncio.get_running_loop()
             if not self._is_current_session(session_id):
                 return
-            self.loop = loop
+            with self._state_lock:
+                if not self._is_current_session(session_id):
+                    return
+                self.loop = loop
+                self._session_task = asyncio.current_task()
 
             connect_kwargs: dict[str, Any] = {}
             if open_timeout is not None:
@@ -371,7 +402,10 @@ class MultiplayerClient:
             async with websockets.connect(self.server_uri, **connect_kwargs) as websocket:
                 if not self._is_current_session(session_id):
                     return
-                self.websocket = websocket
+                with self._state_lock:
+                    if not self._is_current_session(session_id):
+                        return
+                    self.websocket = websocket
 
                 join_payload: dict[str, Any] = {
                     "action": "join",
@@ -451,6 +485,8 @@ class MultiplayerClient:
                     if not self._is_current_session(session_id):
                         break
                     GLib.idle_add(self._deliver_raw_message, session_id, raw_message)
+        except asyncio.CancelledError:
+            return
         except Exception as error:
             if not self._is_current_session(session_id):
                 return
@@ -464,25 +500,53 @@ class MultiplayerClient:
             else:
                 logging.warning("Multiplayer connection lost: %s", error)
         finally:
-            if self._session_id == session_id:
-                self.websocket = None
-                self.loop = None
+            with self._state_lock:
+                if self._session_id == session_id:
+                    self.websocket = None
+                    self.loop = None
+                    self._session_task = None
             if not join_rejected and joined_this_session and self._is_current_session(session_id):
                 GLib.idle_add(self._deliver_disconnected, session_id)
 
-    async def _disconnect_async(self, ws: Any):
+    async def _disconnect_async(
+        self,
+        ws: Any,
+        task: Optional[asyncio.Task[Any]] = None,
+    ):
         try:
-            await ws.send(json.dumps({"action": "leave"}))
+            await asyncio.wait_for(ws.send(json.dumps({"action": "leave"})), timeout=0.3)
         except Exception:
             pass
         try:
-            await ws.close()
+            await asyncio.wait_for(ws.close(), timeout=0.35)
         except Exception:
             pass
+        if task is not None and not task.done():
+            task.cancel()
 
-    async def _send_async(self, message: dict[str, Any]):
-        if self.websocket is not None:
-            await self.websocket.send(json.dumps(message))
+    async def _send_async(
+        self,
+        message: dict[str, Any],
+        *,
+        ws: Any | None = None,
+        session_id: Optional[int] = None,
+    ):
+        target_ws = ws if ws is not None else self.websocket
+        if target_ws is None:
+            if session_id is not None and self._is_current_session(session_id):
+                GLib.idle_add(self._deliver_send_error, session_id, _("Not connected."))
+            return
+        try:
+            await target_ws.send(json.dumps(message))
+        except Exception as error:
+            if session_id is None:
+                raise
+            if self._is_current_session(session_id):
+                GLib.idle_add(
+                    self._deliver_send_error,
+                    session_id,
+                    _("Connection error: {message}").format(message=error),
+                )
 
     def _deliver_join_succeeded(
         self,
@@ -519,9 +583,9 @@ class MultiplayerClient:
             self._on_raw_message(raw_message)
         return False
 
-    def _deliver_connection_error(self, session_id: int, message: str) -> bool:
+    def _deliver_send_error(self, session_id: int, message: str) -> bool:
         if self._is_current_session(session_id):
-            self._on_connection_error(message)
+            self._on_send_error(message)
         return False
 
     def _deliver_disconnected(self, session_id: int) -> bool:

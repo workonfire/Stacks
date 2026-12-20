@@ -13,7 +13,7 @@ from .client import (
 )
 
 
-@dataclass
+@dataclass(slots=True)
 class LobbyMessageOutcome:
     kind: str
     rules_update: Optional[tuple[dict[str, Any], dict[str, Any]]] = None
@@ -34,6 +34,8 @@ class LobbyState:
     def __init__(self, player_name: str, room_name: str):
         self.player_name = player_name.lower()
         self.room_name = room_name or "main"
+        self._joined_suffix = f" joined {self.room_name}."
+        self._left_suffix = f" left {self.room_name}."
         self.connected = False
         self.game_active = False
         self.server_version: Optional[str] = None
@@ -49,16 +51,21 @@ class LobbyState:
     def can_manage_lobby(self) -> bool:
         return self.connected and not self.game_active
 
-    def update_rules(self, rules: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+    def update_rules(
+        self,
+        rules: dict[str, Any],
+    ) -> Optional[tuple[dict[str, Any], dict[str, Any]]]:
         prev_rules = dict(self.rules)
         merged = dict(DEFAULT_RULES)
         for key, value in rules.items():
             if key in merged:
                 merged[key] = value
+        if merged == prev_rules:
+            return None
         self.rules = merged
         return prev_rules, merged
 
-    def set_players(self, players: list[dict[str, Any]]):
+    def set_players(self, players: list[dict[str, Any]]) -> bool:
         deduped: list[dict[str, Any]] = []
         seen: set[str] = set()
         for player in players:
@@ -80,9 +87,11 @@ class LobbyState:
                 "is_computer": is_computer,
                 "ai_difficulty": ai_difficulty,
             })
+        changed = deduped != self.players
         self.players = deduped
+        return changed
 
-    def merge_inactive_state_players(self, state: dict[str, Any]):
+    def merge_inactive_state_players(self, state: dict[str, Any]) -> bool:
         merged: list[dict[str, Any]] = []
         seen: set[str] = set()
 
@@ -122,12 +131,14 @@ class LobbyState:
         you_info = state.get("you") or {}
         add_player(you_info.get("name") or self.player_name, False, None)
 
+        changed = merged != self.players
         self.players = merged
+        return changed
 
     def sync_players_from_info(self, text: str) -> bool:
         stripped = text.strip()
-        joined_suffix = f" joined {self.room_name}."
-        left_suffix = f" left {self.room_name}."
+        joined_suffix = self._joined_suffix
+        left_suffix = self._left_suffix
 
         if stripped.endswith(joined_suffix):
             name = stripped[: -len(joined_suffix)].strip()
@@ -162,28 +173,30 @@ class LobbyState:
         outcome = LobbyMessageOutcome(kind=message_type)
 
         if message_type == "lobby":
+            was_game_active = self.game_active
             self.game_active = False
             if "server_version" in message:
                 self.server_version = normalize_server_version(message.get("server_version"))
             if isinstance(message.get("rules"), dict):
                 outcome.rules_update = self.update_rules(message["rules"])
-            self.set_players(message.get("players", []))
-            outcome.players_changed = True
+            players_changed = self.set_players(message.get("players", []))
+            outcome.players_changed = players_changed or was_game_active
         elif message_type == "state":
             if "server_version" in message:
                 self.server_version = normalize_server_version(message.get("server_version"))
             state = message.get("state", {})
             if isinstance(state.get("rules"), dict):
                 outcome.rules_update = self.update_rules(state["rules"])
+            was_game_active = self.game_active
             is_active = bool(state.get("active"))
             if is_active:
                 self.game_active = True
                 outcome.close_rules_dialog = True
-                self.set_players(state.get("players", []))
+                players_changed = self.set_players(state.get("players", []))
             else:
                 self.game_active = False
-                self.merge_inactive_state_players(state)
-            outcome.players_changed = True
+                players_changed = self.merge_inactive_state_players(state)
+            outcome.players_changed = players_changed or (was_game_active != self.game_active)
             outcome.game_state = state
         elif message_type == "play":
             outcome.game_play = (

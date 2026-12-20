@@ -1,4 +1,5 @@
 from typing import Any, Callable, Optional, Sequence
+import weakref
 import gi
 
 gi.require_version("Gtk", "4.0")
@@ -72,7 +73,7 @@ class GameView(Gtk.Box):
         self.ai_controller = AITurnController(
             session=self.sp_session,
             get_delays=self._get_computer_delays,
-            on_thinking_started=self.update_game,
+            on_thinking_started=self._on_computer_thinking_started,
             on_execute_move=self.session_controller.execute_computer_move,
         )
 
@@ -618,6 +619,77 @@ class GameView(Gtk.Box):
         )
         self.table_halo.set_card(last_card)
 
+    def _on_computer_thinking_started(self):
+        if not self.sp_session.active or self.sp_session.game is None:
+            return
+        game = self.sp_session.game
+        human = self.sp_session.human_player
+        is_your_turn = game.turn == human
+        if not is_your_turn or self.sp_session.computer_thinking:
+            self.hand_view.disable_interaction()
+        if self.is_skip_paused:
+            self.action_bar.set_actions_sensitive(False)
+            return
+        self.action_bar.render(
+            is_thinking=self.sp_session.computer_thinking,
+            is_your_turn=is_your_turn,
+            waiting_name=game.turn.name,
+            rules=self.sp_session.rules,
+            pending_draw=game.pending_draw,
+            pending_skips=self.sp_session.pending_skips,
+            has_drawn=self.sp_session.has_drawn_this_turn,
+            has_playable=False,
+            waiting_is_computer=bool(getattr(game.turn, "is_computer", False)),
+            reduce_animations=self.animations_reduced(),
+        )
+
+    def finalize_draw_update(self):
+        snap = self.collect_table_snapshot()
+        if snap is None:
+            return
+        if len(self.hand_view.get_buttons()) != len(snap.hand):
+            self.update_game(animate_counts=False)
+            return
+
+        source = self._active_source
+        reduced = self.animations_reduced()
+        rows = snap.player_rows
+        if self.is_skip_paused:
+            rows = [
+                (
+                    card_widget,
+                    card_widget is self._skip_pause_focus,
+                    self._skip_pause_overrides.get(card_widget, skipped_turns),
+                    card_count,
+                )
+                for card_widget, _is_active, skipped_turns, card_count in rows
+            ]
+        self.players_strip.update_players(
+            rows,
+            animate_counts=False,
+            reduce_animations=reduced,
+        )
+        can_interact = not snap.is_thinking and snap.is_your_turn and not self.is_skip_paused
+        has_playable = self.hand_view.finalize_draw_interaction(
+            is_playable=source.is_card_playable,
+            can_interact=can_interact,
+        )
+        if self.is_skip_paused:
+            self.action_bar.set_actions_sensitive(False)
+        else:
+            self.action_bar.render(
+                is_thinking=snap.is_thinking,
+                is_your_turn=snap.is_your_turn,
+                waiting_name=snap.waiting_name,
+                rules=source.rules,
+                pending_draw=snap.pending_draw,
+                pending_skips=snap.pending_skips,
+                has_drawn=source.has_drawn_this_turn,
+                has_playable=has_playable,
+                waiting_is_computer=snap.waiting_is_computer,
+                reduce_animations=reduced,
+            )
+
     def update_game(self, animate_counts: bool = True):
         snap = self.collect_table_snapshot()
         if snap is None:
@@ -678,9 +750,7 @@ class GameView(Gtk.Box):
                 pending_draw=snap.pending_draw,
                 pending_skips=snap.pending_skips,
                 has_drawn=source.has_drawn_this_turn,
-                has_playable=(
-                    can_interact and any(source.is_card_playable(card) for card in snap.hand)
-                ),
+                has_playable=self.hand_view.has_playable,
                 waiting_is_computer=snap.waiting_is_computer,
                 reduce_animations=reduced,
             )
@@ -706,17 +776,21 @@ class GameView(Gtk.Box):
             self._active_color_dialog = None
             dialog.force_close()
 
-        dialog_holder: list[Optional[Adw.Dialog]] = [None]
+        dialog_ref: list[Optional[weakref.ref[Adw.Dialog]]] = [None]
+
+        def _on_cancelled(holder=dialog_ref):
+            target = holder[0]() if holder[0] is not None else None
+            if target is not None:
+                self.session_controller.on_color_picker_cancelled(target)
+
         dialog = show_color_picker_dialog(
             parent=self._get_parent_window(),
             on_color_selected=self.session_controller.on_color_selected,
-            on_cancelled=lambda holder=dialog_holder: self.session_controller.on_color_picker_cancelled(
-                holder[0]
-            ),
+            on_cancelled=_on_cancelled,
             colorblind_mode=self.preferences.colorblind_mode,
             reduce_animations=self.animations_reduced(),
         )
-        dialog_holder[0] = dialog
+        dialog_ref[0] = weakref.ref(dialog)
         self._active_color_dialog = dialog
 
     def show_error(self, message: str):

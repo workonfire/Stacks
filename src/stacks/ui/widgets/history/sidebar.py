@@ -161,6 +161,17 @@ def show_match_history_dialog(
     toolbar_view.set_content(history_view)
     dialog.set_child(toolbar_view)
 
-    dialog.connect("closed", lambda _d: history_view.clear())
+    closed_handler_id: Optional[int] = None
+
+    def _on_closed(closed_dialog: Adw.Dialog):
+        nonlocal closed_handler_id
+        if closed_handler_id is not None:
+            closed_dialog.disconnect(closed_handler_id)
+            closed_handler_id = None
+        switcher.set_stack(None)
+        history_view.dispose()
+        closed_dialog.set_child(None)
+
+    closed_handler_id = dialog.connect("closed", _on_closed)
     dialog.present(parent)
     return dialog

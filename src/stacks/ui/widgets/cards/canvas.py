@@ -268,6 +268,7 @@ class CardCanvas(Gtk.Widget):
         return self._face_down
 
     def cancel_flip(self, *, face_down: Optional[bool] = None) -> None:
+        was_animating = self._flip_anim is not None
         if self._flip_anim is not None:
             if self._flip_done_handler_id is not None:
                 self._flip_anim.disconnect(self._flip_done_handler_id)
@@ -275,8 +276,15 @@ class CardCanvas(Gtk.Widget):
             self._flip_anim.pause()
             self._flip_anim = None
         if face_down is not None:
+            target_progress = 0.0 if face_down else 1.0
+            if (
+                not was_animating
+                and self._face_down == face_down
+                and abs(self._flip_progress - target_progress) <= 1e-6
+            ):
+                return
             self._face_down = face_down
-            self._flip_progress = 0.0 if face_down else 1.0
+            self._flip_progress = target_progress
             self.queue_draw()
 
     def set_face_down(self, face_down: bool) -> None:

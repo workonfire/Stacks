@@ -35,6 +35,7 @@ class CardButton(Gtk.Button):
         self._flip_done_handler_id: Optional[int] = None
         self._shift_x = 0.0
         self._shift_y = 0.0
+        self._layout_shifting = False
         self._shift_point = Graphene.Point()
         tier = size_tier if size_tier in CARD_SIZE_TIERS else ("compact" if compact else "normal")
         self.size_tier = tier
@@ -77,14 +78,18 @@ class CardButton(Gtk.Button):
             return
         self._shift_x = dx
         self._shift_y = dy
-        self.add_css_class("card-layout-shifting")
+        if not self._layout_shifting:
+            self._layout_shifting = True
+            self.add_css_class("card-layout-shifting")
         self.queue_draw()
 
     def clear_shift(self) -> None:
         was_shifted = self._shift_x != 0.0 or self._shift_y != 0.0
         self._shift_x = 0.0
         self._shift_y = 0.0
-        self.remove_css_class("card-layout-shifting")
+        if self._layout_shifting:
+            self._layout_shifting = False
+            self.remove_css_class("card-layout-shifting")
         if was_shifted:
             self.queue_draw()
 
@@ -98,6 +103,7 @@ class CardButton(Gtk.Button):
             self.set_tooltip_text(label if self._colorblind_mode else None)
 
     def cancel_flip(self, *, face_down: Optional[bool] = None) -> None:
+        was_animating = self._flip_anim is not None
         if self._flip_anim is not None:
             if self._flip_done_handler_id is not None:
                 self._flip_anim.disconnect(self._flip_done_handler_id)
@@ -105,8 +111,20 @@ class CardButton(Gtk.Button):
             self._flip_anim.pause()
             self._flip_anim = None
         if face_down is not None:
+            target_progress = 0.0 if face_down else 1.0
+            if (
+                not was_animating
+                and self._face_down == face_down
+                and abs(self._flip_progress - target_progress) <= 1e-6
+            ):
+                if face_down:
+                    if not self.has_css_class("card-dealing"):
+                        self.add_css_class("card-dealing")
+                elif self.has_css_class("card-dealing"):
+                    self.remove_css_class("card-dealing")
+                return
             self._face_down = face_down
-            self._flip_progress = 0.0 if face_down else 1.0
+            self._flip_progress = target_progress
             if face_down:
                 self.add_css_class("card-dealing")
             else:

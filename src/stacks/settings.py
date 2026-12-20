@@ -1,9 +1,12 @@
+import copy
 from dataclasses import dataclass, field
 import json
 import logging
 import os
 from pathlib import Path
 import sys
+import tempfile
+import threading
 from typing import Any, Optional
 
 from stackslib.enums import AIDifficulty
@@ -78,24 +81,71 @@ def get_settings_path() -> Path:
     return base_dir / "stacks" / SETTINGS_FILENAME
 
 
+_settings_lock = threading.Lock()
+_settings_cache: dict[Path, tuple[Optional[tuple[int, int]], dict[str, Any]]] = {}
+
+
+def _stat_signature(path: Path) -> Optional[tuple[int, int]]:
+    try:
+        st = path.stat()
+        return (st.st_mtime_ns, st.st_size)
+    except OSError:
+        return None
+
+
 def _read_settings_dict(path: Optional[Path] = None) -> dict[str, Any]:
     settings_path = path or get_settings_path()
-    try:
-        raw = json.loads(settings_path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
-    return raw if isinstance(raw, dict) else {}
+    with _settings_lock:
+        sig = _stat_signature(settings_path)
+        cached = _settings_cache.get(settings_path)
+        if cached is not None and cached[0] == sig:
+            return copy.deepcopy(cached[1])
+
+        if sig is None:
+            data: dict[str, Any] = {}
+        else:
+            try:
+                raw = json.loads(settings_path.read_text(encoding="utf-8"))
+                data = raw if isinstance(raw, dict) else {}
+            except (OSError, ValueError):
+                data = {}
+        _settings_cache[settings_path] = (sig, copy.deepcopy(data))
+        return data
 
 
 def _write_settings_dict(data: dict[str, Any], path: Optional[Path] = None) -> None:
     settings_path = path or get_settings_path()
-    try:
-        settings_path.parent.mkdir(parents=True, exist_ok=True)
-        tmp_path = settings_path.with_suffix(".json.tmp")
-        tmp_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-        os.replace(tmp_path, settings_path)
-    except OSError as exc:
-        logging.warning("Failed to save settings to %s: %s", settings_path, exc)
+    with _settings_lock:
+        sig = _stat_signature(settings_path)
+        cached = _settings_cache.get(settings_path)
+        if sig is not None and cached is not None and cached[0] == sig and cached[1] == data:
+            return
+
+        tmp_path: Optional[Path] = None
+        try:
+            settings_path.parent.mkdir(parents=True, exist_ok=True)
+            serialized = json.dumps(data, indent=2) + "\n"
+            with tempfile.NamedTemporaryFile(
+                mode="w",
+                encoding="utf-8",
+                dir=settings_path.parent,
+                prefix=".settings.",
+                suffix=".tmp",
+                delete=False,
+            ) as tmp_file:
+                tmp_path = Path(tmp_file.name)
+                tmp_file.write(serialized)
+            os.replace(tmp_path, settings_path)
+            tmp_path = None
+            new_sig = _stat_signature(settings_path)
+            _settings_cache[settings_path] = (new_sig, copy.deepcopy(data))
+        except OSError as exc:
+            logging.warning("Failed to save settings to %s: %s", settings_path, exc)
+            if tmp_path is not None:
+                try:
+                    tmp_path.unlink(missing_ok=True)
+                except OSError:
+                    pass
 
 
 def load_update_settings(path: Optional[Path] = None) -> UpdateSettings:
@@ -185,13 +235,16 @@ def load_singleplayer_settings(path: Optional[Path] = None) -> SingleplayerSetti
     rules = dict(DEFAULT_RULES)
     raw_rules = section.get("rules")
     if isinstance(raw_rules, dict):
-        for key in DEFAULT_RULES:
-            if key not in raw_rules:
-                continue
+        filtered = {key: raw_rules[key] for key in DEFAULT_RULES if key in raw_rules}
+        if filtered:
             try:
-                rules = normalize_rules({key: raw_rules[key]}, base=rules)
+                rules = normalize_rules(filtered)
             except InvalidRulesError:
-                continue
+                for key, value in filtered.items():
+                    try:
+                        rules = normalize_rules({key: value}, base=rules)
+                    except InvalidRulesError:
+                        continue
 
     return SingleplayerSettings(
         opponents=opponents,

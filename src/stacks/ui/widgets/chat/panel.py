@@ -153,6 +153,9 @@ class ChatPanel(Gtk.Box):
         self.send_btn.set_sensitive(connected)
 
     def clear(self):
+        if self._scroll_idle_id is not None:
+            GLib.source_remove(self._scroll_idle_id)
+            self._scroll_idle_id = None
         self._pending_scroll_to_bottom = True
         self._message_count = 0
         self.chat_entry.set_text("")

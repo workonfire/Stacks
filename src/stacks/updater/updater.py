@@ -8,6 +8,7 @@ import ssl
 import subprocess
 import sys
 import threading
+import time
 from typing import Any, Callable, Optional
 import urllib.error
 import urllib.request
@@ -38,7 +39,20 @@ from .updater_utils import (
 GITHUB_REPO = "workonfire/Stacks"
 RELEASES_LATEST_URL = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
 RELEASES_PAGE_URL = f"https://github.com/{GITHUB_REPO}/releases"
-DOWNLOAD_CHUNK_SIZE = 64 * 1024
+DOWNLOAD_CHUNK_SIZE = 256 * 1024
+PROGRESS_MIN_INTERVAL_SECONDS = 0.06
+
+_ssl_context_lock = threading.Lock()
+_cached_ssl_context: Optional[ssl.SSLContext] = None
+
+
+def _get_ssl_context() -> ssl.SSLContext:
+    global _cached_ssl_context
+    if _cached_ssl_context is None:
+        with _ssl_context_lock:
+            if _cached_ssl_context is None:
+                _cached_ssl_context = ssl.create_default_context()
+    return _cached_ssl_context
 
 __all__ = [
     "ALLOWED_GITHUB_HOSTS",
@@ -140,7 +154,7 @@ def check_for_updates(
 ) -> UpdateCheckResult:
     target_url = api_url or os.environ.get("STACKS_UPDATE_API_URL") or RELEASES_LATEST_URL
     allow_any_host = api_url is not None or bool(os.environ.get("STACKS_UPDATE_API_URL"))
-    ssl_context = ssl.create_default_context()
+    ssl_context = _get_ssl_context()
 
     try:
         req = _build_request(target_url, "application/vnd.github+json")
@@ -203,19 +217,20 @@ def check_for_updates(
             if isinstance(raw_size, int) and raw_size > 0:
                 installer_size = raw_size
 
+    installed = is_installed_windows_app() if installed_override is None else installed_override
     if checksum_asset is not None and installer_name is not None:
         candidate_checksum = str(checksum_asset.get("browser_download_url") or "").strip()
         if allow_any_host or is_allowed_download_url(candidate_checksum):
             checksum_url = candidate_checksum
-            sha256 = _fetch_checksum(
-                checksum_url,
-                installer_name,
-                timeout=timeout,
-                ssl_context=ssl_context,
-                allow_any_host=allow_any_host,
-            )
+            if installed:
+                sha256 = _fetch_checksum(
+                    checksum_url,
+                    installer_name,
+                    timeout=timeout,
+                    ssl_context=ssl_context,
+                    allow_any_host=allow_any_host,
+                )
 
-    installed = is_installed_windows_app() if installed_override is None else installed_override
     update_info = UpdateInfo(
         version=latest_version,
         tag_name=tag_name,
@@ -250,13 +265,16 @@ def download_installer(
     if not effective_allow_any and not is_allowed_download_url(update.installer_url):
         raise UpdateError(_("Refusing to download update from an untrusted address."))
 
+    if cancel_event is not None and cancel_event.is_set():
+        raise UpdateCancelledError(_("Download cancelled."))
+
     target_dir = dest_dir or get_update_temp_dir()
     target_dir.mkdir(parents=True, exist_ok=True)
     safe_name = Path(update.installer_name or f"Stacks-{update.version}-setup.exe").name
     final_path = target_dir / safe_name
     part_path = target_dir / f"{safe_name}.part"
 
-    ssl_context = ssl.create_default_context()
+    ssl_context = _get_ssl_context()
     req = _build_request(update.installer_url, "application/octet-stream")
     hasher = hashlib.sha256()
     downloaded = 0
@@ -272,6 +290,8 @@ def download_installer(
             if content_length and content_length.isdigit():
                 total_size = int(content_length)
 
+            last_progress_time = time.monotonic()
+            last_reported_bytes = 0
             if on_progress is not None:
                 on_progress(0, total_size)
 
@@ -286,7 +306,14 @@ def download_installer(
                     hasher.update(chunk)
                     downloaded += len(chunk)
                     if on_progress is not None:
-                        on_progress(downloaded, total_size)
+                        now = time.monotonic()
+                        if now - last_progress_time >= PROGRESS_MIN_INTERVAL_SECONDS:
+                            on_progress(downloaded, total_size)
+                            last_progress_time = now
+                            last_reported_bytes = downloaded
+
+            if on_progress is not None and downloaded != last_reported_bytes:
+                on_progress(downloaded, total_size)
 
         if update.sha256:
             actual_digest = hasher.hexdigest().lower()
@@ -314,7 +341,12 @@ def launch_installer(installer_path: Path) -> None:
         logging.info("[UPDATER DRY-RUN] Would launch installer: %s", cmd)
         return
 
-    kwargs: dict[str, Any] = {"close_fds": True}
+    kwargs: dict[str, Any] = {
+        "close_fds": True,
+        "stdin": subprocess.DEVNULL,
+        "stdout": subprocess.DEVNULL,
+        "stderr": subprocess.DEVNULL,
+    }
     if sys.platform == "win32":
         detached = getattr(subprocess, "DETACHED_PROCESS", 0x00000008)
         new_group = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x00000200)

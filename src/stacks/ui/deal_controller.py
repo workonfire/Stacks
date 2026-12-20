@@ -39,6 +39,7 @@ class DealAnimationController:
     def __init__(self, view: "GameView"):
         self.view = view
         self._is_dealing = False
+        self._is_draw_update = False
         self._pending_deal_start = False
         self._page_transitioning = False
         self._start_idle_id: Optional[int] = None
@@ -82,6 +83,7 @@ class DealAnimationController:
         self._session_token += 1
         was_dealing = self._is_dealing
         self._is_dealing = False
+        self._is_draw_update = False
         self._pending_deal_start = False
         self._retry_count = 0
         self._post_deal_callback = None
@@ -201,6 +203,7 @@ class DealAnimationController:
         self._session_token += 1
         token = self._session_token
         self._is_dealing = True
+        self._is_draw_update = False
         self._pending_deal_start = True
         self._retry_count = 0
 
@@ -397,15 +400,20 @@ class DealAnimationController:
         if token != self._session_token or not self._is_dealing:
             return
         self._cancel_timers()
+        is_draw_update = self._is_draw_update
         self._is_dealing = False
+        self._is_draw_update = False
         self._pending_deal_start = False
         post_cb = self._post_deal_callback
         self._post_deal_callback = None
 
         v = self.view
         v.hand_view.cancel_deal_reveal(reveal_face_up=True)
-        v.table_card_view.reveal_card(animate=False)
-        v.update_game(animate_counts=False)
+        if is_draw_update:
+            v.finalize_draw_update()
+        else:
+            v.table_card_view.reveal_card(animate=False)
+            v.update_game(animate_counts=False)
         v.hand_view.animate_drawn = True
 
         if post_cb is not None:
@@ -502,6 +510,7 @@ class DealAnimationController:
         self._session_token += 1
         token = self._session_token
         self._is_dealing = True
+        self._is_draw_update = True
         self._pending_deal_start = False
         self._retry_count = 0
         self._post_deal_callback = on_complete if on_complete is not None else (lambda: None)

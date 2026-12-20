@@ -500,12 +500,12 @@ class SingleplayerSession:
     def _resolve_computer_decision(
         self,
         actor: Player,
-        turn: Turn,
+        turn: Optional[Turn],
         precomputed_decision: Any,
     ) -> Optional[AIDecision]:
         assert self.game is not None
         if precomputed_decision is _UNSET:
-            return turn.choose_decision()
+            return (turn if turn is not None else Turn(self.game)).choose_decision()
         if precomputed_decision is None:
             return None
         if (
@@ -514,7 +514,7 @@ class SingleplayerSession:
             and self.game.is_card_playable(precomputed_decision.card)
         ):
             return precomputed_decision
-        return turn.choose_decision()
+        return (turn if turn is not None else Turn(self.game)).choose_decision()
 
     def execute_computer_move(
         self,
@@ -529,9 +529,10 @@ class SingleplayerSession:
             actor = self.game.turn
             prev_counts = {p: len(p.hand) for p in self.game.players}
             target_player = self.game.next_turn
-            turn = Turn(self.game)
+            turn: Optional[Turn] = None
 
             if logging.getLogger().isEnabledFor(logging.DEBUG):
+                turn = Turn(self.game)
                 playable_cards = turn.playable_cards
                 difficulty_name = (
                     actor.ai_difficulty.name.lower()

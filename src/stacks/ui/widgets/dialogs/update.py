@@ -56,22 +56,26 @@ class UpdateDialog:
         on_install_started: Callable[[], None],
         on_closed: Optional[Callable[[], None]] = None,
     ):
-        self.parent = parent
+        self.parent: Optional[Gtk.Window] = parent
         self.current_version = current_version
         self.update = update
-        self._on_skip_version = on_skip_version
-        self._on_install_started = on_install_started
+        self._on_skip_version: Optional[Callable[[str], None]] = on_skip_version
+        self._on_install_started: Optional[Callable[[], None]] = on_install_started
         self._on_closed = on_closed
 
         self._downloading = False
         self._closed = False
+        self._status_is_error: Optional[bool] = None
         self._cancel_event = threading.Event()
+        self._progress_lock = threading.Lock()
+        self._pending_progress: Optional[tuple[int, Optional[int]]] = None
+        self._progress_idle_scheduled = False
 
         self.dialog = Adw.Dialog()
         self.dialog.set_title(_("Software Update"))
         self.dialog.set_content_width(480)
         self.dialog.set_follows_content_size(True)
-        self.dialog.connect("closed", self._handle_closed)
+        self._closed_handler_id: Optional[int] = self.dialog.connect("closed", self._handle_closed)
 
         header_bar = Adw.HeaderBar()
         header_bar.set_show_start_title_buttons(False)
@@ -167,7 +171,9 @@ class UpdateDialog:
 
         self.skip_btn = Gtk.Button(label=_("Skip This Version"))
         self.skip_btn.add_css_class("flat")
-        self.skip_btn.connect("clicked", self._on_skip_clicked)
+        self._skip_handler_id: Optional[int] = self.skip_btn.connect(
+            "clicked", self._on_skip_clicked
+        )
         actions_row.append(self.skip_btn)
 
         spacer = Gtk.Box()
@@ -175,15 +181,21 @@ class UpdateDialog:
         actions_row.append(spacer)
 
         self.cancel_btn = Gtk.Button(label=_("Later"))
-        self.cancel_btn.connect("clicked", self._on_cancel_clicked)
+        self._cancel_handler_id: Optional[int] = self.cancel_btn.connect(
+            "clicked", self._on_cancel_clicked
+        )
         actions_row.append(self.cancel_btn)
 
         if update.can_auto_install:
             self.primary_btn = Gtk.Button(label=_("Download and Install"))
-            self.primary_btn.connect("clicked", self._on_download_clicked)
+            self._primary_handler_id: Optional[int] = self.primary_btn.connect(
+                "clicked", self._on_download_clicked
+            )
         else:
             self.primary_btn = Gtk.Button(label=_("Open Release Page"))
-            self.primary_btn.connect("clicked", self._on_open_release_clicked)
+            self._primary_handler_id = self.primary_btn.connect(
+                "clicked", self._on_open_release_clicked
+            )
         self.primary_btn.add_css_class("suggested-action")
         actions_row.append(self.primary_btn)
 
@@ -203,13 +215,32 @@ class UpdateDialog:
         self._closed = True
         if self._downloading:
             self._cancel_event.set()
-        if self._on_closed is not None:
-            self._on_closed()
+        on_closed = self._on_closed
+        self._on_closed = None
+        self._on_skip_version = None
+        self._on_install_started = None
+        self.parent = None
+        if self._closed_handler_id is not None:
+            self.dialog.disconnect(self._closed_handler_id)
+            self._closed_handler_id = None
+        if self._skip_handler_id is not None:
+            self.skip_btn.disconnect(self._skip_handler_id)
+            self._skip_handler_id = None
+        if self._cancel_handler_id is not None:
+            self.cancel_btn.disconnect(self._cancel_handler_id)
+            self._cancel_handler_id = None
+        if self._primary_handler_id is not None:
+            self.primary_btn.disconnect(self._primary_handler_id)
+            self._primary_handler_id = None
+        self.dialog.set_child(None)
+        if on_closed is not None:
+            on_closed()
 
     def _on_skip_clicked(self, _btn):
         if self._downloading:
             return
-        self._on_skip_version(self.update.version)
+        if self._on_skip_version is not None:
+            self._on_skip_version(self.update.version)
         self.dialog.close()
 
     def _on_cancel_clicked(self, _btn):
@@ -230,9 +261,14 @@ class UpdateDialog:
         self.dialog.close()
 
     def _set_status(self, message: str, *, is_error: bool):
-        self.status_label.remove_css_class("error")
-        self.status_label.remove_css_class("dim-label")
-        self.status_label.add_css_class("error" if is_error else "dim-label")
+        if self._status_is_error != is_error:
+            self._status_is_error = is_error
+            if is_error:
+                self.status_label.remove_css_class("dim-label")
+                self.status_label.add_css_class("error")
+            else:
+                self.status_label.remove_css_class("error")
+                self.status_label.add_css_class("dim-label")
         self.status_label.set_text(message)
         self.status_label.set_visible(bool(message))
 
@@ -241,6 +277,9 @@ class UpdateDialog:
             return
         self._downloading = True
         self._cancel_event.clear()
+        with self._progress_lock:
+            self._pending_progress = None
+            self._progress_idle_scheduled = False
         self.primary_btn.set_sensitive(False)
         self.skip_btn.set_sensitive(False)
         self.cancel_btn.set_label(_("Cancel"))
@@ -255,7 +294,14 @@ class UpdateDialog:
 
     def _download_worker(self):
         def _progress(downloaded: int, total: Optional[int]):
-            GLib.idle_add(self._update_progress, downloaded, total)
+            schedule = False
+            with self._progress_lock:
+                self._pending_progress = (downloaded, total)
+                if not self._progress_idle_scheduled:
+                    self._progress_idle_scheduled = True
+                    schedule = True
+            if schedule:
+                GLib.idle_add(self._flush_progress)
 
         try:
             installer_path = download_installer(
@@ -271,6 +317,15 @@ class UpdateDialog:
             return
 
         GLib.idle_add(self._on_download_succeeded, installer_path)
+
+    def _flush_progress(self) -> bool:
+        with self._progress_lock:
+            progress = self._pending_progress
+            self._pending_progress = None
+            self._progress_idle_scheduled = False
+        if progress is not None:
+            self._update_progress(progress[0], progress[1])
+        return False
 
     def _update_progress(self, downloaded: int, total: Optional[int]) -> bool:
         if self._closed or not self._downloading:
@@ -328,6 +383,8 @@ class UpdateDialog:
         except UpdateError as exc:
             self._on_download_failed(str(exc))
             return False
+        on_install_started = self._on_install_started
         self.dialog.close()
-        self._on_install_started()
+        if on_install_started is not None:
+            on_install_started()
         return False

@@ -69,6 +69,7 @@ class MatchHistoryView(Gtk.Box):
         self._counted_special = 0
         self._last_filter_labels: dict[str, str] = {}
         self._last_pile_count_label = ""
+        self._signal_connections: list[tuple[object, int]] = []
 
         self._reset_history_sync()
         self._reset_stack_sync()
@@ -91,9 +92,16 @@ class MatchHistoryView(Gtk.Box):
         )
 
         self.append(self.view_stack)
-        self.view_stack.connect("notify::visible-child-name", self._on_visible_tab_changed)
-        self.connect("map", self._on_map)
-        self.connect("unmap", self._on_unmap)
+        self._connect_tracked(
+            self.view_stack, "notify::visible-child-name", self._on_visible_tab_changed
+        )
+        self._connect_tracked(self, "map", self._on_map)
+        self._connect_tracked(self, "unmap", self._on_unmap)
+
+    def _connect_tracked(self, obj, signal: str, callback, *args):
+        handler_id = obj.connect(signal, callback, *args)
+        self._signal_connections.append((obj, handler_id))
+        return handler_id
 
     def _build_history_tab(self) -> Gtk.Box:
         page_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
@@ -129,7 +137,7 @@ class MatchHistoryView(Gtk.Box):
                 btn.set_active(True)
             else:
                 btn.set_group(first_btn)
-            btn.connect("toggled", self._on_filter_toggled, key)
+            self._connect_tracked(btn, "toggled", self._on_filter_toggled, key)
             self._filter_buttons[key] = btn
             filter_box.append(btn)
         controls_box.append(filter_box)
@@ -138,7 +146,7 @@ class MatchHistoryView(Gtk.Box):
         self._sort_btn.add_css_class("flat")
         self._sort_btn.add_css_class("circular")
         self._sort_btn.set_valign(Gtk.Align.CENTER)
-        self._sort_btn.connect("clicked", self._on_sort_toggled)
+        self._connect_tracked(self._sort_btn, "clicked", self._on_sort_toggled)
         self._update_sort_button()
         controls_box.append(self._sort_btn)
         page_box.append(controls_box)
@@ -157,10 +165,10 @@ class MatchHistoryView(Gtk.Box):
         self._history_store = Gio.ListStore.new(MoveListItem)
         self._history_selection = Gtk.NoSelection.new(self._history_store)
         self._history_factory = Gtk.SignalListItemFactory()
-        self._history_factory.connect("setup", self._on_history_setup)
-        self._history_factory.connect("bind", self._on_history_bind)
-        self._history_factory.connect("unbind", self._on_factory_unbind)
-        self._history_factory.connect("teardown", self._on_factory_teardown)
+        self._connect_tracked(self._history_factory, "setup", self._on_history_setup)
+        self._connect_tracked(self._history_factory, "bind", self._on_history_bind)
+        self._connect_tracked(self._history_factory, "unbind", self._on_factory_unbind)
+        self._connect_tracked(self._history_factory, "teardown", self._on_factory_teardown)
 
         self._history_listview = Gtk.ListView.new(
             self._history_selection,
@@ -175,7 +183,11 @@ class MatchHistoryView(Gtk.Box):
         self._history_scroll.set_hexpand(True)
         self._history_scroll.set_vexpand(True)
         self._history_scroll.set_child(self._history_listview)
-        self._history_scroll.get_vadjustment().connect("value-changed", self._on_scroll_value_changed)
+        self._connect_tracked(
+            self._history_scroll.get_vadjustment(),
+            "value-changed",
+            self._on_scroll_value_changed,
+        )
         page_box.append(self._history_scroll)
         return page_box
 
@@ -217,10 +229,10 @@ class MatchHistoryView(Gtk.Box):
         self._stack_store = Gio.ListStore.new(PileCardListItem)
         self._stack_selection = Gtk.NoSelection.new(self._stack_store)
         self._stack_factory = Gtk.SignalListItemFactory()
-        self._stack_factory.connect("setup", self._on_stack_setup)
-        self._stack_factory.connect("bind", self._on_stack_bind)
-        self._stack_factory.connect("unbind", self._on_factory_unbind)
-        self._stack_factory.connect("teardown", self._on_factory_teardown)
+        self._connect_tracked(self._stack_factory, "setup", self._on_stack_setup)
+        self._connect_tracked(self._stack_factory, "bind", self._on_stack_bind)
+        self._connect_tracked(self._stack_factory, "unbind", self._on_factory_unbind)
+        self._connect_tracked(self._stack_factory, "teardown", self._on_factory_teardown)
 
         self._pile_gridview = Gtk.GridView.new(
             self._stack_selection,
@@ -237,7 +249,11 @@ class MatchHistoryView(Gtk.Box):
         self._pile_scroll.set_hexpand(True)
         self._pile_scroll.set_vexpand(True)
         self._pile_scroll.set_child(self._pile_gridview)
-        self._pile_scroll.get_vadjustment().connect("value-changed", self._on_scroll_value_changed)
+        self._connect_tracked(
+            self._pile_scroll.get_vadjustment(),
+            "value-changed",
+            self._on_scroll_value_changed,
+        )
         page_box.append(self._pile_scroll)
         return page_box
 
@@ -602,6 +618,24 @@ class MatchHistoryView(Gtk.Box):
         if zero_label != self._last_pile_count_label:
             self._last_pile_count_label = zero_label
             self._pile_count_pill.set_label(zero_label)
+
+    def dispose(self):
+        self._active = False
+        self.clear()
+        self._on_unmap(self)
+        for holder in list(self._history_holders):
+            holder.teardown()
+        self._history_holders.clear()
+        for holder in list(self._stack_holders):
+            holder.teardown()
+        self._stack_holders.clear()
+        self._history_listview.set_model(None)
+        self._history_listview.set_factory(None)
+        self._pile_gridview.set_model(None)
+        self._pile_gridview.set_factory(None)
+        for obj, handler_id in self._signal_connections:
+            obj.disconnect(handler_id)
+        self._signal_connections.clear()
 
     def set_active(self, active: bool):
         was_active = self._active

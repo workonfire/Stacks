@@ -15,9 +15,12 @@ from ....settings import (
 )
 
 
-def _attach_spin_row_enter_submit(spin_row: Adw.SpinRow, on_submit: Callable[[], None]) -> None:
+def _attach_spin_row_enter_submit(
+    spin_row: Adw.SpinRow,
+    on_submit: Callable[[Gtk.Widget], None],
+) -> None:
     def _on_key_pressed(
-        _ctrl: Gtk.EventControllerKey,
+        ctrl: Gtk.EventControllerKey,
         keyval: int,
         _keycode: int,
         state: Gdk.ModifierType,
@@ -31,8 +34,10 @@ def _attach_spin_row_enter_submit(spin_row: Adw.SpinRow, on_submit: Callable[[],
         if state & disallowed:
             return False
         if keyval in (Gdk.KEY_Return, Gdk.KEY_KP_Enter):
-            spin_row.update()
-            on_submit()
+            widget = ctrl.get_widget()
+            if isinstance(widget, Adw.SpinRow):
+                widget.update()
+                on_submit(widget)
             return True
         return False
 
@@ -133,47 +138,59 @@ def show_multiplayer_connect_dialog(
     dialog.set_close_response("cancel")
     dialog.set_response_appearance("connect", Adw.ResponseAppearance.SUGGESTED)
 
-    def _submit(*_args):
-        default_btn = dialog.get_default_widget()
+    def _submit(widget: Gtk.Widget, *_args):
+        dlg = widget.get_ancestor(Adw.AlertDialog)
+        if not isinstance(dlg, Adw.AlertDialog):
+            return
+        default_btn = dlg.get_default_widget()
         if isinstance(default_btn, Gtk.Button):
             default_btn.emit("clicked")
         else:
-            dialog.emit("response", "connect")
-            dialog.force_close()
+            dlg.emit("response", "connect")
+            dlg.force_close()
 
     for entry in (server_entry, name_entry, room_entry):
         entry.connect("entry-activated", _submit)
     _attach_spin_row_enter_submit(port_spin, _submit)
 
-    def _on_response(_dlg, response: str):
-        if response != "connect":
-            return
-        port_spin.update()
-        server_address = server_entry.get_text().strip()
-        server_port = int(port_spin.get_value())
-        raw_player_name = name_entry.get_text().strip()
-        player_name = raw_player_name.lower()
-        room_name = room_entry.get_text().strip() or "main"
+    response_handler_id: Optional[int] = None
 
-        if not server_address:
-            on_error(_("Server address is required."))
-            return
-        if not player_name:
-            on_error(_("Player name is required."))
-            return
+    def _on_response(dlg: Adw.AlertDialog, response: str):
+        nonlocal response_handler_id
+        if response_handler_id is not None:
+            dlg.disconnect(response_handler_id)
+            response_handler_id = None
+        try:
+            if response != "connect":
+                return
+            port_spin.update()
+            server_address = server_entry.get_text().strip()
+            server_port = int(port_spin.get_value())
+            raw_player_name = name_entry.get_text().strip()
+            player_name = raw_player_name.lower()
+            room_name = room_entry.get_text().strip() or "main"
 
-        save_multiplayer_settings(
-            MultiplayerConnectSettings(
-                server_address=server_address,
-                server_port=server_port,
-                player_name=raw_player_name,
-                room_name=room_name,
+            if not server_address:
+                on_error(_("Server address is required."))
+                return
+            if not player_name:
+                on_error(_("Player name is required."))
+                return
+
+            save_multiplayer_settings(
+                MultiplayerConnectSettings(
+                    server_address=server_address,
+                    server_port=server_port,
+                    player_name=raw_player_name,
+                    room_name=room_name,
+                )
             )
-        )
 
-        server_uri = build_server_uri(server_address, server_port)
-        on_connect(server_uri, player_name, room_name)
+            server_uri = build_server_uri(server_address, server_port)
+            on_connect(server_uri, player_name, room_name)
+        finally:
+            dlg.set_extra_child(None)
 
-    dialog.connect("response", _on_response)
+    response_handler_id = dialog.connect("response", _on_response)
     dialog.present(parent)
     return dialog

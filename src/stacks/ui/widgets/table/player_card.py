@@ -326,5 +326,13 @@ class PlayerCard(Gtk.Box):
     def stop_animations(self):
         for name in list(self._timers):
             self._cancel_timer(name)
+        self._dealing = False
+        if self.displayed_count != self._target_count:
+            self.displayed_count = self._target_count
+            self._refresh_count_label()
         self._clear_count_bump()
+        self.delta_label.remove_css_class("delta-visible")
+        self._clear_effect_classes()
+        self.status_icon.set_visible(False)
+        self.turn_indicator.set_visible(True)
         self.skipped_pill.remove_css_class("skipped-pill-bump")

@@ -37,7 +37,10 @@ class RoomRulesDialog:
         header_bar.set_show_end_title_buttons(False)
 
         cancel_btn = Gtk.Button(label=_("Cancel"))
-        cancel_btn.connect("clicked", lambda _b: self.dialog.close())
+        self._cancel_btn = cancel_btn
+        self._cancel_handler_id: Optional[int] = cancel_btn.connect(
+            "clicked", lambda _b: self.dialog.close()
+        )
         header_bar.pack_start(cancel_btn)
 
         self.save_btn = Gtk.Button(label=_("Save"))
@@ -75,12 +78,27 @@ class RoomRulesDialog:
             self.dialog.close()
 
         def _handle_closed(_dlg):
-            if self._on_closed is not None:
-                self._on_closed()
+            on_closed = self._on_closed
+            self._on_closed = None
+            if self._cancel_handler_id is not None:
+                self._cancel_btn.disconnect(self._cancel_handler_id)
+                self._cancel_handler_id = None
+            if self._save_handler_id is not None:
+                self.save_btn.disconnect(self._save_handler_id)
+                self._save_handler_id = None
+            if self._reset_handler_id is not None:
+                self.reset_btn.disconnect(self._reset_handler_id)
+                self._reset_handler_id = None
+            if self._closed_handler_id is not None:
+                self.dialog.disconnect(self._closed_handler_id)
+                self._closed_handler_id = None
+            self.dialog.set_child(None)
+            if on_closed is not None:
+                on_closed()
 
-        self.save_btn.connect("clicked", _handle_save)
-        self.reset_btn.connect("clicked", _handle_reset)
-        self.dialog.connect("closed", _handle_closed)
+        self._save_handler_id: Optional[int] = self.save_btn.connect("clicked", _handle_save)
+        self._reset_handler_id: Optional[int] = self.reset_btn.connect("clicked", _handle_reset)
+        self._closed_handler_id: Optional[int] = self.dialog.connect("closed", _handle_closed)
 
         content_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
         content_box.set_margin_top(16)
@@ -172,32 +190,44 @@ def show_add_custom_computer_dialog(
     dialog.set_close_response("cancel")
     dialog.set_response_appearance("add", Adw.ResponseAppearance.SUGGESTED)
 
-    def _submit(*_args):
-        default_btn = dialog.get_default_widget()
+    def _submit(widget: Gtk.Widget, *_args):
+        dlg = widget.get_ancestor(Adw.AlertDialog)
+        if not isinstance(dlg, Adw.AlertDialog):
+            return
+        default_btn = dlg.get_default_widget()
         if isinstance(default_btn, Gtk.Button):
             default_btn.emit("clicked")
         else:
-            dialog.emit("response", "add")
-            dialog.force_close()
+            dlg.emit("response", "add")
+            dlg.force_close()
 
     name_entry.connect("entry-activated", _submit)
     _attach_spin_row_enter_submit(count_spin, _submit)
 
-    def _on_response(_dlg, response: str):
-        if response != "add":
-            return
-        count_spin.update()
-        selected_idx = int(difficulty_row.get_selected())
-        difficulty = (
-            AI_DIFFICULTY_OPTIONS[selected_idx]
-            if 0 <= selected_idx < len(AI_DIFFICULTY_OPTIONS)
-            else DEFAULT_AI_DIFFICULTY
-        )
-        custom_name = name_entry.get_text().strip()
-        if custom_name:
-            on_add_by_name(custom_name, difficulty)
-        else:
-            on_add_by_count(int(count_spin.get_value()), difficulty)
+    response_handler_id: Optional[int] = None
 
-    dialog.connect("response", _on_response)
+    def _on_response(dlg: Adw.AlertDialog, response: str):
+        nonlocal response_handler_id
+        if response_handler_id is not None:
+            dlg.disconnect(response_handler_id)
+            response_handler_id = None
+        try:
+            if response != "add":
+                return
+            count_spin.update()
+            selected_idx = int(difficulty_row.get_selected())
+            difficulty = (
+                AI_DIFFICULTY_OPTIONS[selected_idx]
+                if 0 <= selected_idx < len(AI_DIFFICULTY_OPTIONS)
+                else DEFAULT_AI_DIFFICULTY
+            )
+            custom_name = name_entry.get_text().strip()
+            if custom_name:
+                on_add_by_name(custom_name, difficulty)
+            else:
+                on_add_by_count(int(count_spin.get_value()), difficulty)
+        finally:
+            dlg.set_extra_child(None)
+
+    response_handler_id = dialog.connect("response", _on_response)
     dialog.present(parent)

@@ -72,6 +72,10 @@ class HandView(Gtk.ScrolledWindow):
         self._scale_anim_timer_id: Optional[int] = None
         self._flip_timer_ids: list[int] = []
         self._flip_batch_cancelled = False
+        self._deal_reveal_active = False
+        self._has_drawn_anim_classes = False
+        self._scale_anim_active = False
+        self._last_has_playable = False
         self._layout_shift_anim: Optional[Adw.TimedAnimation] = None
         self._layout_shift_done_id: Optional[int] = None
         self._layout_shift_entries: list[tuple[CardButton, float, float]] = []
@@ -189,6 +193,7 @@ class HandView(Gtk.ScrolledWindow):
 
     def _clear_scale_anim_classes(self) -> bool:
         self._scale_anim_timer_id = None
+        self._scale_anim_active = False
         for btn in self._buttons:
             self._clear_button_scale_classes(btn)
         return False
@@ -210,13 +215,18 @@ class HandView(Gtk.ScrolledWindow):
             if animate and not self._reduce_animations
             else None
         )
+        clear_scale = self._scale_anim_active
         for btn in self._buttons:
             btn.set_size_tier(size_tier)
-            self._clear_button_scale_classes(btn)
+            if clear_scale:
+                self._clear_button_scale_classes(btn)
             if anim_cls is not None:
                 btn.add_css_class(anim_cls)
         if anim_cls is not None:
+            self._scale_anim_active = True
             self._schedule_scale_anim_cleanup()
+        else:
+            self._scale_anim_active = False
 
     def _schedule_size_sync(self):
         if self._size_sync_idle_id is not None:
@@ -267,17 +277,26 @@ class HandView(Gtk.ScrolledWindow):
 
     def cancel_deal_reveal(self, *, reveal_face_up: bool = True):
         self._flip_batch_cancelled = True
-        for timer_id in self._flip_timer_ids:
-            GLib.source_remove(timer_id)
-        self._flip_timer_ids.clear()
+        had_timers = bool(self._flip_timer_ids)
+        if had_timers:
+            for timer_id in self._flip_timer_ids:
+                GLib.source_remove(timer_id)
+            self._flip_timer_ids.clear()
+        if not self._deal_reveal_active and not had_timers:
+            return
         for btn in self._buttons:
             if reveal_face_up:
                 btn.cancel_flip(face_down=False)
-                btn.remove_css_class("card-flight-hidden")
-                btn.remove_css_class("card-dealing")
-                btn.set_can_target(True)
+                if btn.has_css_class("card-flight-hidden"):
+                    btn.remove_css_class("card-flight-hidden")
+                if btn.has_css_class("card-dealing"):
+                    btn.remove_css_class("card-dealing")
+                if not btn.get_can_target():
+                    btn.set_can_target(True)
             else:
                 btn.cancel_flip()
+        if reveal_face_up:
+            self._deal_reveal_active = False
 
     def reveal_dealt_card_back(self, btn: CardButton):
         if self.contains_button(btn):
@@ -293,7 +312,8 @@ class HandView(Gtk.ScrolledWindow):
         on_complete: Optional[Callable[[], None]] = None,
     ):
         self.cancel_deal_reveal(reveal_face_up=False)
-        targets = [b for b in buttons if self.contains_button(b)]
+        button_set = set(self._buttons)
+        targets = [b for b in buttons if b in button_set and self._has_hand_parent(b)]
         if not targets:
             if on_complete is not None:
                 on_complete()
@@ -304,10 +324,12 @@ class HandView(Gtk.ScrolledWindow):
                 btn.remove_css_class("card-flight-hidden")
                 btn.set_face_down(False)
                 btn.set_can_target(True)
+            self._deal_reveal_active = False
             if on_complete is not None:
                 on_complete()
             return
 
+        self._deal_reveal_active = True
         self._flip_batch_cancelled = False
         remaining = [len(targets)]
 
@@ -321,6 +343,7 @@ class HandView(Gtk.ScrolledWindow):
                 for b in targets:
                     b.remove_css_class("card-dealing")
                     b.set_can_target(True)
+                self._deal_reveal_active = False
                 if on_complete is not None:
                     on_complete()
 
@@ -491,6 +514,10 @@ class HandView(Gtk.ScrolledWindow):
     def reset(self, initial_cards: Optional[list[Card]] = None):
         self._cancel_layout_shift()
         self.cancel_deal_reveal(reveal_face_up=False)
+        self._deal_reveal_active = False
+        self._has_drawn_anim_classes = False
+        self._scale_anim_active = False
+        self._last_has_playable = False
         self._cancel_pending_scroll()
         self._cancel_pending_size_sync()
         self._cancel_scale_anim_timer()
@@ -509,16 +536,56 @@ class HandView(Gtk.ScrolledWindow):
         self._prev_len = len(cards)
         self._prev_counts = Counter((c.card_type, c.color) for c in cards)
 
+    @property
+    def has_playable(self) -> bool:
+        return self._last_has_playable
+
+    def disable_interaction(self):
+        self._last_has_playable = False
+        for btn in self._buttons:
+            if btn.get_sensitive():
+                btn.set_sensitive(False)
+
+    def finalize_draw_interaction(
+        self,
+        *,
+        is_playable: Callable[[Card], bool],
+        can_interact: bool,
+    ) -> bool:
+        playable_cache: dict[tuple[Optional[CardType], Optional[CardColor]], bool] = {}
+        has_playable = False
+        for btn in self._buttons:
+            if not btn.get_can_target():
+                btn.set_can_target(True)
+            if can_interact:
+                key = (btn.card.card_type, btn.card.color)
+                card_playable = playable_cache.get(key)
+                if card_playable is None:
+                    card_playable = bool(is_playable(btn.card))
+                    playable_cache[key] = card_playable
+                should_be_sensitive = card_playable
+                if card_playable:
+                    has_playable = True
+            else:
+                should_be_sensitive = False
+            if btn.get_sensitive() != should_be_sensitive:
+                btn.set_sensitive(should_be_sensitive)
+        self._last_has_playable = has_playable
+        return has_playable
+
     def get_buttons(self) -> list[CardButton]:
         return list(self._buttons)
 
-    def contains_button(self, btn: Optional[CardButton]) -> bool:
-        if btn is None or btn not in self._buttons:
-            return False
+    def _has_hand_parent(self, btn: CardButton) -> bool:
         parent = btn.get_parent()
         if self._uses_wrap_box:
             return parent is self.hand_box
         return isinstance(parent, Gtk.FlowBoxChild) and parent.get_parent() is self.hand_box
+
+    def contains_button(self, btn: Optional[CardButton]) -> bool:
+        if btn is None or btn not in self._buttons:
+            return False
+        return self._has_hand_parent(btn)
 
     def render(
         self,
@@ -536,23 +603,29 @@ class HandView(Gtk.ScrolledWindow):
         self._reduce_animations = reduce_animations
         if reduce_animations or dealing:
             self._cancel_layout_shift()
-        prev_buttons = list(self._buttons)
-        prev_centers = (
-            self._capture_button_centers()
-            if not dealing and not reduce_animations and self.animate_drawn and prev_buttons
-            else {}
-        )
         if not dealing:
             self.cancel_deal_reveal(reveal_face_up=True)
+
+        prev_buttons = list(self._buttons)
         newly_added = (
             len(cards) - self._prev_len
             if not dealing and not reduce_animations and self.animate_drawn and len(cards) > self._prev_len
             else 0
         )
         cur_counts = Counter((card.card_type, card.color) for card in cards)
+        playable_cache: dict[tuple[Optional[CardType], Optional[CardColor]], bool] = {}
+
+        def _is_card_playable(card: Card) -> bool:
+            key = (card.card_type, card.color)
+            cached = playable_cache.get(key)
+            if cached is None:
+                cached = bool(is_playable(card))
+                playable_cache[key] = cached
+            return cached
+
         use_playable_sort = can_interact if sort_as_playable is None else sort_as_playable
         displayed_cards = (
-            sort_hand_cards(cards, is_playable=is_playable if use_playable_sort else None)
+            sort_hand_cards(cards, is_playable=_is_card_playable if use_playable_sort else None)
             if sort_hand
             else cards
         )
@@ -573,7 +646,8 @@ class HandView(Gtk.ScrolledWindow):
         prev_tier = self._size_tier
         target_tier = self._choose_size_tier(len(displayed_cards))
         self._size_tier = target_tier
-        self._apply_hand_box_tier_class(target_tier)
+        if prev_tier != target_tier:
+            self._apply_hand_box_tier_class(target_tier)
 
         scale_anim_cls = (
             _scale_anim_class_for_transition(prev_tier, target_tier)
@@ -586,11 +660,32 @@ class HandView(Gtk.ScrolledWindow):
             else None
         )
 
-        assigned = self._reconcile_buttons(displayed_cards)
+        assigned, removed_buttons = self._match_buttons(displayed_cards)
+        layout_changed = (
+            (prev_tier != target_tier)
+            or bool(removed_buttons)
+            or (len(assigned) != len(prev_buttons))
+            or any(a is not b for a, b in zip(assigned, prev_buttons))
+        )
+        can_animate_shift = (
+            not dealing and not reduce_animations and self.animate_drawn and bool(prev_buttons)
+        )
+        prev_centers = (
+            self._capture_button_centers()
+            if layout_changed and can_animate_shift
+            else {}
+        )
+        for btn in removed_buttons:
+            self._remove_button(btn)
+
+        clear_drawn_classes = self._has_drawn_anim_classes
+        clear_scale_classes = self._scale_anim_active
         new_buttons: list[CardButton] = []
         drawn_flight_buttons: list[CardButton] = []
         prev_widget: Optional[Gtk.Widget] = None
         applied_scale_anim = False
+        applied_drawn_anim = False
+        has_playable = False
 
         for index, card in enumerate(displayed_cards):
             btn = assigned[index]
@@ -617,24 +712,29 @@ class HandView(Gtk.ScrolledWindow):
                     self.hand_box.insert(flow_child, index)  # type: ignore[attr-defined]
             else:
                 btn.set_size_tier(target_tier)
-                btn.remove_css_class("card-drawn")
-                btn.remove_css_class("card-flight-hidden")
-                btn.remove_css_class("card-auto-stack-highlight")
-                self._clear_button_scale_classes(btn)
+                if clear_drawn_classes:
+                    btn.remove_css_class("card-drawn")
+                if btn.has_css_class("card-flight-hidden"):
+                    btn.remove_css_class("card-flight-hidden")
+                if btn.has_css_class("card-auto-stack-highlight"):
+                    btn.remove_css_class("card-auto-stack-highlight")
+                if clear_scale_classes:
+                    self._clear_button_scale_classes(btn)
                 btn.set_face_down(start_face_down)
                 if not start_face_down and not btn.get_can_target():
                     btn.set_can_target(True)
-                if self._uses_wrap_box:
-                    if prev_widget is None:
-                        if self.hand_box.get_first_child() is not btn:
-                            self.hand_box.reorder_child_after(btn, None)  # type: ignore[attr-defined]
-                    elif prev_widget.get_next_sibling() is not btn:
-                        self.hand_box.reorder_child_after(btn, prev_widget)  # type: ignore[attr-defined]
-                else:
-                    parent = btn.get_parent()
-                    if isinstance(parent, Gtk.FlowBoxChild) and parent.get_index() != index:
-                        self.hand_box.remove(parent)  # type: ignore[attr-defined]
-                        self.hand_box.insert(parent, index)  # type: ignore[attr-defined]
+                if layout_changed:
+                    if self._uses_wrap_box:
+                        if prev_widget is None:
+                            if self.hand_box.get_first_child() is not btn:
+                                self.hand_box.reorder_child_after(btn, None)  # type: ignore[attr-defined]
+                        elif prev_widget.get_next_sibling() is not btn:
+                            self.hand_box.reorder_child_after(btn, prev_widget)  # type: ignore[attr-defined]
+                    else:
+                        parent = btn.get_parent()
+                        if isinstance(parent, Gtk.FlowBoxChild) and parent.get_index() != index:
+                            self.hand_box.remove(parent)  # type: ignore[attr-defined]
+                            self.hand_box.insert(parent, index)  # type: ignore[attr-defined]
 
             if start_face_down:
                 btn.add_css_class("card-flight-hidden")
@@ -644,11 +744,12 @@ class HandView(Gtk.ScrolledWindow):
                 if is_draw_flight_card:
                     drawn_flight_buttons.append(btn)
             else:
-                btn.remove_css_class("card-dealing")
-                should_be_sensitive = can_interact and is_playable(card)
+                should_be_sensitive = can_interact and _is_card_playable(card)
+                if should_be_sensitive:
+                    has_playable = True
                 if btn.get_sensitive() != should_be_sensitive:
                     btn.set_sensitive(should_be_sensitive)
-                if hide_drawn_for_flight:
+                if hide_drawn_for_flight and btn.get_can_target():
                     btn.set_can_target(False)
 
             is_drawn_anim = is_draw_flight_card
@@ -659,10 +760,12 @@ class HandView(Gtk.ScrolledWindow):
                         if is_new:
                             btn.add_css_class("card-drawn")
                             is_drawn_anim = True
+                            applied_drawn_anim = True
                         added_counts[card_key] -= 1
                 elif index >= animate_from_index and is_new:
                     btn.add_css_class("card-drawn")
                     is_drawn_anim = True
+                    applied_drawn_anim = True
 
             if scale_anim_cls is not None and not is_drawn_anim:
                 btn.add_css_class(scale_anim_cls)
@@ -674,40 +777,52 @@ class HandView(Gtk.ScrolledWindow):
         self._buttons = new_buttons
         self._prev_len = len(cards)
         self._prev_counts = cur_counts
+        self._last_has_playable = has_playable
+        self._has_drawn_anim_classes = applied_drawn_anim
+        if dealing or bool(drawn_flight_buttons) or hide_drawn_for_flight:
+            self._deal_reveal_active = True
 
-        layout_changed = (new_buttons != prev_buttons) or (prev_tier != target_tier)
-        if prev_centers and layout_changed:
-            surviving_origins = {
-                btn: prev_centers[btn]
-                for btn in new_buttons
-                if btn in prev_centers
-            }
-            if surviving_origins:
-                self._schedule_layout_shift(surviving_origins)
-            else:
+        if layout_changed:
+            if prev_centers:
+                surviving_origins = {
+                    btn: prev_centers[btn]
+                    for btn in new_buttons
+                    if btn in prev_centers
+                }
+                if surviving_origins:
+                    self._schedule_layout_shift(surviving_origins)
+                else:
+                    self._cancel_layout_shift()
+            elif not reduce_animations:
                 self._cancel_layout_shift()
-        elif not prev_centers and not reduce_animations:
+        elif not can_animate_shift and not reduce_animations:
             self._cancel_layout_shift()
 
         if applied_scale_anim:
+            self._scale_anim_active = True
             self._schedule_scale_anim_cleanup()
+        else:
+            self._scale_anim_active = False
 
         if self.scroll_to_end:
             self.scroll_to_end = False
             self._cancel_pending_scroll()
             if sort_hand:
-                if use_playable_sort and displayed_cards and is_playable(displayed_cards[0]):
+                if use_playable_sort and displayed_cards and _is_card_playable(displayed_cards[0]):
                     self._scroll_idle_id = GLib.idle_add(self._scroll_to_top)
             else:
                 self._scroll_idle_id = GLib.idle_add(self._scroll_to_bottom)
 
         return drawn_flight_buttons
 
-    def _reconcile_buttons(self, displayed_cards: list[Card]) -> list[Optional[CardButton]]:
+    def _match_buttons(
+        self,
+        displayed_cards: list[Card],
+    ) -> tuple[list[Optional[CardButton]], list[CardButton]]:
         existing = self._buttons
         assigned: list[Optional[CardButton]] = [None] * len(displayed_cards)
         if not existing:
-            return assigned
+            return assigned, []
 
         used_ids: set[int] = set()
         by_card_id: dict[int, CardButton] = {id(btn.card): btn for btn in existing}
@@ -732,10 +847,8 @@ class HandView(Gtk.ScrolledWindow):
                     assigned[idx] = match
                     used_ids.add(id(match))
 
-        for btn in existing:
-            if id(btn) not in used_ids:
-                self._remove_button(btn)
-        return assigned
+        removed = [btn for btn in existing if id(btn) not in used_ids]
+        return assigned, removed
 
     def _scroll_to_top(self) -> bool:
         self._scroll_idle_id = None

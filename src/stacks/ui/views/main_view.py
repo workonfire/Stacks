@@ -1,10 +1,10 @@
-from typing import Any
+from typing import Any, Optional
 import gi
 
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 
-from gi.repository import Gtk, Adw
+from gi.repository import Adw, GLib, Gtk
 from stackslib.exceptions import InvalidRulesError
 from ...i18n import _
 from ...settings import (
@@ -122,6 +122,8 @@ class SingleplayerSetupView(Gtk.Box):
         self.allow_pass = self.rules_group.allow_pass
 
         self._loading_settings = False
+        self._settings_dirty = False
+        self._save_timer_id: Optional[int] = None
         self._load_saved_settings()
         self._connect_settings_signals()
 
@@ -184,9 +186,29 @@ class SingleplayerSetupView(Gtk.Box):
     def _on_setting_changed(self, *_args):
         if self._loading_settings:
             return
+        self._settings_dirty = True
+        if self._save_timer_id is not None:
+            GLib.source_remove(self._save_timer_id)
+        self._save_timer_id = GLib.timeout_add(250, self._on_save_timeout)
+
+    def _on_save_timeout(self) -> bool:
+        self._save_timer_id = None
+        self.flush_saved_settings()
+        return False
+
+    def flush_saved_settings(self):
+        if self._save_timer_id is not None:
+            GLib.source_remove(self._save_timer_id)
+            self._save_timer_id = None
+        if not self._settings_dirty:
+            return
         self.save_settings()
 
     def save_settings(self):
+        if self._save_timer_id is not None:
+            GLib.source_remove(self._save_timer_id)
+            self._save_timer_id = None
+        self._settings_dirty = False
         try:
             rules = self.get_rules()
         except InvalidRulesError:

@@ -355,6 +355,7 @@ class MainWindow(Adw.ApplicationWindow):
             self.game_summary_view.refresh()
 
     def on_update_install_started(self):
+        self.singleplayer_setup_view.flush_saved_settings()
         self.updater.shutdown()
         self._reset_game_state(disconnect_multiplayer=True)
         self.game_view.shutdown()
@@ -393,6 +394,7 @@ class MainWindow(Adw.ApplicationWindow):
             self.multiplayer.disconnect()
 
     def on_close_request(self, _window) -> bool:
+        self.singleplayer_setup_view.flush_saved_settings()
         self.updater.shutdown()
         self._reset_game_state(disconnect_multiplayer=True)
         self.game_view.shutdown()
@@ -421,7 +423,7 @@ class MainWindow(Adw.ApplicationWindow):
         except InvalidRulesError as error:
             self.show_error(str(error))
             return
-        self.singleplayer_setup_view.save_settings()
+        self.singleplayer_setup_view.flush_saved_settings()
         self.start_game(
             rules=rules,
             opponents=self.singleplayer_setup_view.get_opponents_count(),

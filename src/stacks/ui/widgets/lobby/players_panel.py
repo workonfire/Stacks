@@ -1,4 +1,4 @@
-from typing import Any, Callable
+from typing import Any, Callable, Optional
 import gi
 
 gi.require_version('Gtk', '4.0')
@@ -23,8 +23,11 @@ class LobbyPlayersPanel(Gtk.Box):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         self.set_size_request(270, -1)
         self._player_name = player_name
-        self._on_remove_computer = on_remove_computer
+        self._on_remove_computer: Optional[Callable[[str], None]] = on_remove_computer
         self._remove_computer_buttons: list[Gtk.Button] = []
+        self._last_players_snapshot: Optional[list[tuple[str, bool, Optional[str]]]] = None
+        self._last_can_manage: Optional[bool] = None
+        self._add_btn_handler_id: Optional[int] = None
 
         players_header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         players_header.set_margin_start(4)
@@ -83,18 +86,46 @@ class LobbyPlayersPanel(Gtk.Box):
             self.add_computer_btn.set_dropdown_tooltip(
                 _("Choose AI difficulty or custom options")
             )
-        self.add_computer_btn.connect(
+        self._add_btn_handler_id = self.add_computer_btn.connect(
             "clicked",
             lambda _b: on_add_default_computer(DEFAULT_AI_DIFFICULTY),
         )
         self.append(self.add_computer_btn)
 
+    def clear(self):
+        for row in list(self.players_list):
+            self.players_list.remove(row)
+        self._remove_computer_buttons.clear()
+        self._last_players_snapshot = None
+        self._last_can_manage = None
+        self._on_remove_computer = None
+        if self._add_btn_handler_id is not None:
+            self.add_computer_btn.disconnect(self._add_btn_handler_id)
+            self._add_btn_handler_id = None
+
     def set_can_manage(self, can_manage: bool):
+        if self._last_can_manage == can_manage:
+            return
+        self._last_can_manage = can_manage
         self.add_computer_btn.set_sensitive(can_manage)
         for btn in self._remove_computer_buttons:
             btn.set_sensitive(can_manage)
 
     def update_players(self, players: list[dict[str, Any]], *, can_manage: bool):
+        snapshot = [
+            (
+                str(player.get("name", "")),
+                bool(player.get("is_computer", False)),
+                player.get("ai_difficulty") if player.get("is_computer") else None,
+            )
+            for player in players
+        ]
+        if snapshot == self._last_players_snapshot:
+            self.set_can_manage(can_manage)
+            return
+
+        self._last_players_snapshot = snapshot
+        self._last_can_manage = None
         for row in list(self.players_list):
             self.players_list.remove(row)
         self._remove_computer_buttons.clear()
@@ -158,7 +189,7 @@ class LobbyPlayersPanel(Gtk.Box):
             remove_btn.set_tooltip_text(_("Remove computer"))
             remove_btn.connect(
                 "clicked",
-                lambda _b, n=name: self._on_remove_computer(n),
+                lambda _b, n=name: self._on_remove_computer(n) if self._on_remove_computer else None,
             )
             self._remove_computer_buttons.append(remove_btn)
             suffix_box.append(remove_btn)

@@ -60,14 +60,14 @@ class AITurnController:
             return False
 
         _initial_ms, _between_ms, thinking_ms = self._get_delays()
-        ai_job = self._session.prepare_computer_decision()
 
         if thinking_ms <= 0:
-            if ai_job is None:
-                self._commit_move(None)
-                return False
             if not self._session.is_heavy_ai_turn():
                 self._commit_move(_UNSET)
+                return False
+            ai_job = self._session.prepare_computer_decision()
+            if ai_job is None:
+                self._commit_move(None)
                 return False
             # Offload Hard AI even in instant mode so the UI never freezes.
             _actor, strategy, view = ai_job
@@ -80,6 +80,8 @@ class AITurnController:
             self._on_thinking_started()
             self._get_executor().submit(self._compute_worker, gen, strategy, view)
             return False
+
+        ai_job = self._session.prepare_computer_decision()
 
         self._gen += 1
         gen = self._gen

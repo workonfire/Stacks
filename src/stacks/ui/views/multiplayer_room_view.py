@@ -34,6 +34,7 @@ class RoomCallbacks:
 class MultiplayerRoomView(Gtk.Box):
     STATUS_CLASSES = ("status-connecting", "status-connected", "status-disconnected")
     RECONNECT_INTERVAL_SECONDS = 3
+    RECONNECT_MAX_INTERVAL_SECONDS = 30
     RECONNECT_OPEN_TIMEOUT = 5.0
 
     def __init__(
@@ -64,8 +65,11 @@ class MultiplayerRoomView(Gtk.Box):
         self._disconnected_by_user = False
         self._reconnect_timer_id: Optional[int] = None
         self._reconnect_in_progress = False
+        self._reconnect_attempt = 0
         self._saved_rules: Optional[dict[str, Any]] = None
         self._saved_computers: list[tuple[str, Optional[str]]] = []
+        self._rules_btn_handler_id: Optional[int] = None
+        self._start_btn_handler_id: Optional[int] = None
 
         self.client = MultiplayerClient(
             server_uri=self.server_uri,
@@ -166,7 +170,7 @@ class MultiplayerRoomView(Gtk.Box):
         self.rules_btn.set_child(rules_btn_content)
         self.rules_btn.set_valign(Gtk.Align.CENTER)
         self.rules_btn.set_tooltip_text(_("View or edit room rules"))
-        self.rules_btn.connect("clicked", self.on_rules_clicked)
+        self._rules_btn_handler_id = self.rules_btn.connect("clicked", self.on_rules_clicked)
         header_card.append(self.rules_btn)
 
         self.status_pill = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
@@ -248,19 +252,21 @@ class MultiplayerRoomView(Gtk.Box):
         self.start_game_btn.add_css_class("pill")
         self.start_game_btn.add_css_class("suggested-action")
         self.start_game_btn.set_sensitive(False)
-        self.start_game_btn.connect("clicked", self.on_start_game)
+        self._start_btn_handler_id = self.start_game_btn.connect("clicked", self.on_start_game)
         actions_box.append(self.start_game_btn)
 
         return actions_box
 
     def connect_to_server(self):
         self._disconnected_by_user = False
+        self._reconnect_attempt = 0
         self.client.connect()
 
     def reconnect_allowing_version_mismatch(self):
         if self._disconnected_by_user or self.lobby.connected:
             return
         self._cancel_reconnect_timer()
+        self._reconnect_attempt = 0
         self._reconnect_in_progress = True
         self.client.connect(
             join_rules=self._saved_rules,
@@ -271,9 +277,21 @@ class MultiplayerRoomView(Gtk.Box):
     def disconnect(self):
         self._disconnected_by_user = True
         self._reconnect_in_progress = False
+        self._reconnect_attempt = 0
         self._cancel_reconnect_timer()
         self._close_rules_dialog()
         self.client.disconnect()
+        self.callbacks = RoomCallbacks()
+        self.insert_action_group("lobby", None)
+        if self._rules_btn_handler_id is not None:
+            self.rules_btn.disconnect(self._rules_btn_handler_id)
+            self._rules_btn_handler_id = None
+        if self._start_btn_handler_id is not None:
+            self.start_game_btn.disconnect(self._start_btn_handler_id)
+            self._start_btn_handler_id = None
+        self.players_panel.clear()
+        self.chat_panel.set_on_send(None)
+        self.chat_panel.clear()
 
     def _cancel_reconnect_timer(self):
         if self._reconnect_timer_id is not None:
@@ -288,8 +306,13 @@ class MultiplayerRoomView(Gtk.Box):
             or self._reconnect_timer_id is not None
         ):
             return
+        delay = min(
+            self.RECONNECT_MAX_INTERVAL_SECONDS,
+            self.RECONNECT_INTERVAL_SECONDS * (2 ** self._reconnect_attempt),
+        )
+        self._reconnect_attempt += 1
         self._reconnect_timer_id = GLib.timeout_add_seconds(
-            self.RECONNECT_INTERVAL_SECONDS,
+            delay,
             self._on_reconnect_timer,
         )
 
@@ -362,6 +385,7 @@ class MultiplayerRoomView(Gtk.Box):
         is_reconnect = self._has_joined_once
         self._has_joined_once = True
         self._reconnect_in_progress = False
+        self._reconnect_attempt = 0
         self._cancel_reconnect_timer()
 
         if not is_reconnect:
