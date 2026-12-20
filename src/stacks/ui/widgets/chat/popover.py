@@ -6,7 +6,19 @@ gi.require_version('Adw', '1')
 
 from gi.repository import Adw, GLib, Gtk, Pango
 from ....i18n import _
+from ...size_tier import (
+    SIZE_TIER_COMPACT,
+    SIZE_TIER_MEDIUM,
+    SIZE_TIER_NORMAL,
+    normalize_size_tier,
+)
 from .panel import ChatPanel, create_chat_message_row, create_system_message_row
+
+_CHAT_POPOVER_SIZES: dict[str, tuple[int, int]] = {
+    SIZE_TIER_NORMAL: (340, 380),
+    SIZE_TIER_MEDIUM: (325, 360),
+    SIZE_TIER_COMPACT: (305, 330),
+}
 
 __all__ = [
     "ChatPanel",
@@ -26,9 +38,11 @@ class ChatPopover(Gtk.Popover):
 
         self.player_name = ""
         self.room_name = ""
+        self._size_tier = SIZE_TIER_NORMAL
 
-        container = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
-        container.set_size_request(340, 380)
+        self._container = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+        self._container.set_size_request(*_CHAT_POPOVER_SIZES[SIZE_TIER_NORMAL])
+        container = self._container
 
         header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         header.add_css_class("chat-popover-header")
@@ -57,6 +71,13 @@ class ChatPopover(Gtk.Popover):
         container.append(self.panel)
 
         self.set_child(container)
+
+    def set_size_tier(self, size_tier: str):
+        normalized = normalize_size_tier(size_tier)
+        if normalized == self._size_tier:
+            return
+        self._size_tier = normalized
+        self._container.set_size_request(*_CHAT_POPOVER_SIZES[normalized])
 
     def reset(
         self,

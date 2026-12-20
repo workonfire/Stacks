@@ -34,6 +34,16 @@
     border-radius: 9999px;
 }
 
+.window-medium .table-count-btn {
+    padding: 2px 8px;
+    min-height: 26px;
+}
+
+.window-compact .table-count-btn {
+    padding: 2px 7px;
+    min-height: 24px;
+}
+
 .event-banner.clickable-pill:hover {
     filter: brightness(1.06);
 }

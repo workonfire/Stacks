@@ -8,6 +8,19 @@ from gi.repository import GLib, Gtk
 from stackslib.enums import CardType
 from ....game.cards import format_card_type
 from ....i18n import _, _n
+from ...size_tier import (
+    SIZE_TIER_COMPACT,
+    SIZE_TIER_MEDIUM,
+    SIZE_TIER_NORMAL,
+    normalize_size_tier,
+)
+
+# (spacing, direction_icon_px, pill_icon_px)
+_STATUS_BAR_METRICS: dict[str, tuple[int, int, int]] = {
+    SIZE_TIER_NORMAL: (12, 16, 14),
+    SIZE_TIER_MEDIUM: (9, 15, 13),
+    SIZE_TIER_COMPACT: (7, 14, 12),
+}
 
 
 class TableStatusBar(Gtk.Box):
@@ -22,6 +35,8 @@ class TableStatusBar(Gtk.Box):
         self._last_cards_on_table: Optional[int] = None
         self._last_draw_key: Optional[tuple[int, Optional[CardType], bool]] = None
         self._last_skip_key: Optional[tuple[int, bool, bool]] = None
+        self._size_tier = SIZE_TIER_NORMAL
+        self.add_css_class("table-status-bar")
 
         self.cards_left_label = Gtk.Label()
         if on_cards_on_table_clicked is not None:
@@ -50,18 +65,18 @@ class TableStatusBar(Gtk.Box):
         self.direction_pill.append(self.direction_icon)
         self.append(self.direction_pill)
 
-        self.pending_draw_pill, self.pending_draw_label = self._build_pill(
+        self.pending_draw_pill, self.pending_draw_label, self._pending_draw_icon = self._build_pill(
             "dialog-warning-symbolic", "pending-draw-pill"
         )
         self.append(self.pending_draw_pill)
 
-        self.pending_skip_pill, self.pending_skip_label = self._build_pill(
+        self.pending_skip_pill, self.pending_skip_label, self._pending_skip_icon = self._build_pill(
             "cross-symbolic", "pending-skip-pill"
         )
         self.append(self.pending_skip_pill)
 
     @staticmethod
-    def _build_pill(icon_name: str, css_class: str) -> tuple[Gtk.Box, Gtk.Label]:
+    def _build_pill(icon_name: str, css_class: str) -> tuple[Gtk.Box, Gtk.Label, Gtk.Image]:
         pill = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         pill.set_valign(Gtk.Align.CENTER)
         pill.add_css_class(css_class)
@@ -74,7 +89,18 @@ class TableStatusBar(Gtk.Box):
         label = Gtk.Label(label="")
         label.add_css_class("numeric")
         pill.append(label)
-        return pill, label
+        return pill, label, icon
+
+    def set_size_tier(self, size_tier: str):
+        normalized = normalize_size_tier(size_tier)
+        if normalized == self._size_tier:
+            return
+        self._size_tier = normalized
+        spacing, dir_px, pill_px = _STATUS_BAR_METRICS[normalized]
+        self.set_spacing(spacing)
+        self.direction_icon.set_pixel_size(dir_px)
+        self._pending_draw_icon.set_pixel_size(pill_px)
+        self._pending_skip_icon.set_pixel_size(pill_px)
 
     def update(
         self,

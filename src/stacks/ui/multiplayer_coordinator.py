@@ -9,6 +9,7 @@ from stackslib.exceptions import InvalidRulesError
 from stackslib.rules import DEFAULT_RULES, normalize_rules
 from ..multiplayer.info_parser import parse_multiplayer_info
 from ..i18n import _
+from .size_tier import SIZE_TIER_NORMAL
 from .views.game_view import GameView
 from .views.main_view import MultiplayerRulesSetupView
 from .views.multiplayer_room_view import MultiplayerRoomView, RoomCallbacks
@@ -37,6 +38,7 @@ class MultiplayerCoordinator:
         chat_notification: ChatNotificationCard,
         is_page_in_stack: Callable[[str], bool],
         show_error: Callable[[str], Any],
+        get_size_tier: Callable[[], str] = lambda: SIZE_TIER_NORMAL,
     ):
         self.parent_window = parent_window
         self.navigation_view = navigation_view
@@ -53,6 +55,7 @@ class MultiplayerCoordinator:
         self.chat_notification = chat_notification
         self._is_page_in_stack = is_page_in_stack
         self._show_error = show_error
+        self._get_size_tier = get_size_tier
 
         self.room_view: Optional[MultiplayerRoomView] = None
         self._pending_room: Optional[MultiplayerRoomView] = None
@@ -95,8 +98,15 @@ class MultiplayerCoordinator:
             callbacks=callbacks,
             allow_version_mismatch=allow_version_mismatch,
         )
+        room_view.set_size_tier(self._get_size_tier())
         self._pending_room = room_view
         room_view.connect_to_server()
+
+    def set_size_tier(self, size_tier: str):
+        if self.room_view is not None:
+            self.room_view.set_size_tier(size_tier)
+        if self._pending_room is not None:
+            self._pending_room.set_size_tier(size_tier)
 
     def confirm_new_room_rules(self):
         if self.room_view is None:

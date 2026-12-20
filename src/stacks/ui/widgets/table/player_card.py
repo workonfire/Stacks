@@ -7,6 +7,19 @@ gi.require_version('Adw', '1')
 from gi.repository import Gtk, Adw, GLib
 from stackslib.game import Player
 from ....i18n import _, _n
+from ...size_tier import (
+    SIZE_TIER_COMPACT,
+    SIZE_TIER_MEDIUM,
+    SIZE_TIER_NORMAL,
+    normalize_size_tier,
+)
+
+# (spacing, avatar_size, status_icon_px, pill_icon_px)
+_PLAYER_CARD_METRICS: dict[str, tuple[int, int, int, int]] = {
+    SIZE_TIER_NORMAL: (12, 36, 16, 12),
+    SIZE_TIER_MEDIUM: (9, 30, 14, 11),
+    SIZE_TIER_COMPACT: (7, 26, 13, 10),
+}
 
 
 class PlayerCard(Gtk.Box):
@@ -27,16 +40,17 @@ class PlayerCard(Gtk.Box):
         self._skipped_turns: Optional[int] = None
         self._has_last_card: Optional[bool] = None
         self._dealing = False
+        self._size_tier = SIZE_TIER_NORMAL
 
         self.set_valign(Gtk.Align.CENTER)
         self.set_hexpand(False)
         self.add_css_class("card")
         self.add_css_class("player-card")
 
-        avatar = Adw.Avatar.new(36, player.name, not player.is_computer)
+        self.avatar = Adw.Avatar.new(36, player.name, not player.is_computer)
         if player.is_computer:
-            avatar.set_icon_name("computer-symbolic")
-        self.append(avatar)
+            self.avatar.set_icon_name("computer-symbolic")
+        self.append(self.avatar)
 
         info_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
         info_box.set_valign(Gtk.Align.CENTER)
@@ -74,9 +88,9 @@ class PlayerCard(Gtk.Box):
         self.last_card_pill.set_tooltip_text(_("Last card!"))
         self.last_card_pill.set_visible(False)
 
-        last_card_icon = Gtk.Image.new_from_icon_name("emblem-important-symbolic")
-        last_card_icon.set_pixel_size(12)
-        self.last_card_pill.append(last_card_icon)
+        self._last_card_icon = Gtk.Image.new_from_icon_name("emblem-important-symbolic")
+        self._last_card_icon.set_pixel_size(12)
+        self.last_card_pill.append(self._last_card_icon)
 
         last_card_label = Gtk.Label(label="1!")
         last_card_label.add_css_class("numeric")
@@ -88,9 +102,9 @@ class PlayerCard(Gtk.Box):
         self.skipped_pill.add_css_class("player-skipped-pill")
         self.skipped_pill.set_visible(False)
 
-        skipped_icon = Gtk.Image.new_from_icon_name("cross-symbolic")
-        skipped_icon.set_pixel_size(12)
-        self.skipped_pill.append(skipped_icon)
+        self._skipped_icon = Gtk.Image.new_from_icon_name("cross-symbolic")
+        self._skipped_icon.set_pixel_size(12)
+        self.skipped_pill.append(self._skipped_icon)
 
         self.skipped_label = Gtk.Label(label="")
         self.skipped_label.add_css_class("numeric")
@@ -110,6 +124,18 @@ class PlayerCard(Gtk.Box):
 
         self.append(indicator_box)
         self._sync_last_card_indicator()
+
+    def set_size_tier(self, size_tier: str):
+        normalized = normalize_size_tier(size_tier)
+        if normalized == self._size_tier:
+            return
+        self._size_tier = normalized
+        spacing, avatar_size, status_px, pill_px = _PLAYER_CARD_METRICS[normalized]
+        self.set_spacing(spacing)
+        self.avatar.set_size(avatar_size)
+        self.status_icon.set_pixel_size(status_px)
+        self._last_card_icon.set_pixel_size(pill_px)
+        self._skipped_icon.set_pixel_size(pill_px)
 
     def set_active(self, active: bool):
         if self._is_active is active:

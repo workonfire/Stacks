@@ -14,7 +14,26 @@ from ...settings import (
     load_singleplayer_settings,
     save_singleplayer_settings,
 )
+from ..size_tier import (
+    SIZE_TIER_COMPACT,
+    SIZE_TIER_MEDIUM,
+    SIZE_TIER_NORMAL,
+    normalize_size_tier,
+)
 from ..widgets.lobby import RulesPreferencesGroup
+
+# (icon_px, hero_spacing, margin_top, margin_bottom, margin_h, btn_w, btn_h, btn_spacing, help_margin_bottom)
+_MAIN_VIEW_METRICS: dict[str, tuple[int, int, int, int, int, int, int, int, int]] = {
+    SIZE_TIER_NORMAL: (128, 24, 48, 24, 32, 160, 52, 12, 20),
+    SIZE_TIER_MEDIUM: (104, 18, 28, 16, 24, 152, 46, 10, 14),
+    SIZE_TIER_COMPACT: (84, 14, 16, 12, 16, 144, 42, 8, 10),
+}
+# (content_spacing, margin_top, margin_bottom, margin_h, btn_w, btn_h)
+_SETUP_VIEW_METRICS: dict[str, tuple[int, int, int, int, int, int]] = {
+    SIZE_TIER_NORMAL: (20, 20, 28, 20, 160, 50),
+    SIZE_TIER_MEDIUM: (15, 14, 20, 16, 152, 46),
+    SIZE_TIER_COMPACT: (12, 10, 16, 12, 144, 42),
+}
 
 __all__ = [
     "MainView",
@@ -27,43 +46,45 @@ __all__ = [
 class MainView(Gtk.Box):
     def __init__(self):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+        self._size_tier = SIZE_TIER_NORMAL
         self.set_vexpand(True)
         self.set_hexpand(True)
 
-        hero_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=24)
-        hero_box.set_margin_top(48)
-        hero_box.set_margin_bottom(24)
-        hero_box.set_margin_start(32)
-        hero_box.set_margin_end(32)
-        hero_box.set_valign(Gtk.Align.CENTER)
-        hero_box.set_halign(Gtk.Align.CENTER)
-        hero_box.set_vexpand(True)
+        self._hero_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=24)
+        self._hero_box.set_margin_top(48)
+        self._hero_box.set_margin_bottom(24)
+        self._hero_box.set_margin_start(32)
+        self._hero_box.set_margin_end(32)
+        self._hero_box.set_valign(Gtk.Align.CENTER)
+        self._hero_box.set_halign(Gtk.Align.CENTER)
+        self._hero_box.set_vexpand(True)
 
-        icon = Gtk.Image.new_from_icon_name("eu.wzium.Stacks")
-        icon.set_pixel_size(128)
-        hero_box.append(icon)
+        self._icon = Gtk.Image.new_from_icon_name("eu.wzium.Stacks")
+        self._icon.set_pixel_size(128)
+        self._hero_box.append(self._icon)
 
         title_label = Gtk.Label(label=_("Welcome to Stacks!"))
         title_label.add_css_class("title-1")
+        title_label.set_wrap(True)
         title_label.set_justify(Gtk.Justification.CENTER)
-        hero_box.append(title_label)
+        self._hero_box.append(title_label)
 
-        buttons_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        buttons_box.set_halign(Gtk.Align.CENTER)
+        self._buttons_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        self._buttons_box.set_halign(Gtk.Align.CENTER)
 
         self.singleplayer_btn = Gtk.Button(label=_("Singleplayer"))
         self.singleplayer_btn.set_size_request(160, 52)
         self.singleplayer_btn.add_css_class("pill")
         self.singleplayer_btn.add_css_class("suggested-action")
-        buttons_box.append(self.singleplayer_btn)
+        self._buttons_box.append(self.singleplayer_btn)
 
         self.multiplayer_btn = Gtk.Button(label=_("Multiplayer"))
         self.multiplayer_btn.set_size_request(160, 52)
         self.multiplayer_btn.add_css_class("pill")
-        buttons_box.append(self.multiplayer_btn)
+        self._buttons_box.append(self.multiplayer_btn)
 
-        hero_box.append(buttons_box)
-        self.append(hero_box)
+        self._hero_box.append(self._buttons_box)
+        self.append(self._hero_box)
 
         how_to_play_content = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         how_to_play_content.set_halign(Gtk.Align.CENTER)
@@ -83,19 +104,50 @@ class MainView(Gtk.Box):
         self.how_to_play_btn.set_cursor_from_name("pointer")
         self.append(self.how_to_play_btn)
 
+    def set_size_tier(self, size_tier: str):
+        normalized = normalize_size_tier(size_tier)
+        if normalized == self._size_tier:
+            return
+        self._size_tier = normalized
+        (
+            icon_px,
+            hero_spacing,
+            margin_top,
+            margin_bottom,
+            margin_h,
+            btn_w,
+            btn_h,
+            btn_spacing,
+            help_margin_bottom,
+        ) = _MAIN_VIEW_METRICS[normalized]
+        self._icon.set_pixel_size(icon_px)
+        self._hero_box.set_spacing(hero_spacing)
+        self._hero_box.set_margin_top(margin_top)
+        self._hero_box.set_margin_bottom(margin_bottom)
+        self._hero_box.set_margin_start(margin_h)
+        self._hero_box.set_margin_end(margin_h)
+        self._buttons_box.set_spacing(btn_spacing)
+        self.singleplayer_btn.set_size_request(btn_w, btn_h)
+        self.multiplayer_btn.set_size_request(btn_w, btn_h)
+        self.how_to_play_btn.set_margin_bottom(help_margin_bottom)
+
 
 class SingleplayerSetupView(Gtk.Box):
     def __init__(self):
         super().__init__(orientation=Gtk.Orientation.VERTICAL)
+        self._size_tier = SIZE_TIER_NORMAL
 
-        content_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=20)
-        content_box.set_margin_top(20)
-        content_box.set_margin_bottom(28)
-        content_box.set_margin_start(20)
-        content_box.set_margin_end(20)
+        self._content_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=20)
+        self._content_box.set_margin_top(20)
+        self._content_box.set_margin_bottom(28)
+        self._content_box.set_margin_start(20)
+        self._content_box.set_margin_end(20)
+        content_box = self._content_box
 
         title_label = Gtk.Label(label=_("Welcome to Stacks!"))
         title_label.add_css_class("title-1")
+        title_label.set_wrap(True)
+        title_label.set_justify(Gtk.Justification.CENTER)
         content_box.append(title_label)
 
         subtitle_label = Gtk.Label(label=_("Configure your game settings"))
@@ -150,6 +202,19 @@ class SingleplayerSetupView(Gtk.Box):
         scroll.set_hexpand(True)
         scroll.set_child(clamp)
         self.append(scroll)
+
+    def set_size_tier(self, size_tier: str):
+        normalized = normalize_size_tier(size_tier)
+        if normalized == self._size_tier:
+            return
+        self._size_tier = normalized
+        spacing, margin_top, margin_bottom, margin_h, btn_w, btn_h = _SETUP_VIEW_METRICS[normalized]
+        self._content_box.set_spacing(spacing)
+        self._content_box.set_margin_top(margin_top)
+        self._content_box.set_margin_bottom(margin_bottom)
+        self._content_box.set_margin_start(margin_h)
+        self._content_box.set_margin_end(margin_h)
+        self.new_game_btn.set_size_request(btn_w, btn_h)
 
     def _load_saved_settings(self):
         saved = load_singleplayer_settings()
@@ -240,15 +305,19 @@ class SingleplayerSetupView(Gtk.Box):
 class MultiplayerRulesSetupView(Gtk.Box):
     def __init__(self):
         super().__init__(orientation=Gtk.Orientation.VERTICAL)
+        self._size_tier = SIZE_TIER_NORMAL
 
-        content_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=20)
-        content_box.set_margin_top(20)
-        content_box.set_margin_bottom(28)
-        content_box.set_margin_start(20)
-        content_box.set_margin_end(20)
+        self._content_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=20)
+        self._content_box.set_margin_top(20)
+        self._content_box.set_margin_bottom(28)
+        self._content_box.set_margin_start(20)
+        self._content_box.set_margin_end(20)
+        content_box = self._content_box
 
         self.title_label = Gtk.Label(label=_("Create New Room"))
         self.title_label.add_css_class("title-1")
+        self.title_label.set_wrap(True)
+        self.title_label.set_justify(Gtk.Justification.CENTER)
         content_box.append(self.title_label)
 
         self.subtitle_label = Gtk.Label(label=_("Configure game rules for the new room"))
@@ -284,6 +353,19 @@ class MultiplayerRulesSetupView(Gtk.Box):
         self.scroll.set_hexpand(True)
         self.scroll.set_child(clamp)
         self.append(self.scroll)
+
+    def set_size_tier(self, size_tier: str):
+        normalized = normalize_size_tier(size_tier)
+        if normalized == self._size_tier:
+            return
+        self._size_tier = normalized
+        spacing, margin_top, margin_bottom, margin_h, btn_w, btn_h = _SETUP_VIEW_METRICS[normalized]
+        self._content_box.set_spacing(spacing)
+        self._content_box.set_margin_top(margin_top)
+        self._content_box.set_margin_bottom(margin_bottom)
+        self._content_box.set_margin_start(margin_h)
+        self._content_box.set_margin_end(margin_h)
+        self.create_room_btn.set_size_request(btn_w, btn_h)
 
     def configure(self, room_name: str, initial_rules: dict[str, Any]):
         self.subtitle_label.set_label(

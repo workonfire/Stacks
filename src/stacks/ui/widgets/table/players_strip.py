@@ -6,7 +6,19 @@ gi.require_version('Adw', '1')
 
 from gi.repository import Adw, GLib, Gtk
 from stackslib.game import Player
+from ...size_tier import (
+    SIZE_TIER_COMPACT,
+    SIZE_TIER_MEDIUM,
+    SIZE_TIER_NORMAL,
+    normalize_size_tier,
+)
 from .player_card import PlayerCard
+
+_PLAYERS_STRIP_SPACING: dict[str, int] = {
+    SIZE_TIER_NORMAL: 12,
+    SIZE_TIER_MEDIUM: 9,
+    SIZE_TIER_COMPACT: 7,
+}
 
 
 class PlayersStrip(Gtk.ScrolledWindow):
@@ -20,6 +32,7 @@ class PlayersStrip(Gtk.ScrolledWindow):
         self._scroll_idle_id: Optional[int] = None
         self._last_scrolled_active_card: Optional[PlayerCard] = None
         self._recent_blocked_card: Optional[PlayerCard] = None
+        self._size_tier = SIZE_TIER_NORMAL
 
         self.players_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
         self.players_box.set_halign(Gtk.Align.CENTER)
@@ -36,6 +49,15 @@ class PlayersStrip(Gtk.ScrolledWindow):
         wheel.connect("scroll", self._on_wheel_scroll)
         self.add_controller(wheel)
 
+    def set_size_tier(self, size_tier: str):
+        normalized = normalize_size_tier(size_tier)
+        if normalized == self._size_tier:
+            return
+        self._size_tier = normalized
+        self.players_box.set_spacing(_PLAYERS_STRIP_SPACING[normalized])
+        for card_widget in self.player_cards.values():
+            card_widget.set_size_tier(normalized)
+
     def add_player(
         self,
         key: Any,
@@ -44,6 +66,7 @@ class PlayersStrip(Gtk.ScrolledWindow):
         initial_count: Optional[int] = None,
     ) -> PlayerCard:
         card_widget = PlayerCard(player, initial_count=initial_count)
+        card_widget.set_size_tier(self._size_tier)
         self.player_cards[key] = card_widget
         self.players_box.append(card_widget)
         return card_widget

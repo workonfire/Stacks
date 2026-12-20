@@ -18,6 +18,14 @@ from ..settings import (
     normalize_ai_difficulty,
 )
 from .multiplayer_coordinator import MultiplayerCoordinator
+from .size_tier import (
+    SIZE_TIER_COMPACT,
+    SIZE_TIER_MEDIUM,
+    SIZE_TIER_NORMAL,
+    WINDOW_TIER_CSS_CLASSES,
+    normalize_size_tier,
+    window_tier_css_class,
+)
 from .update_controller import UpdateController
 from .views.game_summary_view import GameSummaryView
 from .views.game_view import GameView
@@ -35,6 +43,14 @@ from .window_actions import NO_BACK_TAGS, WindowActionsController
 logging.basicConfig(level=logging.WARNING)
 
 _NO_BACK_TAGS = NO_BACK_TAGS
+DEFAULT_WINDOW_WIDTH = 900
+DEFAULT_WINDOW_HEIGHT = 700
+MIN_WINDOW_WIDTH = 560
+MIN_WINDOW_HEIGHT = 510
+MEDIUM_BREAKPOINT_MAX_WIDTH = 780
+MEDIUM_BREAKPOINT_MAX_HEIGHT = 690
+COMPACT_BREAKPOINT_MAX_WIDTH = 640
+COMPACT_BREAKPOINT_MAX_HEIGHT = 590
 _KNOWN_ACCENT_NICKS = frozenset({
     "blue",
     "teal",
@@ -65,8 +81,12 @@ def _make_nav_page(
 class MainWindow(Adw.ApplicationWindow):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.set_default_size(900, 700)
+        self.set_default_size(DEFAULT_WINDOW_WIDTH, DEFAULT_WINDOW_HEIGHT)
+        self.set_size_request(MIN_WINDOW_WIDTH, MIN_WINDOW_HEIGHT)
         self.set_title("Stacks")
+        self._window_size_tier = SIZE_TIER_NORMAL
+        self._medium_breakpoint: Optional[Adw.Breakpoint] = None
+        self._compact_breakpoint: Optional[Adw.Breakpoint] = None
         self.game: Optional[Game] = None
         self.human_player: Optional[Player] = None
         self.preferences = load_app_preferences()
@@ -94,6 +114,7 @@ class MainWindow(Adw.ApplicationWindow):
                 self._sync_reduced_motion_class,
             )
         self.setup_ui()
+        self._setup_responsive_breakpoints()
         self.apply_preferences(self.preferences)
         self.actions_controller = WindowActionsController(self)
         self.actions_controller.install()
@@ -142,6 +163,7 @@ class MainWindow(Adw.ApplicationWindow):
             chat_notification=self.chat_notification,
             is_page_in_stack=self._is_page_in_stack,
             show_error=self.show_error,
+            get_size_tier=lambda: self._window_size_tier,
         )
 
         self.toolbar_view = Adw.ToolbarView()
@@ -150,6 +172,53 @@ class MainWindow(Adw.ApplicationWindow):
         self.toolbar_view.add_top_bar(self.updater.banner)
         self.toolbar_view.set_content(content_overlay)
         self.set_content(self.toolbar_view)
+
+    def _setup_responsive_breakpoints(self):
+        if not hasattr(Adw, "Breakpoint") or not hasattr(self, "add_breakpoint"):
+            return
+        self._medium_breakpoint = Adw.Breakpoint.new(
+            Adw.BreakpointCondition.parse(
+                f"max-width: {MEDIUM_BREAKPOINT_MAX_WIDTH}px or max-height: {MEDIUM_BREAKPOINT_MAX_HEIGHT}px"
+            )
+        )
+        self._compact_breakpoint = Adw.Breakpoint.new(
+            Adw.BreakpointCondition.parse(
+                f"max-width: {COMPACT_BREAKPOINT_MAX_WIDTH}px or max-height: {COMPACT_BREAKPOINT_MAX_HEIGHT}px"
+            )
+        )
+        self.add_breakpoint(self._medium_breakpoint)
+        self.add_breakpoint(self._compact_breakpoint)
+        self.connect("notify::current-breakpoint", self._on_current_breakpoint_changed)
+
+    def _resolve_breakpoint_tier(self) -> str:
+        current = self.get_current_breakpoint()
+        if current is self._compact_breakpoint:
+            return SIZE_TIER_COMPACT
+        if current is self._medium_breakpoint:
+            return SIZE_TIER_MEDIUM
+        return SIZE_TIER_NORMAL
+
+    def _on_current_breakpoint_changed(self, _window, _param):
+        self._apply_window_size_tier(self._resolve_breakpoint_tier())
+
+    def _apply_window_size_tier(self, size_tier: str):
+        size_tier = normalize_size_tier(size_tier)
+        if size_tier == self._window_size_tier:
+            return
+        self._window_size_tier = size_tier
+        target_cls = window_tier_css_class(size_tier)
+        for cls in WINDOW_TIER_CSS_CLASSES:
+            if cls == target_cls:
+                self.add_css_class(cls)
+            else:
+                self.remove_css_class(cls)
+        self.main_view.set_size_tier(size_tier)
+        self.singleplayer_setup_view.set_size_tier(size_tier)
+        self.multiplayer_rules_setup_view.set_size_tier(size_tier)
+        self.game_view.set_size_tier(size_tier)
+        self.game_summary_view.set_size_tier(size_tier)
+        self.chat_popover.set_size_tier(size_tier)
+        self.multiplayer.set_size_tier(size_tier)
 
     def _build_pages(self):
         self.main_view = MainView()

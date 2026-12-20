@@ -8,7 +8,19 @@ from gi.repository import Adw, Gtk
 from stackslib.game import Card
 from ....game.stats import MoveRecord
 from ....i18n import _
+from ...size_tier import (
+    SIZE_TIER_COMPACT,
+    SIZE_TIER_MEDIUM,
+    SIZE_TIER_NORMAL,
+    normalize_size_tier,
+)
 from .view import MatchHistoryView
+
+_SIDEBAR_MIN_WIDTH_BY_TIER: dict[str, int] = {
+    SIZE_TIER_NORMAL: 330,
+    SIZE_TIER_MEDIUM: 315,
+    SIZE_TIER_COMPACT: 295,
+}
 
 
 class GameHistorySidebar(Gtk.Box):
@@ -20,8 +32,9 @@ class GameHistorySidebar(Gtk.Box):
         self._syncing_tabs = False
         self._last_moves_count = -1
         self._last_stack_count = -1
+        self._size_tier = SIZE_TIER_NORMAL
         self.add_css_class("history-sidebar")
-        self.set_size_request(330, -1)
+        self.set_size_request(_SIDEBAR_MIN_WIDTH_BY_TIER[SIZE_TIER_NORMAL], -1)
 
         header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         header.add_css_class("history-sidebar-header")
@@ -61,6 +74,13 @@ class GameHistorySidebar(Gtk.Box):
             self._on_view_stack_changed,
         )
         self.append(self.history_view)
+
+    def set_size_tier(self, size_tier: str):
+        normalized = normalize_size_tier(size_tier)
+        if normalized == self._size_tier:
+            return
+        self._size_tier = normalized
+        self.set_size_request(_SIDEBAR_MIN_WIDTH_BY_TIER[normalized], -1)
 
     def set_open(self, is_open: bool):
         self.history_view.set_active(is_open)

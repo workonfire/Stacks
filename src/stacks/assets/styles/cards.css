@@ -78,19 +78,23 @@
     animation: card-enter-disabled 0.22s ease-out;
 }
 
-.card-button.card-scale-down {
+.card-button.card-scale-down,
+.card-table.card-scale-down {
     animation: card-scale-down 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.card-button.card-scale-down-large {
+.card-button.card-scale-down-large,
+.card-table.card-scale-down-large {
     animation: card-scale-down-large 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.card-button.card-scale-up {
+.card-button.card-scale-up,
+.card-table.card-scale-up {
     animation: card-scale-up 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.card-button.card-scale-up-large {
+.card-button.card-scale-up-large,
+.card-table.card-scale-up-large {
     animation: card-scale-up-large 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -161,4 +165,38 @@
 
 .stack-badge-pop {
     animation: stack-badge-pop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.window-medium .table-main-pile .table-stack-stage {
+    padding: 3px 11px 6px 11px;
+}
+
+.window-compact .table-main-pile .table-stack-stage {
+    padding: 2px 9px 5px 9px;
+}
+
+.window-medium .card-stack-underlay-1 {
+    transform: translate(-7px, 2px) rotate(-6deg) scale(0.96);
+}
+
+.window-medium .card-stack-underlay-2 {
+    transform: translate(7px, 3px) rotate(6deg) scale(0.96);
+}
+
+.window-compact .card-stack-underlay-1 {
+    transform: translate(-6px, 2px) rotate(-6deg) scale(0.96);
+}
+
+.window-compact .card-stack-underlay-2 {
+    transform: translate(6px, 2px) rotate(6deg) scale(0.96);
+}
+
+.window-medium .stack-badge {
+    padding: 1.5px 7px;
+    font-size: 11px;
+}
+
+.window-compact .stack-badge {
+    padding: 1px 6px;
+    font-size: 10.5px;
 }

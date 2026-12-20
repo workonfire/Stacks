@@ -22,3 +22,27 @@
     font-size: 1.3em;
     font-weight: bold;
 }
+
+.window-medium .title-1 {
+    font-size: 2.15em;
+}
+
+.window-medium .title-2 {
+    font-size: 1.55em;
+}
+
+.window-medium .title-3 {
+    font-size: 1.2em;
+}
+
+.window-compact .title-1 {
+    font-size: 1.85em;
+}
+
+.window-compact .title-2 {
+    font-size: 1.35em;
+}
+
+.window-compact .title-3 {
+    font-size: 1.12em;
+}

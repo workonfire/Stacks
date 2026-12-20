@@ -8,6 +8,18 @@ from gi.repository import Adw, Gio, Gtk
 from ....game.difficulty import ai_difficulty_css_class, format_ai_difficulty
 from ....i18n import _
 from ....settings import AI_DIFFICULTY_OPTIONS, DEFAULT_AI_DIFFICULTY
+from ...size_tier import (
+    SIZE_TIER_COMPACT,
+    SIZE_TIER_MEDIUM,
+    SIZE_TIER_NORMAL,
+    normalize_size_tier,
+)
+
+_PLAYERS_PANEL_WIDTH_BY_TIER: dict[str, int] = {
+    SIZE_TIER_NORMAL: 270,
+    SIZE_TIER_MEDIUM: 235,
+    SIZE_TIER_COMPACT: 210,
+}
 
 
 class LobbyPlayersPanel(Gtk.Box):
@@ -21,7 +33,8 @@ class LobbyPlayersPanel(Gtk.Box):
         on_remove_computer: Callable[[str], None],
     ):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=10)
-        self.set_size_request(270, -1)
+        self._size_tier = SIZE_TIER_NORMAL
+        self.set_size_request(_PLAYERS_PANEL_WIDTH_BY_TIER[SIZE_TIER_NORMAL], -1)
         self._player_name = player_name
         self._on_remove_computer: Optional[Callable[[str], None]] = on_remove_computer
         self._remove_computer_buttons: list[Gtk.Button] = []
@@ -91,6 +104,13 @@ class LobbyPlayersPanel(Gtk.Box):
             lambda _b: on_add_default_computer(DEFAULT_AI_DIFFICULTY),
         )
         self.append(self.add_computer_btn)
+
+    def set_size_tier(self, size_tier: str):
+        normalized = normalize_size_tier(size_tier)
+        if normalized == self._size_tier:
+            return
+        self._size_tier = normalized
+        self.set_size_request(_PLAYERS_PANEL_WIDTH_BY_TIER[normalized], -1)
 
     def clear(self):
         for row in list(self.players_list):

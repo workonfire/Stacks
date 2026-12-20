@@ -49,6 +49,7 @@ py.install_sources(
     'ui/game_session_controller.py',
     'ui/main_window.py',
     'ui/multiplayer_coordinator.py',
+    'ui/size_tier.py',
     'ui/update_controller.py',
     'ui/window_actions.py',
   ],

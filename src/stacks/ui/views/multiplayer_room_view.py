@@ -6,14 +6,27 @@ import gi
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 
-from gi.repository import Gtk, Adw, Gio, GLib
+from gi.repository import Gtk, Adw, Gio, GLib, Pango
 from ...i18n import _, _n
 from ...multiplayer.client import MultiplayerClient, parse_server_uri
 from ...multiplayer.lobby import LobbyState
 from ...settings import AI_DIFFICULTY_OPTIONS
+from ..size_tier import (
+    SIZE_TIER_COMPACT,
+    SIZE_TIER_MEDIUM,
+    SIZE_TIER_NORMAL,
+    normalize_size_tier,
+)
 from ..widgets.chat import ChatPanel
 from ..widgets.dialogs import RoomRulesDialog, show_add_custom_computer_dialog
 from ..widgets.lobby import LobbyPlayersPanel
+
+# (view_spacing, view_margin, content_spacing, header_spacing, avatar_size)
+_LOBBY_VIEW_METRICS: dict[str, tuple[int, int, int, int, int]] = {
+    SIZE_TIER_NORMAL: (16, 16, 16, 14, 44),
+    SIZE_TIER_MEDIUM: (12, 12, 12, 11, 38),
+    SIZE_TIER_COMPACT: (10, 10, 10, 9, 34),
+}
 
 
 @dataclass
@@ -70,6 +83,7 @@ class MultiplayerRoomView(Gtk.Box):
         self._saved_computers: list[tuple[str, Optional[str]]] = []
         self._rules_btn_handler_id: Optional[int] = None
         self._start_btn_handler_id: Optional[int] = None
+        self._size_tier = SIZE_TIER_NORMAL
 
         self.client = MultiplayerClient(
             server_uri=self.server_uri,
@@ -111,21 +125,42 @@ class MultiplayerRoomView(Gtk.Box):
         return self.lobby.connected
 
     def _build_layout(self):
-        self.append(self._build_header_card())
+        self._header_card = self._build_header_card()
+        self.append(self._header_card)
 
-        content_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=16)
-        content_box.set_vexpand(True)
-        content_box.append(self._build_players_panel())
-        content_box.append(self._build_chat_card())
-        self.append(content_box)
+        self._content_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=16)
+        self._content_box.set_vexpand(True)
+        self._content_box.append(self._build_players_panel())
+        self._content_box.append(self._build_chat_card())
+        self.append(self._content_box)
 
         self.append(self._build_actions_bar())
+
+    def set_size_tier(self, size_tier: str):
+        normalized = normalize_size_tier(size_tier)
+        if normalized == self._size_tier:
+            return
+        self._size_tier = normalized
+        view_spacing, view_margin, content_spacing, header_spacing, avatar_size = _LOBBY_VIEW_METRICS[normalized]
+        self.set_spacing(view_spacing)
+        for setter in (
+            self.set_margin_top,
+            self.set_margin_bottom,
+            self.set_margin_start,
+            self.set_margin_end,
+        ):
+            setter(view_margin)
+        self._content_box.set_spacing(content_spacing)
+        self._header_card.set_spacing(header_spacing)
+        self._room_avatar.set_size(avatar_size)
+        self.players_panel.set_size_tier(normalized)
 
     def _build_header_card(self) -> Gtk.Box:
         header_card = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
         header_card.add_css_class("card")
         header_card.add_css_class("lobby-header-card")
-        header_card.append(Adw.Avatar.new(44, self.room_name, True))
+        self._room_avatar = Adw.Avatar.new(44, self.room_name, True)
+        header_card.append(self._room_avatar)
 
         room_info_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         room_info_box.set_hexpand(True)
@@ -137,11 +172,14 @@ class MultiplayerRoomView(Gtk.Box):
         title_label = Gtk.Label(label=f"#{self.room_name}")
         title_label.add_css_class("title-2")
         title_label.set_halign(Gtk.Align.START)
+        title_label.set_ellipsize(Pango.EllipsizeMode.END)
         room_title_row.append(title_label)
 
         user_pill = Gtk.Label(label=f"@{self.player_name}")
         user_pill.add_css_class("lobby-user-pill")
         user_pill.set_valign(Gtk.Align.CENTER)
+        user_pill.set_ellipsize(Pango.EllipsizeMode.END)
+        user_pill.set_max_width_chars(18)
         room_title_row.append(user_pill)
         room_info_box.append(room_title_row)
 
@@ -158,6 +196,7 @@ class MultiplayerRoomView(Gtk.Box):
         for cls in ("dim-label", "caption", "monospace"):
             server_label.add_css_class(cls)
         server_label.set_halign(Gtk.Align.START)
+        server_label.set_ellipsize(Pango.EllipsizeMode.END)
         server_row.append(server_label)
         room_info_box.append(server_row)
         header_card.append(room_info_box)
@@ -241,6 +280,7 @@ class MultiplayerRoomView(Gtk.Box):
         self.footer_hint_label.add_css_class("caption")
         self.footer_hint_label.set_halign(Gtk.Align.START)
         self.footer_hint_label.set_hexpand(True)
+        self.footer_hint_label.set_ellipsize(Pango.EllipsizeMode.END)
         actions_box.append(self.footer_hint_label)
 
         start_btn_content = Adw.ButtonContent()

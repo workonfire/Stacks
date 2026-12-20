@@ -11,6 +11,16 @@ from gi.repository import Adw, Gdk, GLib, Gtk
 from stackslib.enums import CardColor, CardType
 from stackslib.game import Card
 from ....game.cards import sort_hand_cards
+from ...size_tier import (
+    SCALE_ANIM_CLASSES,
+    SCALE_ANIM_DURATION_MS,
+    SIZE_TIER_COMPACT,
+    SIZE_TIER_MEDIUM,
+    SIZE_TIER_NORMAL,
+    normalize_size_tier,
+    scale_anim_class_for_transition,
+    tighter_size_tier,
+)
 from .button import CardButton
 from .canvas import (
     MEDIUM_CARD_WIDTH,
@@ -24,37 +34,22 @@ HAND_COMPACT_HORIZONTAL_PADDING = 24
 DEFAULT_MEDIUM_THRESHOLD = 8
 DEFAULT_COMPACT_THRESHOLD = 10
 MAX_HAND_HEIGHT = 236
-SCALE_ANIM_DURATION_MS = 280
 LAYOUT_SHIFT_DURATION_MS = 240
 
-_TIER_RANK = {
-    "normal": 0,
-    "medium": 1,
-    "compact": 2,
+_HAND_SPACING_BY_TIER: dict[str, tuple[int, int]] = {
+    SIZE_TIER_NORMAL: (HAND_CARD_SPACING, HAND_LINE_SPACING),
+    SIZE_TIER_MEDIUM: (7, 7),
+    SIZE_TIER_COMPACT: (6, 6),
 }
-_SCALE_ANIM_CLASSES = (
-    "card-scale-down",
-    "card-scale-down-large",
-    "card-scale-up",
-    "card-scale-up-large",
-)
+_HAND_MAX_HEIGHT_BY_WINDOW_TIER: dict[str, int] = {
+    SIZE_TIER_NORMAL: MAX_HAND_HEIGHT,
+    SIZE_TIER_MEDIUM: 196,
+    SIZE_TIER_COMPACT: 156,
+}
 _HAND_BOX_TIER_CLASSES = (
     "hand-box-medium",
     "hand-box-compact",
 )
-
-
-def _scale_anim_class_for_transition(prev_tier: str, new_tier: str) -> Optional[str]:
-    delta = _TIER_RANK[new_tier] - _TIER_RANK[prev_tier]
-    if delta == 1:
-        return "card-scale-down"
-    if delta >= 2:
-        return "card-scale-down-large"
-    if delta == -1:
-        return "card-scale-up"
-    if delta <= -2:
-        return "card-scale-up-large"
-    return None
 
 
 class HandView(Gtk.ScrolledWindow):
@@ -83,7 +78,8 @@ class HandView(Gtk.ScrolledWindow):
         self._layout_hook_clock: Optional[Gdk.FrameClock] = None
         self._layout_hook_handler_id: Optional[int] = None
         self._allocated_width = 0
-        self._size_tier = "normal"
+        self._window_size_tier = SIZE_TIER_NORMAL
+        self._size_tier = SIZE_TIER_NORMAL
         self._reduce_animations = False
         self.animate_drawn = False
         self.scroll_to_end = False
@@ -140,41 +136,70 @@ class HandView(Gtk.ScrolledWindow):
             if self._buttons:
                 self._schedule_size_sync()
 
-    def _choose_size_tier(self, card_count: int) -> str:
+    def set_window_size_tier(self, size_tier: str):
+        normalized = normalize_size_tier(size_tier)
+        if normalized == self._window_size_tier:
+            return
+        self._window_size_tier = normalized
+        self.set_max_content_height(_HAND_MAX_HEIGHT_BY_WINDOW_TIER[normalized])
+        target_tier = self._choose_size_tier(len(self._buttons))
+        if target_tier != self._size_tier:
+            self._apply_size_tier(target_tier, animate=self.animate_drawn and bool(self._buttons))
+
+    def _choose_card_count_tier(self, card_count: int) -> str:
         if card_count <= 1:
-            return "normal"
+            return SIZE_TIER_NORMAL
         if self._allocated_width <= 0:
             if card_count >= DEFAULT_COMPACT_THRESHOLD:
-                return "compact"
+                return SIZE_TIER_COMPACT
             if card_count >= DEFAULT_MEDIUM_THRESHOLD:
-                return "medium"
-            return "normal"
+                return SIZE_TIER_MEDIUM
+            return SIZE_TIER_NORMAL
 
+        normal_spacing = _HAND_SPACING_BY_TIER[SIZE_TIER_NORMAL][0]
         available_normal = max(
             NORMAL_CARD_OUTER_WIDTH,
             self._allocated_width - HAND_HORIZONTAL_PADDING,
         )
         max_normal_per_row = max(
             1,
-            (available_normal + HAND_CARD_SPACING) // (NORMAL_CARD_OUTER_WIDTH + HAND_CARD_SPACING),
+            (available_normal + normal_spacing) // (NORMAL_CARD_OUTER_WIDTH + normal_spacing),
         )
         if card_count <= max_normal_per_row:
-            return "normal"
+            return SIZE_TIER_NORMAL
 
+        medium_spacing = _HAND_SPACING_BY_TIER[SIZE_TIER_MEDIUM][0]
         available_medium = max(
             MEDIUM_CARD_WIDTH,
             self._allocated_width - HAND_COMPACT_HORIZONTAL_PADDING,
         )
         max_medium_per_row = max(
             1,
-            (available_medium + HAND_CARD_SPACING) // (MEDIUM_CARD_WIDTH + HAND_CARD_SPACING),
+            (available_medium + medium_spacing) // (MEDIUM_CARD_WIDTH + medium_spacing),
         )
         if card_count <= max_medium_per_row:
-            return "medium"
-        return "compact"
+            return SIZE_TIER_MEDIUM
+        return SIZE_TIER_COMPACT
+
+    def _choose_size_tier(self, card_count: int) -> str:
+        return tighter_size_tier(
+            self._choose_card_count_tier(card_count),
+            self._window_size_tier,
+        )
 
     def _apply_hand_box_tier_class(self, size_tier: str):
-        target_cls = f"hand-box-{size_tier}" if size_tier != "normal" else None
+        col_spacing, row_spacing = _HAND_SPACING_BY_TIER.get(
+            size_tier,
+            _HAND_SPACING_BY_TIER[SIZE_TIER_NORMAL],
+        )
+        if self._uses_wrap_box:
+            self.hand_box.set_child_spacing(col_spacing)  # type: ignore[attr-defined]
+            self.hand_box.set_line_spacing(row_spacing)  # type: ignore[attr-defined]
+        else:
+            self.hand_box.set_column_spacing(col_spacing)  # type: ignore[attr-defined]
+            self.hand_box.set_row_spacing(row_spacing)  # type: ignore[attr-defined]
+
+        target_cls = f"hand-box-{size_tier}" if size_tier != SIZE_TIER_NORMAL else None
         for cls in _HAND_BOX_TIER_CLASSES:
             if cls == target_cls:
                 self.hand_box.add_css_class(cls)
@@ -183,7 +208,7 @@ class HandView(Gtk.ScrolledWindow):
 
     @staticmethod
     def _clear_button_scale_classes(btn: CardButton):
-        for cls in _SCALE_ANIM_CLASSES:
+        for cls in SCALE_ANIM_CLASSES:
             btn.remove_css_class(cls)
 
     def _cancel_scale_anim_timer(self):
@@ -211,7 +236,7 @@ class HandView(Gtk.ScrolledWindow):
         self._apply_hand_box_tier_class(size_tier)
 
         anim_cls = (
-            _scale_anim_class_for_transition(prev_tier, size_tier)
+            scale_anim_class_for_transition(prev_tier, size_tier)
             if animate and not self._reduce_animations
             else None
         )
@@ -523,8 +548,8 @@ class HandView(Gtk.ScrolledWindow):
         self._cancel_scale_anim_timer()
         self._clear_buttons()
         self._last_colorblind_mode = None
-        self._size_tier = "normal"
-        self._apply_hand_box_tier_class("normal")
+        self._size_tier = self._window_size_tier
+        self._apply_hand_box_tier_class(self._size_tier)
         cards = initial_cards or []
         self._prev_len = len(cards)
         self._prev_counts = Counter((c.card_type, c.color) for c in cards)
@@ -650,7 +675,7 @@ class HandView(Gtk.ScrolledWindow):
             self._apply_hand_box_tier_class(target_tier)
 
         scale_anim_cls = (
-            _scale_anim_class_for_transition(prev_tier, target_tier)
+            scale_anim_class_for_transition(prev_tier, target_tier)
             if (
                 not reduce_animations
                 and self.animate_drawn

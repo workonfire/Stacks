@@ -6,6 +6,19 @@ gi.require_version('Adw', '1')
 
 from gi.repository import Adw, GLib, Gtk, Pango
 from ....i18n import _, _n
+from ...size_tier import (
+    SIZE_TIER_COMPACT,
+    SIZE_TIER_MEDIUM,
+    SIZE_TIER_NORMAL,
+    normalize_size_tier,
+)
+
+# (margin_top, buttons_spacing, pill_spacing, avatar_size, max_width_chars)
+_ACTION_BAR_METRICS: dict[str, tuple[int, int, int, int, int]] = {
+    SIZE_TIER_NORMAL: (4, 12, 8, 20, 36),
+    SIZE_TIER_MEDIUM: (2, 10, 7, 18, 30),
+    SIZE_TIER_COMPACT: (2, 8, 6, 16, 24),
+}
 
 
 class GameActionBar(Gtk.Box):
@@ -20,8 +33,10 @@ class GameActionBar(Gtk.Box):
         super().__init__(orientation=Gtk.Orientation.HORIZONTAL, spacing=0)
         self.set_halign(Gtk.Align.CENTER)
         self.set_margin_top(4)
+        self.add_css_class("game-action-bar")
         self._on_draw = on_draw
         self._on_pass = on_pass
+        self._size_tier = SIZE_TIER_NORMAL
         self.draw_btn: Optional[Gtk.Button] = None
         self.pass_btn: Optional[Gtk.Button] = None
 
@@ -105,6 +120,18 @@ class GameActionBar(Gtk.Box):
 
         self._stack.add_named(self._buttons_box, "actions")
         self.append(self._stack)
+
+    def set_size_tier(self, size_tier: str):
+        normalized = normalize_size_tier(size_tier)
+        if normalized == self._size_tier:
+            return
+        self._size_tier = normalized
+        margin_top, buttons_spacing, pill_spacing, avatar_size, max_chars = _ACTION_BAR_METRICS[normalized]
+        self.set_margin_top(margin_top)
+        self._buttons_box.set_spacing(buttons_spacing)
+        self._status_pill.set_spacing(pill_spacing)
+        self._status_avatar.set_size(avatar_size)
+        self._status_label.set_max_width_chars(max_chars)
 
     def _handle_draw_clicked(self, _btn: Gtk.Button):
         if self.draw_btn is not None:

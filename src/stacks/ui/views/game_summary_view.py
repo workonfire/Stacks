@@ -8,8 +8,21 @@ from gi.repository import Gtk, Adw, GLib
 from ...game.difficulty import ai_difficulty_css_class, format_ai_difficulty
 from ...game.stats import GameStats, PlayerStanding
 from ...i18n import _, _n
+from ..size_tier import (
+    SIZE_TIER_COMPACT,
+    SIZE_TIER_MEDIUM,
+    SIZE_TIER_NORMAL,
+    normalize_size_tier,
+)
 from ..widgets.cards import create_mini_card
 from ..widgets.history import show_match_history_dialog
+
+# (content_spacing, content_mv, content_mh, actions_mt, actions_mb, actions_mh, hero_icon_px)
+_SUMMARY_VIEW_METRICS: dict[str, tuple[int, int, int, int, int, int, int]] = {
+    SIZE_TIER_NORMAL: (20, 24, 16, 12, 14, 16, 36),
+    SIZE_TIER_MEDIUM: (15, 16, 14, 10, 12, 14, 30),
+    SIZE_TIER_COMPACT: (12, 12, 12, 8, 10, 12, 26),
+}
 
 
 def format_duration(seconds: float) -> str:
@@ -54,6 +67,8 @@ class GameSummaryView(Gtk.Box):
         self._stats: Optional[GameStats] = None
         self._scroll_top_idle_id: Optional[int] = None
         self._page_transitioning = False
+        self._size_tier = SIZE_TIER_NORMAL
+        self._hero_icon: Optional[Gtk.Image] = None
 
         self.content_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=20)
         self.content_box.set_margin_top(24)
@@ -95,6 +110,26 @@ class GameSummaryView(Gtk.Box):
         self.play_again_btn: Optional[Gtk.Button] = None
         self.back_to_menu_btn: Optional[Gtk.Button] = None
         self.back_to_lobby_btn: Optional[Gtk.Button] = None
+
+    def set_size_tier(self, size_tier: str):
+        normalized = normalize_size_tier(size_tier)
+        if normalized == self._size_tier:
+            return
+        self._size_tier = normalized
+        content_spacing, content_mv, content_mh, actions_mt, actions_mb, actions_mh, hero_icon_px = (
+            _SUMMARY_VIEW_METRICS[normalized]
+        )
+        self.content_box.set_spacing(content_spacing)
+        self.content_box.set_margin_top(content_mv)
+        self.content_box.set_margin_bottom(content_mv)
+        self.content_box.set_margin_start(content_mh)
+        self.content_box.set_margin_end(content_mh)
+        self._actions_box.set_margin_top(actions_mt)
+        self._actions_box.set_margin_bottom(actions_mb)
+        self._actions_box.set_margin_start(actions_mh)
+        self._actions_box.set_margin_end(actions_mh)
+        if self._hero_icon is not None:
+            self._hero_icon.set_pixel_size(hero_icon_px)
 
     def _set_scroll_to_focus(self, enabled: bool):
         if self._viewport is not None:
@@ -160,6 +195,7 @@ class GameSummaryView(Gtk.Box):
         ):
             return
         self._stats = None
+        self._hero_icon = None
         self.play_again_btn = None
         self.back_to_menu_btn = None
         self.back_to_lobby_btn = None
@@ -194,7 +230,8 @@ class GameSummaryView(Gtk.Box):
         hero_icon = Gtk.Image.new_from_icon_name(
             "starred-symbolic" if stats.human_won else "face-sad-symbolic"
         )
-        hero_icon.set_pixel_size(36)
+        hero_icon.set_pixel_size(_SUMMARY_VIEW_METRICS[self._size_tier][6])
+        self._hero_icon = hero_icon
         hero_icon.set_halign(Gtk.Align.CENTER)
         hero_icon.set_valign(Gtk.Align.CENTER)
         hero_icon.set_hexpand(True)

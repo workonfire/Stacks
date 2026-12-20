@@ -4,8 +4,21 @@ import gi
 
 gi.require_version('Gtk', '4.0')
 
-from gi.repository import GLib, Gtk
+from gi.repository import GLib, Gtk, Pango
 from ....i18n import _
+from ...size_tier import (
+    SIZE_TIER_COMPACT,
+    SIZE_TIER_MEDIUM,
+    SIZE_TIER_NORMAL,
+    normalize_size_tier,
+)
+
+# (spacing, icon_px)
+_EVENT_BANNER_METRICS: dict[str, tuple[int, int]] = {
+    SIZE_TIER_NORMAL: (8, 16),
+    SIZE_TIER_MEDIUM: (7, 15),
+    SIZE_TIER_COMPACT: (6, 14),
+}
 
 
 class EventBanner(Gtk.Box):
@@ -22,6 +35,7 @@ class EventBanner(Gtk.Box):
         super().__init__(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         self._pulse_timer_id: Optional[int] = None
         self._on_activate = on_activate
+        self._size_tier = SIZE_TIER_NORMAL
 
         self.set_halign(Gtk.Align.CENTER)
         self.add_css_class("event-banner")
@@ -41,7 +55,17 @@ class EventBanner(Gtk.Box):
 
         self.event_label = Gtk.Label(label="")
         self.event_label.add_css_class("heading")
+        self.event_label.set_ellipsize(Pango.EllipsizeMode.END)
         self.append(self.event_label)
+
+    def set_size_tier(self, size_tier: str):
+        normalized = normalize_size_tier(size_tier)
+        if normalized == self._size_tier:
+            return
+        self._size_tier = normalized
+        spacing, icon_px = _EVENT_BANNER_METRICS[normalized]
+        self.set_spacing(spacing)
+        self.event_icon.set_pixel_size(icon_px)
 
     def _on_clicked(self, _gesture, _n_press, _x, _y):
         if self._on_activate is not None:

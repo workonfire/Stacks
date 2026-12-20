@@ -17,6 +17,12 @@ from ...settings import COMPUTER_SPEED_DELAYS_MS, AppPreferences
 from ..ai_turn_controller import AITurnController
 from ..deal_controller import DealAnimationController, TableSnapshot
 from ..game_session_controller import GameSessionController
+from ..size_tier import (
+    SIZE_TIER_COMPACT,
+    SIZE_TIER_MEDIUM,
+    SIZE_TIER_NORMAL,
+    normalize_size_tier,
+)
 from ..widgets.cards import CardButton, CardFlightAnimator, HandView
 from ..widgets.dialogs import show_color_picker_dialog, show_error_dialog
 from ..widgets.history import GameHistorySidebar
@@ -36,6 +42,12 @@ _SKIP_PAUSE_MS: dict[str, tuple[int, int]] = {
     "normal": (850, 600),
     "fast": (500, 380),
     "instant": (0, 0),
+}
+# (content_spacing, content_margin, min_sidebar_width, max_sidebar_width)
+_GAME_VIEW_METRICS: dict[str, tuple[int, int, int, int]] = {
+    SIZE_TIER_NORMAL: (10, 12, 330, 390),
+    SIZE_TIER_MEDIUM: (7, 8, 315, 370),
+    SIZE_TIER_COMPACT: (5, 6, 295, 345),
 }
 
 
@@ -64,6 +76,7 @@ class GameView(Gtk.Box):
         self._skip_pause_overrides: dict[PlayerCard, int] = {}
         self._skip_pause_targets: dict[PlayerCard, int] = {}
         self._skip_pause_callback: Optional[Callable[[], None]] = None
+        self._size_tier = SIZE_TIER_NORMAL
 
         self.stats = GameStatsTracker()
         self.sp_session = SingleplayerSession(self.stats)
@@ -86,6 +99,7 @@ class GameView(Gtk.Box):
             get_reduce_animations=self.animations_reduced,
             get_stack_cover_anchor=lambda: self.table_card_view.table_card_overlay,
             create_stack_cover=self.table_card_view.create_cover_widget,
+            get_table_size_tier=lambda: self.table_card_view.size_tier,
         )
 
     def _build_shell(self):
@@ -181,6 +195,7 @@ class GameView(Gtk.Box):
 
         hand_label = Gtk.Label()
         hand_label.set_markup(_("<b>Your cards:</b>"))
+        hand_label.add_css_class("table-section-label")
         self.content_box.append(hand_label)
 
         self.hand_view = HandView(on_card_clicked=self.session_controller.on_card_clicked)
@@ -193,6 +208,35 @@ class GameView(Gtk.Box):
         self.content_box.append(self.action_bar)
 
     # --- Properties & state helpers ---
+
+    def set_size_tier(self, size_tier: str):
+        normalized = normalize_size_tier(size_tier)
+        if normalized == self._size_tier:
+            return
+        self._size_tier = normalized
+        spacing, margin, min_sidebar_w, max_sidebar_w = _GAME_VIEW_METRICS[normalized]
+        self.content_box.set_spacing(spacing)
+        for setter in (
+            self.content_box.set_margin_top,
+            self.content_box.set_margin_bottom,
+            self.content_box.set_margin_start,
+            self.content_box.set_margin_end,
+        ):
+            setter(margin)
+        self.split_view.set_min_sidebar_width(min_sidebar_w)
+        self.split_view.set_max_sidebar_width(max_sidebar_w)
+        self.history_sidebar.set_size_tier(normalized)
+        self.status_bar.set_size_tier(normalized)
+        self.event_banner.set_size_tier(normalized)
+        self.table_card_view.set_size_tier(
+            normalized,
+            animate=self.get_mapped() and not self.deal_controller.is_dealing,
+            reduce_animations=self.animations_reduced(),
+        )
+        self.table_halo.set_size_tier(normalized)
+        self.players_strip.set_size_tier(normalized)
+        self.hand_view.set_window_size_tier(normalized)
+        self.action_bar.set_size_tier(normalized)
 
     @property
     def is_multiplayer_active(self) -> bool:

@@ -10,12 +10,14 @@ gi.require_version('Graphene', '1.0')
 
 from gi.repository import Gtk, Adw, GLib, Gsk, Graphene
 from stackslib.game import Card
+from ...size_tier import SIZE_TIER_NORMAL, normalize_size_tier
 from .button import CardButton
 from .canvas import (
     NORMAL_CARD_OUTER_HEIGHT,
     NORMAL_CARD_OUTER_WIDTH,
     create_flying_card,
 )
+from .specs import CARD_SIZE_SPECS
 
 
 @dataclass(slots=True)
@@ -37,6 +39,7 @@ class CardFlightAnimator:
         get_reduce_animations: Callable[[], bool] = lambda: False,
         get_stack_cover_anchor: Optional[Callable[[], Optional[Gtk.Widget]]] = None,
         create_stack_cover: Optional[Callable[[], Optional[Gtk.Widget]]] = None,
+        get_table_size_tier: Callable[[], str] = lambda: SIZE_TIER_NORMAL,
     ):
         self.overlay = overlay
         self._get_target_widget = get_target_widget
@@ -44,6 +47,7 @@ class CardFlightAnimator:
         self._get_reduce_animations = get_reduce_animations
         self._get_stack_cover_anchor = get_stack_cover_anchor
         self._create_stack_cover = create_stack_cover
+        self._get_table_size_tier = get_table_size_tier
 
         self.flight_layer = Gtk.Fixed()
         self.flight_layer.set_can_target(False)
@@ -78,31 +82,38 @@ class CardFlightAnimator:
     def has_active_flights(self) -> bool:
         return self.is_animating or bool(self._active_flights) or bool(self._flight_widgets)
 
+    def _resolve_table_card_metrics(self) -> tuple[str, float, float]:
+        tier = normalize_size_tier(self._get_table_size_tier())
+        spec = CARD_SIZE_SPECS.get(tier, CARD_SIZE_SPECS[SIZE_TIER_NORMAL])
+        return tier, float(spec.width), float(spec.height)
+
     def _get_widget_center_box(
         self,
         widget: Gtk.Widget,
         *,
         clamp_to_overlay: bool = False,
+        card_width: float = float(NORMAL_CARD_OUTER_WIDTH),
+        card_height: float = float(NORMAL_CARD_OUTER_HEIGHT),
     ) -> Optional[tuple[float, float]]:
         if not widget.get_mapped() or not self.overlay.get_mapped():
             return None
         ok, bounds = widget.compute_bounds(self.overlay)
         if not ok or bounds.get_width() <= 0 or bounds.get_height() <= 0:
             return None
-        x = bounds.get_x() + (bounds.get_width() - NORMAL_CARD_OUTER_WIDTH) / 2.0
-        y = bounds.get_y() + (bounds.get_height() - NORMAL_CARD_OUTER_HEIGHT) / 2.0
+        x = bounds.get_x() + (bounds.get_width() - card_width) / 2.0
+        y = bounds.get_y() + (bounds.get_height() - card_height) / 2.0
         if clamp_to_overlay:
             overlay_w = float(self.overlay.get_width())
             overlay_h = float(self.overlay.get_height())
-            if overlay_w > NORMAL_CARD_OUTER_WIDTH:
+            if overlay_w > card_width:
                 x = max(
-                    -NORMAL_CARD_OUTER_WIDTH * 0.35,
-                    min(x, overlay_w - NORMAL_CARD_OUTER_WIDTH * 0.65),
+                    -card_width * 0.35,
+                    min(x, overlay_w - card_width * 0.65),
                 )
-            if overlay_h > NORMAL_CARD_OUTER_HEIGHT:
+            if overlay_h > card_height:
                 y = max(
-                    -NORMAL_CARD_OUTER_HEIGHT * 0.35,
-                    min(y, overlay_h - NORMAL_CARD_OUTER_HEIGHT * 0.65),
+                    -card_height * 0.35,
+                    min(y, overlay_h - card_height * 0.65),
                 )
         return x, y
 
@@ -110,7 +121,6 @@ class CardFlightAnimator:
     _HALF_H = NORMAL_CARD_OUTER_HEIGHT / 2.0
     _CENTER_PT = Graphene.Point()
     _NEG_HALF_PT = Graphene.Point()
-    _NEG_HALF_PT.init(-_HALF_W, -_HALF_H)
 
     @classmethod
     def build_transform(
@@ -119,8 +129,11 @@ class CardFlightAnimator:
         y: float,
         scale: float,
         angle_deg: float,
+        half_w: float = _HALF_W,
+        half_h: float = _HALF_H,
     ) -> Gsk.Transform:
-        cls._CENTER_PT.init(x + cls._HALF_W, y + cls._HALF_H)
+        cls._CENTER_PT.init(x + half_w, y + half_h)
+        cls._NEG_HALF_PT.init(-half_w, -half_h)
         transform = Gsk.Transform().translate(cls._CENTER_PT)
         if abs(angle_deg) > 0.01:
             transform = transform.rotate(angle_deg)
@@ -285,9 +298,15 @@ class CardFlightAnimator:
             on_complete()
             return
 
+        table_tier, card_w, card_h = self._resolve_table_card_metrics()
+        half_w = card_w / 2.0
+        half_h = card_h / 2.0
+
         target_pos = self._get_widget_center_box(
             self._get_target_widget(),
             clamp_to_overlay=False,
+            card_width=card_w,
+            card_height=card_h,
         )
         if target_pos is None or not specs:
             on_complete()
@@ -295,7 +314,12 @@ class CardFlightAnimator:
 
         launches: list[tuple[Card, float, float, Optional[CardButton]]] = []
         for card, src_widget, hand_btn in specs:
-            src_pos = self._get_widget_center_box(src_widget, clamp_to_overlay=True)
+            src_pos = self._get_widget_center_box(
+                src_widget,
+                clamp_to_overlay=True,
+                card_width=card_w,
+                card_height=card_h,
+            )
             if src_pos is not None:
                 launches.append((card, src_pos[0], src_pos[1], hand_btn))
         if not launches:
@@ -327,6 +351,7 @@ class CardFlightAnimator:
             flying_card = create_flying_card(
                 card,
                 colorblind_mode=self._get_colorblind_mode(),
+                size_tier=table_tier,
             )
             self.flight_layer.put(flying_card, 0.0, 0.0)
             self._flight_widgets.append(flying_card)
@@ -348,8 +373,8 @@ class CardFlightAnimator:
             rest_angle = 0.0 if idx == total_cards - 1 else (-5.0 if idx % 2 == 0 else 5.0)
             if from_opponent:
                 start_scale = 0.62
-            elif hand_btn is not None and hand_btn.size_tier != "normal":
-                start_scale = (hand_btn.outer_width / NORMAL_CARD_OUTER_WIDTH) * 1.02
+            elif hand_btn is not None:
+                start_scale = (hand_btn.outer_width / card_w) * 1.02
             else:
                 start_scale = 1.02
             mid_boost = 0.06 if from_opponent else 0.07
@@ -362,7 +387,7 @@ class CardFlightAnimator:
                 cur_angle = peak_angle * arc + rest_angle * p
                 self.flight_layer.set_child_transform(
                     flying_card,
-                    self.build_transform(cur_x, cur_y, cur_scale, cur_angle),
+                    self.build_transform(cur_x, cur_y, cur_scale, cur_angle, half_w, half_h),
                 )
                 if from_opponent:
                     flying_card.set_opacity(min(1.0, 0.35 + p * 3.2))
@@ -459,9 +484,15 @@ class CardFlightAnimator:
             on_complete()
             return
 
+        table_tier, card_w, card_h = self._resolve_table_card_metrics()
+        half_w = card_w / 2.0
+        half_h = card_h / 2.0
+
         origin_pos = self._get_widget_center_box(
             self._get_target_widget(),
             clamp_to_overlay=False,
+            card_width=card_w,
+            card_height=card_h,
         )
         if origin_pos is None:
             for step in steps:
@@ -473,7 +504,12 @@ class CardFlightAnimator:
         start_x, start_y = origin_pos
         launches: list[tuple[DealFlightStep, float, float]] = []
         for step in steps:
-            dest_pos = self._get_widget_center_box(step.target_widget, clamp_to_overlay=True)
+            dest_pos = self._get_widget_center_box(
+                step.target_widget,
+                clamp_to_overlay=True,
+                card_width=card_w,
+                card_height=card_h,
+            )
             if dest_pos is not None:
                 launches.append((step, dest_pos[0], dest_pos[1]))
             elif step.on_landed is not None:
@@ -512,15 +548,23 @@ class CardFlightAnimator:
             live_origin = self._get_widget_center_box(
                 self._get_target_widget(),
                 clamp_to_overlay=False,
+                card_width=card_w,
+                card_height=card_h,
             )
             sx, sy = live_origin if live_origin is not None else (start_x, start_y)
-            live_dest = self._get_widget_center_box(step.target_widget, clamp_to_overlay=True)
+            live_dest = self._get_widget_center_box(
+                step.target_widget,
+                clamp_to_overlay=True,
+                card_width=card_w,
+                card_height=card_h,
+            )
             ex, ey = live_dest if live_dest is not None else (fallback_x, fallback_y)
 
             flying_card = create_flying_card(
                 None,
                 colorblind_mode=self._get_colorblind_mode(),
                 face_down=True,
+                size_tier=table_tier,
             )
             self.flight_layer.put(flying_card, 0.0, 0.0)
             self._flight_widgets.append(flying_card)
@@ -530,7 +574,7 @@ class CardFlightAnimator:
             dist = math.hypot(dx, dy)
             if step.is_human:
                 end_scale = (
-                    (step.hand_button.outer_width / NORMAL_CARD_OUTER_WIDTH)
+                    (step.hand_button.outer_width / card_w)
                     if step.hand_button is not None
                     else 1.0
                 )
@@ -587,7 +631,7 @@ class CardFlightAnimator:
                     cur_angle = peek_angle * arc + rest_angle * p
                     self.flight_layer.set_child_transform(
                         flying_card,
-                        self.build_transform(cur_x, cur_y, cur_scale, cur_angle),
+                        self.build_transform(cur_x, cur_y, cur_scale, cur_angle, half_w, half_h),
                     )
                     if p < 0.24:
                         base_opacity = 0.84 + 0.16 * (p / 0.24)
@@ -623,7 +667,7 @@ class CardFlightAnimator:
                     cur_angle = peak_angle * arc + rest_angle * p
                     self.flight_layer.set_child_transform(
                         flying_card,
-                        self.build_transform(cur_x, cur_y, cur_scale, cur_angle),
+                        self.build_transform(cur_x, cur_y, cur_scale, cur_angle, half_w, half_h),
                     )
                     if not step.is_human:
                         if p < 0.08:

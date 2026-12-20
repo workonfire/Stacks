@@ -7,6 +7,19 @@ gi.require_version('Graphene', '1.0')
 
 from gi.repository import GLib, Graphene, Gsk, Gtk
 from stackslib.game import Card
+from ...size_tier import (
+    SIZE_TIER_COMPACT,
+    SIZE_TIER_MEDIUM,
+    SIZE_TIER_NORMAL,
+    normalize_size_tier,
+)
+
+
+_HALO_DIMENSIONS_BY_TIER: dict[str, tuple[int, int]] = {
+    SIZE_TIER_NORMAL: (560, 440),
+    SIZE_TIER_MEDIUM: (460, 360),
+    SIZE_TIER_COMPACT: (380, 300),
+}
 
 
 class TableHaloBackdrop(Gtk.Widget):
@@ -27,6 +40,9 @@ class TableHaloBackdrop(Gtk.Widget):
         self._reposition_idle_id: Optional[int] = None
         self._unresolved_retries = 0
         self._alloc_point = Graphene.Point()
+        self._size_tier = SIZE_TIER_NORMAL
+        self._halo_width = self.HALO_WIDTH
+        self._halo_height = self.HALO_HEIGHT
 
         self.set_can_target(False)
         self.set_focusable(False)
@@ -35,7 +51,7 @@ class TableHaloBackdrop(Gtk.Widget):
         self.set_overflow(Gtk.Overflow.HIDDEN)
 
         self._stage: Optional[Gtk.Overlay] = Gtk.Overlay()
-        self._stage.set_size_request(self.HALO_WIDTH, self.HALO_HEIGHT)
+        self._stage.set_size_request(self._halo_width, self._halo_height)
         self._stage.set_can_target(False)
         self._stage.set_focusable(False)
         self._stage.add_css_class("table-halo-stage")
@@ -60,6 +76,18 @@ class TableHaloBackdrop(Gtk.Widget):
         self.connect("map", self._on_mapped)
         self.connect("unmap", self._on_unmapped)
 
+    def set_size_tier(self, size_tier: str):
+        normalized = normalize_size_tier(size_tier)
+        if normalized == self._size_tier:
+            return
+        self._size_tier = normalized
+        self._halo_width, self._halo_height = _HALO_DIMENSIONS_BY_TIER[normalized]
+        self._last_pos = None
+        if self._stage is not None:
+            self._stage.set_size_request(self._halo_width, self._halo_height)
+            if self._stage.get_visible():
+                self.queue_allocate()
+
     def do_measure(self, _orientation: Gtk.Orientation, _for_size: int):
         return (0, 0, -1, -1)
 
@@ -75,8 +103,8 @@ class TableHaloBackdrop(Gtk.Widget):
                 cy = bounds.get_y() + bounds.get_height() / 2.0
                 anchor_resolved = True
 
-        x = int(round(cx - self.HALO_WIDTH / 2.0))
-        y = int(round(cy - self.HALO_HEIGHT / 2.0))
+        x = int(round(cx - self._halo_width / 2.0))
+        y = int(round(cy - self._halo_height / 2.0))
         return (x, y), anchor_resolved
 
     def do_size_allocate(self, width: int, height: int, baseline: int):
@@ -88,8 +116,8 @@ class TableHaloBackdrop(Gtk.Widget):
 
         self._alloc_point.init(float(pos[0]), float(pos[1]))
         self._stage.allocate(
-            self.HALO_WIDTH,
-            self.HALO_HEIGHT,
+            self._halo_width,
+            self._halo_height,
             baseline,
             Gsk.Transform().translate(self._alloc_point),
         )
