@@ -23,14 +23,14 @@ def _paint_wildcard_bg(
 ) -> None:
     snapshot.append_color(hex_rgba("#20242c"), bounds)
     if colorblind_mode:
-        c1, c2, c3, c4 = (
+        red, blue, green, yellow = (
             hex_rgba("#cc5200"),
             hex_rgba("#0072b2"),
             hex_rgba("#008763"),
             hex_rgba("#e69f00"),
         )
     else:
-        c1, c2, c3, c4 = (
+        red, blue, green, yellow = (
             hex_rgba("#e74c3c"),
             hex_rgba("#3498db"),
             hex_rgba("#2ecc71"),
@@ -38,20 +38,20 @@ def _paint_wildcard_bg(
         )
     divider = rgba(255, 255, 255, 0.42)
     conic_stops = [
-        stop(0.0, c1),
-        stop(89.2 / 360.0, c1),
+        stop(0.0, red),
+        stop(89.2 / 360.0, red),
         stop(89.2 / 360.0, divider),
         stop(90.8 / 360.0, divider),
-        stop(90.8 / 360.0, c2),
-        stop(179.2 / 360.0, c2),
+        stop(90.8 / 360.0, blue),
+        stop(179.2 / 360.0, blue),
         stop(179.2 / 360.0, divider),
         stop(180.8 / 360.0, divider),
-        stop(180.8 / 360.0, c3),
-        stop(269.2 / 360.0, c3),
+        stop(180.8 / 360.0, green),
+        stop(269.2 / 360.0, green),
         stop(269.2 / 360.0, divider),
         stop(270.8 / 360.0, divider),
-        stop(270.8 / 360.0, c4),
-        stop(359.2 / 360.0, c4),
+        stop(270.8 / 360.0, yellow),
+        stop(359.2 / 360.0, yellow),
         stop(359.2 / 360.0, divider),
         stop(1.0, divider),
     ]
@@ -89,15 +89,15 @@ def _paint_gray_bg(
 ) -> None:
     snapshot.append_color(hex_rgba("#20242c"), bounds)
     if colorblind_mode:
-        c1 = rgba(204, 82, 0, 0.92)
-        c2 = rgba(0, 114, 178, 0.92)
-        c3 = rgba(0, 135, 99, 0.92)
-        c4 = rgba(230, 159, 0, 0.92)
+        red = rgba(204, 82, 0, 0.92)
+        blue = rgba(0, 114, 178, 0.92)
+        green = rgba(0, 135, 99, 0.92)
+        yellow = rgba(230, 159, 0, 0.92)
     else:
-        c1 = rgba(231, 76, 60, 0.90)
-        c2 = rgba(52, 152, 219, 0.90)
-        c3 = rgba(46, 204, 113, 0.90)
-        c4 = rgba(243, 156, 18, 0.90)
+        red = rgba(231, 76, 60, 0.90)
+        blue = rgba(52, 152, 219, 0.90)
+        green = rgba(46, 204, 113, 0.90)
+        yellow = rgba(243, 156, 18, 0.90)
     append_linear(
         snapshot,
         bounds,
@@ -117,14 +117,14 @@ def _paint_gray_bg(
         [
             stop(0.0, TRANSPARENT),
             stop(0.26, TRANSPARENT),
-            stop(0.26, c1),
-            stop(0.38, c1),
-            stop(0.38, c2),
-            stop(0.50, c2),
-            stop(0.50, c3),
-            stop(0.62, c3),
-            stop(0.62, c4),
-            stop(0.74, c4),
+            stop(0.26, red),
+            stop(0.38, red),
+            stop(0.38, blue),
+            stop(0.50, blue),
+            stop(0.50, green),
+            stop(0.62, green),
+            stop(0.62, yellow),
+            stop(0.74, yellow),
             stop(0.74, TRANSPARENT),
             stop(1.0, TRANSPARENT),
         ],
@@ -141,8 +141,8 @@ def _paint_gray_bg(
 def _paint_diagonal_band(
     snapshot: Gtk.Snapshot,
     bounds: Graphene.Rect,
-    r_edge,
-    r_fill,
+    band_edge,
+    band_fill,
 ) -> None:
     append_linear(
         snapshot,
@@ -151,12 +151,12 @@ def _paint_diagonal_band(
         [
             stop(0.0, TRANSPARENT),
             stop(0.31, TRANSPARENT),
-            stop(0.31, r_edge),
-            stop(0.325, r_edge),
-            stop(0.325, r_fill),
-            stop(0.675, r_fill),
-            stop(0.675, r_edge),
-            stop(0.69, r_edge),
+            stop(0.31, band_edge),
+            stop(0.325, band_edge),
+            stop(0.325, band_fill),
+            stop(0.675, band_fill),
+            stop(0.675, band_edge),
+            stop(0.69, band_edge),
             stop(0.69, TRANSPARENT),
             stop(1.0, TRANSPARENT),
         ],
@@ -189,7 +189,7 @@ def _paint_colorblind_bg(
         )
         return
 
-    cb_specs = {
+    colorblind_palettes = {
         "card-blue": (
             hex_rgba("#0072b2"),
             hex_rgba("#1b8bd4"),
@@ -215,19 +215,19 @@ def _paint_colorblind_bg(
             rgba(255, 255, 255, 0.08),
         ),
     }
-    base_c, grad_start, grad_end, glow_c, pat_angle, pat_c = cb_specs.get(
-        color_cls, cb_specs["card-blue"]
+    base_color, gradient_start, gradient_end, glow_color, stripe_angle, stripe_color = (
+        colorblind_palettes.get(color_cls, colorblind_palettes["card-blue"])
     )
-    snapshot.append_color(base_c, bounds)
-    append_linear(snapshot, bounds, 155.0, [stop(0.0, grad_start), stop(1.0, grad_end)])
-    append_repeating_stripe(snapshot, bounds, pat_angle, 2.0, 10.0, pat_c)
+    snapshot.append_color(base_color, bounds)
+    append_linear(snapshot, bounds, 155.0, [stop(0.0, gradient_start), stop(1.0, gradient_end)])
+    append_repeating_stripe(snapshot, bounds, stripe_angle, 2.0, 10.0, stripe_color)
     _paint_diagonal_band(snapshot, bounds, rgba(255, 255, 255, 0.30), rgba(255, 255, 255, 0.14))
     append_radial_circle(
         snapshot,
         bounds,
         0.5,
         0.47,
-        [stop(0.0, glow_c), stop(0.60, rgba(255, 255, 255, 0.0))],
+        [stop(0.0, glow_color), stop(0.60, rgba(255, 255, 255, 0.0))],
     )
 
 
@@ -247,7 +247,7 @@ def paint_card_background(
         _paint_colorblind_bg(snapshot, bounds, color_cls)
         return
 
-    std_specs = {
+    standard_palettes = {
         "card-blue": (
             hex_rgba("#2176d2"),
             hex_rgba("#3b9eff"),
@@ -285,22 +285,22 @@ def paint_card_background(
             rgba(255, 255, 255, 0.22),
         ),
     }
-    base_c, grad_start, grad_end, glow_c, r_edge, r_fill, top_sheen = std_specs.get(
-        color_cls, std_specs["card-blue"]
+    base_color, gradient_start, gradient_end, glow_color, band_edge, band_fill, top_sheen = (
+        standard_palettes.get(color_cls, standard_palettes["card-blue"])
     )
-    snapshot.append_color(base_c, bounds)
-    append_linear(snapshot, bounds, 155.0, [stop(0.0, grad_start), stop(1.0, grad_end)])
+    snapshot.append_color(base_color, bounds)
+    append_linear(snapshot, bounds, 155.0, [stop(0.0, gradient_start), stop(1.0, gradient_end)])
     append_linear(
         snapshot,
         bounds,
         180.0,
         [stop(0.0, top_sheen), stop(0.45, rgba(255, 255, 255, 0.0))],
     )
-    _paint_diagonal_band(snapshot, bounds, r_edge, r_fill)
+    _paint_diagonal_band(snapshot, bounds, band_edge, band_fill)
     append_radial_circle(
         snapshot,
         bounds,
         0.5,
         0.5,
-        [stop(0.0, glow_c), stop(0.62, rgba(255, 255, 255, 0.0))],
+        [stop(0.0, glow_color), stop(0.62, rgba(255, 255, 255, 0.0))],
     )

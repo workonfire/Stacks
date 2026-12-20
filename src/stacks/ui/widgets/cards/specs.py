@@ -44,24 +44,24 @@ def rgba(r: int, g: int, b: int, a: float = 1.0) -> Gdk.RGBA:
 
 
 def hex_rgba(hex_str: str, a: float = 1.0) -> Gdk.RGBA:
-    s = hex_str.lstrip("#")
-    return rgba(int(s[0:2], 16), int(s[2:4], 16), int(s[4:6], 16), a)
+    cleaned = hex_str.lstrip("#")
+    return rgba(int(cleaned[0:2], 16), int(cleaned[2:4], 16), int(cleaned[4:6], 16), a)
 
 
 def stop(offset: float, color: Gdk.RGBA) -> Gsk.ColorStop:
-    cs = Gsk.ColorStop()
-    cs.offset = offset
-    cs.color = color
-    return cs
+    color_stop = Gsk.ColorStop()
+    color_stop.offset = offset
+    color_stop.color = color
+    return color_stop
 
 
 def gsk_shadow(dx: float, dy: float, radius: float, color: Gdk.RGBA) -> Gsk.Shadow:
-    sh = Gsk.Shadow()
-    sh.dx = dx
-    sh.dy = dy
-    sh.radius = radius
-    sh.color = color
-    return sh
+    shadow = Gsk.Shadow()
+    shadow.dx = dx
+    shadow.dy = dy
+    shadow.radius = radius
+    shadow.color = color
+    return shadow
 
 
 @dataclass(frozen=True, slots=True)
@@ -355,9 +355,9 @@ def point(x: float, y: float) -> Graphene.Point:
 
 
 def rounded_rect(bounds: Graphene.Rect, radius: float) -> Gsk.RoundedRect:
-    rr = Gsk.RoundedRect()
-    rr.init_from_rect(bounds, radius)
-    return rr
+    rounded = Gsk.RoundedRect()
+    rounded.init_from_rect(bounds, radius)
+    return rounded
 
 
 def linear_points(bounds: Graphene.Rect, angle_deg: float) -> tuple[Graphene.Point, Graphene.Point]:

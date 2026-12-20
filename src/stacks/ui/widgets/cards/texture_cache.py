@@ -303,43 +303,43 @@ class CardTextureCache:
         snapshot.scale(scale, scale)
 
         card_rect = rect(pad_l, pad_t, float(spec.width), float(spec.height))
-        outer_rr = rounded_rect(card_rect, spec.border_radius)
+        outer_rounded_rect = rounded_rect(card_rect, spec.border_radius)
 
-        outset_list = shadows.light_outset if is_light else shadows.dark_outset
-        for sh in outset_list:
+        outset_shadows = shadows.light_outset if is_light else shadows.dark_outset
+        for shadow in outset_shadows:
             snapshot.append_outset_shadow(
-                outer_rr,
-                sh.color,
-                sh.dx,
-                sh.dy,
-                sh.spread,
-                sh.blur,
+                outer_rounded_rect,
+                shadow.color,
+                shadow.dx,
+                shadow.dy,
+                shadow.spread,
+                shadow.blur,
             )
 
-        snapshot.push_rounded_clip(outer_rr)
+        snapshot.push_rounded_clip(outer_rounded_rect)
         if face_down:
             paint_card_back(snapshot, card_rect, colorblind_mode)
         else:
             paint_card_background(snapshot, card_rect, color_cls, colorblind_mode)
 
-        bw = spec.border_width
+        border_width = spec.border_width
         inner_border_rect = rect(
-            pad_l + bw,
-            pad_t + bw,
-            max(1.0, float(spec.width) - 2.0 * bw),
-            max(1.0, float(spec.height) - 2.0 * bw),
+            pad_l + border_width,
+            pad_t + border_width,
+            max(1.0, float(spec.width) - 2.0 * border_width),
+            max(1.0, float(spec.height) - 2.0 * border_width),
         )
-        inner_radius = max(0.0, spec.border_radius - bw)
-        inner_rr = rounded_rect(inner_border_rect, inner_radius)
-        inset_list = shadows.light_inset if is_light else shadows.dark_inset
-        for sh in inset_list:
+        inner_radius = max(0.0, spec.border_radius - border_width)
+        inner_rounded_rect = rounded_rect(inner_border_rect, inner_radius)
+        inset_shadows = shadows.light_inset if is_light else shadows.dark_inset
+        for shadow in inset_shadows:
             snapshot.append_inset_shadow(
-                inner_rr,
-                sh.color,
-                sh.dx,
-                sh.dy,
-                sh.spread,
-                sh.blur,
+                inner_rounded_rect,
+                shadow.color,
+                shadow.dx,
+                shadow.dy,
+                shadow.spread,
+                shadow.blur,
             )
         snapshot.pop()
 
@@ -350,9 +350,9 @@ class CardTextureCache:
         else:
             border_color = DARK_BORDER
         snapshot.append_border(
-            outer_rr,
-            [bw, bw, bw, bw],
-            [border_color, border_color, border_color, border_color],
+            outer_rounded_rect,
+            [border_width] * 4,
+            [border_color] * 4,
         )
 
         if show_face and not face_down and card is not None and pango_ctx is not None:

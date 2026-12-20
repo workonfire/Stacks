@@ -100,6 +100,43 @@ meson install -C build --destdir=./dist
 </details>
 
 <details>
+<summary><strong>Linux (AppImage)</strong></summary>
+
+The AppImage is built using [`quick-sharun`](https://github.com/pkgforge-dev/Anylinux-AppImages) inside an Arch Linux environment so it bundles Python, GTK 4, Libadwaita, and `glibc` cleanly across Linux distributions (with host GPU driver forwarding via `cross-libc-dlopen`).
+
+- **Recommended (clean Arch Linux container via Podman or Docker — matches GitHub Actions):**
+
+  ```bash
+  mkdir -p dist
+  podman run --rm \
+    --cap-add=SYS_PTRACE \
+    --security-opt seccomp=unconfined \
+    -v "$PWD:/workspace" \
+    -w /workspace \
+    -e OUTPATH=/workspace/dist \
+    -e HOST_UID="$(id -u)" \
+    -e HOST_GID="$(id -g)" \
+    docker.io/library/archlinux:latest \
+    /bin/sh -eu -c 'sh packaging/appimage/get-dependencies.sh && sh packaging/appimage/make-appimage.sh'
+  ```
+
+- **Directly on an Arch Linux host** (requires `patchelf` and Stacks already installed to `/usr`):
+
+  ```bash
+  sh packaging/appimage/make-appimage.sh
+  ```
+
+Outputs are placed in `dist/`:
+
+- `Stacks-<version>-x86_64.AppImage` — portable AppImage executable
+- `Stacks-<version>-x86_64.AppImage.zsync` — zsync delta update metadata
+- `Stacks-<version>-x86_64.AppImage.sha256` — SHA-256 checksum
+
+To test a pre-release AppImage from CI without pushing a tag, run the **Release AppImage** workflow manually via **Actions -> Release AppImage -> Run workflow** (`workflow_dispatch`) and download the uploaded artifact.
+
+</details>
+
+<details>
 <summary><strong>Windows (without installer — standalone build)</strong></summary>
 
 Run the following commands inside an **MSYS2 UCRT64** shell:

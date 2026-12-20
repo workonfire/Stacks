@@ -40,11 +40,11 @@ _ADW_AVATAR_PALETTE: tuple[tuple[Gdk.RGBA, Gdk.RGBA, Gdk.RGBA], ...] = (
 
 def _g_str_hash(text: str) -> int:
     """Match GLib's g_str_hash() so avatar colors align with Adw.Avatar."""
-    h = 5381
-    for b in text.encode("utf-8"):
-        sb = b - 256 if b >= 128 else b
-        h = ((h << 5) + h + sb) & 0xFFFFFFFF
-    return h
+    hash_value = 5381
+    for byte in text.encode("utf-8"):
+        signed_byte = byte - 256 if byte >= 128 else byte
+        hash_value = ((hash_value << 5) + hash_value + signed_byte) & 0xFFFFFFFF
+    return hash_value
 
 
 def _extract_initials(text: str) -> str:
@@ -134,9 +134,9 @@ class AvatarTextureCache:
         snapshot.scale(scale, scale)
 
         bounds = rect(0.0, 0.0, float(size), float(size))
-        circle_rr = rounded_rect(bounds, float(size) * 0.5)
+        circle_rounded_rect = rounded_rect(bounds, float(size) * 0.5)
 
-        snapshot.push_rounded_clip(circle_rr)
+        snapshot.push_rounded_clip(circle_rounded_rect)
         append_linear(
             snapshot,
             bounds,
