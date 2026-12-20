@@ -71,7 +71,7 @@ class TableStatusBar(Gtk.Box):
         self.append(self.pending_draw_pill)
 
         self.pending_skip_pill, self.pending_skip_label, self._pending_skip_icon = self._build_pill(
-            "cross-symbolic", "pending-skip-pill"
+            "forbidden-symbolic", "pending-skip-pill"
         )
         self.append(self.pending_skip_pill)
 

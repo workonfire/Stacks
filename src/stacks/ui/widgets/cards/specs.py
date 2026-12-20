@@ -15,7 +15,7 @@ from ....game.cards import CARD_LABELS
 
 CARD_ICON_NAMES = {
     CardType.CARD_REVERSE: "arrows-bidirectional-symbolic",
-    CardType.CARD_SKIP: "cross-symbolic",
+    CardType.CARD_SKIP: "forbidden-symbolic",
     CardType.CARD_WILDCARD: "starred-symbolic",
 }
 

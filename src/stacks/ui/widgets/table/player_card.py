@@ -24,7 +24,7 @@ _PLAYER_CARD_METRICS: dict[str, tuple[int, int, int, int]] = {
 
 class PlayerCard(Gtk.Box):
     EFFECT_STYLES = {
-        "blocked": ("player-blocked", "cross-symbolic", "status-blocked"),
+        "blocked": ("player-blocked", "forbidden-symbolic", "status-blocked"),
         "penalty": ("player-penalty", "list-add-symbolic", "status-penalty"),
         "reversed": ("player-reversed", "arrows-bidirectional-symbolic", "status-reversed"),
         "stacked": ("player-stacked", "edit-copy-symbolic", "status-stacked"),
@@ -102,7 +102,7 @@ class PlayerCard(Gtk.Box):
         self.skipped_pill.add_css_class("player-skipped-pill")
         self.skipped_pill.set_visible(False)
 
-        self._skipped_icon = Gtk.Image.new_from_icon_name("cross-symbolic")
+        self._skipped_icon = Gtk.Image.new_from_icon_name("forbidden-symbolic")
         self._skipped_icon.set_pixel_size(12)
         self.skipped_pill.append(self._skipped_icon)
 

@@ -60,7 +60,7 @@ def parse_multiplayer_info(
         banner = format_skip_accepted_message(
             actor, count, skip_multiple_turns=True, is_you=_is_you(actor)
         )
-        return MultiplayerInfoFeedback("skip", banner, "cross-symbolic", "skip", actor, count=count)
+        return MultiplayerInfoFeedback("skip", banner, "forbidden-symbolic", "skip", actor, count=count)
 
     if (skipped_players_match := _SKIPPED_PLAYERS_RE.match(stripped)) is not None:
         count = int(skipped_players_match.group(1))
@@ -68,12 +68,12 @@ def parse_multiplayer_info(
         banner = format_skip_accepted_message(
             actor, count, skip_multiple_players=True, is_you=_is_you(actor)
         )
-        return MultiplayerInfoFeedback("skip", banner, "cross-symbolic", "skip", actor, count=count)
+        return MultiplayerInfoFeedback("skip", banner, "forbidden-symbolic", "skip", actor, count=count)
 
     if lower.endswith(" was skipped"):
         actor = stripped[: -len(" was skipped")].strip()
         banner = format_skip_accepted_message(actor, 1, is_you=_is_you(actor)) if actor else message
-        return MultiplayerInfoFeedback("skip", banner, "cross-symbolic", "skip", actor, count=1)
+        return MultiplayerInfoFeedback("skip", banner, "forbidden-symbolic", "skip", actor, count=1)
 
     if stripped == "Game ended because fewer than two players remain":
         return MultiplayerInfoFeedback(

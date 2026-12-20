@@ -274,7 +274,7 @@ def _build_skip_feedback(ctx: _PlayContext) -> PlayFeedback:
                 _("{actor} played Skip — {pending} queued!"),
                 **fmt,
             )
-        return PlayFeedback(msg, "cross-symbolic", "skip", effects)
+        return PlayFeedback(msg, "forbidden-symbolic", "skip", effects)
 
     if ctx.skip_card_queuing:
         if ctx.total_played > 1:
@@ -312,7 +312,7 @@ def _build_skip_feedback(ctx: _PlayContext) -> PlayFeedback:
                ctx.total_played),
             **fmt,
         )
-        return PlayFeedback(msg, "cross-symbolic", "skip", effects)
+        return PlayFeedback(msg, "forbidden-symbolic", "skip", effects)
 
     if ctx.total_played > 1 and ctx.skip_multiple_players:
         effects.append((ctx.actor_key, "stacked", 1000))
@@ -329,7 +329,7 @@ def _build_skip_feedback(ctx: _PlayContext) -> PlayFeedback:
                ctx.total_played),
             **fmt,
         )
-        return PlayFeedback(msg, "cross-symbolic", "skip", effects)
+        return PlayFeedback(msg, "forbidden-symbolic", "skip", effects)
 
     if ctx.target_key:
         effects.append((ctx.target_key, "blocked", 1000))
@@ -347,7 +347,7 @@ def _build_skip_feedback(ctx: _PlayContext) -> PlayFeedback:
             _("{actor} played Skip — {target} blocked!"),
         )
     msg = _fmt_actor_target(ctx.actor_is_you, ctx.target_is_you, *templates, **fmt)
-    return PlayFeedback(msg, "cross-symbolic", "skip", effects)
+    return PlayFeedback(msg, "forbidden-symbolic", "skip", effects)
 
 
 def _build_reverse_feedback(ctx: _PlayContext) -> PlayFeedback:

@@ -415,7 +415,7 @@ class SingleplayerSession:
                     skip_multiple_players=skip_multiple_players,
                     is_you=is_you,
                 ),
-                icon_name="cross-symbolic",
+                icon_name="forbidden-symbolic",
                 style="skip",
             )
             was_skip_accept = True
