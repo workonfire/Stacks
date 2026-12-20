@@ -393,6 +393,10 @@ msgid "You must play a draw card or draw {count} card."
 msgid_plural "You must play a draw card or draw {count} cards."
 msgstr[0] "ドローカードを出すか、{count}枚引く必要があります。"
 
+msgid "You must draw {count} card."
+msgid_plural "You must draw {count} cards."
+msgstr[0] "{count}枚引く必要があります。"
+
 msgid "<b>Cards on table:</b> {count}"
 msgstr "<b>場のカード:</b> {count}"
 
@@ -401,6 +405,9 @@ msgstr "累積ドロー: +{count}"
 
 msgid "Queued draw: +{count} ({card})"
 msgstr "累積ドロー: +{count} ({card})"
+
+msgid "Draw penalty: +{count}"
+msgstr "ドローペナルティ: +{count}"
 
 msgid "<b>Last card:</b>"
 msgstr "<b>場のカード:</b>"

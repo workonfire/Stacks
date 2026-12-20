@@ -180,12 +180,18 @@ class ChatNotificationCard(Gtk.Revealer):
             badge = Gtk.Box()
             badge.set_halign(Gtk.Align.CENTER)
             badge.set_valign(Gtk.Align.CENTER)
+            badge.set_hexpand(False)
+            badge.set_vexpand(False)
             badge.add_css_class("chat-preview-icon-badge")
             if is_error:
                 badge.add_css_class("chat-preview-icon-error")
             icon_name = "dialog-error-symbolic" if is_error else "dialog-information-symbolic"
             icon = Gtk.Image.new_from_icon_name(icon_name)
             icon.set_pixel_size(16)
+            icon.set_halign(Gtk.Align.CENTER)
+            icon.set_valign(Gtk.Align.CENTER)
+            icon.set_hexpand(True)
+            icon.set_vexpand(True)
             badge.append(icon)
             self.prefix_slot.append(badge)
 

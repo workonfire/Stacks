@@ -241,6 +241,13 @@ class SingleplayerSession:
             effective_target, target_added = self._find_draw_target(
                 actor, target_player, prev_counts
             )
+            if (
+                effective_target is None
+                and self.game is not None
+                and self.game.pending_draw > 0
+                and self.game.turn != actor
+            ):
+                effective_target = self.game.turn
         else:
             effective_target = target_player
             target_added = max(0, len(target_player.hand) - prev_counts.get(target_player, 0))
@@ -289,6 +296,7 @@ class SingleplayerSession:
             player_count=len(self.game.players) if self.game is not None else 2,
             pending_draw=self.game.pending_draw if self.game is not None else 0,
             pending_skips=pending_skips,
+            draw_card_queuing=bool(self.rules.get("draw_card_queuing", False)),
             skip_card_queuing=skip_card_queuing,
             skip_multiple_turns=skip_multiple_turns,
             skip_multiple_players=skip_multiple_players,

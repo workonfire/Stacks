@@ -127,7 +127,11 @@ class MultiplayerGameState:
 
     def is_card_playable(self, card: Card) -> bool:
         if self.pending_draw > 0:
-            return card.card_type == self.pending_draw_card_type
+            return (
+                bool(self.rules.get("draw_card_queuing", False))
+                and self.pending_draw_card_type is not None
+                and card.card_type == self.pending_draw_card_type
+            )
         if self.pending_skips > 0:
             return card.card_type == CardType.CARD_SKIP
         return self.top_card is not None and card.playable(self.top_card)
@@ -394,6 +398,13 @@ class MultiplayerGameState:
                         target_name = candidate
                         target_added = added
                         break
+                if (
+                    not target_name
+                    and self.pending_draw > 0
+                    and self.turn_name
+                    and self.turn_name != actor_name
+                ):
+                    target_name = self.turn_name
             else:
                 target_name = prev_players_order[(idx + prev_direction) % total_players]
                 target_added = max(
@@ -445,6 +456,7 @@ class MultiplayerGameState:
             player_count=len(self.players_order),
             pending_draw=self.pending_draw,
             pending_skips=self.pending_skips,
+            draw_card_queuing=bool(self.rules.get("draw_card_queuing", False)),
             skip_card_queuing=skip_card_queuing,
             skip_multiple_turns=skip_multiple_turns,
             skip_multiple_players=skip_multiple_players,

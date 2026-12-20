@@ -20,6 +20,9 @@ _DREW_INFO_RE = re.compile(r"\bdrew\s+(?:a\s+card|\d+\s+cards)\b", re.IGNORECASE
 _MUST_DRAW_ERROR_RE = re.compile(
     r"^You must play a draw card or draw (\d+) cards?\.$"
 )
+_MUST_DRAW_ONLY_ERROR_RE = re.compile(
+    r"^You must draw (\d+) cards?\.$"
+)
 _INVALID_DIFFICULTY_ERROR_RE = re.compile(r"^Invalid AI difficulty: .+$")
 
 
@@ -187,6 +190,14 @@ def translate_server_error(text: str) -> str:
         return _n(
             "You must play a draw card or draw {count} card.",
             "You must play a draw card or draw {count} cards.",
+            count,
+        ).format(count=count)
+    must_draw_only_match = _MUST_DRAW_ONLY_ERROR_RE.match(stripped)
+    if must_draw_only_match is not None:
+        count = int(must_draw_only_match.group(1))
+        return _n(
+            "You must draw {count} card.",
+            "You must draw {count} cards.",
             count,
         ).format(count=count)
     if _INVALID_DIFFICULTY_ERROR_RE.match(stripped) is not None:

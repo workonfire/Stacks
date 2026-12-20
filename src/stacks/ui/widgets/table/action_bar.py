@@ -257,6 +257,7 @@ class GameActionBar(Gtk.Box):
 
         draw_until_playable = bool(rules.get("draw_until_playable", True))
         allow_pass = bool(rules.get("allow_pass", True))
+        draw_card_queuing = bool(rules.get("draw_card_queuing", False))
         skip_multiple_turns = bool(rules.get("skip_multiple_turns", False))
 
         actions_key = (
@@ -264,6 +265,7 @@ class GameActionBar(Gtk.Box):
             pending_skips,
             draw_until_playable,
             allow_pass,
+            draw_card_queuing,
             skip_multiple_turns,
             has_drawn,
             has_playable,
@@ -281,6 +283,7 @@ class GameActionBar(Gtk.Box):
                 pending_draw=pending_draw,
                 pending_skips=pending_skips,
                 allow_pass=allow_pass,
+                draw_card_queuing=draw_card_queuing,
                 skip_multiple_turns=skip_multiple_turns,
             )
 
@@ -334,6 +337,7 @@ class GameActionBar(Gtk.Box):
         pending_draw: int,
         pending_skips: int,
         allow_pass: bool,
+        draw_card_queuing: bool,
         skip_multiple_turns: bool,
     ):
         self._pass_btn.remove_css_class("destructive-action")
@@ -355,13 +359,22 @@ class GameActionBar(Gtk.Box):
             self._pass_btn.set_label(_("Pass"))
             if pending_draw > 0:
                 self._pass_btn.set_sensitive(False)
-                self._pass_btn.set_tooltip_text(
-                    _n(
-                        "You must play a draw card or draw {count} card.",
-                        "You must play a draw card or draw {count} cards.",
-                        pending_draw,
-                    ).format(count=pending_draw)
-                )
+                if draw_card_queuing:
+                    self._pass_btn.set_tooltip_text(
+                        _n(
+                            "You must play a draw card or draw {count} card.",
+                            "You must play a draw card or draw {count} cards.",
+                            pending_draw,
+                        ).format(count=pending_draw)
+                    )
+                else:
+                    self._pass_btn.set_tooltip_text(
+                        _n(
+                            "You must draw {count} card.",
+                            "You must draw {count} cards.",
+                            pending_draw,
+                        ).format(count=pending_draw)
+                    )
             else:
                 self._pass_btn.set_sensitive(True)
                 self._pass_btn.set_tooltip_text(None)

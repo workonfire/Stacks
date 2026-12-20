@@ -397,6 +397,12 @@ msgstr[0] "Нужно сыграть карту добора или взять {
 msgstr[1] "Нужно сыграть карту добора или взять {count} карты."
 msgstr[2] "Нужно сыграть карту добора или взять {count} карт."
 
+msgid "You must draw {count} card."
+msgid_plural "You must draw {count} cards."
+msgstr[0] "Нужно взять {count} карту."
+msgstr[1] "Нужно взять {count} карты."
+msgstr[2] "Нужно взять {count} карт."
+
 msgid "<b>Cards on table:</b> {count}"
 msgstr "<b>Карт на столе:</b> {count}"
 
@@ -405,6 +411,9 @@ msgstr "Очередь добора: +{count}"
 
 msgid "Queued draw: +{count} ({card})"
 msgstr "Очередь добора: +{count} ({card})"
+
+msgid "Draw penalty: +{count}"
+msgstr "Штраф добора: +{count}"
 
 msgid "<b>Last card:</b>"
 msgstr "<b>Последняя карта:</b>"

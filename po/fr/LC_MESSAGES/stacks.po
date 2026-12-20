@@ -395,6 +395,11 @@ msgid_plural "You must play a draw card or draw {count} cards."
 msgstr[0] "Vous devez jouer une carte de pioche ou piocher {count} carte."
 msgstr[1] "Vous devez jouer une carte de pioche ou piocher {count} cartes."
 
+msgid "You must draw {count} card."
+msgid_plural "You must draw {count} cards."
+msgstr[0] "Vous devez piocher {count} carte."
+msgstr[1] "Vous devez piocher {count} cartes."
+
 msgid "<b>Cards on table:</b> {count}"
 msgstr "<b>Cartes sur la table :</b> {count}"
 
@@ -403,6 +408,9 @@ msgstr "Pioche en attente : +{count}"
 
 msgid "Queued draw: +{count} ({card})"
 msgstr "Pioche en attente : +{count} ({card})"
+
+msgid "Draw penalty: +{count}"
+msgstr "Pénalité de pioche : +{count}"
 
 msgid "<b>Last card:</b>"
 msgstr "<b>Dernière carte :</b>"

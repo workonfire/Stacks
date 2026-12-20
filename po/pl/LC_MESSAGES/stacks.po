@@ -397,6 +397,12 @@ msgstr[0] "Musisz zagrać kartę dobierania albo dobrać {count} kartę."
 msgstr[1] "Musisz zagrać kartę dobierania albo dobrać {count} karty."
 msgstr[2] "Musisz zagrać kartę dobierania albo dobrać {count} kart."
 
+msgid "You must draw {count} card."
+msgid_plural "You must draw {count} cards."
+msgstr[0] "Musisz dobrać {count} kartę."
+msgstr[1] "Musisz dobrać {count} karty."
+msgstr[2] "Musisz dobrać {count} kart."
+
 msgid "<b>Cards on table:</b> {count}"
 msgstr "<b>Karty na stole:</b> {count}"
 
@@ -405,6 +411,9 @@ msgstr "Kolejka dobierania: +{count}"
 
 msgid "Queued draw: +{count} ({card})"
 msgstr "Kolejka dobierania: +{count} ({card})"
+
+msgid "Draw penalty: +{count}"
+msgstr "Kara dobierania: +{count}"
 
 msgid "<b>Last card:</b>"
 msgstr "<b>Ostatnia karta:</b>"

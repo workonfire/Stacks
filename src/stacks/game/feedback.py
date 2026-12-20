@@ -28,6 +28,7 @@ class _PlayContext:
     prompt_color_when_missing: bool
     pending_draw: int
     pending_skips: int
+    draw_card_queuing: bool
     skip_card_queuing: bool
     skip_multiple_turns: bool
     skip_multiple_players: bool
@@ -119,7 +120,7 @@ def _draw_effects(ctx: _PlayContext, *, is_queued: bool) -> list[tuple[Any, str,
 
 
 def _build_plus4_feedback(ctx: _PlayContext) -> PlayFeedback:
-    is_queued = ctx.pending_draw > 0 and ctx.target_added == 0
+    is_queued = ctx.draw_card_queuing and ctx.pending_draw > 0 and ctx.target_added == 0
     is_cancelled = ctx.pending_draw == 0 and ctx.target_added == 0
     color_text = format_color(ctx.chosen_color) if ctx.chosen_color is not None else None
     fmt = dict(
@@ -128,7 +129,7 @@ def _build_plus4_feedback(ctx: _PlayContext) -> PlayFeedback:
         stacks=ctx.total_played,
         color=color_text,
         pending=ctx.pending_draw,
-        count=ctx.target_added or (4 * ctx.total_played),
+        count=ctx.target_added or ctx.pending_draw or (4 * ctx.total_played),
     )
 
     if is_cancelled:
@@ -199,14 +200,14 @@ def _build_plus4_feedback(ctx: _PlayContext) -> PlayFeedback:
 
 
 def _build_plus2_feedback(ctx: _PlayContext) -> PlayFeedback:
-    is_queued = ctx.pending_draw > 0 and ctx.target_added == 0
+    is_queued = ctx.draw_card_queuing and ctx.pending_draw > 0 and ctx.target_added == 0
     is_cancelled = ctx.pending_draw == 0 and ctx.target_added == 0
     fmt = dict(
         actor=ctx.actor_name,
         target=ctx.target_name,
         stacks=ctx.total_played,
         pending=ctx.pending_draw,
-        count=ctx.target_added or (2 * ctx.total_played),
+        count=ctx.target_added or ctx.pending_draw or (2 * ctx.total_played),
     )
 
     if is_cancelled:
@@ -467,6 +468,7 @@ def build_play_feedback(
     prompt_color_when_missing: bool = False,
     pending_draw: int = 0,
     pending_skips: int = 0,
+    draw_card_queuing: bool = False,
     skip_card_queuing: bool = False,
     skip_multiple_turns: bool = False,
     skip_multiple_players: bool = False,
@@ -494,6 +496,7 @@ def build_play_feedback(
                 prompt_color_when_missing=prompt_color_when_missing,
                 pending_draw=pending_draw,
                 pending_skips=pending_skips,
+                draw_card_queuing=draw_card_queuing,
                 skip_card_queuing=skip_card_queuing,
                 skip_multiple_turns=skip_multiple_turns,
                 skip_multiple_players=skip_multiple_players,

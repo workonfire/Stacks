@@ -395,6 +395,11 @@ msgid_plural "You must play a draw card or draw {count} cards."
 msgstr[0] "Du musst eine Ziehkarte spielen oder {count} Karte ziehen."
 msgstr[1] "Du musst eine Ziehkarte spielen oder {count} Karten ziehen."
 
+msgid "You must draw {count} card."
+msgid_plural "You must draw {count} cards."
+msgstr[0] "Du musst {count} Karte ziehen."
+msgstr[1] "Du musst {count} Karten ziehen."
+
 msgid "<b>Cards on table:</b> {count}"
 msgstr "<b>Karten auf dem Tisch:</b> {count}"
 
@@ -403,6 +408,9 @@ msgstr "Aufgestaute Karten: +{count}"
 
 msgid "Queued draw: +{count} ({card})"
 msgstr "Aufgestaute Karten: +{count} ({card})"
+
+msgid "Draw penalty: +{count}"
+msgstr "Strafkarten: +{count}"
 
 msgid "<b>Last card:</b>"
 msgstr "<b>Letzte Karte:</b>"

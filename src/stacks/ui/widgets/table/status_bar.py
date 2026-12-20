@@ -20,7 +20,7 @@ class TableStatusBar(Gtk.Box):
         self._direction_timer_id: Optional[int] = None
         self._on_cards_on_table_clicked = on_cards_on_table_clicked
         self._last_cards_on_table: Optional[int] = None
-        self._last_draw_key: Optional[tuple[int, Optional[CardType]]] = None
+        self._last_draw_key: Optional[tuple[int, Optional[CardType], bool]] = None
         self._last_skip_key: Optional[tuple[int, bool, bool]] = None
 
         self.cards_left_label = Gtk.Label()
@@ -94,7 +94,7 @@ class TableStatusBar(Gtk.Box):
                 _("<b>Cards on table:</b> {count}").format(count=cards_on_table)
             )
         self._update_direction(direction, force_animate=animate_reverse, animate=animate)
-        self._update_draw_pill(pending_draw, pending_card_type)
+        self._update_draw_pill(pending_draw, pending_card_type, rules)
         self._update_skip_pill(pending_skips, rules)
 
     def _update_direction(
@@ -146,8 +146,14 @@ class TableStatusBar(Gtk.Box):
         self.direction_icon.remove_css_class("direction-icon-spin-cw")
         self.direction_icon.remove_css_class("direction-icon-spin-ccw")
 
-    def _update_draw_pill(self, pending_draw: int, pending_card_type: Optional[CardType]):
-        key = (pending_draw, pending_card_type) if pending_draw > 0 else (0, None)
+    def _update_draw_pill(
+        self,
+        pending_draw: int,
+        pending_card_type: Optional[CardType],
+        rules: dict[str, Any],
+    ):
+        draw_queuing = bool(rules.get("draw_card_queuing", False))
+        key = (pending_draw, pending_card_type, draw_queuing) if pending_draw > 0 else (0, None, False)
         if self._last_draw_key == key:
             return
         self._last_draw_key = key
@@ -155,13 +161,16 @@ class TableStatusBar(Gtk.Box):
         if pending_draw <= 0:
             self.pending_draw_pill.set_visible(False)
             return
-        if pending_card_type is not None:
-            label = _("Queued draw: +{count} ({card})").format(
-                count=pending_draw,
-                card=format_card_type(pending_card_type),
-            )
+        if draw_queuing:
+            if pending_card_type is not None:
+                label = _("Queued draw: +{count} ({card})").format(
+                    count=pending_draw,
+                    card=format_card_type(pending_card_type),
+                )
+            else:
+                label = _("Queued draw: +{count}").format(count=pending_draw)
         else:
-            label = _("Queued draw: +{count}").format(count=pending_draw)
+            label = _("Draw penalty: +{count}").format(count=pending_draw)
         self.pending_draw_label.set_label(label)
         self.pending_draw_pill.set_visible(True)
 
