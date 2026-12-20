@@ -8,6 +8,24 @@
     box-shadow: none;
 }
 
+.card-mini-picture {
+    border-radius: 6px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+}
+
+.light-theme .card-mini-picture {
+    box-shadow: 0 0 0 1px rgba(20, 24, 34, 0.22), 0 1px 2px rgba(20, 24, 34, 0.14);
+}
+
+.card-preview-picture {
+    border-radius: 9px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.30);
+}
+
+.light-theme .card-preview-picture {
+    box-shadow: 0 0 0 1px rgba(20, 24, 34, 0.24), 0 2px 4px rgba(20, 24, 34, 0.14);
+}
+
 /* --- Clickable triggers on the game table --- */
 
 .table-count-btn {
@@ -25,7 +43,6 @@
 .history-sidebar {
     background-color: var(--window-bg-color);
     border-left: 1px solid color-mix(in srgb, var(--window-fg-color) 12%, transparent);
-    box-shadow: -6px 0 24px rgba(0, 0, 0, 0.28);
 }
 
 .history-sidebar-header {
@@ -89,6 +106,7 @@
 }
 
 .history-move-row {
+    min-height: 46px;
     padding: 8px 10px;
     border-radius: 10px;
     background-color: var(--card-bg-color);
@@ -124,13 +142,13 @@
 .history-mini-stack-badge {
     background-color: var(--accent-bg-color);
     color: var(--accent-fg-color);
+    border: 1.5px solid var(--card-bg-color);
     border-radius: 9999px;
-    padding: 1px 5px;
+    padding: 0px 4px;
     font-size: 9.5px;
     font-weight: 800;
     margin-top: -5px;
     margin-right: -6px;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
 }
 
 .history-action-pill {

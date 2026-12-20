@@ -442,6 +442,7 @@ class GameSummaryView(Gtk.Box):
             stack=self._stats.table_stack,
             initial_tab=initial_tab,
             colorblind_mode=self._is_colorblind_mode(),
+            filter_counts=self._stats.move_filter_counts,
         )
 
     def _on_play_again_clicked(self, _button):

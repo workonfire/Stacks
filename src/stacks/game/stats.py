@@ -29,14 +29,19 @@ class MoveRecord:
     was_penalty: bool = False
     was_skip_accept: bool = False
     is_winning_move: bool = False
+    is_special: bool = field(init=False, default=False)
 
-    @property
-    def is_special(self) -> bool:
+    def __post_init__(self) -> None:
+        self.recompute_is_special()
+
+    def recompute_is_special(self) -> None:
         if self.was_penalty or self.was_skip_accept or self.chosen_color is not None:
-            return True
+            self.is_special = True
+            return
         if len(self.cards) > 1:
-            return True
-        return any(
+            self.is_special = True
+            return
+        self.is_special = any(
             card.card_type in SPECIAL_CARD_TYPES or card.card_type is None
             for card in self.cards
         )
@@ -67,6 +72,7 @@ class GameStats:
     standings: list[PlayerStanding] = field(default_factory=list)
     move_history: list[MoveRecord] = field(default_factory=list)
     table_stack: list[Card] = field(default_factory=list)
+    move_filter_counts: Optional[tuple[int, int, int]] = None
 
 
 class GameStatsTracker:
@@ -83,7 +89,14 @@ class GameStatsTracker:
         self.stacks_count = 0
         self.special_cards_played = 0
         self.penalty_cards_dealt = 0
+        self.play_moves_count = 0
+        self.draw_moves_count = 0
+        self.special_moves_count = 0
         self.move_history: list[MoveRecord] = []
+
+    @property
+    def move_filter_counts(self) -> tuple[int, int, int]:
+        return (self.play_moves_count, self.draw_moves_count, self.special_moves_count)
 
     def record_move(
         self,
@@ -117,6 +130,12 @@ class GameStatsTracker:
             was_skip_accept=was_skip_accept,
         )
         self.move_history.append(record)
+        if action == "play":
+            self.play_moves_count += 1
+        elif action == "draw":
+            self.draw_moves_count += 1
+        if record.is_special:
+            self.special_moves_count += 1
         return record
 
     def update_last_move_color(
@@ -131,6 +150,7 @@ class GameStatsTracker:
         last = self.move_history[-1]
         if last.action != "play" or last.player_name.lower() != player_name.lower():
             return False
+        was_special = last.is_special
         last.chosen_color = color
         if last.cards:
             top = last.cards[-1]
@@ -139,6 +159,9 @@ class GameStatsTracker:
             last.cards[-1] = updated
         if message:
             last.message = message
+        last.recompute_is_special()
+        if not was_special and last.is_special:
+            self.special_moves_count += 1
         return True
 
     def mark_last_move_winning(self):
@@ -217,6 +240,7 @@ class GameStatsTracker:
             standings=standings,
             move_history=list(self.move_history),
             table_stack=[_clone_card(card) for card in game.stack],
+            move_filter_counts=self.move_filter_counts,
         )
 
     def build_multiplayer_stats(
@@ -271,4 +295,5 @@ class GameStatsTracker:
             standings=standings,
             move_history=list(self.move_history),
             table_stack=stack_snapshot,
+            move_filter_counts=self.move_filter_counts,
         )

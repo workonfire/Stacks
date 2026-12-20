@@ -312,6 +312,26 @@ SHADOW_PROFILES: dict[str, ShadowProfile] = {
         ),
         light_inset=(),
     ),
+    "mini_flat": ShadowProfile(
+        pad_left=0.0,
+        pad_top=0.0,
+        pad_right=0.0,
+        pad_bottom=0.0,
+        dark_outset=(),
+        dark_inset=(),
+        light_outset=(),
+        light_inset=(),
+    ),
+    "preview_flat": ShadowProfile(
+        pad_left=0.0,
+        pad_top=0.0,
+        pad_right=0.0,
+        pad_bottom=0.0,
+        dark_outset=(),
+        dark_inset=(ShadowSpec(0.0, 1.0, 0.0, 0.0, rgba(255, 255, 255, 0.24)),),
+        light_outset=(),
+        light_inset=(ShadowSpec(0.0, 1.0, 0.0, 0.0, rgba(255, 255, 255, 0.28)),),
+    ),
 }
 
 TRANSPARENT = rgba(0, 0, 0, 0.0)

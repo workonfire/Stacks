@@ -106,6 +106,7 @@ py.install_sources(
 py.install_sources(
   [
     'ui/widgets/history/__init__.py',
+    'ui/widgets/history/avatar_cache.py',
     'ui/widgets/history/items.py',
     'ui/widgets/history/sidebar.py',
     'ui/widgets/history/view.py',

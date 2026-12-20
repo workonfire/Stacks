@@ -329,9 +329,13 @@ class CardCanvas(Gtk.Widget):
         face_down: Optional[bool] = None,
     ) -> None:
         changed = False
-        if card is not self._card:
+        prev_sig = (self._card.card_type, self._card.color) if self._card is not None else None
+        new_sig = (card.card_type, card.color) if card is not None else None
+        if new_sig != prev_sig:
             self._card = card
             changed = True
+        elif card is not self._card:
+            self._card = card
         if colorblind_mode is not None and colorblind_mode != self._colorblind_mode:
             self._colorblind_mode = colorblind_mode
             changed = True
@@ -371,6 +375,101 @@ class CardCanvas(Gtk.Widget):
             show_face=self._show_face,
             flip_progress=self._flip_progress,
         )
+
+
+class FixedCardPicture(Gtk.Picture):
+    """Static card widget rendered purely in C via Gtk.Picture at fixed logical size."""
+
+    def __init__(
+        self,
+        *,
+        size_tier: str = "mini",
+        shadow_profile: str = "mini_flat",
+        align: Gtk.Align = Gtk.Align.CENTER,
+    ):
+        super().__init__()
+        self._size_tier = size_tier if size_tier in CARD_SIZE_SPECS else "mini"
+        self._shadow_profile = shadow_profile
+        spec = CARD_SIZE_SPECS[self._size_tier]
+        self._fixed_w = spec.width
+        self._fixed_h = spec.height
+        self._card: Optional[Card] = None
+        self._colorblind_mode = False
+        self._bound_key: Optional[tuple] = None
+
+        self.set_can_shrink(True)
+        self.set_content_fit(Gtk.ContentFit.FILL)
+        self.set_halign(align)
+        self.set_valign(align)
+        self.set_hexpand(False)
+        self.set_vexpand(False)
+        self.set_focusable(False)
+
+    def do_measure(self, orientation: Gtk.Orientation, _for_size: int):
+        size = self._fixed_w if orientation == Gtk.Orientation.HORIZONTAL else self._fixed_h
+        return (size, size, -1, -1)
+
+    def set_card(
+        self,
+        card: Optional[Card],
+        *,
+        colorblind_mode: bool = False,
+        ref_widget: Optional[Gtk.Widget] = None,
+        scale: Optional[float] = None,
+    ) -> None:
+        self._card = card
+        self._colorblind_mode = colorblind_mode
+        if card is None:
+            if self._bound_key is not None:
+                self._bound_key = None
+                self.set_paintable(None)
+            return
+        cache = get_card_texture_cache()
+        target_widget = ref_widget if ref_widget is not None else self
+        resolved_scale = cache.widget_scale(target_widget) if scale is None else scale
+        bind_key = (
+            card.card_type,
+            card.color,
+            colorblind_mode,
+            cache.state_token,
+            resolved_scale,
+        )
+        if bind_key == self._bound_key:
+            return
+        cached = cache.get_texture(
+            target_widget,
+            card,
+            size_tier=self._size_tier,
+            shadow_profile=self._shadow_profile,
+            colorblind_mode=colorblind_mode,
+            scale=resolved_scale,
+        )
+        self._bound_key = bind_key
+        self.set_paintable(cached.texture)
+
+    def refresh_texture(
+        self,
+        *,
+        ref_widget: Optional[Gtk.Widget] = None,
+        scale: Optional[float] = None,
+        colorblind_mode: Optional[bool] = None,
+    ) -> None:
+        if self._card is None:
+            return
+        self.set_card(
+            self._card,
+            colorblind_mode=(
+                self._colorblind_mode if colorblind_mode is None else colorblind_mode
+            ),
+            ref_widget=ref_widget,
+            scale=scale,
+        )
+
+    def clear_card(self) -> None:
+        self._card = None
+        if self._bound_key is not None:
+            self._bound_key = None
+            self.set_paintable(None)
 
 
 def build_card_box(
@@ -485,4 +584,5 @@ __all__ = [
     "create_flying_card",
     "build_card_box",
     "CardCanvas",
+    "FixedCardPicture",
 ]

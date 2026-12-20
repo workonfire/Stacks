@@ -56,12 +56,59 @@ class CachedCardTexture:
 class CardTextureCache:
     """Offscreen GSK texture cache that pre-renders card appearances once per unique key."""
 
-    def __init__(self, max_entries: int = 384):
+    def __init__(self, max_entries: int = 512):
         self._max_entries = max_entries
         self._cache: OrderedDict[tuple, CachedCardTexture] = OrderedDict()
         self._renderer: Optional[Gsk.CairoRenderer] = None
         self._renderer_display: Optional[Gdk.Display] = None
         self._style_manager = Adw.StyleManager.get_default()
+        self._is_light = not bool(self._style_manager.get_dark())
+        self._style_manager.connect("notify::dark", self._on_dark_changed)
+
+        self._settings = Gtk.Settings.get_default()
+        self._font_sig = self._read_font_sig()
+        self._state_token = (self._is_light, self._font_sig)
+        if self._settings is not None:
+            self._settings.connect("notify::gtk-font-name", self._on_font_settings_changed)
+            self._settings.connect("notify::gtk-xft-dpi", self._on_font_settings_changed)
+
+    @property
+    def state_token(self) -> tuple[bool, tuple[str, int]]:
+        return self._state_token
+
+    @property
+    def font_sig(self) -> tuple[str, int]:
+        return self._font_sig
+
+    def render_snapshot(
+        self,
+        widget: Gtk.Widget,
+        snapshot: Gtk.Snapshot,
+        px_w: int,
+        px_h: int,
+    ) -> Gdk.Texture:
+        node = snapshot.to_node()
+        display = widget.get_display() or Gdk.Display.get_default()
+        renderer = self._ensure_renderer(display)
+        viewport = rect(0.0, 0.0, float(px_w), float(px_h))
+        return renderer.render_texture(node, viewport)
+
+    def _on_dark_changed(self, _manager, _param) -> None:
+        self._is_light = not bool(self._style_manager.get_dark())
+        self._state_token = (self._is_light, self._font_sig)
+
+    def _read_font_sig(self) -> tuple[str, int]:
+        if self._settings is None:
+            return ("", -1)
+        font_name = self._settings.get_property("gtk-font-name") or ""
+        xft_dpi = int(self._settings.get_property("gtk-xft-dpi") or -1)
+        return (str(font_name), xft_dpi)
+
+    def _on_font_settings_changed(self, _settings, _param) -> None:
+        new_sig = self._read_font_sig()
+        if new_sig != self._font_sig:
+            self._font_sig = new_sig
+            self._state_token = (self._is_light, self._font_sig)
 
     def clear(self) -> None:
         self._cache.clear()
@@ -82,7 +129,7 @@ class CardTextureCache:
         return renderer
 
     @staticmethod
-    def _widget_scale(widget: Gtk.Widget) -> float:
+    def widget_scale(widget: Gtk.Widget) -> float:
         native = widget.get_native()
         if native is not None:
             surface = native.get_surface()
@@ -91,6 +138,54 @@ class CardTextureCache:
                 if scale > 0.0:
                     return round(scale, 4)
         return float(max(1, widget.get_scale_factor()))
+
+    @staticmethod
+    def _widget_scale(widget: Gtk.Widget) -> float:
+        return CardTextureCache.widget_scale(widget)
+
+    def _build_face_key(
+        self,
+        card: Card,
+        *,
+        size_tier: str,
+        shadow_profile: str,
+        colorblind_mode: bool,
+        is_light: bool,
+        scale: float,
+        show_face: bool,
+    ) -> tuple:
+        return (
+            card.card_type if show_face else None,
+            card.color,
+            size_tier,
+            shadow_profile,
+            colorblind_mode,
+            is_light,
+            scale,
+            show_face,
+            self._font_sig,
+        )
+
+    def has_texture(
+        self,
+        card: Card,
+        *,
+        size_tier: str = "normal",
+        shadow_profile: str = "hand",
+        colorblind_mode: bool = False,
+        show_face: bool = True,
+        scale: float = 1.0,
+    ) -> bool:
+        key = self._build_face_key(
+            card,
+            size_tier=size_tier,
+            shadow_profile=shadow_profile,
+            colorblind_mode=colorblind_mode,
+            is_light=self._is_light,
+            scale=scale,
+            show_face=show_face,
+        )
+        return key in self._cache
 
     def get_texture(
         self,
@@ -102,9 +197,10 @@ class CardTextureCache:
         colorblind_mode: bool = False,
         show_face: bool = True,
         face_down: bool = False,
+        scale: Optional[float] = None,
     ) -> CachedCardTexture:
-        is_light = not bool(self._style_manager.get_dark())
-        scale = self._widget_scale(widget)
+        is_light = self._is_light
+        resolved_scale = self.widget_scale(widget) if scale is None else scale
 
         if face_down:
             key = (
@@ -113,7 +209,7 @@ class CardTextureCache:
                 shadow_profile,
                 colorblind_mode,
                 is_light,
-                scale,
+                resolved_scale,
             )
             cached = self._cache.get(key)
             if cached is not None:
@@ -128,7 +224,7 @@ class CardTextureCache:
                 shadow_profile=shadow_profile,
                 colorblind_mode=colorblind_mode,
                 is_light=is_light,
-                scale=scale,
+                scale=resolved_scale,
                 show_face=False,
                 face_down=True,
             )
@@ -136,28 +232,22 @@ class CardTextureCache:
             return rendered
 
         assert card is not None
-        pango_ctx = widget.get_pango_context()
-        font_desc = pango_ctx.get_font_description()
-        font_sig = font_desc.to_string() if font_desc is not None else ""
-
-        color_cls = card_color_css_class(card)
-        key = (
-            card.card_type if show_face else None,
-            card.color,
-            color_cls,
-            size_tier,
-            shadow_profile,
-            colorblind_mode,
-            is_light,
-            scale,
-            show_face,
-            font_sig,
+        key = self._build_face_key(
+            card,
+            size_tier=size_tier,
+            shadow_profile=shadow_profile,
+            colorblind_mode=colorblind_mode,
+            is_light=is_light,
+            scale=resolved_scale,
+            show_face=show_face,
         )
         cached = self._cache.get(key)
         if cached is not None:
             self._cache.move_to_end(key)
             return cached
 
+        pango_ctx = widget.get_pango_context()
+        color_cls = card_color_css_class(card)
         rendered = self._render_card_texture(
             widget=widget,
             pango_ctx=pango_ctx,
@@ -167,7 +257,7 @@ class CardTextureCache:
             shadow_profile=shadow_profile,
             colorblind_mode=colorblind_mode,
             is_light=is_light,
-            scale=scale,
+            scale=resolved_scale,
             show_face=show_face,
             face_down=False,
         )
@@ -279,11 +369,7 @@ class CardTextureCache:
                 scale=scale,
             )
 
-        node = snapshot.to_node()
-        display = widget.get_display() or Gdk.Display.get_default()
-        renderer = self._ensure_renderer(display)
-        viewport = rect(0.0, 0.0, float(px_w), float(px_h))
-        texture = renderer.render_texture(node, viewport)
+        texture = self.render_snapshot(widget, snapshot, px_w, px_h)
         return CachedCardTexture(
             texture=texture,
             pad_left=pad_l,

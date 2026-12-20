@@ -87,9 +87,17 @@ class GameHistorySidebar(Gtk.Box):
         stack: Sequence[Card],
         *,
         colorblind_mode: bool = False,
+        filter_counts: Optional[tuple[int, int, int]] = None,
+        defer: bool = False,
     ):
         self.set_counts(len(moves), len(stack))
-        self.history_view.set_data(moves, stack, colorblind_mode=colorblind_mode)
+        self.history_view.set_data(
+            moves,
+            stack,
+            colorblind_mode=colorblind_mode,
+            filter_counts=filter_counts,
+            defer=defer,
+        )
 
     def clear(self):
         self.set_counts(0, 0)
@@ -123,6 +131,7 @@ def show_match_history_dialog(
     stack: Sequence[Card],
     initial_tab: str = "history",
     colorblind_mode: bool = False,
+    filter_counts: Optional[tuple[int, int, int]] = None,
 ) -> Adw.Dialog:
     dialog = Adw.Dialog()
     dialog.set_title(_("Match Replay"))
@@ -130,9 +139,15 @@ def show_match_history_dialog(
     dialog.set_content_height(560)
 
     history_view = MatchHistoryView(compact=False)
-    history_view.set_data(moves, stack, colorblind_mode=colorblind_mode)
+    history_view.set_active(False)
     history_view.set_active_tab(initial_tab)
-    history_view.refresh_visible()
+    history_view.set_data(
+        moves,
+        stack,
+        colorblind_mode=colorblind_mode,
+        filter_counts=filter_counts,
+    )
+    history_view.set_active(True)
 
     switcher = Adw.ViewSwitcher()
     switcher.set_stack(history_view.view_stack)

@@ -1,14 +1,17 @@
+import time
 from typing import Callable, Optional, Sequence
 import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 
-from gi.repository import Adw, Gio, Gtk, Pango
+from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango
 from stackslib.enums import CardColor, CardType
 from stackslib.game import Card
 from ....game.stats import MoveRecord
 from ....i18n import _, _n
+from ..cards import CardTextureCache, get_card_texture_cache
+from .avatar_cache import get_avatar_texture_cache
 from .items import (
     MoveListItem,
     MoveRowHolder,
@@ -38,6 +41,34 @@ class MatchHistoryView(Gtk.Box):
         self._history_dirty = True
         self._stack_dirty = True
         self._active = True
+        self._current_scale: float = 1.0
+        self._history_holders: set[MoveRowHolder] = set()
+        self._stack_holders: set[PileItemHolder] = set()
+        self._style_manager = Adw.StyleManager.get_default()
+        self._dark_handler_id: Optional[int] = None
+        self._high_contrast_handler_id: Optional[int] = None
+        self._settings = Gtk.Settings.get_default()
+        self._font_handler_id: Optional[int] = None
+        self._dpi_handler_id: Optional[int] = None
+        self._scale_factor_handler_id: Optional[int] = None
+        self._surface: Optional[Gdk.Surface] = None
+        self._surface_scale_handler_id: Optional[int] = None
+        self._prewarm_idle_id: Optional[int] = None
+        self._prewarm_state: Optional[dict] = None
+        self._refresh_timeout_id: Optional[int] = None
+        self._defer_started_ts: float = 0.0
+        self._last_scroll_ts: float = 0.0
+        self._programmatic_scroll = False
+        self._move_item_pool: list[MoveListItem] = []
+        self._move_item_pool_source: Optional[Sequence[MoveRecord]] = None
+        self._filter_counts_override: Optional[tuple[int, int, int]] = None
+        self._counted_moves_source: Optional[Sequence[MoveRecord]] = None
+        self._counted_moves_len = 0
+        self._counted_plays = 0
+        self._counted_draws = 0
+        self._counted_special = 0
+        self._last_filter_labels: dict[str, str] = {}
+        self._last_pile_count_label = ""
 
         self._reset_history_sync()
         self._reset_stack_sync()
@@ -61,6 +92,8 @@ class MatchHistoryView(Gtk.Box):
 
         self.append(self.view_stack)
         self.view_stack.connect("notify::visible-child-name", self._on_visible_tab_changed)
+        self.connect("map", self._on_map)
+        self.connect("unmap", self._on_unmap)
 
     def _build_history_tab(self) -> Gtk.Box:
         page_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
@@ -126,6 +159,7 @@ class MatchHistoryView(Gtk.Box):
         self._history_factory = Gtk.SignalListItemFactory()
         self._history_factory.connect("setup", self._on_history_setup)
         self._history_factory.connect("bind", self._on_history_bind)
+        self._history_factory.connect("unbind", self._on_factory_unbind)
         self._history_factory.connect("teardown", self._on_factory_teardown)
 
         self._history_listview = Gtk.ListView.new(
@@ -141,6 +175,7 @@ class MatchHistoryView(Gtk.Box):
         self._history_scroll.set_hexpand(True)
         self._history_scroll.set_vexpand(True)
         self._history_scroll.set_child(self._history_listview)
+        self._history_scroll.get_vadjustment().connect("value-changed", self._on_scroll_value_changed)
         page_box.append(self._history_scroll)
         return page_box
 
@@ -184,6 +219,7 @@ class MatchHistoryView(Gtk.Box):
         self._stack_factory = Gtk.SignalListItemFactory()
         self._stack_factory.connect("setup", self._on_stack_setup)
         self._stack_factory.connect("bind", self._on_stack_bind)
+        self._stack_factory.connect("unbind", self._on_factory_unbind)
         self._stack_factory.connect("teardown", self._on_factory_teardown)
 
         self._pile_gridview = Gtk.GridView.new(
@@ -201,6 +237,7 @@ class MatchHistoryView(Gtk.Box):
         self._pile_scroll.set_hexpand(True)
         self._pile_scroll.set_vexpand(True)
         self._pile_scroll.set_child(self._pile_gridview)
+        self._pile_scroll.get_vadjustment().connect("value-changed", self._on_scroll_value_changed)
         page_box.append(self._pile_scroll)
         return page_box
 
@@ -215,30 +252,265 @@ class MatchHistoryView(Gtk.Box):
         self._configure_list_item(list_item)
         holder = MoveRowHolder()
         list_item._holder = holder
+        self._history_holders.add(holder)
         list_item.set_child(holder.row)
 
     def _on_history_bind(self, _factory: Gtk.SignalListItemFactory, list_item: Gtk.ListItem):
         item = list_item.get_item()
         holder: Optional[MoveRowHolder] = getattr(list_item, "_holder", None)
         if isinstance(item, MoveListItem) and holder is not None:
-            holder.bind(item.move, self._colorblind_mode)
+            holder.bind(
+                item.move,
+                self._colorblind_mode,
+                ref_widget=self,
+                scale=self._current_scale,
+            )
 
     def _on_stack_setup(self, _factory: Gtk.SignalListItemFactory, list_item: Gtk.ListItem):
         self._configure_list_item(list_item)
         holder = PileItemHolder()
         list_item._holder = holder
+        self._stack_holders.add(holder)
         list_item.set_child(holder.root)
 
     def _on_stack_bind(self, _factory: Gtk.SignalListItemFactory, list_item: Gtk.ListItem):
         item = list_item.get_item()
         holder: Optional[PileItemHolder] = getattr(list_item, "_holder", None)
         if isinstance(item, PileCardListItem) and holder is not None:
-            holder.bind(item, self._colorblind_mode)
+            holder.bind(
+                item,
+                self._colorblind_mode,
+                ref_widget=self,
+                scale=self._current_scale,
+            )
 
     @staticmethod
-    def _on_factory_teardown(_factory: Gtk.SignalListItemFactory, list_item: Gtk.ListItem):
-        if hasattr(list_item, "_holder"):
+    def _on_factory_unbind(_factory: Gtk.SignalListItemFactory, list_item: Gtk.ListItem):
+        holder = getattr(list_item, "_holder", None)
+        if holder is not None:
+            holder.unbind()
+
+    def _on_factory_teardown(self, _factory: Gtk.SignalListItemFactory, list_item: Gtk.ListItem):
+        holder = getattr(list_item, "_holder", None)
+        if holder is not None:
+            holder.teardown()
+            if isinstance(holder, MoveRowHolder):
+                self._history_holders.discard(holder)
+            elif isinstance(holder, PileItemHolder):
+                self._stack_holders.discard(holder)
             delattr(list_item, "_holder")
+
+    def _on_map(self, _widget: Gtk.Widget):
+        # Ensure texture caches connect their style/font listeners before ours.
+        get_card_texture_cache()
+        get_avatar_texture_cache()
+        self._current_scale = CardTextureCache.widget_scale(self)
+        if self._dark_handler_id is None:
+            self._dark_handler_id = self._style_manager.connect(
+                "notify::dark",
+                self._on_display_state_changed,
+            )
+        if self._high_contrast_handler_id is None:
+            self._high_contrast_handler_id = self._style_manager.connect(
+                "notify::high-contrast",
+                self._on_display_state_changed,
+            )
+        if self._settings is not None:
+            if self._font_handler_id is None:
+                self._font_handler_id = self._settings.connect(
+                    "notify::gtk-font-name",
+                    self._on_display_state_changed,
+                )
+            if self._dpi_handler_id is None:
+                self._dpi_handler_id = self._settings.connect(
+                    "notify::gtk-xft-dpi",
+                    self._on_display_state_changed,
+                )
+        if self._scale_factor_handler_id is None:
+            self._scale_factor_handler_id = self.connect(
+                "notify::scale-factor",
+                self._on_display_state_changed,
+            )
+        native = self.get_native()
+        surface = native.get_surface() if native is not None else None
+        if surface is not None and surface is not self._surface:
+            self._disconnect_surface_scale()
+            self._surface = surface
+            if surface.find_property("scale") is not None:
+                self._surface_scale_handler_id = surface.connect(
+                    "notify::scale",
+                    self._on_display_state_changed,
+                )
+        self._refresh_bound_textures()
+        if self._active:
+            self._schedule_texture_prewarm()
+
+    def _disconnect_surface_scale(self):
+        if self._surface is not None and self._surface_scale_handler_id is not None:
+            self._surface.disconnect(self._surface_scale_handler_id)
+        self._surface = None
+        self._surface_scale_handler_id = None
+
+    def _on_unmap(self, _widget: Gtk.Widget):
+        self._cancel_deferred_refresh()
+        self._cancel_texture_prewarm()
+        if self._dark_handler_id is not None:
+            self._style_manager.disconnect(self._dark_handler_id)
+            self._dark_handler_id = None
+        if self._high_contrast_handler_id is not None:
+            self._style_manager.disconnect(self._high_contrast_handler_id)
+            self._high_contrast_handler_id = None
+        if self._settings is not None:
+            if self._font_handler_id is not None:
+                self._settings.disconnect(self._font_handler_id)
+                self._font_handler_id = None
+            if self._dpi_handler_id is not None:
+                self._settings.disconnect(self._dpi_handler_id)
+                self._dpi_handler_id = None
+        if self._scale_factor_handler_id is not None:
+            self.disconnect(self._scale_factor_handler_id)
+            self._scale_factor_handler_id = None
+        self._disconnect_surface_scale()
+
+    def _on_display_state_changed(self, *_args):
+        self._current_scale = CardTextureCache.widget_scale(self)
+        self._refresh_bound_textures()
+        if self._active and self.get_mapped():
+            self._schedule_texture_prewarm()
+
+    def _refresh_bound_textures(self):
+        scale = self._current_scale
+        for holder in self._history_holders:
+            holder.refresh_texture(ref_widget=self, scale=scale)
+        for holder in self._stack_holders:
+            holder.refresh_texture(ref_widget=self, scale=scale)
+
+    def _cancel_texture_prewarm(self):
+        if self._prewarm_idle_id is not None:
+            GLib.source_remove(self._prewarm_idle_id)
+            self._prewarm_idle_id = None
+        self._prewarm_state = None
+
+    def _schedule_texture_prewarm(self):
+        self._cancel_texture_prewarm()
+        if not self._active or not self.get_mapped():
+            return
+        tab = self.get_active_tab()
+        if tab == "history":
+            source = self._moves
+            total = len(source)
+            if total == 0:
+                return
+            self._prewarm_state = {
+                "tab": "history",
+                "source": source,
+                "idx": total - 1 if self._newest_first else 0,
+                "step": -1 if self._newest_first else 1,
+                "remaining": total,
+                "seen": set(),
+                "size_tier": "mini",
+                "shadow_profile": "mini_flat",
+                "colorblind": self._colorblind_mode,
+                "scale": self._current_scale,
+            }
+        elif tab == "stack":
+            source = self._stack
+            total = len(source)
+            if total == 0:
+                return
+            self._prewarm_state = {
+                "tab": "stack",
+                "source": source,
+                "idx": 0,
+                "step": 1,
+                "remaining": total,
+                "seen": set(),
+                "size_tier": "preview",
+                "shadow_profile": "preview_flat",
+                "colorblind": self._colorblind_mode,
+                "scale": self._current_scale,
+            }
+        else:
+            return
+        self._prewarm_idle_id = GLib.idle_add(
+            self._on_prewarm_idle,
+            priority=GLib.PRIORITY_LOW,
+        )
+
+    def _on_prewarm_idle(self) -> bool:
+        state = self._prewarm_state
+        if state is None or not self._active or not self.get_mapped():
+            self._prewarm_idle_id = None
+            self._prewarm_state = None
+            return False
+
+        cache = get_card_texture_cache()
+        tab = state["tab"]
+        source = state["source"]
+        idx = state["idx"]
+        step = state["step"]
+        remaining = state["remaining"]
+        seen: set[tuple[Optional[CardType], Optional[CardColor]]] = state["seen"]
+        size_tier = state["size_tier"]
+        shadow_profile = state["shadow_profile"]
+        colorblind = state["colorblind"]
+        scale = state["scale"]
+
+        rendered = 0
+        scanned = 0
+        max_render_per_tick = 4
+        max_scan_per_tick = 128
+        max_unique_cards = 65
+
+        while (
+            remaining > 0
+            and rendered < max_render_per_tick
+            and scanned < max_scan_per_tick
+            and len(seen) < max_unique_cards
+        ):
+            if idx < 0 or idx >= len(source):
+                remaining = 0
+                break
+            entry = source[idx]
+            idx += step
+            remaining -= 1
+            scanned += 1
+
+            if tab == "history":
+                if entry.action != "play" or not entry.cards:
+                    continue
+                card = entry.cards[-1]
+            else:
+                card = entry
+
+            sig = (card.card_type, card.color)
+            if sig in seen:
+                continue
+            seen.add(sig)
+            if not cache.has_texture(
+                card,
+                size_tier=size_tier,
+                shadow_profile=shadow_profile,
+                colorblind_mode=colorblind,
+                scale=scale,
+            ):
+                cache.get_texture(
+                    self,
+                    card,
+                    size_tier=size_tier,
+                    shadow_profile=shadow_profile,
+                    colorblind_mode=colorblind,
+                    scale=scale,
+                )
+                rendered += 1
+
+        state["idx"] = idx
+        state["remaining"] = remaining
+        if remaining <= 0 or len(seen) >= max_unique_cards:
+            self._prewarm_idle_id = None
+            self._prewarm_state = None
+            return False
+        return True
 
     def _reset_history_sync(self):
         self._synced_moves_source: Optional[Sequence[MoveRecord]] = None
@@ -254,24 +526,82 @@ class MatchHistoryView(Gtk.Box):
         self._synced_top_card_sig: Optional[tuple[Optional[CardType], Optional[CardColor]]] = None
         self._synced_stack_cb: Optional[bool] = None
 
+    def _on_scroll_value_changed(self, _adj: Gtk.Adjustment):
+        if self._active and not self._programmatic_scroll:
+            self._last_scroll_ts = time.monotonic()
+
+    def _reset_scroll_value(self, scroll: Gtk.ScrolledWindow):
+        self._programmatic_scroll = True
+        try:
+            scroll.get_vadjustment().set_value(0.0)
+        finally:
+            self._programmatic_scroll = False
+
+    def _cancel_deferred_refresh(self):
+        if self._refresh_timeout_id is not None:
+            GLib.source_remove(self._refresh_timeout_id)
+            self._refresh_timeout_id = None
+        self._defer_started_ts = 0.0
+
+    def _is_active_tab_synced(self) -> bool:
+        visible = self.get_active_tab()
+        if visible == "history":
+            return self._synced_moves_source is not None and self._synced_moves_len > 0
+        if visible == "stack":
+            return self._synced_stack_source is not None and self._synced_stack_len > 0
+        return False
+
+    def _schedule_deferred_refresh(self, delay_ms: int = 100):
+        if self._refresh_timeout_id is not None:
+            return
+        self._defer_started_ts = time.monotonic()
+        self._refresh_timeout_id = GLib.timeout_add(
+            delay_ms,
+            self._on_deferred_refresh,
+        )
+
+    def _on_deferred_refresh(self) -> bool:
+        if not self._active:
+            self._refresh_timeout_id = None
+            self._defer_started_ts = 0.0
+            return False
+        now = time.monotonic()
+        if (now - self._last_scroll_ts) < 0.15 and (now - self._defer_started_ts) < 0.60:
+            return True
+        self._refresh_timeout_id = None
+        self._defer_started_ts = 0.0
+        self.refresh_visible()
+        return False
+
     def _release_models(self):
+        self._cancel_deferred_refresh()
+        self._cancel_texture_prewarm()
         if self._history_store.get_n_items() > 0:
             self._history_store.remove_all()
         if self._stack_store.get_n_items() > 0:
             self._stack_store.remove_all()
+        self._move_item_pool.clear()
+        self._move_item_pool_source = None
         self._reset_history_sync()
         self._reset_stack_sync()
+        self._counted_moves_source = None
+        self._counted_moves_len = 0
+        self._counted_plays = 0
+        self._counted_draws = 0
+        self._counted_special = 0
         self._history_dirty = True
         self._stack_dirty = True
 
     def clear(self):
         self._moves = ()
         self._stack = ()
+        self._filter_counts_override = None
         self._release_models()
         self._update_filter_labels()
-        self._pile_count_pill.set_label(
-            _n("{count} card", "{count} cards", 0).format(count=0)
-        )
+        zero_label = _n("{count} card", "{count} cards", 0).format(count=0)
+        if zero_label != self._last_pile_count_label:
+            self._last_pile_count_label = zero_label
+            self._pile_count_pill.set_label(zero_label)
 
     def set_active(self, active: bool):
         was_active = self._active
@@ -279,11 +609,14 @@ class MatchHistoryView(Gtk.Box):
         if active:
             self.refresh_visible()
         elif was_active:
-            self._release_models()
+            self._cancel_deferred_refresh()
+            self._cancel_texture_prewarm()
 
     def set_active_tab(self, tab_name: str):
         if tab_name in ("history", "stack"):
-            self.view_stack.set_visible_child_name(tab_name)
+            changed = self.get_active_tab() != tab_name
+            if changed:
+                self.view_stack.set_visible_child_name(tab_name)
             if self._active:
                 self.refresh_visible()
 
@@ -296,36 +629,40 @@ class MatchHistoryView(Gtk.Box):
         stack: Sequence[Card],
         *,
         colorblind_mode: bool = False,
+        filter_counts: Optional[tuple[int, int, int]] = None,
+        defer: bool = False,
     ):
         self._moves = moves
         self._stack = stack
         self._colorblind_mode = colorblind_mode
+        self._filter_counts_override = filter_counts
         self._history_dirty = True
         self._stack_dirty = True
         self._update_filter_labels()
         if self._active:
-            self.refresh_visible()
+            if defer and self._is_active_tab_synced():
+                self._schedule_deferred_refresh()
+            else:
+                self.refresh_visible()
 
     def refresh_visible(self):
+        self._cancel_deferred_refresh()
         visible = self.get_active_tab()
         if visible == "history":
-            if self._stack_store.get_n_items() > 0:
-                self._stack_store.remove_all()
-                self._reset_stack_sync()
-                self._stack_dirty = True
             if self._history_dirty:
-                self._render_history()
+                if self._render_history():
+                    self._schedule_texture_prewarm()
         elif visible == "stack":
-            if self._history_store.get_n_items() > 0:
-                self._history_store.remove_all()
-                self._reset_history_sync()
-                self._history_dirty = True
             if self._stack_dirty:
-                self._render_stack()
+                if self._render_stack():
+                    self._schedule_texture_prewarm()
 
     def _on_visible_tab_changed(self, _stack, _param):
+        self._cancel_texture_prewarm()
         if self._active:
             self.refresh_visible()
+            if self._prewarm_idle_id is None:
+                self._schedule_texture_prewarm()
 
     def _on_filter_toggled(self, button: Gtk.ToggleButton, mode: str):
         if not button.get_active() or self._filter_mode == mode:
@@ -353,16 +690,33 @@ class MatchHistoryView(Gtk.Box):
     def _update_filter_labels(self):
         if self._compact:
             return
-        plays = draws = special = 0
-        for m in self._moves:
-            if m.action == "play":
-                plays += 1
-            elif m.action == "draw":
-                draws += 1
-            if m.is_special:
-                special += 1
+        moves = self._moves
+        total = len(moves)
+        if self._filter_counts_override is not None:
+            plays, draws, special = self._filter_counts_override
+        else:
+            if self._counted_moves_source is not moves or total < self._counted_moves_len:
+                self._counted_moves_source = moves
+                self._counted_moves_len = 0
+                self._counted_plays = 0
+                self._counted_draws = 0
+                self._counted_special = 0
+            if total > self._counted_moves_len:
+                for i in range(self._counted_moves_len, total):
+                    m = moves[i]
+                    if m.action == "play":
+                        self._counted_plays += 1
+                    elif m.action == "draw":
+                        self._counted_draws += 1
+                    if m.is_special:
+                        self._counted_special += 1
+                self._counted_moves_len = total
+            plays = self._counted_plays
+            draws = self._counted_draws
+            special = self._counted_special
+
         counts = {
-            "all": (_("All"), len(self._moves)),
+            "all": (_("All"), total),
             "play": (_("Plays"), plays),
             "draw": (_("Draws"), draws),
             "special": (_("Special"), special),
@@ -370,7 +724,10 @@ class MatchHistoryView(Gtk.Box):
         for key, (title, count) in counts.items():
             btn = self._filter_buttons.get(key)
             if btn is not None:
-                btn.set_label(f"{title} ({count})" if count > 0 else title)
+                label = f"{title} ({count})" if count > 0 else title
+                if self._last_filter_labels.get(key) != label:
+                    self._last_filter_labels[key] = label
+                    btn.set_label(label)
 
     def _matches_filter(self, move: MoveRecord) -> bool:
         if self._filter_mode == "play":
@@ -396,56 +753,94 @@ class MatchHistoryView(Gtk.Box):
         self._history_empty_label.set_visible(True)
         self._history_scroll.set_visible(False)
 
-    def _render_history(self):
+    def _sync_move_item_pool(self, moves: Sequence[MoveRecord]) -> list[MoveListItem]:
+        total = len(moves)
+        if self._move_item_pool_source is not moves or total < len(self._move_item_pool):
+            self._move_item_pool = [MoveListItem(m) for m in moves]
+            self._move_item_pool_source = moves
+        elif total > len(self._move_item_pool):
+            self._move_item_pool.extend(
+                MoveListItem(moves[i]) for i in range(len(self._move_item_pool), total)
+            )
+        return self._move_item_pool
+
+    def _render_history(self) -> bool:
         self._history_dirty = False
         moves = self._moves
         total = len(moves)
+        pool = self._sync_move_item_pool(moves)
+
         can_incremental = (
             self._synced_moves_source is moves
-            and self._synced_history_cb == self._colorblind_mode
             and self._synced_history_filter == self._filter_mode
             and self._synced_history_newest == self._newest_first
             and total >= self._synced_moves_len > 0
         )
 
         if can_incremental:
+            changed = False
+            if self._synced_history_cb != self._colorblind_mode:
+                self._synced_history_cb = self._colorblind_mode
+                scale = self._current_scale
+                for holder in self._history_holders:
+                    holder.refresh_texture(
+                        ref_widget=self,
+                        scale=scale,
+                        colorblind_mode=self._colorblind_mode,
+                    )
+                changed = True
+
             old_len = self._synced_moves_len
             prev_last = moves[old_len - 1]
-            if move_signature(prev_last) != self._synced_last_move_sig and self._matches_filter(prev_last):
-                n_store = self._history_store.get_n_items()
-                idx = 0 if self._newest_first else (n_store - 1)
-                if n_store > 0:
-                    existing = self._history_store.get_item(idx)
-                    if isinstance(existing, MoveListItem) and existing.move is prev_last:
-                        self._history_store.splice(idx, 1, [MoveListItem(prev_last)])
+            if move_signature(prev_last) != self._synced_last_move_sig:
+                fresh_item = MoveListItem(prev_last)
+                pool[old_len - 1] = fresh_item
+                if self._matches_filter(prev_last):
+                    n_store = self._history_store.get_n_items()
+                    idx = 0 if self._newest_first else (n_store - 1)
+                    if n_store > 0:
+                        existing = self._history_store.get_item(idx)
+                        if isinstance(existing, MoveListItem) and existing.move is prev_last:
+                            self._history_store.splice(idx, 1, [fresh_item])
+                        else:
+                            insert_idx = 0 if self._newest_first else n_store
+                            self._history_store.splice(insert_idx, 0, [fresh_item])
                     else:
-                        insert_idx = 0 if self._newest_first else n_store
-                        self._history_store.splice(insert_idx, 0, [MoveListItem(prev_last)])
-                else:
-                    self._history_store.append(MoveListItem(prev_last))
+                        self._history_store.append(fresh_item)
+                changed = True
 
             if total > old_len:
-                new_matching = [
-                    MoveListItem(moves[i])
-                    for i in range(old_len, total)
-                    if self._matches_filter(moves[i])
-                ]
+                if self._filter_mode == "all":
+                    new_matching = pool[old_len:total]
+                else:
+                    new_matching = [
+                        pool[i]
+                        for i in range(old_len, total)
+                        if self._matches_filter(moves[i])
+                    ]
                 if new_matching:
                     if self._newest_first:
-                        new_matching.reverse()
+                        new_matching = list(reversed(new_matching))
                         self._history_store.splice(0, 0, new_matching)
                     else:
                         self._history_store.splice(
                             self._history_store.get_n_items(), 0, new_matching
                         )
+                    changed = True
 
-            self._synced_moves_len = total
-            self._synced_last_move_sig = move_signature(moves[-1]) if total > 0 else None
-            self._update_history_empty_state()
-            return
+            if changed or total != old_len:
+                self._synced_moves_len = total
+                self._synced_last_move_sig = move_signature(moves[-1]) if total > 0 else None
+                self._update_history_empty_state()
+            return changed
 
-        indices = range(total - 1, -1, -1) if self._newest_first else range(total)
-        items = [MoveListItem(moves[i]) for i in indices if self._matches_filter(moves[i])]
+        if self._filter_mode == "all":
+            items = list(reversed(pool)) if self._newest_first else list(pool)
+        elif self._newest_first:
+            items = [pool[i] for i in range(total - 1, -1, -1) if self._matches_filter(moves[i])]
+        else:
+            items = [pool[i] for i in range(total) if self._matches_filter(moves[i])]
+
         self._history_store.splice(0, self._history_store.get_n_items(), items)
         self._synced_moves_source = moves
         self._synced_moves_len = total
@@ -454,22 +849,24 @@ class MatchHistoryView(Gtk.Box):
         self._synced_history_filter = self._filter_mode
         self._synced_history_newest = self._newest_first
         self._update_history_empty_state()
-        self._history_scroll.get_vadjustment().set_value(0.0)
+        self._reset_scroll_value(self._history_scroll)
+        return total > 0
 
-    def _render_stack(self):
+    def _render_stack(self) -> bool:
         self._stack_dirty = False
         stack = self._stack
         total = len(stack)
-        self._pile_count_pill.set_label(
-            _n("{count} card", "{count} cards", total).format(count=total)
-        )
+        count_label = _n("{count} card", "{count} cards", total).format(count=total)
+        if count_label != self._last_pile_count_label:
+            self._last_pile_count_label = count_label
+            self._pile_count_pill.set_label(count_label)
         if total == 0:
             if self._stack_store.get_n_items() > 0:
                 self._stack_store.remove_all()
             self._reset_stack_sync()
             self._pile_empty_label.set_visible(True)
             self._pile_scroll.set_visible(False)
-            return
+            return False
 
         self._pile_empty_label.set_visible(False)
         self._pile_scroll.set_visible(True)
@@ -477,12 +874,23 @@ class MatchHistoryView(Gtk.Box):
         top_sig = card_signature(stack[0])
         can_incremental = (
             self._synced_stack_source is stack
-            and self._synced_stack_cb == self._colorblind_mode
             and total >= self._synced_stack_len > 0
             and self._stack_store.get_n_items() == self._synced_stack_len
         )
 
         if can_incremental:
+            changed = False
+            if self._synced_stack_cb != self._colorblind_mode:
+                self._synced_stack_cb = self._colorblind_mode
+                scale = self._current_scale
+                for holder in self._stack_holders:
+                    holder.refresh_texture(
+                        ref_widget=self,
+                        scale=scale,
+                        colorblind_mode=self._colorblind_mode,
+                    )
+                changed = True
+
             old_len = self._synced_stack_len
             added = total - old_len
             if added > 0:
@@ -497,15 +905,17 @@ class MatchHistoryView(Gtk.Box):
                     is_start=(old_len == 1),
                 )
                 self._stack_store.splice(0, 1, new_items + [demoted_prev_top])
+                changed = True
             elif top_sig != self._synced_top_card_sig:
                 self._stack_store.splice(
                     0,
                     1,
                     [PileCardListItem(stack[0], card_num=total, is_top=True, is_start=False)],
                 )
+                changed = True
             self._synced_stack_len = total
             self._synced_top_card_sig = top_sig
-            return
+            return changed
 
         items = [
             PileCardListItem(
@@ -521,6 +931,7 @@ class MatchHistoryView(Gtk.Box):
         self._synced_stack_len = total
         self._synced_top_card_sig = top_sig
         self._synced_stack_cb = self._colorblind_mode
-        self._pile_scroll.get_vadjustment().set_value(0.0)
+        self._reset_scroll_value(self._pile_scroll)
+        return True
 
 

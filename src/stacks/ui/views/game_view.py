@@ -401,6 +401,8 @@ class GameView(Gtk.Box):
                 self.stats.move_history,
                 stack,
                 colorblind_mode=self.preferences.colorblind_mode,
+                filter_counts=self.stats.move_filter_counts,
+                defer=not force,
             )
         else:
             self.history_sidebar.set_counts(len(self.stats.move_history), len(stack))
@@ -409,16 +411,16 @@ class GameView(Gtk.Box):
         return bool(self.split_view.get_show_sidebar())
 
     def set_history_sidebar_open(self, show: bool):
-        if show:
-            self.sync_history_sidebar_data(force=True)
-            self.history_sidebar.set_open(True)
+        if bool(show) == self.is_history_sidebar_open():
+            return
         self.split_view.set_show_sidebar(show)
 
     def open_history_sidebar(self, tab_name: str = "history"):
-        self.sync_history_sidebar_data(force=True)
         self.history_sidebar.set_active_tab(tab_name)
-        self.history_sidebar.set_open(True)
-        self.split_view.set_show_sidebar(True)
+        if not self.is_history_sidebar_open():
+            self.split_view.set_show_sidebar(True)
+        else:
+            self.sync_history_sidebar_data(force=True)
 
     def toggle_history_sidebar(self):
         self.set_history_sidebar_open(not self.is_history_sidebar_open())
