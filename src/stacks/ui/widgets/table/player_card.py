@@ -218,8 +218,11 @@ class PlayerCard(Gtk.Box):
         self.last_card_pill.set_visible(has_last_card)
         if has_last_card:
             self.add_css_class("player-last-card")
+            # Re-adding the class restarts the finite pulse each time the pill appears.
+            self.last_card_pill.add_css_class("last-card-pulsing")
         else:
             self.remove_css_class("player-last-card")
+            self.last_card_pill.remove_css_class("last-card-pulsing")
 
     def _remove_count_bump_classes(self):
         self.cards_count_label.remove_css_class("card-count-bump-plus")

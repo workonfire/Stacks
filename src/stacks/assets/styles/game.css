@@ -231,7 +231,10 @@
     background-color: color-mix(in srgb, var(--warning-bg-color) 26%, var(--card-bg-color));
     color: var(--warning-color);
     border: 1px solid color-mix(in srgb, var(--warning-bg-color) 70%, transparent);
-    animation: last-card-pulse 1.3s ease-in-out infinite;
+}
+
+.player-last-card-pill.last-card-pulsing {
+    animation: last-card-pulse 1.3s ease-in-out 3;
 }
 
 .player-status-icon.status-blocked {

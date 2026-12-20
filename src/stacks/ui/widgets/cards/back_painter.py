@@ -22,7 +22,7 @@ def paint_card_back(
     bounds: Graphene.Rect,
     colorblind_mode: bool,
 ) -> None:
-    """Renders the 'Wachlarz Stacks' face-down card back design using GSK primitives."""
+    """Renders the face-down card back design using GSK primitives."""
     x0 = bounds.get_x()
     y0 = bounds.get_y()
     w = bounds.get_width()

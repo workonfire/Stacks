@@ -222,18 +222,15 @@
 
 @keyframes last-card-pulse {
     0% {
-        transform: scale(1.0);
-        opacity: 0.86;
+        background-color: color-mix(in srgb, var(--warning-bg-color) 26%, var(--card-bg-color));
         box-shadow: 0 0 0 0 color-mix(in srgb, var(--warning-bg-color) 50%, transparent);
     }
     50% {
-        transform: scale(1.09);
-        opacity: 1.0;
+        background-color: color-mix(in srgb, var(--warning-bg-color) 44%, var(--card-bg-color));
         box-shadow: 0 0 0 4px color-mix(in srgb, var(--warning-bg-color) 28%, transparent);
     }
     100% {
-        transform: scale(1.0);
-        opacity: 0.86;
+        background-color: color-mix(in srgb, var(--warning-bg-color) 26%, var(--card-bg-color));
         box-shadow: 0 0 0 0 color-mix(in srgb, var(--warning-bg-color) 0%, transparent);
     }
 }
@@ -276,7 +273,7 @@
 .reduced-motion .direction-icon-spin-ccw,
 .reduced-motion .event-banner-pulse,
 .reduced-motion .player-card.player-blocked,
-.reduced-motion .player-last-card-pill,
+.reduced-motion .player-last-card-pill.last-card-pulsing,
 .reduced-motion .card-count-bump-plus,
 .reduced-motion .card-count-bump-minus,
 .reduced-motion .card-count-bump-neutral,
