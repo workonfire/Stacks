@@ -19,10 +19,10 @@ class PlayersStrip(Gtk.ScrolledWindow):
         self._scroll_anim: Optional[Adw.TimedAnimation] = None
         self._scroll_idle_id: Optional[int] = None
         self._last_scrolled_active_card: Optional[PlayerCard] = None
+        self._recent_blocked_card: Optional[PlayerCard] = None
 
         self.players_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
         self.players_box.set_halign(Gtk.Align.CENTER)
-        self.players_box.set_homogeneous(True)
         self.players_box.add_css_class("players-box")
 
         self.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.NEVER)
@@ -54,7 +54,14 @@ class PlayersStrip(Gtk.ScrolledWindow):
     def flash_effect(self, key: Any, effect: str, duration_ms: int = 1000):
         card = self.player_cards.get(key)
         if card is not None:
+            if effect == "blocked":
+                self._recent_blocked_card = card
             card.flash_effect(effect, duration_ms=duration_ms)
+
+    def consume_recent_blocked(self) -> Optional[PlayerCard]:
+        card = self._recent_blocked_card
+        self._recent_blocked_card = None
+        return card
 
     def update_players(
         self,
@@ -63,10 +70,15 @@ class PlayersStrip(Gtk.ScrolledWindow):
         animate_counts: bool,
         reduce_animations: bool,
     ):
+        self._recent_blocked_card = None
         active_card: Optional[PlayerCard] = None
         for card_widget, is_active, skipped_turns, card_count in rows:
             card_widget.set_active(is_active)
-            card_widget.set_skipped_turns(skipped_turns)
+            card_widget.set_skipped_turns(
+                skipped_turns,
+                animate=True,
+                reduce_animations=reduce_animations,
+            )
             card_widget.update_count(
                 card_count,
                 animate=animate_counts,
@@ -95,6 +107,7 @@ class PlayersStrip(Gtk.ScrolledWindow):
     def clear(self):
         self.stop_animations()
         self._last_scrolled_active_card = None
+        self._recent_blocked_card = None
         for child in list(self.players_box):
             self.players_box.remove(child)
         self.player_cards.clear()

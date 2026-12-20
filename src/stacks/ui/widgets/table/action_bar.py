@@ -185,6 +185,14 @@ class GameActionBar(Gtk.Box):
                 self._waiting_static_dot.set_visible(False)
                 self._set_spinner_running(True)
 
+    def set_actions_sensitive(self, sensitive: bool):
+        if not sensitive:
+            self._draw_btn.set_sensitive(False)
+            self._pass_btn.set_sensitive(False)
+            self.draw_btn = None
+            self.pass_btn = None
+            self._last_actions_key = None
+
     def clear(self):
         self._last_status_key = None
         self._last_actions_key = None

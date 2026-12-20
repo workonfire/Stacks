@@ -105,6 +105,8 @@ class GameSessionController:
             return
         if v.deal_controller.is_dealing:
             v.deal_controller.cancel(reveal_immediately=True)
+        if v.is_skip_paused:
+            v.cancel_skip_pause(restore_targets=True)
         if v.flight_animator.has_active_flights:
             v.flight_animator.cancel()
 
@@ -191,6 +193,11 @@ class GameSessionController:
             v.deal_controller.begin_initial_deal()
             return
         if v.deal_controller.try_animate_draw_update():
+            return
+        if v.try_start_skip_pause(
+            on_complete=lambda: setattr(v.hand_view, "animate_drawn", True),
+            animate_counts=True,
+        ):
             return
         v.update_game(animate_counts=True)
         v.hand_view.animate_drawn = True
@@ -321,13 +328,15 @@ class GameSessionController:
 
         if v.deal_controller.try_animate_draw_update(on_complete=_after_commit):
             return
+        if v.try_start_skip_pause(on_complete=_after_commit):
+            return
 
         v.update_game()
         _after_commit()
 
     def on_card_clicked(self, card: Card, card_btn: Optional[CardButton] = None):
         v = self.view
-        if v.deal_controller.is_dealing or v.flight_animator.is_animating:
+        if v.deal_controller.is_dealing or v.flight_animator.is_animating or v.is_skip_paused:
             return
 
         if v.mp_state.active:
@@ -369,7 +378,7 @@ class GameSessionController:
 
     def on_draw_card(self):
         v = self.view
-        if v.deal_controller.is_dealing or v.flight_animator.is_animating:
+        if v.deal_controller.is_dealing or v.flight_animator.is_animating or v.is_skip_paused:
             return
         if v.mp_state.active:
             if not v.mp_state.your_turn:
@@ -382,7 +391,7 @@ class GameSessionController:
 
     def on_pass_turn(self):
         v = self.view
-        if v.deal_controller.is_dealing or v.flight_animator.is_animating:
+        if v.deal_controller.is_dealing or v.flight_animator.is_animating or v.is_skip_paused:
             return
         if v.mp_state.active:
             if not v.mp_state.your_turn:

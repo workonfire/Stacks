@@ -150,6 +150,18 @@
     }
 }
 
+@keyframes skipped-pill-bump {
+    0% {
+        transform: scale(1.0);
+    }
+    45% {
+        transform: scale(1.24);
+    }
+    100% {
+        transform: scale(1.0);
+    }
+}
+
 @keyframes banner-pop {
     0% {
         transform: scale(0.96);
@@ -273,6 +285,7 @@
 .reduced-motion .direction-icon-spin-ccw,
 .reduced-motion .event-banner-pulse,
 .reduced-motion .player-card.player-blocked,
+.reduced-motion .player-skipped-pill.skipped-pill-bump,
 .reduced-motion .player-last-card-pill.last-card-pulsing,
 .reduced-motion .card-count-bump-plus,
 .reduced-motion .card-count-bump-minus,

@@ -183,6 +183,11 @@
     border-color: color-mix(in srgb, var(--warning-bg-color) 58%, transparent);
 }
 
+.player-card.player-skipped {
+    background-color: color-mix(in srgb, var(--error-bg-color) 12%, var(--card-bg-color));
+    border-color: color-mix(in srgb, var(--error-bg-color) 45%, transparent);
+}
+
 .player-card.player-active {
     background-color: color-mix(in srgb, var(--accent-bg-color) 15%, var(--card-bg-color));
     border-color: var(--accent-bg-color);
@@ -209,11 +214,6 @@
     border-color: var(--success-bg-color);
 }
 
-.player-card.player-skipped {
-    background-color: color-mix(in srgb, var(--error-bg-color) 12%, var(--card-bg-color));
-    border-color: color-mix(in srgb, var(--error-bg-color) 45%, transparent);
-}
-
 .player-skipped-pill {
     padding: 2px 7px;
     border-radius: 9999px;
@@ -221,6 +221,10 @@
     font-weight: 800;
     background-color: color-mix(in srgb, var(--error-bg-color) 22%, transparent);
     color: var(--error-color);
+}
+
+.player-skipped-pill.skipped-pill-bump {
+    animation: skipped-pill-bump 0.24s ease-out;
 }
 
 .player-last-card-pill {

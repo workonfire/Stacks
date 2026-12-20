@@ -29,6 +29,7 @@ class PlayerCard(Gtk.Box):
         self._dealing = False
 
         self.set_valign(Gtk.Align.CENTER)
+        self.set_hexpand(False)
         self.add_css_class("card")
         self.add_css_class("player-card")
 
@@ -119,9 +120,20 @@ class PlayerCard(Gtk.Box):
         else:
             self.remove_css_class("player-active")
 
-    def set_skipped_turns(self, turns: int):
+    @property
+    def skipped_turns(self) -> int:
+        return self._skipped_turns or 0
+
+    def set_skipped_turns(
+        self,
+        turns: int,
+        *,
+        animate: bool = True,
+        reduce_animations: bool = False,
+    ):
         turns = max(0, int(turns))
-        if self._skipped_turns == turns:
+        prev_turns = self._skipped_turns
+        if prev_turns == turns:
             return
         self._skipped_turns = turns
         if turns > 0:
@@ -135,9 +147,24 @@ class PlayerCard(Gtk.Box):
             )
             self.skipped_pill.set_visible(True)
             self.add_css_class("player-skipped")
+            if animate and not reduce_animations and prev_turns is not None:
+                self._trigger_skipped_bump()
         else:
+            self._cancel_timer("skipped_bump")
+            self.skipped_pill.remove_css_class("skipped-pill-bump")
             self.skipped_pill.set_visible(False)
             self.remove_css_class("player-skipped")
+
+    def _trigger_skipped_bump(self):
+        self._cancel_timer("skipped_bump")
+        self.skipped_pill.remove_css_class("skipped-pill-bump")
+        self.skipped_pill.add_css_class("skipped-pill-bump")
+        self._schedule_timer("skipped_bump", 240, self._clear_skipped_bump)
+
+    def _clear_skipped_bump(self) -> bool:
+        self._timers.pop("skipped_bump", None)
+        self.skipped_pill.remove_css_class("skipped-pill-bump")
+        return False
 
     def set_dealing_count(self, count: int, *, bump: bool = False, neutral: bool = False):
         self._dealing = True
@@ -300,3 +327,4 @@ class PlayerCard(Gtk.Box):
         for name in list(self._timers):
             self._cancel_timer(name)
         self._clear_count_bump()
+        self.skipped_pill.remove_css_class("skipped-pill-bump")

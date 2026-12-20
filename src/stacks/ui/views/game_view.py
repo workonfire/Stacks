@@ -4,8 +4,8 @@ import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 
-from gi.repository import Adw, Gtk
-from stackslib.enums import CardColor
+from gi.repository import Adw, GLib, Gtk
+from stackslib.enums import CardColor, CardType
 from stackslib.game import Card, Game, Player
 from ...game.feedback import PlayFeedback
 from ...game.singleplayer import SingleplayerSession
@@ -30,6 +30,14 @@ from ..widgets.table import (
 )
 
 
+_SKIP_PAUSE_MS: dict[str, tuple[int, int]] = {
+    "slow": (1100, 750),
+    "normal": (850, 600),
+    "fast": (500, 380),
+    "instant": (0, 0),
+}
+
+
 class GameView(Gtk.Box):
     def __init__(
         self,
@@ -50,6 +58,11 @@ class GameView(Gtk.Box):
         self._last_stacked_cards: list[Card] = []
         self._animate_table_card = False
         self._animate_direction_reverse = False
+        self._skip_pause_timer_id: Optional[int] = None
+        self._skip_pause_focus: Optional[PlayerCard] = None
+        self._skip_pause_overrides: dict[PlayerCard, int] = {}
+        self._skip_pause_targets: dict[PlayerCard, int] = {}
+        self._skip_pause_callback: Optional[Callable[[], None]] = None
 
         self.stats = GameStatsTracker()
         self.sp_session = SingleplayerSession(self.stats)
@@ -224,12 +237,97 @@ class GameView(Gtk.Box):
     def has_active_color_dialog(self) -> bool:
         return self._active_color_dialog is not None
 
+    @property
+    def is_skip_paused(self) -> bool:
+        return self._skip_pause_focus is not None
+
     def _is_input_blocked(self) -> bool:
         return (
             self.deal_controller.is_dealing
             or self.flight_animator.is_animating
+            or self.is_skip_paused
             or self._active_color_dialog is not None
         )
+
+    def cancel_skip_pause(self, *, restore_targets: bool = False):
+        if self._skip_pause_timer_id is not None:
+            GLib.source_remove(self._skip_pause_timer_id)
+            self._skip_pause_timer_id = None
+        if restore_targets:
+            for card_widget, target_turns in self._skip_pause_targets.items():
+                card_widget.set_skipped_turns(target_turns, animate=False)
+        self._skip_pause_focus = None
+        self._skip_pause_overrides.clear()
+        self._skip_pause_targets.clear()
+        self._skip_pause_callback = None
+
+    def _finish_skip_pause(self) -> bool:
+        callback = self._skip_pause_callback
+        self.cancel_skip_pause()
+        self.update_game(animate_counts=False)
+        if callback is not None:
+            callback()
+        return False
+
+    def try_start_skip_pause(
+        self,
+        *,
+        on_complete: Optional[Callable[[], None]] = None,
+        animate_counts: bool = True,
+    ) -> bool:
+        self.cancel_skip_pause()
+        recent_blocked = self.players_strip.consume_recent_blocked()
+        if not self.mp_state.active and self.preferences.computer_speed == "instant":
+            return False
+
+        snap = self.collect_table_snapshot()
+        if snap is None:
+            return False
+
+        source = self._active_source
+        is_skip_rule = (
+            bool(source.rules.get("skip_multiple_turns", False))
+            and snap.top_card is not None
+            and snap.top_card.card_type == CardType.CARD_SKIP
+        )
+
+        overrides: dict[PlayerCard, int] = {}
+        targets: dict[PlayerCard, int] = {}
+        focus: Optional[PlayerCard] = None
+        newly_blocked = False
+        for card_widget, _is_active, skipped_turns, _count in snap.player_rows:
+            if is_skip_rule and card_widget is recent_blocked and skipped_turns > 0:
+                overrides[card_widget] = skipped_turns + 1
+                targets[card_widget] = skipped_turns
+                focus = card_widget
+                newly_blocked = True
+            elif card_widget.skipped_turns > skipped_turns:
+                overrides[card_widget] = card_widget.skipped_turns
+                targets[card_widget] = skipped_turns
+                if focus is None:
+                    focus = card_widget
+
+        if focus is None:
+            return False
+
+        new_ms, existing_ms = (
+            (850, 600)
+            if self.mp_state.active
+            else _SKIP_PAUSE_MS.get(self.preferences.computer_speed, _SKIP_PAUSE_MS["normal"])
+        )
+        delay_ms = new_ms if newly_blocked else existing_ms
+        if delay_ms <= 0:
+            return False
+
+        self._skip_pause_focus = focus
+        self._skip_pause_overrides = overrides
+        self._skip_pause_targets = targets
+        self._skip_pause_callback = on_complete
+        self.update_game(animate_counts=animate_counts)
+        if not newly_blocked:
+            focus.flash_effect("blocked", duration_ms=min(900, delay_ms + 120))
+        self._skip_pause_timer_id = GLib.timeout_add(delay_ms, self._finish_skip_pause)
+        return True
 
     # --- Keyboard & preference handlers ---
 
@@ -267,6 +365,12 @@ class GameView(Gtk.Box):
         self.table_halo.set_enabled(preferences.tabletop_background)
         post_cb = self.deal_controller.post_deal_callback
         was_dealing = self.deal_controller.cancel(reveal_immediately=True)
+        if (
+            self.is_skip_paused
+            and not self.mp_state.active
+            and preferences.computer_speed == "instant"
+        ):
+            self._finish_skip_pause()
         if self.animations_reduced():
             self.flight_animator.cancel()
             self.event_banner.stop_animations()
@@ -344,6 +448,7 @@ class GameView(Gtk.Box):
         self.split_view.set_show_sidebar(False)
         self.history_sidebar.set_open(False)
         self.history_sidebar.clear()
+        self.cancel_skip_pause()
         self.players_strip.clear()
         self.table_card_view.clear()
         self.table_halo.clear()
@@ -381,6 +486,7 @@ class GameView(Gtk.Box):
 
     def stop_game(self):
         self.deal_controller.cancel(reveal_immediately=False)
+        self.cancel_skip_pause()
         self.ai_controller.cancel()
         self.event_banner.stop_animations()
         self.table_card_view.clear()
@@ -532,14 +638,25 @@ class GameView(Gtk.Box):
         if snap.top_card is not None:
             self.render_table_card(snap.top_card)
 
+        rows = snap.player_rows
+        if self.is_skip_paused:
+            rows = [
+                (
+                    card_widget,
+                    card_widget is self._skip_pause_focus,
+                    self._skip_pause_overrides.get(card_widget, skipped_turns),
+                    card_count,
+                )
+                for card_widget, _is_active, skipped_turns, card_count in rows
+            ]
         self.players_strip.update_players(
-            snap.player_rows,
+            rows,
             animate_counts=animate_counts,
             reduce_animations=reduced,
         )
 
         self.flight_animator.clear_hidden_hand_buttons()
-        can_interact = not snap.is_thinking and snap.is_your_turn
+        can_interact = not snap.is_thinking and snap.is_your_turn and not self.is_skip_paused
         self.hand_view.render(
             cards=snap.hand,
             is_playable=source.is_card_playable,
@@ -548,20 +665,23 @@ class GameView(Gtk.Box):
             colorblind_mode=self.preferences.colorblind_mode,
             reduce_animations=reduced,
         )
-        self.action_bar.render(
-            is_thinking=snap.is_thinking,
-            is_your_turn=snap.is_your_turn,
-            waiting_name=snap.waiting_name,
-            rules=source.rules,
-            pending_draw=snap.pending_draw,
-            pending_skips=snap.pending_skips,
-            has_drawn=source.has_drawn_this_turn,
-            has_playable=(
-                can_interact and any(source.is_card_playable(card) for card in snap.hand)
-            ),
-            waiting_is_computer=snap.waiting_is_computer,
-            reduce_animations=reduced,
-        )
+        if self.is_skip_paused:
+            self.action_bar.set_actions_sensitive(False)
+        else:
+            self.action_bar.render(
+                is_thinking=snap.is_thinking,
+                is_your_turn=snap.is_your_turn,
+                waiting_name=snap.waiting_name,
+                rules=source.rules,
+                pending_draw=snap.pending_draw,
+                pending_skips=snap.pending_skips,
+                has_drawn=source.has_drawn_this_turn,
+                has_playable=(
+                    can_interact and any(source.is_card_playable(card) for card in snap.hand)
+                ),
+                waiting_is_computer=snap.waiting_is_computer,
+                reduce_animations=reduced,
+            )
         self.sync_history_sidebar_data()
 
     def show_play_feedback(self, feedback: PlayFeedback):
