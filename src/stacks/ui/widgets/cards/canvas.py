@@ -69,6 +69,19 @@ _Y_AXIS = Graphene.Vec3()
 _Y_AXIS.init(0.0, 1.0, 0.0)
 
 
+def _supports_3d_flip(widget: Gtk.Widget) -> bool:
+    """Return True if the widget's active GSK renderer supports 3D perspective transforms."""
+    if not _HAS_3D_FLIP:
+        return False
+    native = widget.get_native()
+    if native is None:
+        return False
+    renderer = native.get_renderer()
+    if renderer is None:
+        return False
+    return not isinstance(renderer, Gsk.CairoRenderer)
+
+
 def _pixel_snap_offset(widget: Gtk.Widget, scale: float) -> tuple[float, float]:
     """Return a sub-pixel logical offset that aligns a 1:1 axis-aligned card to physical pixels."""
     if scale <= 0.0 or scale == float(int(scale)):
@@ -180,7 +193,7 @@ def snapshot_card_with_flip(
     neg_pt.init(-cx, -cy)
 
     transform = Gsk.Transform().translate(center_pt)
-    if _HAS_3D_FLIP:
+    if _supports_3d_flip(widget):
         angle_deg = flip_progress * 180.0 if show_back else (flip_progress - 1.0) * 180.0
         transform = (
             transform.perspective(650.0)
