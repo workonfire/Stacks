@@ -27,7 +27,7 @@ modules:
       - type: git
         url: https://github.com/workonfire/stackslib.git
         tag: '1.2.2'
-        commit: TBD
+        commit: d92141598c1502dcd86e4f5714058541c56bd2e1
 
   - name: stacks
     buildsystem: meson
@@ -35,5 +35,5 @@ modules:
       - type: git
         url: https://github.com/workonfire/Stacks.git
         tag: v1.1.0
-        commit: TBD
+        commit: acf2613384368a61fcedc2e78dbe96e0a083af99
         disable-submodules: true

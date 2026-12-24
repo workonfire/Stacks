@@ -282,8 +282,8 @@ class GameActionBar(Gtk.Box):
         self._thinking_dots.set_visible(False)
         self._waiting_static_dot.set_visible(False)
 
-        draw_until_playable = bool(rules.get("draw_until_playable", True))
-        allow_pass = bool(rules.get("allow_pass", True))
+        draw_until_playable = bool(rules.get("draw_until_playable", False))
+        allow_pass = bool(rules.get("allow_pass", False))
         draw_card_queuing = bool(rules.get("draw_card_queuing", False))
         skip_multiple_turns = bool(rules.get("skip_multiple_turns", False))
 

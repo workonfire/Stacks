@@ -194,8 +194,9 @@ def show_how_to_play_dialog(
             "preferences-system-symbolic",
             _("Customizable Rules"),
             _(
-                "Before starting a match or creating a room, customize starting cards, "
-                "stacking, draw and skip queuing, drawing until playable, and passing."
+                "All optional rules are off by default. Before starting a match or creating a room, "
+                "customize starting cards, stacking, draw and skip queuing, drawing until playable, "
+                "and passing."
             ),
         )
     )

@@ -209,7 +209,7 @@ class GameSessionController:
         if card.card_type in (CardType.CARD_PLUS_2, CardType.CARD_PLUS_4):
             return bool(rules.get("draw_card_stacking", False))
         if card.card_type is not None:
-            return bool(rules.get("card_stacking", True))
+            return bool(rules.get("card_stacking", False))
         return False
 
     def _find_auto_stack_buttons(self, clicked_btn: CardButton) -> list[CardButton]:

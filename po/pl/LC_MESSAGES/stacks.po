@@ -1213,8 +1213,8 @@ msgstr "W Twojej ręce"
 msgid "Played together"
 msgstr "Zagrane razem"
 
-msgid "With Card stacking enabled (on by default), playing one card automatically drops all other cards of the same value from your hand at once."
-msgstr "Gdy stosowanie kart jest włączone (domyślnie tak), zagranie jednej karty automatycznie rzuca naraz wszystkie pozostałe karty o tej samej wartości z Twojej ręki."
+msgid "When Card stacking is enabled in Game Settings, playing one card automatically drops all other cards of the same value from your hand at once."
+msgstr "Gdy w ustawieniach gry włączone jest stosowanie kart, zagranie jednej karty automatycznie rzuca naraz wszystkie pozostałe karty o tej samej wartości z Twojej ręki."
 
 msgid "Chaining Draw Penalties"
 msgstr "Łączenie kar dobierania"
@@ -1261,8 +1261,8 @@ msgstr "Wskazówki i sterowanie"
 msgid "Customizable Rules"
 msgstr "Konfigurowalne zasady"
 
-msgid "Before starting a match or creating a room, customize starting cards, stacking, draw and skip queuing, drawing until playable, and passing."
-msgstr "Przed rozpoczęciem gry lub utworzeniem pokoju możesz dostosować liczbę kart początkowych, stosowanie, kolejkowanie kar i postojów, dobieranie do skutku oraz pasowanie."
+msgid "All optional rules are off by default. Before starting a match or creating a room, customize starting cards, stacking, draw and skip queuing, drawing until playable, and passing."
+msgstr "Wszystkie dodatkowe zasady są domyślnie wyłączone. Przed rozpoczęciem gry lub utworzeniem pokoju możesz dostosować liczbę kart początkowych, stosowanie, kolejkowanie kar i postojów, dobieranie do skutku oraz pasowanie."
 
 msgid "Keyboard Shortcuts"
 msgstr "Skróty klawiszowe"

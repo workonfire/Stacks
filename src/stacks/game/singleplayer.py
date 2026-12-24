@@ -133,7 +133,7 @@ class SingleplayerSession:
         if card.card_type in (CardType.CARD_PLUS_2, CardType.CARD_PLUS_4):
             should_stack = bool(self.rules.get("draw_card_stacking", False))
         elif card.card_type is not None:
-            should_stack = bool(self.rules.get("card_stacking", True))
+            should_stack = bool(self.rules.get("card_stacking", False))
         else:
             should_stack = False
         if should_stack:

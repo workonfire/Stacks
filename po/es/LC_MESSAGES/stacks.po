@@ -1191,8 +1191,8 @@ msgstr "En tu mano"
 msgid "Played together"
 msgstr "Jugadas a la vez"
 
-msgid "With Card stacking enabled (on by default), playing one card automatically drops all other cards of the same value from your hand at once."
-msgstr "Con el apilamiento de cartas activado (activado por defecto), jugar una carta descarta automáticamente todas las demás cartas del mismo valor de tu mano a la vez."
+msgid "When Card stacking is enabled in Game Settings, playing one card automatically drops all other cards of the same value from your hand at once."
+msgstr "Cuando el apilamiento de cartas está activado en los ajustes del juego, jugar una carta descarta automáticamente todas las demás cartas del mismo valor de tu mano a la vez."
 
 msgid "Chaining Draw Penalties"
 msgstr "Encadenar penalizaciones de robo"
@@ -1239,8 +1239,8 @@ msgstr "Consejos y controles"
 msgid "Customizable Rules"
 msgstr "Reglas personalizables"
 
-msgid "Before starting a match or creating a room, customize starting cards, stacking, draw and skip queuing, drawing until playable, and passing."
-msgstr "Antes de empezar una partida o crear una sala, personaliza las cartas iniciales, el apilamiento, el encadenamiento de robos y saltos, robar hasta poder jugar y pasar turno."
+msgid "All optional rules are off by default. Before starting a match or creating a room, customize starting cards, stacking, draw and skip queuing, drawing until playable, and passing."
+msgstr "Todas las reglas opcionales están desactivadas por defecto. Antes de empezar una partida o crear una sala, personaliza las cartas iniciales, el apilamiento, el encadenamiento de robos y saltos, robar hasta poder jugar y pasar turno."
 
 msgid "Keyboard Shortcuts"
 msgstr "Atajos de teclado"

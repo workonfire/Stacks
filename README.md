@@ -11,6 +11,7 @@
     <img src="https://img.shields.io/badge/GTK-4-4a86cf?style=plastic" alt="GTK 4" />
     <img src="https://img.shields.io/badge/Python-3.10%2B-3776ab?style=plastic" alt="Python 3.10+" />
     <img src="https://img.shields.io/badge/license-GPLv3-2ecc71?style=plastic" alt="GNU GPL v3 License" />
+    <a href="https://aur.archlinux.org/packages/stacks-game"><img src="https://img.shields.io/aur/version/stacks-game?style=plastic" alt="AUR version" /></a>
   </p>
 </div>
 
@@ -133,6 +134,50 @@ Outputs are placed in `dist/`:
 - `Stacks-<version>-x86_64.AppImage.sha256` — SHA-256 checksum
 
 To test a pre-release AppImage from CI without pushing a tag, run the **Release AppImage** workflow manually via **Actions -> Release AppImage -> Run workflow** (`workflow_dispatch`) and download the uploaded artifact.
+
+</details>
+
+<details>
+<summary><strong>Linux (Flatpak)</strong></summary>
+
+Ensure `flatpak` and `flatpak-builder` are installed.
+
+1. **Add Flathub and install the GNOME Platform and SDK runtimes:**
+
+   ```bash
+   flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+   flatpak install --user flathub org.gnome.Platform//51 org.gnome.Sdk//51
+   ```
+
+2. **Build and install locally:**
+
+   ```bash
+   flatpak-builder --user --install --force-clean flatpak-build packaging/flatpak/eu.wzium.Stacks.yml
+   ```
+
+   Launch the installed Flatpak:
+
+   ```bash
+   flatpak run eu.wzium.Stacks
+   ```
+
+   By default, the manifest builds the tagged release from GitHub. To build from your local working tree instead, change the `stacks` module source in `packaging/flatpak/eu.wzium.Stacks.yml` to:
+
+   ```yaml
+   sources:
+     - type: dir
+       path: ../..
+   ```
+
+3. **Create a standalone `.flatpak` bundle (optional):**
+
+   ```bash
+   flatpak-builder --force-clean --repo=flatpak-repo flatpak-build packaging/flatpak/eu.wzium.Stacks.yml
+   mkdir -p dist
+   flatpak build-bundle flatpak-repo dist/eu.wzium.Stacks.flatpak eu.wzium.Stacks
+   ```
+
+   The bundle is saved to `dist/eu.wzium.Stacks.flatpak` and can be installed with `flatpak install --user dist/eu.wzium.Stacks.flatpak`.
 
 </details>
 

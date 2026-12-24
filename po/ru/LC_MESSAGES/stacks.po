@@ -1213,8 +1213,8 @@ msgstr "У вас на руках"
 msgid "Played together"
 msgstr "Сыграны вместе"
 
-msgid "With Card stacking enabled (on by default), playing one card automatically drops all other cards of the same value from your hand at once."
-msgstr "Если включено складывание карт (включено по умолчанию), розыгрыш одной карты автоматически сбрасывает сразу все остальные карты того же номинала из вашей руки."
+msgid "When Card stacking is enabled in Game Settings, playing one card automatically drops all other cards of the same value from your hand at once."
+msgstr "Когда в настройках игры включено складывание карт, розыгрыш одной карты автоматически сбрасывает сразу все остальные карты того же номинала из вашей руки."
 
 msgid "Chaining Draw Penalties"
 msgstr "Передача штрафов добора"
@@ -1261,8 +1261,8 @@ msgstr "Советы и управление"
 msgid "Customizable Rules"
 msgstr "Настраиваемые правила"
 
-msgid "Before starting a match or creating a room, customize starting cards, stacking, draw and skip queuing, drawing until playable, and passing."
-msgstr "Перед началом матча или созданием комнаты можно настроить число стартовых карт, складывание, цепочки добора и пропусков, добор до подходящей карты и пас."
+msgid "All optional rules are off by default. Before starting a match or creating a room, customize starting cards, stacking, draw and skip queuing, drawing until playable, and passing."
+msgstr "Все дополнительные правила по умолчанию отключены. Перед началом матча или созданием комнаты можно настроить число стартовых карт, складывание, цепочки добора и пропусков, добор до подходящей карты и пас."
 
 msgid "Keyboard Shortcuts"
 msgstr "Горячие клавиши"

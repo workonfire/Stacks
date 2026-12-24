@@ -260,7 +260,7 @@ def build_stacking_example(colorblind_mode: bool) -> Gtk.Box:
         _("Stacking Identical Values"),
         stage,
         _(
-            "With Card stacking enabled (on by default), playing one card automatically "
+            "When Card stacking is enabled in Game Settings, playing one card automatically "
             "drops all other cards of the same value from your hand at once."
         ),
     )
